@@ -55,3 +55,34 @@ export const getLogin = async (payload) => {
       console.log('GetHSEDetails',error);
     }
   };
+
+  export const getProject = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetProject`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetProject',error);
+    }
+  };
+
+  export const getProjectDescription = async (payload,apiName) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetProjectDescription`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetProjectDescription',error);
+    }
+  };
+
+  export const getEmployee = async (payload,apiName) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetEmployee`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetEmployee',error);
+    }
+  };

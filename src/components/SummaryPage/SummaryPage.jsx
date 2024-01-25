@@ -108,7 +108,7 @@ function EnhancedTableHead(props) {
             return (
               <TableCell
                 sx={{ border: "1px solid #ddd" }}
-                key={index+header}
+                key={index + header}
                 align="left" // Set the alignment to left
                 padding="normal"
                 sortDirection={orderBy === header ? order : false}
@@ -147,7 +147,7 @@ EnhancedTableHead.propTypes = {
 };
 
 function EnhancedTableToolbar(props) {
-  const { name,values, changes } = props;
+  const { name, values, changes } = props;
 
   return (
     <Toolbar
@@ -201,7 +201,7 @@ export default function SummaryPage() {
     textTransform: "none", // Set text transform to none for normal case
     color: `${secondaryColorTheme}`, // Set text color
     backgroundColor: `${buttonColors}`, // Set background color
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)"
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   };
 
   const handleClose = () => {
@@ -210,12 +210,12 @@ export default function SummaryPage() {
   const handleOpen = () => {
     setOpen(true);
   };
-  
+
   const fetchData = async () => {
     handleOpen();
-    setNavigate(false)
-    setSelected([])
-    const response = await getSummary({UserId:0},details.sName)
+    setNavigate(false);
+    setSelected([]);
+    const response = await getSummary({ UserId: 0 }, details.sName);
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setData(myObject);
@@ -278,8 +278,6 @@ export default function SummaryPage() {
 
   // Avoid a layout jump when reaching the last page with empty rows.
 
-
-
   const visibleRows = React.useMemo(
     () =>
       stableSort(data, getComparator(order, orderBy)).slice(
@@ -299,10 +297,13 @@ export default function SummaryPage() {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
-        const response = await deleteSummary({
-          iTransId: ids,
-          UserId : iUser,
-        },details?.sName);
+        const response = await deleteSummary(
+          {
+            iTransId: ids,
+            UserId: iUser,
+          },
+          details?.sName
+        );
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -321,225 +322,221 @@ export default function SummaryPage() {
   const handleNavigate = () => {
     setNavigate(true);
   };
+  const handleNewNavigate = () => {
+    setSelected([]);
+    setNavigate(true);
+  };
+  const handleEditClose = () => {
+    setSelected([]);
+    setNavigate(false);
+  };
 
-  const handleEditClose = () =>{
-    setSelected([])
-    setNavigate(false)
-  }
- 
   return (
     <>
-    <Header />
-    <Box
-      sx={{
-        margin: 0,
-        background: `${secondaryColorTheme}`,
-        height: "200px",
-        boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
-      }}
-    >
+      <Header />
       <Box
         sx={{
-          width: "auto",
-          paddingLeft: 2,
-          paddingRight: 2,
-          zIndex: 1,
+          margin: 0,
+          background: `${secondaryColorTheme}`,
+          height: "200px",
+          boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
         }}
       >
-        {!navigate ? (
-          <>
-            <Stack
-              direction="row"
-              spacing={1}
-              padding={1}
-              justifyContent="flex-end"
-            >
-              <Button
-                onClick={handleNavigate}
-                variant="contained"
-                startIcon={<AddIcon />}
-                style={buttonStyle}
+        <Box
+          sx={{
+            width: "auto",
+            paddingLeft: 2,
+            paddingRight: 2,
+            zIndex: 1,
+          }}
+        >
+          {!navigate ? (
+            <>
+              <Stack
+                direction="row"
+                spacing={1}
+                padding={1}
+                justifyContent="flex-end"
               >
-                New
-              </Button>
-              <Button
-                onClick={handleNavigate}
-                variant="contained"
-                disabled={selected.length !== 1}
-                startIcon={<EditIcon />}
-                style={buttonStyle}
-              >
-                Edit
-              </Button>
-              <Button
-                onClick={handleDelete}
-                variant="contained"
-                disabled={selected.length <= 0}
-                startIcon={<DeleteIcon />}
-                style={buttonStyle}
-              >
-                Delete
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<PrintIcon />}
-                style={buttonStyle}
-              >
-                Print
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<CloseIcon />}
-                style={buttonStyle}
-              >
-                Close
-              </Button>
-            </Stack>
-
-            <Paper
-              sx={{
-                width: "100%",
-                mb: 2,
-                boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-              }}
-            >
-              <EnhancedTableToolbar
-                name={details?.sScreen}
-                values={searchQuery}
-                changes={handleSearch}
-              />
-              {data.length > 0 && (
-                <TableContainer
-                  style={{
-                    display: "block",
-                    maxHeight: "calc(100vh - 400px)",
-                    overflowY: "auto",
-                    scrollbarWidth: "thin",
-                    scrollbarColor: "#888 #f5f5f5",
-                    scrollbarTrackColor: "#f5f5f5",
-                  }}
+                <Button
+                  onClick={handleNewNavigate}
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  style={buttonStyle}
                 >
-                  <Table
-                    sx={{ minWidth: 750 }}
-                    aria-labelledby="tableTitle"
-                    size={dense ? "small" : "medium"}
+                  New
+                </Button>
+                <Button
+                  onClick={handleNavigate}
+                  variant="contained"
+                  disabled={selected.length !== 1}
+                  startIcon={<EditIcon />}
+                  style={buttonStyle}
+                >
+                  Edit
+                </Button>
+                <Button
+                  onClick={handleDelete}
+                  variant="contained"
+                  disabled={selected.length <= 0}
+                  startIcon={<DeleteIcon />}
+                  style={buttonStyle}
+                >
+                  Delete
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<PrintIcon />}
+                  style={buttonStyle}
+                >
+                  Print
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<CloseIcon />}
+                  style={buttonStyle}
+                >
+                  Close
+                </Button>
+              </Stack>
+
+              <Paper
+                sx={{
+                  width: "100%",
+                  mb: 2,
+                  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+                }}
+              >
+                <EnhancedTableToolbar
+                  name={details?.sScreen}
+                  values={searchQuery}
+                  changes={handleSearch}
+                />
+                {data.length > 0 && (
+                  <TableContainer
+                    style={{
+                      display: "block",
+                      maxHeight: "calc(100vh - 400px)",
+                      overflowY: "auto",
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#888 #f5f5f5",
+                      scrollbarTrackColor: "#f5f5f5",
+                    }}
                   >
-                    <EnhancedTableHead
-                      numSelected={Object.keys(selected).length}
-                      order={order}
-                      orderBy={orderBy}
-                      onSelectAllClick={handleSelectAllClick}
-                      onRequestSort={handleRequestSort}
-                      rowCount={data.length}
-                      rows={Object.keys(data[0])}
-                    />
+                    <Table
+                      sx={{ minWidth: 750 }}
+                      aria-labelledby="tableTitle"
+                      size={dense ? "small" : "medium"}
+                    >
+                      <EnhancedTableHead
+                        numSelected={Object.keys(selected).length}
+                        order={order}
+                        orderBy={orderBy}
+                        onSelectAllClick={handleSelectAllClick}
+                        onRequestSort={handleRequestSort}
+                        rowCount={data.length}
+                        rows={Object.keys(data[0])}
+                      />
 
-                    <TableBody>
-                      {visibleRows.map((row, index) => {
-                        const isItemSelected = isSelected(row.iTransId);
-                        const labelId = `enhanced-table-checkbox-${index}`;
+                      <TableBody>
+                        {visibleRows.map((row, index) => {
+                          const isItemSelected = isSelected(row.iTransId);
+                          const labelId = `enhanced-table-checkbox-${index}`;
 
-                        const handleRowDoubleClick = async (
-                          event,
-                          index,
-                          iId
-                        ) => {
-                          handleOpen();
-                          const response = await getTransactionDetails({
-                            iUser,
-                            iTransId: iId,
-                          
-                          });
+                          const handleRowDoubleClick = async (event, iId) => {
+                            handleOpen();
+                            setSelected([iId]);
+                            handleNavigate(true);
 
-                          if (response?.Status === "Success") {
-                            const myObject = JSON.parse(response?.ResultData);
-                         
-                          }
-                          handleClose();
-                        };
+                            handleClose();
+                          };
 
-                        return (
-                          <TableRow
-                            hover
-                            className={`table-row `}
-                            onClick={(event) =>
-                              handleClick(event, row.iTransId)
-                            }
-                            onDoubleClick={(event) =>
-                              handleRowDoubleClick(event, index, row.iTransId)
-                            }
-                            role="checkbox"
-                            aria-checked={isItemSelected}
-                            tabIndex={-1}
-                            key={row.iTransId}
-                            selected={isItemSelected}
-                            sx={{ cursor: "pointer" }}
-                          >
-                            <TableCell padding="checkbox">
-                              <Checkbox
-                                color="primary"
-                                checked={isItemSelected}
-                                inputProps={{
-                                  "aria-labelledby": labelId,
-                                }}
-                              />
-                            </TableCell>
-                            {Object.keys(data[0]).map((column, index) => {
-                              if (
-                                column !== "iTransId" &&
-                                column !== "sNarration"
-                              ) {
-                                return (
-                                  <>
-                                    <TableCell
-                                      sx={{
-                                        padding: "4px",
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                      key={row[column]}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="normal"
-                                      align="left"
-                                    >
-                                      {row[column]}
-                                    </TableCell>
-                                  </>
-                                );
+                          return (
+                            <TableRow
+                              hover
+                              className={`table-row `}
+                              onClick={(event) =>
+                                handleClick(event, row.iTransId)
                               }
-                            })}
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
+                              onDoubleClick={(event) =>
+                                handleRowDoubleClick(event, row.iTransId)
+                              }
+                              role="checkbox"
+                              aria-checked={isItemSelected}
+                              tabIndex={-1}
+                              key={row.iTransId}
+                              selected={isItemSelected}
+                              sx={{ cursor: "pointer" }}
+                            >
+                              <TableCell padding="checkbox">
+                                <Checkbox
+                                  color="primary"
+                                  checked={isItemSelected}
+                                  inputProps={{
+                                    "aria-labelledby": labelId,
+                                  }}
+                                />
+                              </TableCell>
+                              {Object.keys(data[0]).map((column, index) => {
+                                if (
+                                  column !== "iTransId" &&
+                                  column !== "sNarration"
+                                ) {
+                                  return (
+                                    <>
+                                      <TableCell
+                                        sx={{
+                                          padding: "4px",
+                                          border: "1px solid #ddd",
+                                          whiteSpace: "nowrap",
+                                        }}
+                                        key={row[column]}
+                                        component="th"
+                                        id={labelId}
+                                        scope="row"
+                                        padding="normal"
+                                        align="left"
+                                      >
+                                        {row[column]}
+                                      </TableCell>
+                                    </>
+                                  );
+                                }
+                              })}
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                )}
+                <TablePagination
+                  rowsPerPageOptions={[10, 25, 50, 100]}
+                  component="div"
+                  count={data.length}
+                  rowsPerPage={rowsPerPage}
+                  page={page}
+                  onPageChange={handleChangePage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                />
+              </Paper>
+            </>
+          ) : (
+            <>
+              {selected.length === 1 ? (
+                <DetailPage
+                  id={selected[0]}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                />
+              ) : (
+                <DetailPage id={0} action={handleEditClose} />
               )}
-              <TablePagination
-                rowsPerPageOptions={[10, 25, 50, 100]}
-                component="div"
-                count={data.length}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
-              />
-            </Paper>
-          </>
-        ) : (
-          <>
-          {selected.length === 1? (
-            <DetailPage id={selected[0]} action={handleEditClose} apiName={details?.sName} />
-          ): (
-            <DetailPage id={0} action={handleEditClose}/>
+            </>
           )}
-          </>       
-        )}
+        </Box>
+        <Loader open={open} handleClose={handleClose} />
       </Box>
-      <Loader open={open} handleClose={handleClose} />
-    </Box>
     </>
   );
 }

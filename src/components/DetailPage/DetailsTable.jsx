@@ -48,7 +48,7 @@ function EnhancedTableHead(props) {
         background: `${secondaryColorTheme}`,
         position: "sticky",
         top: 0,
-        zIndex: "5",
+        zIndex: "0.5",
       }}
     >
       <TableRow>
@@ -105,12 +105,10 @@ export default function DetailsTable({ data }) {
   const [selected, setSelected] = React.useState([]);
   const [page, setPage] = React.useState(0);
   const [dense, setDense] = React.useState(true);
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
-  const [sortDir, setSortDir] = React.useState("asc");
   const [open, setOpen] = React.useState(false);
   const [navigate, setNavigate] = React.useState(false);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [popup, setPopup] = React.useState()
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -128,7 +126,7 @@ export default function DetailsTable({ data }) {
 
   const fetchData = async () => {
     handleOpen();
-
+   
     handleClose();
   };
 
@@ -155,6 +153,11 @@ export default function DetailsTable({ data }) {
       border: "1px solid #dadde9",
     },
   }));
+
+  const handleEdit = async(e,row)=>{
+   setPopup(row);
+   setIsModalOpen(true);
+  }
 
   return (
     <>
@@ -242,8 +245,8 @@ export default function DetailsTable({ data }) {
                                       <AddIcon style={{ fontSize: "16px" }} />
                                     </IconButton>
                                   </Tooltip>
-                                  <Tooltip title="Edit row">
-                                    <IconButton
+                                  <Tooltip title="Edit row" >
+                                    <IconButton onClick={(e)=>handleEdit(e,row)}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color
@@ -335,7 +338,7 @@ export default function DetailsTable({ data }) {
           )}
         </Box>
       </>
-      <Modal isOpen={isModalOpen} handleCloseModal={handleCloseModal} />
+      <Modal isOpen={isModalOpen} data={popup} handleCloseModal={handleCloseModal} />
       <Loader open={open} handleClose={handleClose} />
     </>
   );
