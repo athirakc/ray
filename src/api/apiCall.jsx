@@ -56,7 +56,7 @@ export const getLogin = async (payload) => {
     }
   };
 
-  export const getProject = async (payload) => {
+  export const getProject = async () => {
     try {
       const response = await axios.get(`${baseUrl}GetProject`);
       return response?.data;
@@ -65,7 +65,7 @@ export const getLogin = async (payload) => {
     }
   };
 
-  export const getProjectDescription = async (payload,apiName) => {
+  export const getProjectDescription = async (payload) => {
     try {
       const response = await axios.get(`${baseUrl}GetProjectDescription`, {
         params: payload,

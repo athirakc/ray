@@ -103,7 +103,7 @@ function EnhancedTableHead(props) {
           />
         </TableCell>
         {rows.map((header, index) => {
-          if (header !== "iTransId" && header !== "sNarration") {
+          if (header !== "iTransId" && header !== "sNarration" ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell

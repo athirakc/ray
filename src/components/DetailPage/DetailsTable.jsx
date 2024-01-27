@@ -24,7 +24,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import { visuallyHidden } from "@mui/utils";
 import Loader from "../Loader/Loader";
-import { Button, ButtonGroup, TextField } from "@mui/material";
+import { Avatar, Button, ButtonGroup, TextField } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import Stack from "@mui/material/Stack";
 import { useLocation } from "react-router-dom";
@@ -33,6 +33,7 @@ import DetailPage from "../DetailPage/DetailPage";
 import Header from "../Header/Header";
 import { buttonColors, secondaryColorTheme } from "../../config";
 import Modal from "./Modal";
+import PhotoIcon from "@mui/icons-material/Photo";
 
 function EnhancedTableHead(props) {
   const {
@@ -58,7 +59,6 @@ function EnhancedTableHead(props) {
             whiteSpace: "nowrap",
           }}
           align="left" // Set the alignment to left
-          padding="normal"
         >
           <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
         </TableCell>
@@ -67,19 +67,25 @@ function EnhancedTableHead(props) {
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
           }}
-          align="left" // Set the alignment to left
+          component="th"
+          scope="row"
           padding="normal"
+          align="center"
         >
           <TableSortLabel sx={{ color: "#fff" }}>Action</TableSortLabel>
         </TableCell>
         {rows.map((header, index) => {
-          if (header !== "iTransId" && header !== "sNarration") {
+          if (
+            header !== "iTransId" &&
+            header !== "sNarration" &&
+            header !== "iTransDtId"
+          ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
                 sx={{ border: "1px solid #ddd" }}
                 key={index + header}
-                align="left" // Set the alignment to left
+                align="center" // Set the alignment to left
                 padding="normal"
               >
                 <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
@@ -108,7 +114,8 @@ export default function DetailsTable({ data }) {
   const [open, setOpen] = React.useState(false);
   const [navigate, setNavigate] = React.useState(false);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [popup, setPopup] = React.useState()
+  const [popup, setPopup] = React.useState();
+  const [isNewPage, setIsNewPage] = React.useState(false);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -126,7 +133,7 @@ export default function DetailsTable({ data }) {
 
   const fetchData = async () => {
     handleOpen();
-   
+
     handleClose();
   };
 
@@ -138,8 +145,19 @@ export default function DetailsTable({ data }) {
     setIsModalOpen(true);
   };
 
+  const handleEdit = async (e, row) => {
+    setPopup(row);
+    setIsModalOpen(true);
+  };
+
+  const handleNewPage = () => {
+    setIsNewPage(true);
+    setIsModalOpen(true);
+  };
+
   const handleCloseModal = () => {
     setIsModalOpen(false);
+    setIsNewPage(false); // Reset the isNewPage state
   };
 
   const HtmlTooltip = styled(({ className, ...props }) => (
@@ -154,9 +172,8 @@ export default function DetailsTable({ data }) {
     },
   }));
 
-  const handleEdit = async(e,row)=>{
-   setPopup(row);
-   setIsModalOpen(true);
+  const handleImage = ()=>{
+    
   }
 
   return (
@@ -219,6 +236,7 @@ export default function DetailsTable({ data }) {
                               border: "1px solid #ddd",
                               whiteSpace: "nowrap",
                             }}
+                            align="center"
                           >
                             {index + 1}
                           </TableCell>
@@ -226,6 +244,8 @@ export default function DetailsTable({ data }) {
                             sx={{
                               border: "1px solid #ddd",
                               whiteSpace: "nowrap",
+                              display: "flex",
+                              justifyContent: "center", // Center the content horizontally
                             }}
                             align="center"
                           >
@@ -234,7 +254,7 @@ export default function DetailsTable({ data }) {
                                 <React.Fragment>
                                   <Tooltip title="Add row">
                                     <IconButton
-                                      onClick={handleOpenModal}
+                                      onClick={handleNewPage}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color
@@ -245,8 +265,9 @@ export default function DetailsTable({ data }) {
                                       <AddIcon style={{ fontSize: "16px" }} />
                                     </IconButton>
                                   </Tooltip>
-                                  <Tooltip title="Edit row" >
-                                    <IconButton onClick={(e)=>handleEdit(e,row)}
+                                  <Tooltip title="Edit row">
+                                    <IconButton
+                                      onClick={(e) => handleEdit(e, row)}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color
@@ -274,21 +295,27 @@ export default function DetailsTable({ data }) {
                                 </React.Fragment>
                               }
                             >
-                              <IconButton
-                                size="small"
-                                style={{
-                                  color: `${buttonColors}`, // Set text color
-                                  backgroundColor: ` ${secondaryColorTheme}`,
+                              <Avatar
+                                sx={{
+                                  bgcolor: ` ${secondaryColorTheme}`,
+                                  width: 25,
+                                  height: 25,
                                 }}
                               >
-                                <SettingsIcon style={{ fontSize: "16px" }} />
-                              </IconButton>
+                                <SettingsIcon
+                                  style={{
+                                    color: `${buttonColors}`,
+                                    fontSize: 16,
+                                  }}
+                                />
+                              </Avatar>
                             </HtmlTooltip>
                           </TableCell>
                           {Object.keys(data[0]).map((column, index) => {
                             if (
                               column !== "iTransId" &&
-                              column !== "sNarration"
+                              column !== "sNarration" &&
+                              column !== "iTransDtId"
                             ) {
                               return (
                                 <>
@@ -302,9 +329,25 @@ export default function DetailsTable({ data }) {
                                     id={labelId}
                                     scope="row"
                                     padding="normal"
-                                    align="left"
+                                    align="center"
                                   >
-                                    {row[column]}
+                                    {column === "sImages" ||
+                                    column === "sPath" ? (
+                                      <>
+                                        <div
+                                          style={{ cursor: "pointer" }}
+                                        >
+                                          <PhotoIcon
+                                            style={{
+                                              color: `${secondaryColorTheme}`,
+                                              fontSize:16,
+                                            }}
+                                          />
+                                        </div>
+                                      </>
+                                    ) : (
+                                      row[column]
+                                    )}
                                   </TableCell>
                                 </>
                               );
@@ -338,7 +381,11 @@ export default function DetailsTable({ data }) {
           )}
         </Box>
       </>
-      <Modal isOpen={isModalOpen} data={popup} handleCloseModal={handleCloseModal} />
+      <Modal
+        isOpen={isModalOpen}
+        data={isNewPage ? null : popup}
+        handleCloseModal={handleCloseModal}
+      />
       <Loader open={open} handleClose={handleClose} />
     </>
   );
