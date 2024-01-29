@@ -11,7 +11,7 @@ export default function AutoComplete({
   onChangeId,
 }) {
   const [suggestion, setSuggestion] = useState([]);
-  const [select, setSelect] = useState({sName:value});
+  const [select, setSelect] = useState({ sName: value });
   const [open, setOpen] = React.useState(false);
   const [id, setId] = useState(0);
 
@@ -25,22 +25,25 @@ export default function AutoComplete({
       } else {
         setSuggestion([]);
       }
-      setSelect({sName:value})
+      setSelect({ sName: value });
       handleClose();
     };
     fetchData();
-  }, []);
+  }, [value]);
 
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
-      if (select && select.iId ) {
+      if (select && select.iId) {
         const response = await getProjectDescription({ iProject: select?.iId });
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           onChangeDes(myObject[0]?.sDescription);
         }
-      } 
+      } else {
+        // Clear description if select is empty
+        onChangeDes("");
+      }
       handleClose();
     };
     fetchData();
@@ -58,7 +61,7 @@ export default function AutoComplete({
       <Autocomplete
         id={`size-small-filled-assetType`}
         size="small"
-        value={{sName:value}}
+        value={select}
         onChange={(event, newValue) => {
           onChange(newValue?.sName), setSelect(newValue),
           onChangeId(newValue.iId);
@@ -112,7 +115,6 @@ export default function AutoComplete({
                 borderColor: "#ddd",
                 borderRadius: "10px",
                 fontSize: "15px",
-
                 height: "20px",
                 paddingLeft: "6px",
               },

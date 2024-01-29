@@ -78,7 +78,9 @@ function EnhancedTableHead(props) {
           if (
             header !== "iTransId" &&
             header !== "sNarration" &&
-            header !== "iTransDtId"
+            header !== "iTransDtId" &&
+            header !== "sPath"  &&
+            header !== "sImages" 
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -104,7 +106,7 @@ EnhancedTableHead.propTypes = {
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function DetailsTable({ data }) {
+export default function DetailsTable({ data, handleChildData }) {
   const iUser = localStorage.getItem("userId");
   const location = useLocation();
   const details = location.state;
@@ -116,6 +118,9 @@ export default function DetailsTable({ data }) {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [popup, setPopup] = React.useState();
   const [isNewPage, setIsNewPage] = React.useState(false);
+  const [childData, setChildData] = React.useState()
+  const [tableData, setTableData] = React.useState([])
+  const [rowIndex, setRowIndex] = React.useState(-1)
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -132,25 +137,31 @@ export default function DetailsTable({ data }) {
   };
 
   const fetchData = async () => {
-    handleOpen();
-
-    handleClose();
+    if(data === 0){
+      setPopup([]) 
+      setTableData([])
+    }else{
+      setTableData(data)
+    }
   };
 
+  
   React.useEffect(() => {
     fetchData();
-  }, []);
+  }, [data]);
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
   };
 
-  const handleEdit = async (e, row) => {
+  const handleEdit = async (e, row, index) => {
     setPopup(row);
     setIsModalOpen(true);
+    setRowIndex(index)
   };
 
   const handleNewPage = () => {
+    setRowIndex(-1)
     setIsNewPage(true);
     setIsModalOpen(true);
   };
@@ -172,9 +183,29 @@ export default function DetailsTable({ data }) {
     },
   }));
 
-  const handleImage = ()=>{
-    
-  }
+  const handleRowData =(receive,index)=>{
+    const newObject = {
+      TargetDate : receive?.TargetDate,
+      iActionBy: receive?.ActionBy,
+      iRiskLevel: receive?.RiskLevel,
+      sActionBy: receive?.ActionByName,
+      sActionBy_Code:receive?.EmployeeCode,
+      sActionReq: receive?.ActionReq,
+      sObservation : receive?.Observation,
+    }
+    if(index >= 0){
+      const update = [...tableData]
+      update[index] = newObject
+      setTableData(update)
+    }else{
+      setTableData((prevTableData) => [...prevTableData, newObject]);
+    }
+    handleCloseModal()
+  } 
+
+  React.useEffect(()=>{
+    handleChildData(tableData)
+  },[tableData])
 
   return (
     <>
@@ -191,7 +222,7 @@ export default function DetailsTable({ data }) {
             boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
           }}
         >
-          {data.length > 0 ? (
+          {tableData && tableData.length > 0 ? (
             <Paper
               sx={{
                 width: "100%",
@@ -214,12 +245,12 @@ export default function DetailsTable({ data }) {
                 >
                   <EnhancedTableHead
                     numSelected={Object.keys(selected).length}
-                    rowCount={data.length}
-                    rows={Object.keys(data[0])}
+                    rowCount={tableData.length}
+                    rows={Object.keys(tableData[0])}
                   />
 
                   <TableBody>
-                    {data.map((row, index) => {
+                    {tableData.map((row, index) => {
                       const labelId = `enhanced-table-checkbox-${index}`;
 
                       return (
@@ -239,13 +270,13 @@ export default function DetailsTable({ data }) {
                             align="center"
                           >
                             {index + 1}
-                          </TableCell>
+                          </TableCell> 
                           <TableCell
                             sx={{
                               border: "1px solid #ddd",
                               whiteSpace: "nowrap",
                               display: "flex",
-                              justifyContent: "center", // Center the content horizontally
+                              justifyContent: "center", 
                             }}
                             align="center"
                           >
@@ -267,7 +298,7 @@ export default function DetailsTable({ data }) {
                                   </Tooltip>
                                   <Tooltip title="Edit row">
                                     <IconButton
-                                      onClick={(e) => handleEdit(e, row)}
+                                      onClick={(e) => handleEdit(e, row,index)}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color
@@ -311,11 +342,13 @@ export default function DetailsTable({ data }) {
                               </Avatar>
                             </HtmlTooltip>
                           </TableCell>
-                          {Object.keys(data[0]).map((column, index) => {
+                          {Object.keys(tableData[0]).map((column, index) => {
                             if (
                               column !== "iTransId" &&
                               column !== "sNarration" &&
-                              column !== "iTransDtId"
+                              column !== "iTransDtId" &&
+                              column !== "sImages" &&
+                              column !== "sPath"
                             ) {
                               return (
                                 <>
@@ -330,24 +363,8 @@ export default function DetailsTable({ data }) {
                                     scope="row"
                                     padding="normal"
                                     align="center"
-                                  >
-                                    {column === "sImages" ||
-                                    column === "sPath" ? (
-                                      <>
-                                        <div
-                                          style={{ cursor: "pointer" }}
-                                        >
-                                          <PhotoIcon
-                                            style={{
-                                              color: `${secondaryColorTheme}`,
-                                              fontSize:16,
-                                            }}
-                                          />
-                                        </div>
-                                      </>
-                                    ) : (
-                                      row[column]
-                                    )}
+                                  > 
+                                      {row[column]}
                                   </TableCell>
                                 </>
                               );
@@ -385,6 +402,8 @@ export default function DetailsTable({ data }) {
         isOpen={isModalOpen}
         data={isNewPage ? null : popup}
         handleCloseModal={handleCloseModal}
+        handleRowData={handleRowData}
+        rowIndex={rowIndex}
       />
       <Loader open={open} handleClose={handleClose} />
     </>

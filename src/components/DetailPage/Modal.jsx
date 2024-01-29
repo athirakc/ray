@@ -37,7 +37,7 @@ const Alert = React.forwardRef(function Alert(props, ref) {
 
 // ... (imports and other code)
 
-export default function Modal({ isOpen, data, handleCloseModal}) {
+export default function Modal({ isOpen, data, handleCloseModal, handleRowData,handleEditRow,rowIndex}) {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [riskLevel, setRiskLevel] = useState();
   const [observation, setObservation] = useState("");
@@ -45,7 +45,6 @@ export default function Modal({ isOpen, data, handleCloseModal}) {
   const [actionBy, setActionBy] = useState();
   const [EmployeeCode, setEmployeeCode] = useState("");
   const [date, setDate] = useState("");
-
   const suggestionRistLevel = [
     { iId: 0, sName: "" },
     { iId: 1, sName: "Low" },
@@ -60,16 +59,20 @@ export default function Modal({ isOpen, data, handleCloseModal}) {
   const iUser = Number(localStorage.getItem("userId"));
 
   useEffect(() => {
-    if (data && data.iTransId) {
+
+    if (data && Object.keys(data).length > 0) {
       const result = suggestionRistLevel.find(
         (item) => item.iId === data?.iRiskLevel
       );
+    
       setRiskLevel(result);
       setObservation(data?.sObservation);
       setActionBy({ sName: data?.sActionBy, iId: data?.iActionBy });
       setEmployeeCode(data?.sActionBy_Code);
       setActionReq(data?.sActionReq);
       setDate(formatDate(data?.TargetDate));
+      // const images = data?.sImages.split(';');
+      // const imageUrls =images.map((elements)=>data.sPath + elements)
     } else {
       handleClear();
     }
@@ -114,6 +117,7 @@ export default function Modal({ isOpen, data, handleCloseModal}) {
     const day = String(currentDate.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
     setDate(formattedDate);
+    setSelectedFiles([])
   };
 
   const handleAllClear = () => {
@@ -121,7 +125,23 @@ export default function Modal({ isOpen, data, handleCloseModal}) {
     handleClear();
   };
 
-  const handleSave = () => {};
+  const handleSave = () => {
+    const saveData = {
+      Observation : observation,
+      RiskLevel:riskLevel?.iId,
+      ActionBy : actionBy?.iId,
+      ActionReq : actionReq,
+      TargetDate:date,
+      selectedFiles,
+      EmployeeCode,
+      ActionByName :actionBy?.sName
+     }
+     if (data && Object.keys(data).length > 0) {
+      handleEditRow(saveData,rowIndex)
+     }else{
+      handleRowData(saveData,rowIndex)
+     } 
+  };
 
   return (
     <div>
@@ -298,7 +318,7 @@ export default function Modal({ isOpen, data, handleCloseModal}) {
                       <MDBInput
                         value={EmployeeCode}
                         id="form6Example3"
-                        label="Action Required"
+                        label="Employee Code"
                         onChange={(e) => setEmployeeCode(e.target.value)}
                       />
                     </MDBCol>

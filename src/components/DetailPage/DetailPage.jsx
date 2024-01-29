@@ -95,9 +95,9 @@ export default function DetailPage({ id, action, apiName }) {
       return "";
     }
   };
+
+
   const handleSave = () => {
-  
-     
     const updatedData = {
       DocDate: formData.Date,
       Project: formData.iProject,
@@ -105,6 +105,7 @@ export default function DetailPage({ id, action, apiName }) {
       Location: formData.Location,
       UserId: iUser,
       iTransId: formData.iTransId,
+      Body:childData
     };
     console.log(updatedData);
   };
@@ -120,9 +121,14 @@ export default function DetailPage({ id, action, apiName }) {
       "Project Details": "",
       Location: "",
       Date: formattedDate,
+      iTransId:0,
     });
     setBody([]);
   };
+
+  const handleChildData = (data)=>{
+     setChildData(data)
+  }
 
   return (
     <>
@@ -229,9 +235,9 @@ export default function DetailPage({ id, action, apiName }) {
       </MDBCard>
 
       {body && body.length ? (
-        <DetailsTable data={body} />
+        <DetailsTable data={body} handleChildData={handleChildData} />
       ) : (
-        <DetailsTable data={0} />
+        <DetailsTable data={0} handleChildData={handleChildData} />
       )}
 
       <Loader open={open} handleClose={handleClose} />
