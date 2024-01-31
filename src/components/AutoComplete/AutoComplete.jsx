@@ -6,15 +6,15 @@ import Loader from "../Loader/Loader";
 export default function AutoComplete({
   value,
   apiName,
-  onChange,
   onChangeDes,
   onChangeId,
+  onChangeName
 }) {
   const [suggestion, setSuggestion] = useState([]);
   const [select, setSelect] = useState({ sName: value });
   const [open, setOpen] = React.useState(false);
   const [id, setId] = useState(0);
-
+  
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
@@ -35,14 +35,13 @@ export default function AutoComplete({
     const fetchData = async () => {
       handleOpen();
       if (select && select.iId) {
+        onChangeId(select?.iId)
         const response = await getProjectDescription({ iProject: select?.iId });
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           onChangeDes(myObject[0]?.sDescription);
         }
-      } else {
-        // Clear description if select is empty
-        onChangeDes("");
+        
       }
       handleClose();
     };
@@ -63,8 +62,8 @@ export default function AutoComplete({
         size="small"
         value={select}
         onChange={(event, newValue) => {
-          onChange(newValue?.sName), setSelect(newValue),
-          onChangeId(newValue.iId);
+         ( setSelect(newValue),
+          onChangeName(newValue?.sName));
         }}
         options={suggestion.map((data) => ({
           sName: data?.sName,

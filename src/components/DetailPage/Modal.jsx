@@ -37,7 +37,13 @@ const Alert = React.forwardRef(function Alert(props, ref) {
 
 // ... (imports and other code)
 
-export default function Modal({ isOpen, data, handleCloseModal, handleRowData,handleEditRow,rowIndex}) {
+export default function Modal({
+  isOpen,
+  data,
+  handleCloseModal,
+  handleRowData,
+  rowIndex,
+}) {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [riskLevel, setRiskLevel] = useState();
   const [observation, setObservation] = useState("");
@@ -59,18 +65,17 @@ export default function Modal({ isOpen, data, handleCloseModal, handleRowData,ha
   const iUser = Number(localStorage.getItem("userId"));
 
   useEffect(() => {
-
     if (data && Object.keys(data).length > 0) {
       const result = suggestionRistLevel.find(
         (item) => item.iId === data?.iRiskLevel
       );
-    
+
       setRiskLevel(result);
       setObservation(data?.sObservation);
       setActionBy({ sName: data?.sActionBy, iId: data?.iActionBy });
       setEmployeeCode(data?.sActionBy_Code);
       setActionReq(data?.sActionReq);
-      setDate(formatDate(data?.TargetDate));
+      setDate(data?.TargetDate);
       // const images = data?.sImages.split(';');
       // const imageUrls =images.map((elements)=>data.sPath + elements)
     } else {
@@ -117,7 +122,7 @@ export default function Modal({ isOpen, data, handleCloseModal, handleRowData,ha
     const day = String(currentDate.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
     setDate(formattedDate);
-    setSelectedFiles([])
+    setSelectedFiles([]);
   };
 
   const handleAllClear = () => {
@@ -126,21 +131,23 @@ export default function Modal({ isOpen, data, handleCloseModal, handleRowData,ha
   };
 
   const handleSave = () => {
-    const saveData = {
-      Observation : observation,
-      RiskLevel:riskLevel?.iId,
-      ActionBy : actionBy?.iId,
-      ActionReq : actionReq,
-      TargetDate:date,
-      selectedFiles,
-      EmployeeCode,
-      ActionByName :actionBy?.sName
-     }
-     if (data && Object.keys(data).length > 0) {
-      handleEditRow(saveData,rowIndex)
-     }else{
-      handleRowData(saveData,rowIndex)
-     } 
+    const filenames = selectedFiles.map((file) => file.name);
+    const filenamesString = filenames.join(";");
+    if(filenamesString){
+      const saveData = {
+        Observation: observation,
+        RiskLevel: riskLevel?.iId,
+        ActionBy: actionBy?.iId,
+        ActionReq: actionReq,
+        TargetDate: date,
+        selectedFiles,
+        EmployeeCode,
+        ActionByName: actionBy?.sName,
+        sImages: filenamesString,
+      };
+      handleRowData(saveData, rowIndex);
+    }
+    handleAllClear()
   };
 
   return (

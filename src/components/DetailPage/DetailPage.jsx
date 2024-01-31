@@ -33,10 +33,10 @@ const buttonStyle = {
 };
 
 export default function DetailPage({ id, action, apiName }) {
-  const [body, setBody] = useState();
+  const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
-  const formFields = ["Project", "Project Details", "Location", "Date"];
+  const formFields = ["Project", "Project Details", "Location", "Date", "iProject"];
   const iUser = localStorage.getItem("userId");
   const [formData, setFormData] = useState({});
   const [stock, setStock] = useState(false);
@@ -96,8 +96,23 @@ export default function DetailPage({ id, action, apiName }) {
     }
   };
 
-
   const handleSave = () => {
+    const updatedChildData = childData.map(obj => {
+      obj.ActionBy = obj.iActionBy;
+      obj.ActionReq = obj.sActionReq;
+      obj.Observation = obj.sObservation;
+      obj.RiskLevel = obj.iRiskLevel;
+      obj.Images = obj.sImages
+      obj.imageFile = obj.sPath
+      delete obj.iActionBy;
+      delete obj.sActionReq;
+      delete obj.sObservation;
+      delete obj.iRiskLevel;
+      delete obj.sImages;
+      delete obj.sPath
+      return obj;
+    });;
+   
     const updatedData = {
       DocDate: formData.Date,
       Project: formData.iProject,
@@ -105,11 +120,11 @@ export default function DetailPage({ id, action, apiName }) {
       Location: formData.Location,
       UserId: iUser,
       iTransId: formData.iTransId,
-      Body:childData
+      Body:updatedChildData
     };
     console.log(updatedData);
   };
-
+  
   const handleClear = () => {
     const currentDate = new Date();
     const year = currentDate.getFullYear();
@@ -120,16 +135,17 @@ export default function DetailPage({ id, action, apiName }) {
       Project: "",
       "Project Details": "",
       Location: "",
+      iProject: 0,
       Date: formattedDate,
       iTransId:0,
     });
-    setBody([]);
+    
+    setBody((prevBody) => (prevBody === -1 ? 0 : -1));
   };
 
   const handleChildData = (data)=>{
      setChildData(data)
   }
-
   return (
     <>
       <Stack direction="row" spacing={1} padding={1} justifyContent="flex-end">
@@ -195,14 +211,8 @@ export default function DetailPage({ id, action, apiName }) {
                      null
                     )  : label === "Project" ? (
                       <AutoComplete
-                        value={formData[label] || ""}
+                        value={formData[label]}
                         apiName={getProject}
-                        onChange={(newValue) =>
-                          handleInputChange(
-                            { target: { value: newValue } },
-                            "Project"
-                          )
-                        }
                         onChangeId={(newValue) =>
                           handleInputChange(
                             { target: { value: newValue } },
@@ -213,6 +223,12 @@ export default function DetailPage({ id, action, apiName }) {
                           handleInputChange(
                             { target: { value: newValue } },
                             "Project Details"
+                          )
+                        }
+                        onChangeName={(newValue) =>
+                          handleInputChange(
+                            { target: { value: newValue } },
+                            "Project"
                           )
                         }
                       />
@@ -233,14 +249,10 @@ export default function DetailPage({ id, action, apiName }) {
           </form>
         </MDBCardBody>
       </MDBCard>
+   {/* <DetailsTable data={body} handleChildData={handleChildData} /> */}
+   
 
-      {body && body.length ? (
-        <DetailsTable data={body} handleChildData={handleChildData} />
-      ) : (
-        <DetailsTable data={0} handleChildData={handleChildData} />
-      )}
-
-      <Loader open={open} handleClose={handleClose} />
+   <Loader open={open} handleClose={handleClose} />
     </>
   );
 }
