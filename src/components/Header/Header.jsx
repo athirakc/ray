@@ -70,7 +70,12 @@ function Header() {
 
 
   const handleClickEvent =async(menu)=>{
-    navigate('/summary',{state:menu})
+    if (menu.iType=="1") {
+      navigate('/summary',{state:menu})
+    }else{
+      navigate('/Reportsummary',{state:menu})
+    }
+   
     handleMenuList()
   }
   return (
