@@ -37,7 +37,6 @@ import PhotoIcon from "@mui/icons-material/Photo";
 
 function EnhancedTableHead(props) {
   const {
-    numSelected,
     rowCount,
 
     rows,
@@ -80,7 +79,8 @@ function EnhancedTableHead(props) {
             header !== "sNarration" &&
             header !== "iTransDtId" &&
             header !== "sPath" &&
-            header !== "sImages"
+            header !== "sImages" &&
+            header !== "iActionBy"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -101,7 +101,6 @@ function EnhancedTableHead(props) {
 }
 
 EnhancedTableHead.propTypes = {
-  numSelected: PropTypes.number.isRequired,
   onRequestSort: PropTypes.func.isRequired,
   rowCount: PropTypes.number.isRequired,
 };
@@ -110,7 +109,7 @@ export default function DetailsTable({ data, handleChildData }) {
   const iUser = localStorage.getItem("userId");
   const location = useLocation();
   const details = location.state;
-  const [selected, setSelected] = React.useState([]);
+
   const [page, setPage] = React.useState(0);
   const [dense, setDense] = React.useState(true);
   const [open, setOpen] = React.useState(false);
@@ -135,6 +134,12 @@ export default function DetailsTable({ data, handleChildData }) {
   const handleOpen = () => {
     setOpen(true);
   };
+
+  const suggestionRistLevel = [
+    { iId: 1, sName: "Low" },
+    { iId: 2, sName: "Medium" },
+    { iId: 3, sName: "High" },
+  ];
 
   const fetchData = async () => {
     if (data <= 0) {
@@ -183,31 +188,12 @@ export default function DetailsTable({ data, handleChildData }) {
   }));
 
   const handleRowData = (receive, index) => {
-    const newObject = {
-      TargetDate: receive?.TargetDate,
-      iActionBy: receive?.ActionBy,
-      iRiskLevel: receive?.RiskLevel,
-      sActionBy: receive?.ActionByName,
-      sActionBy_Code: receive?.EmployeeCode,
-      sActionReq: receive?.ActionReq,
-      sObservation: receive?.Observation,
-      sImages: receive?.sImages,
-      pathList:
-        receive?.selectedFiles?.map((file) => ({
-          name: file?.name,
-          size: file?.size,
-          type: file?.type,
-          lastModifiedDate: file?.lastModifiedDate,
-          webkitRelativePath: file?.webkitRelativePath,
-          lastModified: file?.lastModified,
-        })) || [],
-    };
     if (index >= 0) {
       const update = [...tableData];
-      update[index] = newObject;
+      update[index] = receive;
       setTableData(update);
     } else {
-      setTableData((prevTableData) => [...prevTableData, newObject]);
+      setTableData((prevTableData) => [...prevTableData, receive]);
     }
     handleCloseModal();
   };
@@ -215,6 +201,30 @@ export default function DetailsTable({ data, handleChildData }) {
   React.useEffect(() => {
     handleChildData(tableData);
   }, [tableData]);
+
+  const handleDeleteRow = (e, index) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't to delete this!",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+    }).then(async (result) => {
+      if (result.value) {
+        const newDoc = [...tableData];
+        newDoc.splice(index, 1);
+        setTableData([...newDoc]);
+        Swal.fire({
+          title: "Deleted",
+          text: "Your file has been deleted!",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      }
+    });
+  };
 
   return (
     <>
@@ -253,7 +263,6 @@ export default function DetailsTable({ data, handleChildData }) {
                   size={dense ? "small" : "medium"}
                 >
                   <EnhancedTableHead
-                    numSelected={Object.keys(selected).length}
                     rowCount={tableData.length}
                     rows={Object.keys(tableData[0])}
                   />
@@ -320,6 +329,7 @@ export default function DetailsTable({ data, handleChildData }) {
                                   </Tooltip>
                                   <Tooltip title="Delete row">
                                     <IconButton
+                                      onClick={(e) => handleDeleteRow(e, index)}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color
@@ -357,7 +367,8 @@ export default function DetailsTable({ data, handleChildData }) {
                               column !== "sNarration" &&
                               column !== "iTransDtId" &&
                               column !== "sImages" &&
-                              column !== "sPath"
+                              column !== "sPath" &&
+                              column !== "iActionBy"
                             ) {
                               return (
                                 <>
@@ -373,7 +384,11 @@ export default function DetailsTable({ data, handleChildData }) {
                                     padding="normal"
                                     align="center"
                                   >
-                                    {row[column]}
+                                    {column === "iRiskLevel"
+                                      ? suggestionRistLevel.find(
+                                          (item) => item.iId === row[column]
+                                        )?.sName || "Unknown"
+                                      : row[column]}
                                   </TableCell>
                                 </>
                               );

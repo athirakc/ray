@@ -7,14 +7,11 @@ export default function AutoComplete({
   value,
   apiName,
   onChangeDes,
-  onChangeId,
-  onChangeName
+  onChangeName,
 }) {
   const [suggestion, setSuggestion] = useState([]);
-  const [select, setSelect] = useState({ sName: value });
   const [open, setOpen] = React.useState(false);
-  const [id, setId] = useState(0);
-  
+
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
@@ -25,7 +22,6 @@ export default function AutoComplete({
       } else {
         setSuggestion([]);
       }
-      setSelect({ sName: value });
       handleClose();
     };
     fetchData();
@@ -34,19 +30,17 @@ export default function AutoComplete({
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
-      if (select && select.iId) {
-        onChangeId(select?.iId)
-        const response = await getProjectDescription({ iProject: select?.iId });
+      if (value && value.iId) {
+        const response = await getProjectDescription({ iProject: value?.iId });
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           onChangeDes(myObject[0]?.sDescription);
         }
-        
       }
       handleClose();
     };
     fetchData();
-  }, [select]);
+  }, [value]);
 
   const handleClose = () => {
     setOpen(false);
@@ -60,10 +54,10 @@ export default function AutoComplete({
       <Autocomplete
         id={`size-small-filled-assetType`}
         size="small"
-        value={select}
+        value={value || ""}
         onChange={(event, newValue) => {
-         ( setSelect(newValue),
-          onChangeName(newValue?.sName));
+          onChangeName(newValue);
+       ;
         }}
         options={suggestion.map((data) => ({
           sName: data?.sName,

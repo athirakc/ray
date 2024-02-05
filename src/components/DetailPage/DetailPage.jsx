@@ -11,7 +11,14 @@ import {
   MDBTabsLink,
   MDBCheckbox,
 } from "mdb-react-ui-kit";
-import { Autocomplete, Box, Button, Stack } from "@mui/material";
+import {
+  Autocomplete,
+  Box,
+  Button,
+  IconButton,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -21,34 +28,43 @@ import CloseIcon from "@mui/icons-material/Close";
 import Loader from "../Loader/Loader";
 import SaveIcon from "@mui/icons-material/Save";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import { getDetails, getProject } from "../../api/apiCall";
+import { PostHSE, deleteSummary, getDetails, getProject } from "../../api/apiCall";
 import DetailsTable from "./DetailsTable";
 import AutoComplete from "../AutoComplete/AutoComplete";
+import NoteAltIcon from "@mui/icons-material/NoteAlt";
+import { Details } from "@mui/icons-material";
+import ImageModal from "./ImageViewer";
+import Swal from "sweetalert2";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
   color: `${secondaryColorTheme}`, // Set text color
   backgroundColor: `${buttonColors}`, // Set background color
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  margin: 3,
 };
 
 export default function DetailPage({ id, action, apiName }) {
   const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
-  const formFields = ["Project", "Project Details", "Location", "Date", "iProject"];
-  const iUser = localStorage.getItem("userId");
-  const [formData, setFormData] = useState({});
-  const [stock, setStock] = useState(false);
-  const [receipt, setReceipt] = useState(false);
-
-  const handleInputChange = (e, fieldName) => {
-    setFormData({
-      ...formData,
-      [fieldName]: e.target.value,
-    });
+  const iUser = Number(localStorage.getItem("userId"));
+  const [project, setProject] = useState();
+  const [projectDes, setProjectDes] = useState("");
+  const [date, setDate] = useState("");
+  const [location, setLocation] = useState("");
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [transId, setTransId] = useState(0);
+  const [sign, setSign] = useState("");
+  const [docNo, setDocNo] = useState("")
+  const locations = useLocation();
+  const details = locations?.state;
+  const handleCloseImagePopup = () => {
+    setIsImageModalOpen(false);
   };
-
+  const handleImageClick = (index) => {
+    setIsImageModalOpen(true);
+  };
   const handleClose = () => {
     setOpen(false);
   };
@@ -63,19 +79,23 @@ export default function DetailPage({ id, action, apiName }) {
         const response = await getDetails({ iTransId: id }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-    
+          console.log(myObject);
           setBody(myObject.Body);
-          setFormData({
-            Project: myObject?.Header[0]?.Project || "",
-            "Project Details": myObject?.Header[0]?.sProjectDes || "",
-            Location: myObject?.Header[0]?.sLocation || "",
-            Date: formatDate(myObject?.Header[0]?.Date) || "",
-            iTransId : myObject?.Header[0]?.iTransId || 0,
-            iProject : myObject?.Header[0]?.iProject|| 0
-          });
+          setProject(
+            {
+              sName: myObject?.Header[0]?.Project,
+              iId: myObject?.Header[0]?.iProject,
+            } || ""
+          );
+          setProjectDes(myObject?.Header[0]?.sProjectDes || "");
+          setLocation(myObject?.Header[0]?.sLocation || "");
+          setDate(formatDate(myObject?.Header[0]?.Date) || "");
+          setTransId(myObject?.Header[0]?.iTransId || 0);
+          setSign(myObject?.Header[0]?.sSignature || "");
+          setDocNo(myObject?.Header[0].sDocNo || "")
         }
-      }else{
-        handleClear()
+      } else {
+        handleClear();
       }
       handleClose();
     };
@@ -96,33 +116,88 @@ export default function DetailPage({ id, action, apiName }) {
     }
   };
 
-  const handleSave = () => {
-    const updatedChildData = childData.map(obj => {
-      obj.ActionBy = obj.iActionBy;
-      obj.ActionReq = obj.sActionReq;
-      obj.Observation = obj.sObservation;
-      obj.RiskLevel = obj.iRiskLevel;
-      obj.Images = obj.sImages
-      obj.imageFile = obj.sPath
-      delete obj.iActionBy;
-      delete obj.sActionReq;
-      delete obj.sObservation;
-      delete obj.iRiskLevel;
-      delete obj.sImages;
-      delete obj.sPath
-      return obj;
-    });;
-   
+  const handleSave = async (e) => {
+    e.preventDefault();
+    // Map and transform childData
+    const updatedChildData = childData.map((obj, index) => {
+      return {
+        ...obj,
+        ActionBy: obj.iActionBy,
+        ActionReq: obj.sActionReq,
+        Observation: obj.sObservation,
+        RiskLevel: obj.iRiskLevel,
+        Images: obj.sImages,
+        // Assuming obj.sPath is an array of File objects
+        imageFiles: obj.sPath,
+      };
+    });
+
+    // Create updatedData object
     const updatedData = {
-      DocDate: formData.Date,
-      Project: formData.iProject,
-      ProjectDes: formData["Project Details"],
-      Location: formData.Location,
+      DocDate: date,
+      Project: project?.iId,
+      ProjectDes: projectDes,
+      Location: location,
       UserId: iUser,
-      iTransId: formData.iTransId,
-      Body:updatedChildData
+      iTransId: transId,
+      Signature: "",
+      Body: updatedChildData,
     };
-    console.log(updatedData);
+    // Create FormData
+    const formData = new FormData();
+
+    // Append JSON data to FormData
+    formData.append("data", JSON.stringify(updatedData));
+
+    // Append files to FormData
+    updatedChildData.forEach((obj, index) => {
+      if (Array.isArray(obj.imageFiles)) {
+        // If imageFiles is an array of File objects
+        obj.imageFiles.forEach((file, fileIndex) => {
+          formData.append(`imageFiles[${index}][${fileIndex}]`, file);
+        });
+      } else if (typeof obj.imageFiles === 'string') {
+        // If imageFiles is a string (image URL)
+        formData.append(`imageFiles[${index}]`, obj.imageFiles);
+      }
+    }); 
+    try {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't to Save this!",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes",
+      }).then(async (result) => {
+        if (result.value) {
+          const response = await PostHSE(formData);
+          if (response?.Status === "Success") {
+            Swal.fire({
+              title: "Saved",
+              text: "Your file has been Saved!",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(()=>{
+              handleClear()
+            });
+         
+          }else{
+            Swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: 'Something went wrong!',
+              confirmButtonColor: "#3085d6",
+            });
+          }
+        
+        }
+      });
+    
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
   };
   
   const handleClear = () => {
@@ -130,129 +205,231 @@ export default function DetailPage({ id, action, apiName }) {
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
-     const formattedDate = `${year}-${month}-${day}`;
-    setFormData({
-      Project: "",
-      "Project Details": "",
-      Location: "",
-      iProject: 0,
-      Date: formattedDate,
-      iTransId:0,
-    });
-    
+    const formattedDate = `${year}-${month}-${day}`;
+    setLocation("");
+    setProject("");
+    setProjectDes("");
+    setDate(formattedDate);
     setBody((prevBody) => (prevBody === -1 ? 0 : -1));
+    setSign("");
+    setDocNo("")
   };
 
-  const handleChildData = (data)=>{
-     setChildData(data)
-  }
+  const handleChildData = (data) => {
+    setChildData(data);
+  };
+
+  const handleDelete = async () => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't to delete this!",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+    }).then(async (result) => {
+      if (result.value) {
+        const response = await deleteSummary(
+          {
+            iTransId: transId,
+            UserId: iUser,
+          },
+          details?.sName
+        );
+        if (response?.Status === "Success") {
+          Swal.fire({
+            title: "Deleted",
+            text: "Your file has been deleted!",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          }).then(()=>{
+            handleClear()
+          });
+       
+        }else{
+          Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: 'Something went wrong!',
+            confirmButtonColor: "#3085d6",
+          });
+        }
+      
+      }
+    });
+  };
+
+
   return (
     <>
-      <Stack direction="row" spacing={1} padding={1} justifyContent="flex-end">
-        <Button
-          onClick={handleClear}
-          variant="contained"
-          startIcon={<AddIcon />}
-          style={buttonStyle}
-        >
-          New
-        </Button>
-        <Button
-          onClick={handleSave}
-          variant="contained"
-          startIcon={<SaveIcon />}
-          style={buttonStyle}
-        >
-          Save
-        </Button>
-        <Button
-          variant="contained"
-          startIcon={<DeleteIcon />}
-          style={buttonStyle}
-        >
-          Delete
-        </Button>
-        <Button
-          variant="contained"
-          startIcon={<PrintIcon />}
-          style={buttonStyle}
-        >
-          Print
-        </Button>
-        <Button
-          onClick={action}
-          variant="contained"
-          startIcon={<CloseIcon />}
-          style={buttonStyle}
-        >
-          Close
-        </Button>
+       <form onSubmit={handleSave}>
+      <Stack
+        direction="row"
+        spacing={1}
+        padding={1}
+        justifyContent="space-between"
+      >
+        <Box>
+          <Typography
+            style={{
+              color: `${buttonColors}`,
+              margin: 3,
+            }}
+            variant="h6"
+            component="h2"
+          >
+            {details?.sScreen}
+          </Typography>
+        </Box>
+        <Box>
+          {sign ? (
+            <IconButton onClick={handleImageClick} aria-label="signature">
+              <NoteAltIcon
+                style={{
+                  textTransform: "none", // Set text transform to none for normal case
+                  color: `${buttonColors}`, // Set text color
+                  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+                  margin: 3,
+                }}
+              />
+            </IconButton>
+          ) : null}
+
+          <Button
+            onClick={handleClear}
+            variant="contained"
+            startIcon={<AddIcon />}
+            style={buttonStyle}
+          >
+            New
+          </Button>
+          <Button
+           type="submit"
+            variant="contained"
+            startIcon={<SaveIcon />}
+            style={buttonStyle}
+          >
+            Save
+          </Button>
+          <Button onClick={handleDelete}
+            variant="contained"
+            startIcon={<DeleteIcon />}
+            style={buttonStyle}
+          >
+            Delete
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<PrintIcon />}
+            style={buttonStyle}
+          >
+            Print
+          </Button>
+          <Button
+            onClick={action}
+            variant="contained"
+            startIcon={<CloseIcon />}
+            style={buttonStyle}
+          >
+            Close
+          </Button>
+        </Box>
       </Stack>
       <MDBCard
         className="text-center "
         style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
       >
         <MDBCardBody>
-          <form>
+       
             <MDBRow>
-              {formFields.map((label, index) => (
-                <MDBCol key={index} lg="3" md="4" sm="6" xs="12">
-                  <div className="mb-3">
-                    {label === "Date" ? (
-                      <MDBInput
-                        id={`form3Example${index + 1}`}
-                        label={label}
-                        type="date"
-                        size="small"
-                        value={formData[label] || ""}
-                        onChange={(e) => handleInputChange(e, label)}
-                      />
-                    ) : label === "iTransId" || label === "iProject"? (
-                     null
-                    )  : label === "Project" ? (
-                      <AutoComplete
-                        value={formData[label]}
-                        apiName={getProject}
-                        onChangeId={(newValue) =>
-                          handleInputChange(
-                            { target: { value: newValue } },
-                            "iProject"
-                          )
-                        }
-                        onChangeDes={(newValue) =>
-                          handleInputChange(
-                            { target: { value: newValue } },
-                            "Project Details"
-                          )
-                        }
-                        onChangeName={(newValue) =>
-                          handleInputChange(
-                            { target: { value: newValue } },
-                            "Project"
-                          )
-                        }
-                      />
-                    ) : (
-                      <MDBInput
-                        size="small"
-                        id={`form3Example${index + 1}`}
-                        label={label}
-                        type="text"
-                        value={formData[label] || ""}
-                        onChange={(e) => handleInputChange(e, label)}
-                      />
-                    )}
-                  </div>
-                </MDBCol>
-              ))}
+            <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div className="mb-3">
+                  <MDBInput
+                   required
+                    id={`form3Example`}
+                    type="text"
+                    size="small"
+                    label="Document Number"
+                    value={docNo}
+                    onChange={(e) => setDocNo(e.target.value)} 
+                    labelStyle={{
+                      fontSize:'15px',
+                    }}
+                  />
+                </div>
+              </MDBCol>
+              <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div className="mb-3">
+                  <AutoComplete
+                    apiName={getProject}
+                    value={project}
+                    onChangeName={setProject}
+                    onChangeDes={setProjectDes}
+                  />
+                </div>
+              </MDBCol>
+              <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div className="mb-3">
+                  <MDBInput
+                   required
+                    id={`form3Example`}
+                    type="text"
+                    size="small"
+                    label="Project Details"
+                    value={projectDes}
+                    onChange={(e) => setProjectDes(e.target.value)} 
+                    labelStyle={{
+                      fontSize:'15px',
+                    }}
+                  />
+                </div>
+              </MDBCol>
+              <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div className="mb-3">
+                  <MDBInput
+                  required
+                    id={`form3Example`}
+                    type="text"
+                    label="Location"
+                    size="small"
+                    onChange={(e) => setLocation(e.target.value)}
+                    value={location}
+                    labelStyle={{
+                      fontSize:'15px',
+                    }}
+                  />
+                </div>
+              </MDBCol>
+              <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div className="mb-3">
+                  <MDBInput
+                    required
+                    id={`form3Example`}
+                    type="date"
+                    size="small"
+                    label="Date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    labelStyle={{
+                      fontSize:'15px',
+                    }}
+                  />
+                </div>
+              </MDBCol>
             </MDBRow>
-          </form>
+        
         </MDBCardBody>
       </MDBCard>
-   {/* <DetailsTable data={body} handleChildData={handleChildData} /> */}
-   
+      <DetailsTable data={body} handleChildData={handleChildData} />
 
-   <Loader open={open} handleClose={handleClose} />
+      <Loader open={open} handleClose={handleClose} />
+      <ImageModal
+        isOpen={isImageModalOpen}
+        imageUrl={sign}
+        handleCloseImagePopup={handleCloseImagePopup}
+      />
+      </form>
     </>
   );
 }

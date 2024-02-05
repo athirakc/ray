@@ -86,3 +86,16 @@ export const getLogin = async (payload) => {
       console.log('GetEmployee',error);
     }
   };
+
+  export const PostHSE = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostHSE`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostHSE',error);
+    }
+  };
