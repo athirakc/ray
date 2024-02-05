@@ -37,7 +37,6 @@ import PhotoIcon from "@mui/icons-material/Photo";
 
 function EnhancedTableHead(props) {
   const {
-    numSelected,
     rowCount,
 
     rows,
@@ -78,7 +77,10 @@ function EnhancedTableHead(props) {
           if (
             header !== "iTransId" &&
             header !== "sNarration" &&
-            header !== "iTransDtId"
+            header !== "iTransDtId" &&
+            header !== "sPath" &&
+            header !== "sImages" &&
+            header !== "iActionBy"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -99,16 +101,15 @@ function EnhancedTableHead(props) {
 }
 
 EnhancedTableHead.propTypes = {
-  numSelected: PropTypes.number.isRequired,
   onRequestSort: PropTypes.func.isRequired,
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function DetailsTable({ data }) {
+export default function DetailsTable({ data, handleChildData }) {
   const iUser = localStorage.getItem("userId");
   const location = useLocation();
   const details = location.state;
-  const [selected, setSelected] = React.useState([]);
+
   const [page, setPage] = React.useState(0);
   const [dense, setDense] = React.useState(true);
   const [open, setOpen] = React.useState(false);
@@ -116,6 +117,9 @@ export default function DetailsTable({ data }) {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [popup, setPopup] = React.useState();
   const [isNewPage, setIsNewPage] = React.useState(false);
+  const [childData, setChildData] = React.useState();
+  const [tableData, setTableData] = React.useState([]);
+  const [rowIndex, setRowIndex] = React.useState(-1);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -131,26 +135,37 @@ export default function DetailsTable({ data }) {
     setOpen(true);
   };
 
-  const fetchData = async () => {
-    handleOpen();
+  const suggestionRistLevel = [
+    { iId: 1, sName: "Low" },
+    { iId: 2, sName: "Medium" },
+    { iId: 3, sName: "High" },
+  ];
 
-    handleClose();
+  const fetchData = async () => {
+    if (data <= 0) {
+      setPopup([]);
+      setTableData([]);
+    } else {
+      setTableData(data);
+    }
   };
 
   React.useEffect(() => {
     fetchData();
-  }, []);
+  }, [data]);
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
   };
 
-  const handleEdit = async (e, row) => {
+  const handleEdit = async (e, row, index) => {
     setPopup(row);
     setIsModalOpen(true);
+    setRowIndex(index);
   };
 
   const handleNewPage = () => {
+    setRowIndex(-1);
     setIsNewPage(true);
     setIsModalOpen(true);
   };
@@ -166,15 +181,50 @@ export default function DetailsTable({ data }) {
     [`& .${tooltipClasses.tooltip}`]: {
       backgroundColor: "#f5f5f9",
       color: "rgba(0, 0, 0, 0.87)",
-      maxWidth: 220,
+      maxWidth: "auto",
       fontSize: theme.typography.pxToRem(12),
       border: "1px solid #dadde9",
     },
   }));
 
-  const handleImage = ()=>{
-    
-  }
+  const handleRowData = (receive, index) => {
+    if (index >= 0) {
+      const update = [...tableData];
+      update[index] = receive;
+      setTableData(update);
+    } else {
+      setTableData((prevTableData) => [...prevTableData, receive]);
+    }
+    handleCloseModal();
+  };
+
+  React.useEffect(() => {
+    handleChildData(tableData);
+  }, [tableData]);
+
+  const handleDeleteRow = (e, index) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't to delete this!",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+    }).then(async (result) => {
+      if (result.value) {
+        const newDoc = [...tableData];
+        newDoc.splice(index, 1);
+        setTableData([...newDoc]);
+        Swal.fire({
+          title: "Deleted",
+          text: "Your file has been deleted!",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      }
+    });
+  };
 
   return (
     <>
@@ -191,7 +241,7 @@ export default function DetailsTable({ data }) {
             boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
           }}
         >
-          {data.length > 0 ? (
+          {tableData && tableData.length > 0 ? (
             <Paper
               sx={{
                 width: "100%",
@@ -213,13 +263,12 @@ export default function DetailsTable({ data }) {
                   size={dense ? "small" : "medium"}
                 >
                   <EnhancedTableHead
-                    numSelected={Object.keys(selected).length}
-                    rowCount={data.length}
-                    rows={Object.keys(data[0])}
+                    rowCount={tableData.length}
+                    rows={Object.keys(tableData[0])}
                   />
 
                   <TableBody>
-                    {data.map((row, index) => {
+                    {tableData.map((row, index) => {
                       const labelId = `enhanced-table-checkbox-${index}`;
 
                       return (
@@ -245,7 +294,7 @@ export default function DetailsTable({ data }) {
                               border: "1px solid #ddd",
                               whiteSpace: "nowrap",
                               display: "flex",
-                              justifyContent: "center", // Center the content horizontally
+                              justifyContent: "center",
                             }}
                             align="center"
                           >
@@ -267,7 +316,7 @@ export default function DetailsTable({ data }) {
                                   </Tooltip>
                                   <Tooltip title="Edit row">
                                     <IconButton
-                                      onClick={(e) => handleEdit(e, row)}
+                                      onClick={(e) => handleEdit(e, row, index)}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color
@@ -280,6 +329,7 @@ export default function DetailsTable({ data }) {
                                   </Tooltip>
                                   <Tooltip title="Delete row">
                                     <IconButton
+                                      onClick={(e) => handleDeleteRow(e, index)}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color
@@ -311,11 +361,14 @@ export default function DetailsTable({ data }) {
                               </Avatar>
                             </HtmlTooltip>
                           </TableCell>
-                          {Object.keys(data[0]).map((column, index) => {
+                          {Object.keys(tableData[0]).map((column, index) => {
                             if (
                               column !== "iTransId" &&
                               column !== "sNarration" &&
-                              column !== "iTransDtId"
+                              column !== "iTransDtId" &&
+                              column !== "sImages" &&
+                              column !== "sPath" &&
+                              column !== "iActionBy"
                             ) {
                               return (
                                 <>
@@ -331,23 +384,11 @@ export default function DetailsTable({ data }) {
                                     padding="normal"
                                     align="center"
                                   >
-                                    {column === "sImages" ||
-                                    column === "sPath" ? (
-                                      <>
-                                        <div
-                                          style={{ cursor: "pointer" }}
-                                        >
-                                          <PhotoIcon
-                                            style={{
-                                              color: `${secondaryColorTheme}`,
-                                              fontSize:16,
-                                            }}
-                                          />
-                                        </div>
-                                      </>
-                                    ) : (
-                                      row[column]
-                                    )}
+                                    {column === "iRiskLevel"
+                                      ? suggestionRistLevel.find(
+                                          (item) => item.iId === row[column]
+                                        )?.sName || "Unknown"
+                                      : row[column]}
                                   </TableCell>
                                 </>
                               );
@@ -385,6 +426,8 @@ export default function DetailsTable({ data }) {
         isOpen={isModalOpen}
         data={isNewPage ? null : popup}
         handleCloseModal={handleCloseModal}
+        handleRowData={handleRowData}
+        rowIndex={rowIndex}
       />
       <Loader open={open} handleClose={handleClose} />
     </>

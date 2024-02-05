@@ -32,6 +32,7 @@ import DetailPage from "../DetailPage/DetailPage";
 import { deleteSummary, getSummary } from "../../api/apiCall";
 import Header from "../Header/Header";
 import { buttonColors, secondaryColorTheme } from "../../config";
+import IncidentDetailPage from "../DetailPage/Incident/IncidentDetailPage";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -103,7 +104,7 @@ function EnhancedTableHead(props) {
           />
         </TableCell>
         {rows.map((header, index) => {
-          if (header !== "iTransId" && header !== "sNarration" ) {
+          if (header !== "iTransId" && header !== "sNarration") {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
@@ -215,7 +216,7 @@ export default function SummaryPage() {
     handleOpen();
     setNavigate(false);
     setSelected([]);
-    const response = await getSummary({ UserId: 0 }, details.sName);
+    const response = await getSummary({ UserId: 0 }, details?.sName);
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setData(myObject);
@@ -224,8 +225,9 @@ export default function SummaryPage() {
   };
 
   React.useEffect(() => {
-    fetchData();
-  }, [searchQuery, details]);
+    fetchData(); // Initial data fetch
+    setSearchQuery("");
+  }, [details]);
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === "asc";
@@ -273,24 +275,35 @@ export default function SummaryPage() {
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
-
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
   // Avoid a layout jump when reaching the last page with empty rows.
+  const filteredRows = data.filter((row) =>
+    Object.values(row).some((value) => {
+      if (typeof value === "string") {
+        return value.toLowerCase().includes(searchQuery.toLowerCase());
+      }
+      if (typeof value === "number") {
+        return value.toString().includes(searchQuery.toLowerCase());
+      }
+      return false; // Ignore other types
+    })
+  );
 
   const visibleRows = React.useMemo(
     () =>
-      stableSort(data, getComparator(order, orderBy)).slice(
+      stableSort(filteredRows, getComparator(order, orderBy)).slice(
         page * rowsPerPage,
         page * rowsPerPage + rowsPerPage
       ),
-    [order, orderBy, page, rowsPerPage, data]
+    [order, orderBy, page, rowsPerPage, filteredRows]
   );
 
   const handleDelete = async () => {
     const ids = selected.join();
     Swal.fire({
-      text: "Are you sure?",
+      title: "Are you sure?",
+      text: "You won't to delete this!",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
@@ -313,6 +326,13 @@ export default function SummaryPage() {
             timer: 1500,
           });
           setSelected([]);
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: "Something went wrong!",
+            confirmButtonColor: "#3085d6",
+          });
         }
         fetchData();
       }
@@ -329,6 +349,7 @@ export default function SummaryPage() {
   const handleEditClose = () => {
     setSelected([]);
     setNavigate(false);
+    fetchData();
   };
 
   return (
@@ -411,7 +432,9 @@ export default function SummaryPage() {
                   name={details?.sScreen}
                   values={searchQuery}
                   changes={handleSearch}
+                  numSelected={selected.length} // Provide the numSelected prop
                 />
+
                 {data.length > 0 && (
                   <TableContainer
                     style={{
@@ -523,15 +546,19 @@ export default function SummaryPage() {
             </>
           ) : (
             <>
-              {selected.length === 1 ? (
+              {details?.iScreenId === 4 ? (
                 <DetailPage
-                  id={selected[0]}
+                  id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                 />
-              ) : (
-                <DetailPage id={0} action={handleEditClose} />
-              )}
+              ) : details?.iScreenId === 5 ? (
+                <IncidentDetailPage
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                />
+              ) : null}
             </>
           )}
         </Box>
