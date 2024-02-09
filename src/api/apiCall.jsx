@@ -99,3 +99,14 @@ export const getLogin = async (payload) => {
       console.log('PostHSE',error);
     }
   };
+
+  export const getPrev_NextDocNo = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetPrev_NextDocNo`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetPrev_NextDocNo',error);
+    }
+  };

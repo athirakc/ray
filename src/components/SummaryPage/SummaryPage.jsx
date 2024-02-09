@@ -203,6 +203,7 @@ export default function SummaryPage() {
     color: `${secondaryColorTheme}`, // Set text color
     backgroundColor: `${buttonColors}`, // Set background color
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px", padding: "6px 10px"
   };
 
   const handleClose = () => {

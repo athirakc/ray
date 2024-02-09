@@ -41,6 +41,8 @@ import AutoComplete from "../../AutoComplete/AutoComplete";
 import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import IncidentTable from "./IncidentTable";
 import Loader from "../../Loader/Loader";
+import ArrowCircleLeftIcon from '@mui/icons-material/ArrowCircleLeft';
+import ArrowCircleRightIcon from '@mui/icons-material/ArrowCircleRight';
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -114,7 +116,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
           setDescriptionInc(myObject?.Header[0]?.sDes_incident || "");
           setDescriptionDam(myObject?.Header[0]?.sDes_Damage || "");
           setNumberInjured(myObject?.Header[0]?.iInjured_Person || 0);
-          setNameInjured(myObject?.Header[0]?.sDetails_Persons || "");  
+          setNameInjured(myObject?.Header[0]?.sDetails_Persons || "");
           setImmediate(myObject?.Header[0]?.sImmediateCauses || "");
           setUnderlying(myObject?.Header[0]?.sUnderlyingCauses || "");
         }
@@ -232,7 +234,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setDescriptionInc("");
     setDescriptionDam("");
     setNumberInjured("");
-    setNameInjured("");  
+    setNameInjured("");
     setImmediate("");
     setUnderlying("");
   };
@@ -341,6 +343,20 @@ export default function IncidentDetailPage({ id, action, apiName }) {
             </Button>
             <Button
               variant="contained"
+              startIcon={<ArrowCircleLeftIcon />}
+              style={buttonStyle}
+            >
+              Prev
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<ArrowCircleRightIcon />}
+              style={buttonStyle}
+            >
+              Next
+            </Button>
+            <Button
+              variant="contained"
               startIcon={<PrintIcon />}
               style={buttonStyle}
             >
@@ -399,8 +415,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setLocation(e.target.value)}
                     value={location}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -415,8 +431,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -431,8 +447,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -494,8 +510,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setDescriptionInc(e.target.value)}
                     value={descriptionInc}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -511,8 +527,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={descriptionDam}
                     onChange={(e) => setDescriptionDam(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -527,8 +543,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={numberInjured}
                     onChange={(e) => setNumberInjured(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -544,8 +560,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={nameInjured}
                     onChange={(e) => setNameInjured(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -579,8 +595,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setImmediate(e.target.value)}
                     value={immediate}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -596,8 +612,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setUnderlying(e.target.value)}
                     value={underlying}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
