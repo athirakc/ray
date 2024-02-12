@@ -35,12 +35,15 @@ import {
   PostHSE,
   deleteSummary,
   getDetails,
+  getPrev_NextDocNo,
   getProject,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
 import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import IncidentTable from "./IncidentTable";
 import Loader from "../../Loader/Loader";
+import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
+import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -48,6 +51,8 @@ const buttonStyle = {
   backgroundColor: `${buttonColors}`, // Set background color
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   margin: 3,
+  fontSize: "12px",
+  padding: "6px 10px",
 };
 
 export default function IncidentDetailPage({ id, action, apiName }) {
@@ -61,7 +66,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   const [time, setTime] = useState();
   const [location, setLocation] = useState("");
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
-  const [transId, setTransId] = useState(0);
+  const [transId, setTransId] = useState(id);
   const [sign, setSign] = useState("");
   const [incidentType, setIncidentType] = useState();
   const [severity, setSeverity] = useState();
@@ -72,6 +77,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   const [nameInjured, setNameInjured] = useState("");
   const [immediate, setImmediate] = useState("");
   const [underlying, setUnderlying] = useState("");
+  const [docNo, setDocNo] = useState("");
   const locations = useLocation();
   const details = locations?.state;
   const handleCloseImagePopup = () => {
@@ -90,10 +96,12 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
-      if (id !== 0 && apiName) {
-        const response = await getDetails({ iTransId: id }, apiName);
+      if (transId !== 0 && apiName) {
+        const response = await getDetails({ iTransId: transId }, apiName);
+        console.log(response,'+++++++++++++++');
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
+          console.log(myObject);
           console.log(myObject);
           setBody(myObject.Body);
           setProject(
@@ -114,9 +122,10 @@ export default function IncidentDetailPage({ id, action, apiName }) {
           setDescriptionInc(myObject?.Header[0]?.sDes_incident || "");
           setDescriptionDam(myObject?.Header[0]?.sDes_Damage || "");
           setNumberInjured(myObject?.Header[0]?.iInjured_Person || 0);
-          setNameInjured(myObject?.Header[0]?.sDetails_Persons || "");  
+          setNameInjured(myObject?.Header[0]?.sDetails_Persons || "");
           setImmediate(myObject?.Header[0]?.sImmediateCauses || "");
           setUnderlying(myObject?.Header[0]?.sUnderlyingCauses || "");
+          setDocNo(myObject?.Header[0]?.sDocNo || "");
         }
       } else {
         handleClear();
@@ -124,7 +133,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
       handleClose();
     };
     fetchData();
-  }, []);
+  }, [transId]);
 
   function convertTo24HourFormat(time12Hour) {
     const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
@@ -210,7 +219,12 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     }
   };
 
-  const handleClear = () => {
+  const handleClear = async () => {
+    const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3 });
+    if (response.Status === "Success") {
+      const myObject = JSON.parse(response.ResultData);
+      setDocNo(myObject[0].sDocNo);
+    }
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
@@ -232,9 +246,10 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setDescriptionInc("");
     setDescriptionDam("");
     setNumberInjured("");
-    setNameInjured("");  
+    setNameInjured("");
     setImmediate("");
     setUnderlying("");
+    setTransId(0);
   };
 
   const handleChildData = (data) => {
@@ -278,6 +293,16 @@ export default function IncidentDetailPage({ id, action, apiName }) {
         }
       }
     });
+  };
+
+  const handlePages = async (iType, iTransId) => {
+    const response = await getPrev_NextDocNo({ iTransId, iType });
+    if (response.Status === "Success") {
+      const myObject = JSON.parse(response.ResultData);
+      setTransId(myObject[0]?.iTransId);
+    } else {
+      setTransId(0);
+    }
   };
 
   return (
@@ -340,6 +365,22 @@ export default function IncidentDetailPage({ id, action, apiName }) {
               Delete
             </Button>
             <Button
+              onClick={() => handlePages(1, transId)}
+              variant="contained"
+              startIcon={<ArrowCircleLeftIcon />}
+              style={buttonStyle}
+            >
+              Prev
+            </Button>
+            <Button
+              onClick={() => handlePages(2, transId)}
+              variant="contained"
+              startIcon={<ArrowCircleRightIcon />}
+              style={buttonStyle}
+            >
+              Next
+            </Button>
+            <Button
               variant="contained"
               startIcon={<PrintIcon />}
               style={buttonStyle}
@@ -379,6 +420,22 @@ export default function IncidentDetailPage({ id, action, apiName }) {
             <MDBRow>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
+                  <MDBInput
+                    required
+                    id={`form3Example`}
+                    type="text"
+                    size="small"
+                    label="Document Number"
+                    value={docNo}
+                    onChange={(e) => setDocNo(e.target.value)}
+                    labelStyle={{
+                      fontSize: "15px",
+                    }}
+                  />
+                </div>
+              </MDBCol>
+              <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div className="mb-3">
                   <AutoComplete
                     apiName={getProject}
                     value={project}
@@ -399,8 +456,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setLocation(e.target.value)}
                     value={location}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -415,8 +472,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -431,8 +488,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -494,8 +551,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setDescriptionInc(e.target.value)}
                     value={descriptionInc}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -511,8 +568,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={descriptionDam}
                     onChange={(e) => setDescriptionDam(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -527,8 +584,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={numberInjured}
                     onChange={(e) => setNumberInjured(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -544,8 +601,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     value={nameInjured}
                     onChange={(e) => setNameInjured(e.target.value)}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -579,8 +636,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setImmediate(e.target.value)}
                     value={immediate}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
@@ -596,8 +653,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                     onChange={(e) => setUnderlying(e.target.value)}
                     value={underlying}
                     labelStyle={{
-                        fontSize:'15px',
-                      }}
+                      fontSize: "15px",
+                    }}
                   />
                 </div>
               </MDBCol>
