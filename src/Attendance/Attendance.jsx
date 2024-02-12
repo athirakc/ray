@@ -351,8 +351,10 @@ function Attendance() {
   //   }
 
   // }, [selectedDatas]);
+  
 
   return (
+    pageTitle ? (
     <>
       <Header />
       <Box
@@ -654,6 +656,7 @@ function Attendance() {
         </Popover>
       </Box>
     </>
+     ) : null
   );
 }
 

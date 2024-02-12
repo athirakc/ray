@@ -27,6 +27,8 @@ function Header() {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [menu, setMenu] = React.useState([]);
   const [menuId, setMenuId] = React.useState(0)
+  const [activeSubMenuId, setActiveSubMenuId] = React.useState(null);
+
   React.useEffect(() => {
     const fetchData = async () => {
       const response = await getRoleDetails({iUser})
@@ -37,9 +39,11 @@ function Header() {
     };
     fetchData();
   }, [iUser]);
-  
+    
   const handleMenuList = () => {
     setAnchorEl(null);
+    setAnchorElNav(null); // This line will close the menu
+  setActiveSubMenuId(null);
   };
 
   const handleSubMenu = (event,Id) => {
@@ -48,6 +52,7 @@ function Header() {
   };
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
+    setActiveSubMenuId(null);
   };
 
   const handleOpenUserMenu = (event) => {
@@ -56,6 +61,7 @@ function Header() {
 
   const handleCloseNavMenu = () => {
     setAnchorElNav(null);
+    setActiveSubMenuId(null);
   };
 
   const handleCloseUserMenu = () => {
@@ -81,6 +87,28 @@ function Header() {
     }
    
     handleMenuList()
+  }
+
+  let menuItems;
+  if (activeSubMenuId == null) {
+    // Main menu items
+    menuItems = menu.filter(menuList => menuList.iType === 0).map((menuList) => (
+      <MenuItem key={menuList.iScreenId} onClick={() => setActiveSubMenuId(menuList.iScreenId)}>
+        <Typography textAlign="center">{menuList.sScreen}</Typography>
+      </MenuItem>
+    ));
+  } else {
+    // Sub-menu items
+    menuItems = [
+      <MenuItem key="back" onClick={() => setActiveSubMenuId(null)}>
+        <Typography textAlign="center">Back</Typography>
+      </MenuItem>,
+      ...menu.filter(menuList => menuList.iType === activeSubMenuId).map((menuList) => (
+        <MenuItem key={menuList.iScreenId} onClick={() => handleClickEvent(menuList)}>
+          <Typography textAlign="center">{menuList.sScreen}</Typography>
+        </MenuItem>
+      ))
+    ];
   }
   return (
     <>
@@ -110,6 +138,7 @@ function Header() {
               >
                 <MenuIcon />
               </IconButton>
+              
               <Menu
                 id="menu-appbar"
                 anchorEl={anchorElNav}
@@ -128,14 +157,7 @@ function Header() {
                   display: { xs: "block", md: "none" },
                 }}
               >
-                  {menu &&
-                menu
-                  .filter((menuList) => menuList.iType === 0)
-                  .map((menuList, index) => (
-                    <MenuItem key={menuList.iScreenId} onClick={handleCloseNavMenu}>
-                  <Typography textAlign="center">{menuList.sScreen}</Typography>
-                </MenuItem>
-                  ))}
+               {menuItems}
               </Menu>
               
             </Box>
