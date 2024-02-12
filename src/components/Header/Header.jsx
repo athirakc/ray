@@ -73,7 +73,7 @@ function Header() {
     if (menu.iType=="1") {
       navigate('/summary',{state:menu})
     }
-    else if(menu.iType==="3"){
+    else if(menu.iType=="3"){
       navigate('/Attendance',{ state: { attendancePage: menu} })
     }
     else{
