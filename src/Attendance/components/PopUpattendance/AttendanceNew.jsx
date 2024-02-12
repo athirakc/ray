@@ -1,0 +1,626 @@
+import React, { useEffect, useState } from "react";
+import AddIcon from "@mui/icons-material/Add";
+import MuiAlert from "@mui/material/Alert";
+import CloseIcon from "@mui/icons-material/Close";
+import SaveIcon from "@mui/icons-material/Save";
+import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import {
+  Autocomplete,
+  Box,
+  Button,
+  IconButton,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
+  Zoom,
+  tooltipClasses,
+  withStyles,
+} from "@mui/material";
+
+import {
+  MDBRow,
+  MDBCol,
+  MDBInput,
+  MDBBtn,
+  MDBTextArea,
+} from "mdb-react-ui-kit";
+import { styled } from "@mui/material/styles";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { buttonColors, secondaryColorTheme } from "../../../config";
+import Loader from "../../../components/Loader/Loader";
+import AutoComplete2 from "../AutoComplete/AutoComplete2";
+import BasicDateTimePicker from "../DateAndTime";
+import dayjs from "dayjs";
+import Swal from "sweetalert2";
+import {
+  PostAttendance,
+  UpdateAttendanceProject,
+} from "../../../api/apiHelper";
+
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
+
+const Alert = React.forwardRef(function Alert(props, ref) {
+  return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
+});
+
+export default function AttendanceNew({
+  isOpen,
+  handleNewClose,
+  formDataEdit,
+  mode,
+}) {
+  const iUser = Number(localStorage.getItem("userId"));
+  const getInitialFormData = () => {
+    
+    const today = dayjs().format("DD-MM-YYYY");
+
+    // Current time in HH:mm:ss format
+    const nowTime = dayjs().format("HH:mm:ss");
+
+    return {
+      iId: 0,
+      iAttendance_In: 0, //for mobile
+      iAttendance_Out: 0, //for mobile
+      iProject: 0,
+      sProject: "", //not required in post
+      iEmployee: 0,
+      sEmployee: "", //not required in post
+      sCheckInDate: today,
+      sCheckInTime: nowTime,
+      sCheckOutDate: today,
+      sCheckOutTime: nowTime,
+      iSupervisor: 0,
+      sSuperVisor: "", //not required in post
+      sSite: "",
+      iUser: iUser,
+      sHrs: "0",
+    };
+  };
+
+  const [isOnline, setIsOnline] = useState(window.navigator.onLine);
+  const [formData, setFormData] = useState([]);
+  const [open, setOpen] = React.useState(false); //loader
+  const [mode1, setMode1] = useState("");
+
+  const modalStyle = {
+    display: isOpen ? "block" : "none",
+  };
+
+  const newButtonClick = () => {
+    setFormData({
+      // Spread to fill in any missing fields with defaults
+      ...getInitialFormData(),
+    });
+    setMode1("new");
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+  const buttonStyle = {
+    textTransform: "none",
+    color: `${buttonColors}`,
+    backgroundColor: `${secondaryColorTheme}`,
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prevFormData) => ({
+      ...prevFormData,
+      [name]: value,
+    }));
+  };
+
+  //post date validation and convert to yyyymmdd
+  function validateDate(date) {
+  
+    return dayjs(date, "DD-MM-YYYY").isValid()
+      ? dayjs(date, "DD-MM-YYYY").format("YYYY-MM-DD")
+      : "";
+  }
+  
+  function validateTime(time) {
+  
+    return dayjs(time, "HH:mm:ss", true).isValid() ? time : "";
+  }
+
+  //checking Date and Time Valid
+  function validateDate1(date) {
+    
+     return dayjs(date, "DD-MM-YYYY").isValid()
+       ? date  : "";
+   }
+   function validateTime1(time) {
+  
+    return dayjs(time, "HH:mm:ss", true).isValid() ? time : "";
+  }
+  
+  const handleSaveAccount = async () => {
+    if (!isOnline) {
+      Swal.fire({
+        title: "Error!",
+        text: "No Internet Connection",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return; // Return early if offline
+    }
+    if (!formData.iEmployee) {
+      Swal.fire({
+        title: "Error!",
+        text: "Employee is required",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return;
+    }
+    if (!formData.iProject) {
+      Swal.fire({
+        title: "Error!",
+        text: "Project is required",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return;
+    }
+    if (!formData.sHrs  || Number(formData.sHrs) < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "The number of hours is not valid.",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return;
+    }
+
+    try {
+      
+        
+  
+      // Merge valid form data fields with other formData
+      const updatedFormData = {
+       ...formData,
+       sCheckInDate: validateDate(formData.sCheckInDate),
+       sCheckInTime: validateTime(formData.sCheckInTime),
+       sCheckOutDate: validateDate(formData.sCheckOutDate),
+       sCheckOutTime: validateTime(formData.sCheckOutTime)
+      };
+  
+
+
+      const response = await PostAttendance(updatedFormData);
+      if (response.MessageDescription === "Inserted successfully") {
+        Swal.fire({
+          title: "Saved",
+          text: "Inserted successfully",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          handleNewClose();
+        });
+      } else if (response.MessageDescription === "Updated successfully") {
+        Swal.fire({
+          title: "Updated",
+          text: "Updated successfully",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          handleNewClose();
+        });
+      } else {
+        Swal.fire({
+          title: "Error!",
+          text: response.MessageDescription,
+          icon: "error",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleProjectUpdate = async () => {
+    if (!isOnline) {
+      Swal.fire({
+        title: "Error!",
+        text: "No Internet Connection",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return; // Return early if offline
+    }
+
+    if (!formData.iProject) {
+      Swal.fire({
+        title: "Error!",
+        text: "Project is required",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return;
+    }
+
+    try {
+      const response = await UpdateAttendanceProject(formData);
+      if (response.MessageDescription === "Inserted successfully") {
+        Swal.fire({
+          title: "Saved",
+          text: "Inserted successfully",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          handleNewClose();
+        });
+      } else if (response.MessageDescription === "Updated successfully") {
+        Swal.fire({
+          title: "Updated",
+          text: "Updated successfully",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          handleNewClose();
+        });
+      } else {
+        Swal.fire({
+          title: "Error!",
+          text: response.MessageDescription,
+          icon: "error",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    setMode1(mode);
+  }, [mode]);
+
+  //network errror
+  useEffect(() => {
+    const goOnline = () => {
+      setIsOnline(true);
+    };
+
+    const goOffline = () => {
+      setIsOnline(false);
+    };
+
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, []);
+ 
+
+  useEffect(() => {
+    const handleCalculateTimeDifference = () => {
+      const formatStr = "DD-MM-YYYY HH:mm:ss";
+      const startTime = dayjs(`${formData.sCheckInDate} ${formData.sCheckInTime}`, formatStr);
+      const endTime = dayjs(`${formData.sCheckOutDate} ${formData.sCheckOutTime}`, formatStr);
+  
+      // Check if the dates are valid before proceeding
+      if (!startTime.isValid() || !endTime.isValid()) {
+        console.error("Invalid date format");
+        return;
+      }
+  
+      const timeDifference = endTime.diff(startTime, "second");
+      const hours = timeDifference / 3600;
+  
+      if (hours < 0) {
+        Swal.fire({
+          title: "Error!",
+          text: "Checkout time should be greater than check-in time.",
+          icon: "error",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        });
+        setFormData((prevFormData) => ({
+          ...prevFormData,
+          sHrs: "", // Reset hours if invalid
+        }));
+      } else {
+        setFormData((prevFormData) => ({
+          ...prevFormData,
+          sHrs: hours.toFixed(2),
+        }));
+      }
+    };
+  
+    handleCalculateTimeDifference();
+  }, [formData.sCheckInDate, formData.sCheckInTime, formData.sCheckOutDate, formData.sCheckOutTime]);
+  
+
+
+  //mode based fill data
+  useEffect(() => {
+    if (mode1 === "edit" && formDataEdit) {
+      
+      const editData = Array.isArray(formDataEdit)
+        ? formDataEdit[0]
+        : formDataEdit;
+
+      if (typeof editData !== "object" || editData === null) {
+        console.error("editData is not an object:", editData);
+        return;
+      }
+      setFormData({
+        // Spread to fill in any missing fields with defaults
+
+        iId: editData.iId,
+        iAttendance_In: editData.iAttendance_In, //for mobile
+        iAttendance_Out: editData.iAttendance_Out, //for mobile
+        iProject: editData.iProject,
+        sProject: editData.sProject, //not required in post
+        iEmployee: editData.iEmployee,
+        sEmployee: editData.sEmployee, //not required in post
+        sCheckInDate: validateDate1(editData.sCheckInDate),
+        sCheckInTime: validateTime1(editData.sCheckinTime),
+        sCheckOutDate: editData.sCheckOutDate,
+        sCheckOutTime: editData.sCheckOutTime,
+        iSupervisor: editData.iSupervisor,
+        sSuperVisor: editData.sSuperVisor, //not required in post
+        iUser: iUser,
+        sSite: "",
+        sHrs: "0",
+      });
+    } else if (mode1 === "editProject" && formDataEdit) {
+      const editData = Array.isArray(formDataEdit)
+        ? formDataEdit[0]
+        : formDataEdit;
+
+      if (typeof editData !== "object" || editData === null) {
+        console.error("editData is not an object:", editData);
+        return;
+      }
+      const updatediId = [editData.iAttendance_In, editData.iAttendance_Out];
+      const stringWithComma = updatediId.join(",");
+
+      setFormData({
+        // Spread to fill in any missing fields with defaults
+
+        iId: stringWithComma,
+        iUser: iUser,
+        iProject: 0,
+        sProject: "",
+      });
+    } else if(mode1 === "new") {
+      
+      setFormData(getInitialFormData());
+    }
+  }, [mode1, formDataEdit]);
+
+  return (
+    <div>
+      <div
+        className={`modal-backdrop fade ${isOpen ? "show" : ""}`}
+        style={{
+          display: isOpen ? "block" : "none",
+          backgroundColor: "rgba(0, 0, 0, 0.7)",
+        }}
+      ></div>
+
+      <Zoom in={isOpen} timeout={isOpen ? 400 : 300}>
+        <div
+          className={`modal ${isOpen ? "modal-open" : ""}`}
+          style={modalStyle}
+        >
+          <div className="modal-dialog modal-dialog-centered modal-md">
+            <div className="modal-content">
+              <Stack
+                direction="row"
+                spacing={1}
+                padding={2}
+                justifyContent="flex-end"
+              >
+                {(mode1 === "new" || mode1 === "edit") && (
+                  <>
+                    <Button
+                      onClick={newButtonClick}
+                      variant="contained"
+                      startIcon={<AddIcon />}
+                      style={buttonStyle}
+                    >
+                      New
+                    </Button>
+
+                    <Button
+                      // type="submit"
+                      variant="contained"
+                      startIcon={<SaveIcon />}
+                      style={buttonStyle}
+                      onClick={handleSaveAccount}
+                    >
+                      Save
+                    </Button>
+                  </>
+                )}
+                {mode1 === "editProject" && (
+                  <Button
+                    // type="submit"
+                    variant="contained"
+                    startIcon={<SaveIcon />}
+                    style={buttonStyle}
+                    onClick={handleProjectUpdate}
+                  >
+                    Save
+                  </Button>
+                )}
+                <Button
+                  onClick={handleNewClose}
+                  variant="contained"
+                  startIcon={<CloseIcon />}
+                  style={buttonStyle}
+                >
+                  Close
+                </Button>
+              </Stack>
+              <Box
+                sx={{
+                  width: "auto",
+                  marginTop: 1,
+                  padding: 3,
+                  zIndex: 1,
+                  backgroundColor: "#ffff",
+                  borderRadius: 2,
+                }}
+              >
+                {mode1 !== "editProject" && (
+                  <div className="attendanceNewContainer">
+                    <MDBCol>
+                      {mode1 !== "edit" && (
+                        <AutoComplete2
+                          formData={formData}
+                          setFormData={setFormData}
+                          autoId={`Employee`}
+                          label={"Employee/Supervisor"}
+                          apiKey={"GetAllEmployee?"}
+                          formDataName={"sEmployee"}
+                          formDataiId={"iEmployee"}
+                        />
+                      )}
+                      {mode1 === "edit" && (
+                        <MDBInput
+                          required
+                          value={formData.sEmployee}
+                          id="form6Example3"
+                          label="Employee/Supervisor"
+                          name="sEmployee"
+                          disabled
+                          maxLength={100}
+                        />
+                      )}
+                    </MDBCol>
+
+                    <MDBCol>
+                      <AutoComplete2
+                        formData={formData}
+                        setFormData={setFormData}
+                        autoId={`projects`}
+                        label={"Projects"}
+                        apiKey={"GetProject?iStatus=1"}
+                        formDataName={"sProject"}
+                        formDataiId={"iProject"}
+                      />
+                    </MDBCol>
+
+                    <MDBCol>
+                      <AutoComplete2
+                        formData={formData}
+                        setFormData={setFormData}
+                        autoId={`Supervisor`}
+                        label={"Supervisor"}
+                        apiKey={"GetSupervisor?"}
+                        formDataName={"sSuperVisor"}
+                        formDataiId={"iSupervisor"}
+                      />
+                    </MDBCol>
+                    <MDBCol>
+                      <MDBInput
+                        required
+                        value={formData.sSite}
+                        id="form6Example3"
+                        label="Site"
+                        name="sSite"
+                        onChange={handleInputChange}
+                        maxLength={100}
+                      />
+                    </MDBCol>
+
+                    <MDBCol>
+                      <Box>
+                        <BasicDateTimePicker
+                          formData={formData}
+                          setFormData={setFormData}
+                          formDataName1={"sCheckInDate"}
+                          formDataName2={"sCheckInTime"}
+                          label={"Check IN"}
+                        />
+                      </Box>
+                    </MDBCol>
+                    <MDBCol>
+                      <Box>
+                        <BasicDateTimePicker
+                          formData={formData}
+                          setFormData={setFormData}
+                          formDataName1={"sCheckOutDate"}
+                          formDataName2={"sCheckOutTime"}
+                          label={"Check OUT"}
+                        />
+                      </Box>
+                    </MDBCol>
+
+                    <MDBCol>
+                      <MDBInput
+                        required
+                        id={`AttennceTotalHours`}
+                        disabled
+                        size="small"
+                        label="No. of Hrs"
+                        value={
+                          isNaN(parseFloat(formData.sHrs)) ? "" : formData.sHrs
+                        }
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </MDBCol>
+                  </div>
+                )}
+                {mode1 === "editProject" && (
+                  <div className="attendanceNewContainer">
+                    <MDBCol>
+                      <AutoComplete2
+                        formData={formData}
+                        setFormData={setFormData}
+                        autoId={`projects`}
+                        label={"Projects"}
+                        apiKey={"GetProject?iStatus=1"}
+                        formDataName={"sProject"}
+                        formDataiId={"iProject"}
+                      />
+                    </MDBCol>
+                  </div>
+                )}
+              </Box>
+            </div>
+          </div>
+        </div>
+      </Zoom>
+    </div>
+  );
+}
