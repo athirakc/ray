@@ -47,6 +47,7 @@ export const getLogin = async (payload) => {
   
   export const getDetails = async (payload,apiName) => {
     try {
+      console.log(payload , apiName);
       const response = await axios.get(`${baseUrl}Get${apiName}Details`, {
         params: payload,
       });

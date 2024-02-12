@@ -221,6 +221,9 @@ export default function IncidentModal({
                         type="text"
                         label="Close Date"
                         onChange={(e) => setCloseDate(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
                       />
                     </MDBCol>
                   </MDBRow>
@@ -234,6 +237,9 @@ export default function IncidentModal({
                         apiName={getEmployee}
                         setValue2={setEmployeeCode}
                         field="Responsible"
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
                       />
                     </MDBCol>
                     <MDBCol>
@@ -243,6 +249,9 @@ export default function IncidentModal({
                         id="form6Example3"
                         label="Employee Code"
                         onChange={(e) => setEmployeeCode(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
                       />
                     </MDBCol>
                   </MDBRow>

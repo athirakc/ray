@@ -303,18 +303,7 @@ export default function DetailPage({ id, action, apiName }) {
             </Typography>
           </Box>
           <Box>
-            {sign ? (
-              <IconButton onClick={handleImageClick} aria-label="signature">
-                <NoteAltIcon
-                  style={{
-                    textTransform: "none",
-                    color: `${buttonColors}`,
-                    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-                    margin: 3,
-                  }}
-                />
-              </IconButton>
-            ) : null}
+          
 
             {/* Buttons */}
             <Button
@@ -380,7 +369,7 @@ export default function DetailPage({ id, action, apiName }) {
 >
   <MDBCardBody>
     <MDBRow className="g-2">
-      <MDBCol lg="2" md="4" sm="6" xs="12">
+      <MDBCol lg="3" md="4" sm="6" xs="12">
         <div className="mb-3">
           <MDBInput
             required
@@ -396,7 +385,7 @@ export default function DetailPage({ id, action, apiName }) {
           />
         </div>
       </MDBCol>
-      <MDBCol lg="2" md="4" sm="6" xs="12">
+      <MDBCol lg="3" md="4" sm="6" xs="12">
         <div className="mb-3">
           <AutoComplete
             apiName={getProject}
@@ -406,7 +395,7 @@ export default function DetailPage({ id, action, apiName }) {
           />
         </div>
       </MDBCol>
-      <MDBCol lg="2" md="4" sm="6" xs="12">
+      <MDBCol lg="3" md="4" sm="6" xs="12">
         <div className="mb-3">
           <MDBInput
             required
@@ -422,7 +411,7 @@ export default function DetailPage({ id, action, apiName }) {
           />
         </div>
       </MDBCol>
-      <MDBCol lg="2" md="4" sm="6" xs="12">
+      <MDBCol lg="3" md="4" sm="6" xs="12">
         <div className="mb-3">
           <MDBInput
             required
@@ -438,7 +427,7 @@ export default function DetailPage({ id, action, apiName }) {
           />
         </div>
       </MDBCol>
-      <MDBCol lg="2" md="4" sm="6" xs="12">
+      <MDBCol lg="3" md="4" sm="6" xs="12">
         <div className="mb-3">
           <MDBInput
             required
@@ -452,6 +441,21 @@ export default function DetailPage({ id, action, apiName }) {
               fontSize: "15px",
             }}
           />
+        </div>
+      </MDBCol>
+      <MDBCol lg="1" md="4" sm="6" xs="12">
+        <div >
+        {sign ? (
+              <IconButton onClick={handleImageClick} aria-label="signature">
+                <NoteAltIcon
+                  style={{
+                    textTransform: "none",
+                    color: `${secondaryColorTheme}`,
+                    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+                  }}
+                />
+              </IconButton>
+            ) : null}
         </div>
       </MDBCol>
     </MDBRow>
