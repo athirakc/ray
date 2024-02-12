@@ -98,11 +98,9 @@ export default function IncidentDetailPage({ id, action, apiName }) {
       handleOpen();
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
-        console.log(response,'+++++++++++++++');
+        console.log(response);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
-          console.log(myObject);
           setBody(myObject.Body);
           setProject(
             {
@@ -156,67 +154,68 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = async (e) => {
+    e.preventDefault();
+    console.log(childData);
     // Map and transform childData
     const updatedChildData = childData.map((obj, index) => {
       return {
         ...obj,
-        ActionBy: obj.iActionBy,
-        ActionReq: obj.sActionReq,
-        Observation: obj.sObservation,
-        RiskLevel: obj.iRiskLevel,
-        Images: obj.sImages,
-        // Assuming obj.sPath is an array of File objects
-        imageFiles: obj.sPath,
+        iResponsible: obj.iActionBy,
+        sCloseDate: obj.sActionReq,
+        iAction: obj.sObservation,
+        sAction_Des: obj.iRiskLevel,
+        sExtraDetails: obj.sImages,
+       
       };
     });
 
-    // Create updatedData object
-    const updatedData = {
-      DocDate: date,
-      Project: project?.iId,
-      ProjectDes: projectDes,
-      Location: location,
-      UserId: iUser,
-      iTransId: transId,
-      Signature: "",
-      Body: updatedChildData,
-    };
-    // Create FormData
-    const formData = new FormData();
+    // // Create updatedData object
+    // const updatedData = {
+    //   DocDate: date,
+    //   Project: project?.iId,
+    //   ProjectDes: projectDes,
+    //   Location: location,
+    //   UserId: iUser,
+    //   iTransId: transId,
+    //   Signature: "",
+    //   Body: updatedChildData,
+    // };
+    // // Create FormData
+    // const formData = new FormData();
 
-    // Append JSON data to FormData
-    formData.append("data", JSON.stringify(updatedData));
+    // // Append JSON data to FormData
+    // formData.append("data", JSON.stringify(updatedData));
 
-    // Append files to FormData
-    updatedChildData.forEach((obj, index) => {
-      if (Array.isArray(obj.imageFiles)) {
-        // If imageFiles is an array of File objects
-        obj.imageFiles.forEach((file, fileIndex) => {
-          formData.append(`imageFiles[${index}][${fileIndex}]`, file);
-        });
-      } else if (typeof obj.imageFiles === "string") {
-        // If imageFiles is a string (image URL)
-        formData.append(`imageFiles[${index}]`, obj.imageFiles);
-      }
-    });
+    // // Append files to FormData
+    // updatedChildData.forEach((obj, index) => {
+    //   if (Array.isArray(obj.imageFiles)) {
+    //     // If imageFiles is an array of File objects
+    //     obj.imageFiles.forEach((file, fileIndex) => {
+    //       formData.append(`imageFiles[${index}][${fileIndex}]`, file);
+    //     });
+    //   } else if (typeof obj.imageFiles === "string") {
+    //     // If imageFiles is a string (image URL)
+    //     formData.append(`imageFiles[${index}]`, obj.imageFiles);
+    //   }
+    // });
 
-    try {
-      // Make the API call with FormData
-      const response = await PostHSE(formData);
-      if (response.Status === "Success") {
-        handleClear;
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Oops...",
-          text: "Something went wrong!",
-          confirmButtonColor: "#3085d6",
-        });
-      }
-    } catch (error) {
-      console.error("Error posting data:", error);
-    }
+    // try {
+    //   // Make the API call with FormData
+    //   const response = await PostHSE(formData);
+    //   if (response.Status === "Success") {
+    //     handleClear;
+    //   } else {
+    //     Swal.fire({
+    //       icon: "error",
+    //       title: "Oops...",
+    //       text: "Something went wrong!",
+    //       confirmButtonColor: "#3085d6",
+    //     });
+    //   }
+    // } catch (error) {
+    //   console.error("Error posting data:", error);
+    // }
   };
 
   const handleClear = async () => {
@@ -296,7 +295,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    const response = await getPrev_NextDocNo({ iTransId, iType });
+    console.log(iType, iTransId);
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm:2 });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setTransId(myObject[0]?.iTransId);

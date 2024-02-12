@@ -34,6 +34,7 @@ import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import ImageModal from "../ImageViewer";
 import Loader from "../../Loader/Loader";
 import AutoComplete3 from "../../AutoComplete/AutoComplete3";
+import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -67,7 +68,9 @@ export default function IncidentModal({
   const [transId, setTransId] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [corrective, setCorrective] = useState("");
-  console.log(data);
+  const [warning, setWarning] = useState(false)
+  const [message, setMessage] = useState("")
+
   const modalStyle = {
     display: isOpen ? "block" : "none",
   };
@@ -77,8 +80,9 @@ export default function IncidentModal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
+      console.log(data);
       setTransId(data?.iTransId || 0);
-      setActionBy({ iId: data?.iResponsible, sName: data?.Responsible } || "");
+      setActionBy({ iId: data?.iResponsible, sName: data?.Responsible, sCode:data?.ResponsibleCode} || "");
       setEmployeeCode(data?.sActionBy_Code || "");
       setType({ iId: data?.iAction } || "");
       setCorrective(data?.sAction_Des || "");
@@ -125,19 +129,31 @@ export default function IncidentModal({
 
   const handleSave = (e) => {
     e.preventDefault();
-  
+    const emptyFields = [];
+    if (!closeDate) emptyFields.push("Close Date");
+    if (!actionBy?.iId) emptyFields.push("Responsible"); 
+    if (!type) emptyFields.push("Type");
+    if (!EmployeeCode) emptyFields.push("Employee Code");
+    if (!corrective) emptyFields.push("Corrective and preventive actions");
 
+    if (emptyFields.length > 0) {
+      handleOpenAlert();
+      setMessage(`Please fill in the following mandatory fields: ${emptyFields.join(", ")}.`);
+      return;
+    }
+  
     const saveData = {  
       CloseDate: closeDate,  
       iResponsible: actionBy?.iId,
-      iAction: type,
+      iAction: type?.iId,
       sActionBy_Code: EmployeeCode,
       Responsible: actionBy?.sName,
+      ResponsibleCode : actionBy?.sCode,
       iTransId: transId,
+      sAction_Des:corrective
     };
-    console.log(saveData);
-    // handleRowData(saveData, rowIndex);
-    // handleAllClear();
+    handleRowData(saveData, rowIndex);
+    handleAllClear();
   };
 
   const handleClose = () => {
@@ -146,6 +162,18 @@ export default function IncidentModal({
   const handleOpen = () => {
     setOpen(true);
   };
+
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
+
   return (
     <div>
       <div
@@ -163,7 +191,7 @@ export default function IncidentModal({
         >
           <div className="modal-dialog modal-dialog-centered modal-md">
             <div className="modal-content">
-              <form onSubmit={handleSave}>
+              <form >
                 <Stack
                   direction="row"
                   spacing={1}
@@ -179,7 +207,7 @@ export default function IncidentModal({
                     New
                   </Button>
                   <Button
-                    type="submit"
+                   onClick={handleSave}
                     variant="contained"
                     startIcon={<SaveIcon />}
                     style={buttonStyle}
@@ -278,6 +306,7 @@ export default function IncidentModal({
       </Zoom>
 
       <Loader open={open} handleClose={handleClose} />
+      <ErrorMessage open={warning} handleClose={handleCloseAlert} message={message} />
     </div>
   );
 }

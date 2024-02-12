@@ -142,11 +142,10 @@ export default function DetailsTable({ data, handleChildData }) {
   ];
 
   const fetchData = async () => {
-    if (data <= 0) {
-      setPopup([]);
-      setTableData([]);
-    } else {
+    if (Array.isArray(data) && data.length > 0) {
       setTableData(data);
+    } else {
+      setTableData([]);
     }
   };
 
@@ -269,16 +268,16 @@ export default function DetailsTable({ data, handleChildData }) {
 
                   <TableBody>
                     {tableData.map((row, index) => {
-                      const labelId = `enhanced-table-checkbox-${index}`;
+                      const labelId = `enhanced-table-checkbox-${row.iTransDtId}`;
 
                       return (
                         <TableRow
-                          hover
-                          className={`table-row `}
-                          role="checkbox"
-                          tabIndex={-1}
-                          key={row.iTransId}
-                          sx={{ cursor: "pointer" }}
+                        key={row.iTransDtId}
+                        hover
+                        className={`table-row `}
+                        role="checkbox"
+                        tabIndex={-1}
+                        sx={{ cursor: "pointer" }}
                         >
                           <TableCell
                             sx={{

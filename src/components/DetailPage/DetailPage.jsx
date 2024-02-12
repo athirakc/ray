@@ -88,7 +88,6 @@ export default function DetailPage({ id, action, apiName }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
           setBody(myObject.Body);
           setProject(
             {
@@ -110,7 +109,7 @@ export default function DetailPage({ id, action, apiName }) {
     };
     fetchData();
   }, [transId]);
-
+  
   const formatDate = (inputDate) => {
     if (!inputDate) return ""; // handle empty date
 
@@ -272,7 +271,7 @@ export default function DetailPage({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    const response = await getPrev_NextDocNo({iTransId,iType})
+    const response = await getPrev_NextDocNo({iTransId,iType,iForm:1 })
     if(response.Status === "Success"){
       const myObject = JSON.parse(response.ResultData)
      setTransId(myObject[0]?.iTransId)
@@ -451,7 +450,6 @@ export default function DetailPage({ id, action, apiName }) {
                   style={{
                     textTransform: "none",
                     color: `${secondaryColorTheme}`,
-                    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
                   }}
                 />
               </IconButton>
