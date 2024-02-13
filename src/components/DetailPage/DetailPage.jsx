@@ -126,21 +126,30 @@ export default function DetailPage({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
+  
     // Map and transform childData
-    const updatedChildData = childData.map((obj, index) => {
-      return {
+    const updatedChildData = childData?.map((obj, index) => {
+      const filenames = obj?.imageFiles?.map((file) => file.name);
+      const filenamesString = filenames?.join(";");
+  
+      const updatedObj = {
         ...obj,
         ActionBy: obj.iActionBy,
         ActionReq: obj.sActionReq,
         Observation: obj.sObservation,
         RiskLevel: obj.iRiskLevel,
-        Images: obj.sImages,
-        // Assuming obj.sPath is an array of File objects
-        imageFiles: obj.sPath,
+        Images: obj.sImages + (obj.sImages && filenamesString ? ";" + filenamesString : filenamesString),  // Add Images property only if filenamesString is not empty
       };
+  
+      if (Array.isArray(obj.imageFiles) && obj.imageFiles.length > 0) {
+        updatedObj.imageFiles = obj.imageFiles; // Add imageFiles property only if it is not an empty array
+      }else {
+        delete updatedObj.imageFiles; // Remove imageFiles property if it is an empty array
+      }
+  
+      return updatedObj;
     });
-
-    // Create updatedData object
+  
     const updatedData = {
       DocDate: date,
       Project: project?.iId,
@@ -151,23 +160,21 @@ export default function DetailPage({ id, action, apiName }) {
       Signature: "",
       Body: updatedChildData,
     };
+  
     // Create FormData
     const formData = new FormData();
-
+  
     // Append JSON data to FormData
     formData.append("data", JSON.stringify(updatedData));
-
+  
     // Append files to FormData
     updatedChildData.forEach((obj, index) => {
-      if (Array.isArray(obj.imageFiles)) {
-        // If imageFiles is an array of File objects
+      if (Array.isArray(obj?.imageFiles) && obj?.imageFiles.length > 0) {
+        // If imageFiles is an array of File objects and not empty
         obj.imageFiles.forEach((file, fileIndex) => {
           formData.append(`imageFiles[${index}][${fileIndex}]`, file);
         });
-      } else if (typeof obj.imageFiles === "string") {
-        // If imageFiles is a string (image URL)
-        formData.append(`imageFiles[${index}]`, obj.imageFiles);
-      }
+      } 
     });
     try {
       Swal.fire({
@@ -217,17 +224,18 @@ export default function DetailPage({ id, action, apiName }) {
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
+    setBody((prevBody) => (prevBody === -1 ? 0 : -1));
     setLocation("");
     setProject("");
     setProjectDes("");
     setDate(formattedDate);
-    setBody((prevBody) => (prevBody === -1 ? 0 : -1));
+   
     setSign("");
     setTransId(0)
     handleClose()
   };
 
-  const handleChildData = (data) => {
+  const handleChildData = (data) => {;
     setChildData(data);
   };
 

@@ -18,11 +18,14 @@ import {
   Button,
   IconButton,
   Stack,
+  Tooltip,
   Typography,
+  styled,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
@@ -37,6 +40,7 @@ import {
   getDetails,
   getPrev_NextDocNo,
   getProject,
+  postIncident,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
 import AutoComplete3 from "../../AutoComplete/AutoComplete3";
@@ -44,6 +48,18 @@ import IncidentTable from "./IncidentTable";
 import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
+import ImageModal from "../ImageViewer";
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -62,12 +78,12 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   const iUser = Number(localStorage.getItem("userId"));
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState("");
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [selectedImage, setSelectedImage] = useState([]);
   const [date, setDate] = useState("");
   const [time, setTime] = useState();
   const [location, setLocation] = useState("");
-  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [transId, setTransId] = useState(id);
-  const [sign, setSign] = useState("");
   const [incidentType, setIncidentType] = useState();
   const [severity, setSeverity] = useState();
   const [potential, setPotential] = useState();
@@ -78,14 +94,12 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   const [immediate, setImmediate] = useState("");
   const [underlying, setUnderlying] = useState("");
   const [docNo, setDocNo] = useState("");
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const [type, setType] = useState(0);
   const locations = useLocation();
   const details = locations?.state;
-  const handleCloseImagePopup = () => {
-    setIsImageModalOpen(false);
-  };
-  const handleImageClick = (index) => {
-    setIsImageModalOpen(true);
-  };
+
   const handleClose = () => {
     setOpen(false);
   };
@@ -93,12 +107,22 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setOpen(true);
   };
 
+  const handleImageClick = (index, types) => {
+    setType(types);
+    setSelectedImageIndex(index);
+    setIsImageModalOpen(true);
+  };
+
+  const handleCloseImagePopup = () => {
+    setSelectedImageIndex(null);
+    setIsImageModalOpen(false);
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
-        console.log(response);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           setBody(myObject.Body);
@@ -112,7 +136,6 @@ export default function IncidentDetailPage({ id, action, apiName }) {
           setLocation(myObject?.Header[0]?.sLocation || "");
           setDate(formatDate(myObject?.Header[0]?.Date) || "");
           setTransId(myObject?.Header[0]?.iTransId || 0);
-          setSign(myObject?.Header[0]?.sSignature || "");
           setTime(convertTo24HourFormat(myObject?.Header[0]?.sTime) || "");
           setIncidentType({ iId: myObject?.Header[0]?.iIncidentType } || "");
           setSeverity({ iId: myObject?.Header[0]?.iSeverity_Rate } || "");
@@ -124,6 +147,16 @@ export default function IncidentDetailPage({ id, action, apiName }) {
           setImmediate(myObject?.Header[0]?.sImmediateCauses || "");
           setUnderlying(myObject?.Header[0]?.sUnderlyingCauses || "");
           setDocNo(myObject?.Header[0]?.sDocNo || "");
+          if (myObject?.Header[0]?.imageFiles?.length) {
+            setSelectedFiles(myObject?.Header[0]?.imageFiles);
+          }
+          if (myObject?.Header[0]?.sImage) {
+            const imageArray = myObject?.Header[0]?.sImage.split(";");
+            const fullImagePathArray = imageArray.map(
+              (image) => `${myObject?.Header[0]?.sPath}${image}`
+            );
+            setSelectedImage(fullImagePathArray);
+          }
         }
       } else {
         handleClear();
@@ -133,12 +166,28 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     fetchData();
   }, [transId]);
 
+  const handleFileChange = (e) => {
+    const files = e.target.files;
+    const filesArray = Array.from(files);
+    setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+  };
+
+
   function convertTo24HourFormat(time12Hour) {
     const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
     const options = { hour: "numeric", minute: "numeric", hour12: false };
     const time24Hour = date.toLocaleTimeString("en-US", options);
     return time24Hour;
   }
+
+  const HtmlTooltip = styled((props) => (
+    <Tooltip {...props} classes={{ popper: props.className }} />
+  ))({
+    tooltip: {
+      backgroundColor: "#f5f5f9",
+      maxWidth: "auto",
+    },
+  });
 
   const formatDate = (inputDate) => {
     if (!inputDate) return ""; // handle empty date
@@ -156,67 +205,104 @@ export default function IncidentDetailPage({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    console.log(childData);
+  
     // Map and transform childData
-    const updatedChildData = childData.map((obj, index) => {
-      return {
-        ...obj,
-        iResponsible: obj.iActionBy,
-        sCloseDate: obj.sActionReq,
-        iAction: obj.sObservation,
-        sAction_Des: obj.iRiskLevel,
-        sExtraDetails: obj.sImages,
-       
-      };
-    });
+    const updatedChildData = childData.map((obj) => ({
+      iResponsible: obj.iResponsible,
+      sCloseDate: obj.CloseDate,
+      iAction: obj.iAction,
+      sAction_Des: obj.sAction_Des,
+      sExtraDetails: '',
+    }));
+  
+    let fileNames = "";
+    let pathUrl = "";
+  
+    if (selectedImage && selectedImage.length) {
+      fileNames = selectedImage
+        .map((url) => url.substring(url.lastIndexOf("/") + 1))
+        .join(";");
+      
+      const baseUrl = new URL(selectedImage[0]);
+      baseUrl.pathname = baseUrl.pathname.substring(0, baseUrl.pathname.lastIndexOf("/") + 1);
+      pathUrl = baseUrl.href;
+    }
+  
+    const filenames = selectedFiles?.map((file) => file.name);
+    const filenamesString = filenames?.join(";");
+    const newFileName = fileNames + (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
+  
+    const updatedData = {
+      iTransId: transId,
+      Project: project?.iId,
+      Location: location,
+      Date: date,
+      Time: time,
+      IncidentType: incidentType?.iId,
+      Severity_Rate: severity?.iId,
+      Potential_Rate: potential?.iId,
+      IncidentDescription: descriptionInc,
+      DamageDescription: descriptionDam,
+      No_Injured_Person: numberInjured,
+      DetailsOfPersons: nameInjured,
+      ImmediateCauses: immediate,
+      UnderlyingCauses: underlying,
+      UserId: iUser,
+      Images: newFileName,
+      sPath: pathUrl,
+      Others:'',
+      Body: updatedChildData,
+    };
+  
+    const formData = new FormData();
+  
+    // Append JSON data to FormData
+    formData.append("data", JSON.stringify(updatedData));
+  
+    // Append files to FormData
+    if (selectedFiles && selectedFiles.length) {
+      selectedFiles.forEach((file, index) => {
+        formData.append(`imageFiles[${index}]`, file);
+      });
+    }
+  
+    try {
 
-    // // Create updatedData object
-    // const updatedData = {
-    //   DocDate: date,
-    //   Project: project?.iId,
-    //   ProjectDes: projectDes,
-    //   Location: location,
-    //   UserId: iUser,
-    //   iTransId: transId,
-    //   Signature: "",
-    //   Body: updatedChildData,
-    // };
-    // // Create FormData
-    // const formData = new FormData();
-
-    // // Append JSON data to FormData
-    // formData.append("data", JSON.stringify(updatedData));
-
-    // // Append files to FormData
-    // updatedChildData.forEach((obj, index) => {
-    //   if (Array.isArray(obj.imageFiles)) {
-    //     // If imageFiles is an array of File objects
-    //     obj.imageFiles.forEach((file, fileIndex) => {
-    //       formData.append(`imageFiles[${index}][${fileIndex}]`, file);
-    //     });
-    //   } else if (typeof obj.imageFiles === "string") {
-    //     // If imageFiles is a string (image URL)
-    //     formData.append(`imageFiles[${index}]`, obj.imageFiles);
-    //   }
-    // });
-
-    // try {
-    //   // Make the API call with FormData
-    //   const response = await PostHSE(formData);
-    //   if (response.Status === "Success") {
-    //     handleClear;
-    //   } else {
-    //     Swal.fire({
-    //       icon: "error",
-    //       title: "Oops...",
-    //       text: "Something went wrong!",
-    //       confirmButtonColor: "#3085d6",
-    //     });
-    //   }
-    // } catch (error) {
-    //   console.error("Error posting data:", error);
-    // }
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't to Save this!",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes",
+      }).then(async (result) => {
+        if (result.value) {
+          const response = await postIncident(formData);
+          if (response?.Status === "Success") {
+            Swal.fire({
+              title: "Saved",
+              text: "Your file has been Saved!",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(() => {
+              handleClear();
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Oops...",
+              text: "Something went wrong!",
+              confirmButtonColor: "#3085d6",
+            });
+          }
+        }
+      });
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
   };
+  
 
   const handleClear = async () => {
     const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3 });
@@ -237,7 +323,6 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setProjectDes("");
     setDate(formattedDate);
     setBody((prevBody) => (prevBody === -1 ? 0 : -1));
-    setSign("");
     setTime(currentTime);
     setPotential("");
     setIncidentType("");
@@ -249,6 +334,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setImmediate("");
     setUnderlying("");
     setTransId(0);
+    setSelectedImage([])
+    setSelectedFiles([])
   };
 
   const handleChildData = (data) => {
@@ -295,14 +382,26 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    console.log(iType, iTransId);
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm:2 });
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 2 });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
+  };
+
+  const handleRemoveImage1 = (index) => {
+    const updatedFiles = [...selectedFiles];
+    updatedFiles.splice(index, 1);
+    setSelectedFiles(updatedFiles);
+  };
+  const handleRemoveImage2 = (index) => {
+    setSelectedImage((prevFiles) => {
+      const updatedFiles = [...prevFiles];
+      updatedFiles.splice(index, 1);
+      return updatedFiles;
+    });
   };
 
   return (
@@ -327,19 +426,6 @@ export default function IncidentDetailPage({ id, action, apiName }) {
             </Typography>
           </Box>
           <Box>
-            {sign ? (
-              <IconButton onClick={handleImageClick} aria-label="signature">
-                <NoteAltIcon
-                  style={{
-                    textTransform: "none", // Set text transform to none for normal case
-                    color: `${buttonColors}`, // Set text color
-                    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-                    margin: 3,
-                  }}
-                />
-              </IconButton>
-            ) : null}
-
             <Button
               onClick={handleClear}
               variant="contained"
@@ -659,11 +745,105 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                 </div>
               </MDBCol>
             </MDBRow>
+            <>
+              <MDBRow className="mb-4">
+                {selectedImage.map((file, index) => (
+                  <HtmlTooltip
+                    key={index}
+                    title={
+                      <React.Fragment>
+                        <Tooltip title="Remove">
+                          <IconButton
+                            onClick={() => handleRemoveImage2(index)}
+                            size="small"
+                            style={{
+                              color: `${buttonColors}`,
+                              backgroundColor: `${secondaryColorTheme}`,
+                              marginRight: 2,
+                            }}
+                          >
+                            <DeleteIcon style={{ fontSize: "16px" }} />
+                          </IconButton>
+                        </Tooltip>
+                      </React.Fragment>
+                    }
+                  >
+                    <img
+                      onClick={() => handleImageClick(index, 2)}
+                      key={index}
+                      src={file}
+                      alt={`uploaded-${index}`}
+                      style={{
+                        height: "50px",
+                        width: "70px",
+                        margin: 2,
+                        cursor: "pointer",
+                      }}
+                    />
+                  </HtmlTooltip>
+                ))}
+                {selectedFiles.map((file, index) => (
+                  <HtmlTooltip
+                    key={index}
+                    title={
+                      <React.Fragment>
+                        <Tooltip title="Remove">
+                          <IconButton
+                            onClick={() => handleRemoveImage1(index)}
+                            size="small"
+                            style={{
+                              color: `${buttonColors}`,
+                              backgroundColor: `${secondaryColorTheme}`,
+                              marginRight: 2,
+                            }}
+                          >
+                            <DeleteIcon style={{ fontSize: "16px" }} />
+                          </IconButton>
+                        </Tooltip>
+                      </React.Fragment>
+                    }
+                  >
+                    <img
+                      key={index}
+                      onClick={() => handleImageClick(index, 1)}
+                      src={URL.createObjectURL(file)}
+                      alt={`uploaded-${index}`}
+                      style={{
+                        height: "50px",
+                        width: "70px",
+                        cursor: "pointer",
+                        marginRight: 2,
+                      }}
+                    />
+                  </HtmlTooltip>
+                ))}
+              </MDBRow>
+            </>
+            <MDBRow className="m-4">
+              <Button
+                component="label"
+                variant="contained"
+                startIcon={<CloudUploadIcon style={{ width: "20px" }} />}
+                style={{ width: "200px" }}
+              >
+                <span style={{ fontSize: "14px" }}>Upload files</span>
+                <VisuallyHiddenInput type="file" multiple onChange={(e) => handleFileChange(e)} />
+              </Button>
+            </MDBRow>
           </MDBCardBody>
         </MDBCard>
         <IncidentTable data={body} handleChildData={handleChildData} />
         <Loader open={open} handleClose={handleClose} />
       </form>
+      <ImageModal
+        isOpen={isImageModalOpen}
+        imageUrl={
+          type === 1 && selectedFiles[selectedImageIndex]
+            ? URL.createObjectURL(selectedFiles[selectedImageIndex])
+            : selectedImage[selectedImageIndex]
+        }
+        handleCloseImagePopup={handleCloseImagePopup}
+      />
     </>
   );
 }

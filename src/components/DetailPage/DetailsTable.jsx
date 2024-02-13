@@ -80,7 +80,8 @@ function EnhancedTableHead(props) {
             header !== "iTransDtId" &&
             header !== "sPath" &&
             header !== "sImages" &&
-            header !== "iActionBy"
+            header !== "iActionBy" &&
+            header !== "imageFiles"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -146,6 +147,7 @@ export default function DetailsTable({ data, handleChildData }) {
       setTableData(data);
     } else {
       setTableData([]);
+      setPopup([]);
     }
   };
 
@@ -367,7 +369,8 @@ export default function DetailsTable({ data, handleChildData }) {
                               column !== "iTransDtId" &&
                               column !== "sImages" &&
                               column !== "sPath" &&
-                              column !== "iActionBy"
+                              column !== "iActionBy" &&
+                              column !== "imageFiles"
                             ) {
                               return (
                                 <>

@@ -53,6 +53,7 @@ export default function Modal({
   rowIndex,
 }) {
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const [selectedImage, setSelectedImage] = useState([]);
   const [riskLevel, setRiskLevel] = useState();
   const [observation, setObservation] = useState("");
   const [actionReq, setActionReq] = useState("");
@@ -63,11 +64,13 @@ export default function Modal({
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [open, setOpen] = React.useState(false);
-  const [warning, setWarning] = useState(false)
-  const [message, setMessage] = useState("")
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
+  const [type, setType] = useState(0);
   const { register, handleSubmit, reset } = useForm();
 
-  const handleImageClick = (index) => {
+  const handleImageClick = (index, types) => {
+    setType(types);
     setSelectedImageIndex(index);
     setIsImageModalOpen(true);
   };
@@ -114,21 +117,24 @@ export default function Modal({
       setActionReq(data?.sActionReq);
       if (data?.iTransId === 0) {
         setDate(data?.TargetDate);
-        setSelectedFiles(data?.sPath);
       } else {
         setDate(formatDate(data?.TargetDate, true));
+      }
+      if (data?.imageFiles?.length) {
+        setSelectedFiles(data?.imageFiles);
+      }
+      if (data?.sImages) {
         const imageArray = data?.sImages.split(";");
         const fullImagePathArray = imageArray.map(
           (image) => `${data?.sPath}${image}`
         );
-        setSelectedFiles(fullImagePathArray);
+        setSelectedImage(fullImagePathArray);
       }
     } else {
       handleClear();
     }
     handleClose();
   }, [data, isOpen]);
-
 
   const buttonStyle = {
     textTransform: "none",
@@ -170,6 +176,7 @@ export default function Modal({
     const formattedDate = `${year}-${month}-${day}`;
     setDate(formattedDate);
     setSelectedFiles([]);
+    setSelectedImage([]);
   };
 
   const handleAllClear = () => {
@@ -182,26 +189,47 @@ export default function Modal({
     handleSubmit((data) => {
       // Add validation logic here
       const emptyFields = [];
-  
+
       if (!observation) emptyFields.push("Observation");
       if (!riskLevel) emptyFields.push("Risk Level");
       if (!actionReq) emptyFields.push("Action Required");
       if (!actionBy) emptyFields.push("Action By");
       if (!EmployeeCode) emptyFields.push("Employee Code");
       if (!date) emptyFields.push("Target Date");
-      if (selectedFiles.length === 0) emptyFields.push("Upload Files");
-  
+
       if (emptyFields.length > 0) {
         handleOpenAlert();
-        setMessage(`Please fill in the following mandatory fields: ${emptyFields.join(", ")}.`);
+        setMessage(
+          `Please fill in the following mandatory fields: ${emptyFields.join(
+            ", "
+          )}.`
+        );
         return;
       }
-  
+
       // Rest of your code for saving data
-      const filenames = selectedFiles.map((file) => file.name);
-      const filenamesString = filenames.join(";");
+
+      let fileNames = "";
+      let pathUrl = "";
+
+      if (selectedImage && selectedImage.length) {
+        fileNames = selectedImage
+          .map((url) => {
+            const parts = url.split("/");
+            return parts.pop(); // Remove and return the last part of the array
+          })
+          .join(";"); // Assign the joined string back to the variable
+
+        const baseUrl = new URL(selectedImage[0]);
+        baseUrl.pathname = baseUrl.pathname.substring(
+          0,
+          baseUrl.pathname.lastIndexOf("/") + 1
+        );
+        pathUrl = baseUrl.href;
+      }
+
       let newDate;
-  
+
       if (transId === 0) {
         newDate = date;
       } else {
@@ -209,26 +237,26 @@ export default function Modal({
         const outputDate = `${year}-${month}-${day}`;
         newDate = outputDate;
       }
-  
+
       const saveData = {
         sObservation: observation,
         iRiskLevel: riskLevel?.iId,
         iActionBy: actionBy?.iId,
         sActionReq: actionReq,
         TargetDate: newDate,
-        sPath: selectedFiles,
+        sPath: pathUrl,
         sActionBy_Code: EmployeeCode,
         sActionBy: actionBy?.sName,
-        sImages: filenamesString,
+        sImages: fileNames,
         iTransId: transId,
+        imageFiles: selectedFiles,
       };
-  
+
       handleRowData(saveData, rowIndex);
       handleAllClear();
     })();
   };
-  
-  
+
   const handleClose = () => {
     setOpen(false);
   };
@@ -242,7 +270,7 @@ export default function Modal({
     setSelectedFiles(updatedFiles);
   };
   const handleRemoveImage2 = (index) => {
-    setSelectedFiles((prevFiles) => {
+    setSelectedImage((prevFiles) => {
       const updatedFiles = [...prevFiles];
       updatedFiles.splice(index, 1);
       return updatedFiles;
@@ -257,13 +285,7 @@ export default function Modal({
       maxWidth: "auto",
     },
   });
-  
- useEffect(()=>{
-   if(selectedFiles.length === 0){
-    setTransId(0)
-   }
- },[selectedFiles])
- 
+
   return (
     <div>
       <div
@@ -281,7 +303,7 @@ export default function Modal({
         >
           <div className="modal-dialog modal-dialog-centered modal-md">
             <div className="modal-content">
-              <form >
+              <form>
                 <Stack
                   direction="row"
                   spacing={1}
@@ -296,7 +318,8 @@ export default function Modal({
                   >
                     New
                   </Button>
-                  <Button onClick={handleSave}
+                  <Button
+                    onClick={handleSave}
                     variant="contained"
                     startIcon={<SaveIcon />}
                     style={buttonStyle}
@@ -331,7 +354,7 @@ export default function Modal({
                         label="Observations / Findings"
                         onChange={(e) => setObservation(e.target.value)}
                         labelStyle={{
-                          fontSize:'15px',
+                          fontSize: "15px",
                         }}
                       />
                     </MDBCol>
@@ -412,7 +435,7 @@ export default function Modal({
                         label="Action Required"
                         onChange={(e) => setActionReq(e.target.value)}
                         labelStyle={{
-                          fontSize:'15px',
+                          fontSize: "15px",
                         }}
                       />
                     </MDBCol>
@@ -437,7 +460,7 @@ export default function Modal({
                         label="Employee Code"
                         onChange={(e) => setEmployeeCode(e.target.value)}
                         labelStyle={{
-                          fontSize:'15px',
+                          fontSize: "15px",
                         }}
                       />
                     </MDBCol>
@@ -450,105 +473,87 @@ export default function Modal({
                         label="Target Date"
                         onChange={(e) => setDate(e.target.value)}
                         labelStyle={{
-                          fontSize:'15px',
+                          fontSize: "15px",
                         }}
                       />
                     </MDBCol>
                   </MDBRow>
-                  {selectedFiles.length > 0 && (
-                    <>
-                      {transId === 0 ? (
-                        <MDBRow className="mb-4">
-                          {selectedFiles.map((file, index) => (
-                            <HtmlTooltip
-                              title={
-                                <React.Fragment>
 
-                                  <Tooltip title="Remove">
-                                    <IconButton
-                                      onClick={() => handleRemoveImage1(index)}
-                                      size="small"
-                                      style={{
-                                        color: `${buttonColors}`,
-                                        backgroundColor: `${secondaryColorTheme}`,
-                                        marginRight: 2,
-                                      }}
-                                    >
-                                      <DeleteIcon
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    </IconButton>
-                                  </Tooltip>
-                                </React.Fragment>
-                              }
-                            >
-                              <img onClick={() => handleImageClick(index)}
-                                src={
-                                  transId === 0
-                                    ? file instanceof Blob
-                                      ? URL.createObjectURL(file)
-                                      : file
-                                    : file
-                                }
-                                alt={`uploaded-${index}`}
-                                style={{
-                                  height: "50px",
-                                  width: "70px",
-                                  cursor: "pointer",
-                                }}
-                              />
-                            </HtmlTooltip>
-                          ))}
-                        </MDBRow>
-                      ) : (
-                        <MDBRow className="mb-4">
-                          {selectedFiles.map((file, index) => (
-                            <HtmlTooltip
-                              title={
-                                <React.Fragment>
-                
+                  <>
+                    <MDBRow className="mb-4">
+                      {selectedImage.map((file, index) => (
+                        <HtmlTooltip
+                          key={index}
+                          title={
+                            <React.Fragment>
+                              <Tooltip title="Remove">
+                                <IconButton
+                                  onClick={() => handleRemoveImage2(index)}
+                                  size="small"
+                                  style={{
+                                    color: `${buttonColors}`,
+                                    backgroundColor: `${secondaryColorTheme}`,
+                                    marginRight: 2,
+                                  }}
+                                >
+                                  <DeleteIcon style={{ fontSize: "16px" }} />
+                                </IconButton>
+                              </Tooltip>
+                            </React.Fragment>
+                          }
+                        >
+                          <img
+                            onClick={() => handleImageClick(index, 2)}
+                            key={index}
+                            src={file}
+                            alt={`uploaded-${index}`}
+                            style={{
+                              height: "50px",
+                              width: "70px",
+                              margin: 2,
+                              cursor: "pointer",
+                            }}
+                          />
+                        </HtmlTooltip>
+                      ))}
+                      {selectedFiles.map((file, index) => (
+                        <HtmlTooltip
+                          key={index}
+                          title={
+                            <React.Fragment>
+                              <Tooltip title="Remove">
+                                <IconButton
+                                  onClick={() => handleRemoveImage1(index)}
+                                  size="small"
+                                  style={{
+                                    color: `${buttonColors}`,
+                                    backgroundColor: `${secondaryColorTheme}`,
+                                    marginRight: 2,
+                                  }}
+                                >
+                                  <DeleteIcon style={{ fontSize: "16px" }} />
+                                </IconButton>
+                              </Tooltip>
+                            </React.Fragment>
+                          }
+                        >
+                          <img
+                            key={index}
+                            onClick={() => handleImageClick(index, 1)}
+                            src={URL.createObjectURL(file)}
+                            alt={`uploaded-${index}`}
+                            style={{
+                              height: "50px",
+                              width: "70px",
+                              cursor: "pointer",
+                              marginRight: 2,
+                            }}
+                          />
+                        </HtmlTooltip>
+                      ))}
+                    </MDBRow>
+                  </>
 
-                                  <Tooltip title="Remove">
-                                    <IconButton
-                                      onClick={() => handleRemoveImage2(index)}
-                                      size="small"
-                                      style={{
-                                        color: `${buttonColors}`,
-                                        backgroundColor: `${secondaryColorTheme}`,
-                                        marginRight: 2,
-                                      }}
-                                    >
-                                      <DeleteIcon
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    </IconButton>
-                                  </Tooltip>
-                                </React.Fragment>
-                              }
-                            >
-                              <img   onClick={() => handleImageClick(index)}
-                                key={index}
-                                src={
-                                  transId === 0
-                                    ? file instanceof Blob
-                                      ? URL.createObjectURL(file)
-                                      : file
-                                    : file
-                                }
-                                alt={`uploaded-${index}`}
-                                style={{
-                                  height: "50px",
-                                  width: "70px",
-                                  margin: 2,
-                                  cursor: "pointer",
-                                }}
-                              />
-                            </HtmlTooltip>
-                          ))}
-                        </MDBRow>
-                      )}
-                    </>
-                  )}
                   <MDBRow className="mb-4">
                     <Button
                       component="label"
@@ -572,16 +577,19 @@ export default function Modal({
       <ImageModal
         isOpen={isImageModalOpen}
         imageUrl={
-          selectedFiles[selectedImageIndex]
-            ? transId === 0
-              ? URL.createObjectURL(selectedFiles[selectedImageIndex])
-              : selectedFiles[selectedImageIndex]
-            : ""
+          type === 1 && selectedFiles[selectedImageIndex]
+            ? URL.createObjectURL(selectedFiles[selectedImageIndex])
+            : selectedImage[selectedImageIndex]
         }
         handleCloseImagePopup={handleCloseImagePopup}
       />
+
       <Loader open={open} handleClose={handleClose} />
-      <ErrorMessage open={warning} handleClose={handleCloseAlert} message={message} />
+      <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
     </div>
   );
 }

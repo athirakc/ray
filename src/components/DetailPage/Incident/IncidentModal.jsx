@@ -68,8 +68,8 @@ export default function IncidentModal({
   const [transId, setTransId] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [corrective, setCorrective] = useState("");
-  const [warning, setWarning] = useState(false)
-  const [message, setMessage] = useState("")
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
 
   const modalStyle = {
     display: isOpen ? "block" : "none",
@@ -80,10 +80,15 @@ export default function IncidentModal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
-      console.log(data);
       setTransId(data?.iTransId || 0);
-      setActionBy({ iId: data?.iResponsible, sName: data?.Responsible, sCode:data?.ResponsibleCode} || "");
-      setEmployeeCode(data?.sActionBy_Code || "");
+      setActionBy(
+        {
+          iId: data?.iResponsible,
+          sName: data?.Responsible,
+          sCode: data?.ResponsibleCode,
+        } || ""
+      );
+      setEmployeeCode(data?.ResponsibleCode || "");
       setType({ iId: data?.iAction } || "");
       setCorrective(data?.sAction_Des || "");
       setCloseDate(data?.CloseDate || "");
@@ -131,26 +136,31 @@ export default function IncidentModal({
     e.preventDefault();
     const emptyFields = [];
     if (!closeDate) emptyFields.push("Close Date");
-    if (!actionBy?.iId) emptyFields.push("Responsible"); 
+    if (!actionBy?.iId) emptyFields.push("Responsible");
     if (!type) emptyFields.push("Type");
     if (!EmployeeCode) emptyFields.push("Employee Code");
     if (!corrective) emptyFields.push("Corrective and preventive actions");
 
     if (emptyFields.length > 0) {
       handleOpenAlert();
-      setMessage(`Please fill in the following mandatory fields: ${emptyFields.join(", ")}.`);
+      setMessage(
+        `Please fill in the following mandatory fields: ${emptyFields.join(
+          ", "
+        )}.`
+      );
       return;
     }
-  
-    const saveData = {  
-      CloseDate: closeDate,  
+
+    const saveData = {
+      CloseDate: closeDate,
       iResponsible: actionBy?.iId,
       iAction: type?.iId,
       sActionBy_Code: EmployeeCode,
       Responsible: actionBy?.sName,
-      ResponsibleCode : actionBy?.sCode,
+      ResponsibleCode: actionBy?.sCode,
       iTransId: transId,
-      sAction_Des:corrective
+      sAction_Des: corrective,
+      
     };
     handleRowData(saveData, rowIndex);
     handleAllClear();
@@ -191,7 +201,7 @@ export default function IncidentModal({
         >
           <div className="modal-dialog modal-dialog-centered modal-md">
             <div className="modal-content">
-              <form >
+              <form>
                 <Stack
                   direction="row"
                   spacing={1}
@@ -207,7 +217,7 @@ export default function IncidentModal({
                     New
                   </Button>
                   <Button
-                   onClick={handleSave}
+                    onClick={handleSave}
                     variant="contained"
                     startIcon={<SaveIcon />}
                     style={buttonStyle}
@@ -306,7 +316,11 @@ export default function IncidentModal({
       </Zoom>
 
       <Loader open={open} handleClose={handleClose} />
-      <ErrorMessage open={warning} handleClose={handleCloseAlert} message={message} />
+      <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
     </div>
   );
 }

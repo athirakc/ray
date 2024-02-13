@@ -138,7 +138,7 @@ export default function IncidentTable({ data, handleChildData }) {
       setTableData(data);
     }
   };
-  console.log(data);
+
   React.useEffect(() => {
     fetchData();
   }, [data]);
@@ -177,7 +177,6 @@ export default function IncidentTable({ data, handleChildData }) {
   }));
 
   const handleRowData = (receive, index) => {
-    console.log(receive);
     if (index >= 0) {
       const update = [...tableData];
       update[index] = receive;
@@ -243,7 +242,7 @@ export default function IncidentTable({ data, handleChildData }) {
                           className={`table-row `}
                           role="checkbox"
                           tabIndex={-1}
-                          key={row.iTransId}
+                          key={row.iTransDtId}
                           sx={{ cursor: "pointer" }}
                         >
                           <TableCell

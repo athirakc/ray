@@ -33,6 +33,8 @@ import { deleteSummary, getSummary } from "../../api/apiCall";
 import Header from "../Header/Header";
 import { buttonColors, secondaryColorTheme } from "../../config";
 import IncidentDetailPage from "../DetailPage/Incident/IncidentDetailPage";
+import StopCardDetails from "../DetailPage/StopCard/StopCardDetails";
+import CloseHSEDetail from "../DetailPage/CloseHSE/CloseHSEDetail";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -555,6 +557,18 @@ export default function SummaryPage() {
                 />
               ) : details?.iScreenId === 5 ? (
                 <IncidentDetailPage
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                />
+              ): details?.iScreenId === 6 ? (
+                <StopCardDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                />
+              ): details?.iScreenId === 7 ? (
+                <CloseHSEDetail
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}

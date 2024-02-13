@@ -47,7 +47,6 @@ export const getLogin = async (payload) => {
   
   export const getDetails = async (payload,apiName) => {
     try {
-      console.log(payload , apiName);
       const response = await axios.get(`${baseUrl}Get${apiName}Details`, {
         params: payload,
       });
@@ -109,5 +108,18 @@ export const getLogin = async (payload) => {
       return response?.data;
     } catch (error) {
       console.log('GetPrev_NextDocNo',error);
+    }
+  };
+
+  export const postIncident = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostIncident`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostIncident',error);
     }
   };
