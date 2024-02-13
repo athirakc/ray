@@ -305,7 +305,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   
 
   const handleClear = async () => {
-    const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3 });
+    const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3,iForm:2  });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setDocNo(myObject[0].sDocNo);

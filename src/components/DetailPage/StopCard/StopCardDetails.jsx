@@ -65,7 +65,7 @@ export default function StopCardDetails({ id, action, apiName }) {
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
   const [projectCode, setProjectCode] = useState("");
-  const [projectDes, setProjectDes] = useState()
+  const [projectDes, setProjectDes] = useState();
   const [location, setLocation] = useState("");
   const [activity, setActivity] = useState("");
   const [observation, setObservation] = useState("");
@@ -104,9 +104,19 @@ export default function StopCardDetails({ id, action, apiName }) {
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           console.log(myObject);
-          //   setBody(myObject.Body);
-
-          //   setDocNo(myObject?.Header[0]?.sDocNo || "");
+          const result = suggestionType.find(
+            (item) => item.iId === myObject?.iType
+          );
+          setDocNo(myObject?.sDocNo);
+          setType(result);
+          setProject({ sName: myObject?.Project, iId: myObject?.iProject });
+          setProjectCode(myObject?.sProjectCode);
+          setLocation(myObject?.sLocation);
+          setActivity(myObject?.sActivity);
+          setObserver({ iId: myObject?.iObserver, sName: myObject?.Observer });
+          setObservation(myObject?.sObservation);
+          setCorrective(myObject?.sCorrectiveAction);
+          setTransId(myObject?.iTransId);
         }
       } else {
         handleClear();
@@ -116,11 +126,11 @@ export default function StopCardDetails({ id, action, apiName }) {
     fetchData();
   }, [transId]);
 
-  useEffect(()=>{
-    if(project?.sCode){
-        setProjectCode(project?.sCode)
+  useEffect(() => {
+    if (project?.sCode) {
+      setProjectCode(project?.sCode);
     }
-  },[project])
+  }, [project]);
 
   function convertTo24HourFormat(time12Hour) {
     const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
@@ -207,7 +217,7 @@ export default function StopCardDetails({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
-    const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3 });
+    const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3,iForm:3 });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setDocNo(myObject[0].sDocNo);
@@ -269,7 +279,7 @@ export default function StopCardDetails({ id, action, apiName }) {
 
   const handlePages = async (iType, iTransId) => {
     console.log(iType, iTransId);
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 2 });
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 3 });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setTransId(myObject[0]?.iTransId);
@@ -374,21 +384,6 @@ export default function StopCardDetails({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardHeader
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              paddingBottom: 0,
-            }}
-          >
-            <Typography
-              variant="h6"
-              component="h6"
-              style={{ fontSize: "16px" }}
-            >
-              Report Originated By :
-            </Typography>
-          </MDBCardHeader>
           <MDBCardBody style={{ paddingBottom: 0 }}>
             <MDBRow>
               <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -479,12 +474,12 @@ export default function StopCardDetails({ id, action, apiName }) {
 
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <AutoComplete
-            apiName={getProject}
-            value={project}
-            onChangeName={setProject}
-            onChangeDes={setProjectDes}
-          />
+                  <AutoComplete
+                    apiName={getProject}
+                    value={project}
+                    onChangeName={setProject}
+                    onChangeDes={setProjectDes}
+                  />
                 </div>
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -537,20 +532,20 @@ export default function StopCardDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <AutoComplete2
-                        required
-                        id="form6Example4"
-                        value={observer}
-                        setValue={setObserver}
-                        apiName={getEmployee}
-                        setValue2={setEmployeeCode}
-                        field="Observer"
-                      />
+                  <AutoComplete2
+                    required
+                    id="form6Example4"
+                    value={observer}
+                    setValue={setObserver}
+                    apiName={getEmployee}
+                    setValue2={setEmployeeCode}
+                    field="Observer"
+                  />
                 </div>
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <MDBInput
+                  <MDBInput
                     required
                     id={`form3Example`}
                     type="text"
@@ -566,7 +561,7 @@ export default function StopCardDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <MDBTextArea
+                  <MDBTextArea
                     required
                     id={`form3Example`}
                     type="text"
@@ -583,7 +578,7 @@ export default function StopCardDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <MDBTextArea
+                  <MDBTextArea
                     required
                     id={`form3Example`}
                     type="text"
@@ -598,7 +593,6 @@ export default function StopCardDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
-             
             </MDBRow>
           </MDBCardBody>
         </MDBCard>
