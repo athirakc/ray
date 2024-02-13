@@ -49,6 +49,11 @@ import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import ImageModal from "../ImageViewer";
+import Accordion from "@mui/material/Accordion";
+import AccordionActions from "@mui/material/AccordionActions";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
   clipPath: "inset(50%)",
@@ -172,7 +177,6 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
   };
 
-
   function convertTo24HourFormat(time12Hour) {
     const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
     const options = { hour: "numeric", minute: "numeric", hour12: false };
@@ -205,33 +209,38 @@ export default function IncidentDetailPage({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-  
+
     // Map and transform childData
     const updatedChildData = childData.map((obj) => ({
       iResponsible: obj.iResponsible,
       sCloseDate: obj.CloseDate,
       iAction: obj.iAction,
       sAction_Des: obj.sAction_Des,
-      sExtraDetails: '',
+      sExtraDetails: "",
     }));
-  
+
     let fileNames = "";
     let pathUrl = "";
-  
+
     if (selectedImage && selectedImage.length) {
       fileNames = selectedImage
         .map((url) => url.substring(url.lastIndexOf("/") + 1))
         .join(";");
-      
+
       const baseUrl = new URL(selectedImage[0]);
-      baseUrl.pathname = baseUrl.pathname.substring(0, baseUrl.pathname.lastIndexOf("/") + 1);
+      baseUrl.pathname = baseUrl.pathname.substring(
+        0,
+        baseUrl.pathname.lastIndexOf("/") + 1
+      );
       pathUrl = baseUrl.href;
     }
-  
+
     const filenames = selectedFiles?.map((file) => file.name);
     const filenamesString = filenames?.join(";");
-    const newFileName = fileNames + (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
-  
+    const newFileName =
+      fileNames +
+      (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
+
     const updatedData = {
       iTransId: transId,
       Project: project?.iId,
@@ -250,24 +259,23 @@ export default function IncidentDetailPage({ id, action, apiName }) {
       UserId: iUser,
       Images: newFileName,
       sPath: pathUrl,
-      Others:'',
+      Others: "",
       Body: updatedChildData,
     };
-  
+
     const formData = new FormData();
-  
+
     // Append JSON data to FormData
     formData.append("data", JSON.stringify(updatedData));
-  
+
     // Append files to FormData
     if (selectedFiles && selectedFiles.length) {
       selectedFiles.forEach((file, index) => {
         formData.append(`imageFiles[${index}]`, file);
       });
     }
-  
-    try {
 
+    try {
       Swal.fire({
         title: "Are you sure?",
         text: "You won't to Save this!",
@@ -302,10 +310,13 @@ export default function IncidentDetailPage({ id, action, apiName }) {
       console.error("Error posting data:", error);
     }
   };
-  
 
   const handleClear = async () => {
-    const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3,iForm:2  });
+    const response = await getPrev_NextDocNo({
+      iTransId: 0,
+      iType: 3,
+      iForm: 2,
+    });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setDocNo(myObject[0].sDocNo);
@@ -334,8 +345,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setImmediate("");
     setUnderlying("");
     setTransId(0);
-    setSelectedImage([])
-    setSelectedFiles([])
+    setSelectedImage([]);
+    setSelectedFiles([]);
   };
 
   const handleChildData = (data) => {
@@ -483,355 +494,378 @@ export default function IncidentDetailPage({ id, action, apiName }) {
             </Button>
           </Box>
         </Stack>
+
         <MDBCard
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardHeader
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              paddingBottom: 0,
-            }}
-          >
-            <Typography
-              variant="h6"
-              component="h6"
-              style={{ fontSize: "16px" }}
-            >
-              Report Originated By :
-            </Typography>
-          </MDBCardHeader>
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Document Number"
-                    value={docNo}
-                    onChange={(e) => setDocNo(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete
-                    apiName={getProject}
-                    value={project}
-                    onChangeName={setProject}
-                    onChangeDes={setProjectDes}
-                  />
-                </div>
-              </MDBCol>
-
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Location of Incident"
-                    size="small"
-                    onChange={(e) => setLocation(e.target.value)}
-                    value={location}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="date"
-                    size="small"
-                    label="Date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="time"
-                    size="small"
-                    label="Time of Incident"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete3
-                    label="Incident Type"
-                    value={incidentType}
-                    onChangeName={setIncidentType}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete3
-                    label="Severity rate"
-                    value={severity}
-                    onChangeName={setSeverity}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete3
-                    label="Potential rate"
-                    value={potential}
-                    onChangeName={setPotential}
-                  />
-                </div>
-              </MDBCol>
-            </MDBRow>
-          </MDBCardBody>
-          <MDBCardHeader
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              paddingBottom: 0,
-            }}
-          >
-            <Typography
-              variant="h6"
-              component="h6"
-              style={{ fontSize: "16px" }}
-            >
-              Details :
-            </Typography>
-          </MDBCardHeader>
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Description of Incident"
-                    size="small"
-                    rows={2}
-                    onChange={(e) => setDescriptionInc(e.target.value)}
-                    value={descriptionInc}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    rows={2}
-                    label="Description of Damage"
-                    value={descriptionDam}
-                    onChange={(e) => setDescriptionDam(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="number"
-                    size="small"
-                    label="Number of person injured"
-                    value={numberInjured}
-                    onChange={(e) => setNumberInjured(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    rows={2}
-                    label="Names of injured people and details of injuries"
-                    value={nameInjured}
-                    onChange={(e) => setNameInjured(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-            </MDBRow>
-          </MDBCardBody>
-          <MDBCardHeader
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              paddingBottom: 0,
-            }}
-          >
-            <Typography
-              variant="h6"
-              component="h6"
-              style={{ fontSize: "16px" }}
-            >
-              The follwing for low potential incidents :
-            </Typography>
-          </MDBCardHeader>
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Immediate Causes"
-                    size="small"
-                    onChange={(e) => setImmediate(e.target.value)}
-                    value={immediate}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Underlying Causes"
-                    size="small"
-                    onChange={(e) => setUnderlying(e.target.value)}
-                    value={underlying}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-            </MDBRow>
-            <>
-              <MDBRow className="mb-4">
-                {selectedImage.map((file, index) => (
-                  <HtmlTooltip
-                    key={index}
-                    title={
-                      <React.Fragment>
-                        <Tooltip title="Remove">
-                          <IconButton
-                            onClick={() => handleRemoveImage2(index)}
+          <>
+            <div>
+              <Accordion defaultExpanded sx={{padding:0, margin:0}}>
+                <AccordionSummary  sx={{margin:0,paddingBottom:0}}
+                  expandIcon={<ExpandMoreIcon />}
+                 
+                >
+                <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div >
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="text"
                             size="small"
-                            style={{
-                              color: `${buttonColors}`,
-                              backgroundColor: `${secondaryColorTheme}`,
-                              marginRight: 2,
+                            label="Document Number"
+                            value={docNo}
+                            onChange={(e) => setDocNo(e.target.value)}
+                            labelStyle={{
+                              fontSize: "15px",
                             }}
-                          >
-                            <DeleteIcon style={{ fontSize: "16px" }} />
-                          </IconButton>
-                        </Tooltip>
-                      </React.Fragment>
-                    }
+                          />
+                        </div>
+                      </MDBCol>
+                  
+                </AccordionSummary>
+                <AccordionDetails>
+                <MDBCardHeader
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-start",
+                      paddingBottom: 0,
+                    }}
                   >
-                    <img
-                      onClick={() => handleImageClick(index, 2)}
-                      key={index}
-                      src={file}
-                      alt={`uploaded-${index}`}
-                      style={{
-                        height: "50px",
-                        width: "70px",
-                        margin: 2,
-                        cursor: "pointer",
-                      }}
-                    />
-                  </HtmlTooltip>
-                ))}
-                {selectedFiles.map((file, index) => (
-                  <HtmlTooltip
-                    key={index}
-                    title={
-                      <React.Fragment>
-                        <Tooltip title="Remove">
-                          <IconButton
-                            onClick={() => handleRemoveImage1(index)}
+                    <Typography
+                      variant="h6"
+                      component="h6"
+                      style={{ fontSize: "16px" }}
+                    >
+                      Report Originated By :
+                    </Typography>
+                  </MDBCardHeader>
+                  <MDBCardBody style={{ paddingBottom: 0 }}>
+                    <MDBRow>
+                    
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <AutoComplete
+                            apiName={getProject}
+                            value={project}
+                            onChangeName={setProject}
+                            onChangeDes={setProjectDes}
+                          />
+                        </div>
+                      </MDBCol>
+
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="text"
+                            label="Location of Incident"
                             size="small"
-                            style={{
-                              color: `${buttonColors}`,
-                              backgroundColor: `${secondaryColorTheme}`,
-                              marginRight: 2,
+                            onChange={(e) => setLocation(e.target.value)}
+                            value={location}
+                            labelStyle={{
+                              fontSize: "15px",
                             }}
-                          >
-                            <DeleteIcon style={{ fontSize: "16px" }} />
-                          </IconButton>
-                        </Tooltip>
-                      </React.Fragment>
-                    }
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="date"
+                            size="small"
+                            label="Date"
+                            value={date}
+                            onChange={(e) => setDate(e.target.value)}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="time"
+                            size="small"
+                            label="Time of Incident"
+                            value={time}
+                            onChange={(e) => setTime(e.target.value)}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <AutoComplete3
+                            label="Incident Type"
+                            value={incidentType}
+                            onChangeName={setIncidentType}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <AutoComplete3
+                            label="Severity rate"
+                            value={severity}
+                            onChangeName={setSeverity}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <AutoComplete3
+                            label="Potential rate"
+                            value={potential}
+                            onChangeName={setPotential}
+                          />
+                        </div>
+                      </MDBCol>
+                    </MDBRow>
+                  </MDBCardBody>
+                  <MDBCardHeader
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-start",
+                      paddingBottom: 0,
+                    }}
                   >
-                    <img
-                      key={index}
-                      onClick={() => handleImageClick(index, 1)}
-                      src={URL.createObjectURL(file)}
-                      alt={`uploaded-${index}`}
-                      style={{
-                        height: "50px",
-                        width: "70px",
-                        cursor: "pointer",
-                        marginRight: 2,
-                      }}
-                    />
-                  </HtmlTooltip>
-                ))}
-              </MDBRow>
-            </>
-            <MDBRow className="m-4">
-              <Button
-                component="label"
-                variant="contained"
-                startIcon={<CloudUploadIcon style={{ width: "20px" }} />}
-                style={{ width: "200px" }}
-              >
-                <span style={{ fontSize: "14px" }}>Upload files</span>
-                <VisuallyHiddenInput type="file" multiple onChange={(e) => handleFileChange(e)} />
-              </Button>
-            </MDBRow>
-          </MDBCardBody>
+                    <Typography
+                      variant="h6"
+                      component="h6"
+                      style={{ fontSize: "16px" }}
+                    >
+                      Details :
+                    </Typography>
+                  </MDBCardHeader>
+                  <MDBCardBody style={{ paddingBottom: 0 }}>
+                    <MDBRow>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBTextArea
+                            required
+                            id={`form3Example`}
+                            type="text"
+                            label="Description of Incident"
+                            size="small"
+                            rows={2}
+                            onChange={(e) => setDescriptionInc(e.target.value)}
+                            value={descriptionInc}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBTextArea
+                            required
+                            id={`form3Example`}
+                            type="text"
+                            size="small"
+                            rows={2}
+                            label="Description of Damage"
+                            value={descriptionDam}
+                            onChange={(e) => setDescriptionDam(e.target.value)}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="number"
+                            size="small"
+                            label="Number of person injured"
+                            value={numberInjured}
+                            onChange={(e) => setNumberInjured(e.target.value)}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBTextArea
+                            required
+                            id={`form3Example`}
+                            type="text"
+                            size="small"
+                            rows={2}
+                            label="Names of injured people and details of injuries"
+                            value={nameInjured}
+                            onChange={(e) => setNameInjured(e.target.value)}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                    </MDBRow>
+                  </MDBCardBody>
+                  <MDBCardHeader
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-start",
+                      paddingBottom: 0,
+                    }}
+                  >
+                    <Typography
+                      variant="h6"
+                      component="h6"
+                      style={{ fontSize: "16px" }}
+                    >
+                      The follwing for low potential incidents :
+                    </Typography>
+                  </MDBCardHeader>
+                  <MDBCardBody style={{ paddingBottom: 0 }}>
+                    <MDBRow>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="text"
+                            label="Immediate Causes"
+                            size="small"
+                            onChange={(e) => setImmediate(e.target.value)}
+                            value={immediate}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="text"
+                            label="Underlying Causes"
+                            size="small"
+                            onChange={(e) => setUnderlying(e.target.value)}
+                            value={underlying}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                    </MDBRow>
+                    <>
+                      <MDBRow className="mb-4">
+                        {selectedImage.map((file, index) => (
+                          <HtmlTooltip
+                            key={index}
+                            title={
+                              <React.Fragment>
+                                <Tooltip title="Remove">
+                                  <IconButton
+                                    onClick={() => handleRemoveImage2(index)}
+                                    size="small"
+                                    style={{
+                                      color: `${buttonColors}`,
+                                      backgroundColor: `${secondaryColorTheme}`,
+                                      marginRight: 2,
+                                    }}
+                                  >
+                                    <DeleteIcon style={{ fontSize: "16px" }} />
+                                  </IconButton>
+                                </Tooltip>
+                              </React.Fragment>
+                            }
+                          >
+                            <img
+                              onClick={() => handleImageClick(index, 2)}
+                              key={index}
+                              src={file}
+                              alt={`uploaded-${index}`}
+                              style={{
+                                height: "50px",
+                                width: "70px",
+                                margin: 2,
+                                cursor: "pointer",
+                              }}
+                            />
+                          </HtmlTooltip>
+                        ))}
+                        {selectedFiles.map((file, index) => (
+                          <HtmlTooltip
+                            key={index}
+                            title={
+                              <React.Fragment>
+                                <Tooltip title="Remove">
+                                  <IconButton
+                                    onClick={() => handleRemoveImage1(index)}
+                                    size="small"
+                                    style={{
+                                      color: `${buttonColors}`,
+                                      backgroundColor: `${secondaryColorTheme}`,
+                                      marginRight: 2,
+                                    }}
+                                  >
+                                    <DeleteIcon style={{ fontSize: "16px" }} />
+                                  </IconButton>
+                                </Tooltip>
+                              </React.Fragment>
+                            }
+                          >
+                            <img
+                              key={index}
+                              onClick={() => handleImageClick(index, 1)}
+                              src={URL.createObjectURL(file)}
+                              alt={`uploaded-${index}`}
+                              style={{
+                                height: "50px",
+                                width: "70px",
+                                cursor: "pointer",
+                                marginRight: 2,
+                              }}
+                            />
+                          </HtmlTooltip>
+                        ))}
+                      </MDBRow>
+                    </>
+                    <MDBRow className="m-4">
+                      <Button
+                        component="label"
+                        variant="contained"
+                        startIcon={
+                          <CloudUploadIcon style={{ width: "20px" }} />
+                        }
+                        style={{ width: "200px" }}
+                      >
+                        <span style={{ fontSize: "14px" }}>Upload files</span>
+                        <VisuallyHiddenInput
+                          type="file"
+                          multiple
+                          onChange={(e) => handleFileChange(e)}
+                        />
+                      </Button>
+                    </MDBRow>
+                  </MDBCardBody>
+                </AccordionDetails>
+              </Accordion>
+            </div>
+          </>
         </MDBCard>
+
         <IncidentTable data={body} handleChildData={handleChildData} />
         <Loader open={open} handleClose={handleClose} />
       </form>
