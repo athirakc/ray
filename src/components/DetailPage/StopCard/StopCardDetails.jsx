@@ -41,6 +41,7 @@ import {
   getEmployee,
   getPrev_NextDocNo,
   getProject,
+  postStopCard,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
 import AutoComplete3 from "../../AutoComplete/AutoComplete3";
@@ -84,6 +85,7 @@ export default function StopCardDetails({ id, action, apiName }) {
   const [activity, setActivity] = useState("");
   const [observation, setObservation] = useState("");
   const [corrective, setCorrective] = useState("");
+  const [date, setDate] = useState()
   const [observer, setObserver] = useState();
   const [employeeCode, setEmployeeCode] = useState();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -134,12 +136,19 @@ export default function StopCardDetails({ id, action, apiName }) {
           setProjectCode(myObject?.sProjectCode);
           setLocation(myObject?.sLocation);
           setActivity(myObject?.sActivity);
-          setObserver({ iId: myObject?.iObserver, sName: myObject?.Observer });
+          setObserver({
+            iId: myObject?.iObserver,
+            sName: myObject?.Observer,
+            sCode: myObject?.ObserverCode,
+          });
+          setEmployeeCode(myObject?.ObserverCode)
           setObservation(myObject?.sObservation);
           setCorrective(myObject?.sCorrectiveAction);
           setTransId(myObject?.iTransId);
           if (myObject?.imageFiles?.length) {
             setSelectedFiles(myObject?.imageFiles);
+          } else {
+            setSelectedFiles([]);
           }
           if (myObject?.sImages) {
             const imageArray = myObject?.sImages.split(";");
@@ -192,55 +201,64 @@ export default function StopCardDetails({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-  
+    let fileNames = "";
+    let pathUrl = "";
 
-    // // Create updatedData object
+    if (selectedImage && selectedImage.length) {
+      fileNames = selectedImage
+        .map((url) => url.substring(url.lastIndexOf("/") + 1))
+        .join(";");
+
+      const baseUrl = new URL(selectedImage[0]);
+      baseUrl.pathname = baseUrl.pathname.substring(
+        0,
+        baseUrl.pathname.lastIndexOf("/") + 1
+      );
+      pathUrl = baseUrl.href;
+    }
+    const filenames = selectedFiles?.map((file) => file.name);
+    const filenamesString = filenames?.join(";");
+    const newFileName =
+      fileNames +
+      (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
     const updatedData = {
       iTransId: transId,
       Project: project?.iId,
-      ProjectCode: project?.sCode,
+      ProjectCode: projectCode,
       Location: location,
       UserId: iUser,
       Activity: activity,
       Observation: observation,
       iObserver: observer?.iId,
-      Images:" "
+      Images: newFileName,
+      iType: type?.iId,
     };
-    // // Create FormData
-    // const formData = new FormData();
+    const formData = new FormData();
 
-    // // Append JSON data to FormData
-    // formData.append("data", JSON.stringify(updatedData));
+    formData.append("data", JSON.stringify(updatedData));
 
-    // // Append files to FormData
-    // updatedChildData.forEach((obj, index) => {
-    //   if (Array.isArray(obj.imageFiles)) {
-    //     // If imageFiles is an array of File objects
-    //     obj.imageFiles.forEach((file, fileIndex) => {
-    //       formData.append(`imageFiles[${index}][${fileIndex}]`, file);
-    //     });
-    //   } else if (typeof obj.imageFiles === "string") {
-    //     // If imageFiles is a string (image URL)
-    //     formData.append(`imageFiles[${index}]`, obj.imageFiles);
-    //   }
-    // });
+    if (selectedFiles && selectedFiles.length) {
+      selectedFiles.forEach((file, index) => {
+        formData.append(`imageFiles[${index}]`, file);
+      });
+    }
 
-    // try {
-    //   // Make the API call with FormData
-    //   const response = await PostHSE(formData);
-    //   if (response.Status === "Success") {
-    //     handleClear;
-    //   } else {
-    //     Swal.fire({
-    //       icon: "error",
-    //       title: "Oops...",
-    //       text: "Something went wrong!",
-    //       confirmButtonColor: "#3085d6",
-    //     });
-    //   }
-    // } catch (error) {
-    //   console.error("Error posting data:", error);
-    // }
+    try {
+      // Make the API call with FormData
+      const response = await postStopCard(formData);
+      if (response.Status === "Success") {
+        handleClear;
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Oops...",
+          text: "Something went wrong!",
+          confirmButtonColor: "#3085d6",
+        });
+      }
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
   };
 
   const handleClear = async () => {
@@ -269,7 +287,9 @@ export default function StopCardDetails({ id, action, apiName }) {
     setObserver("");
     setObservation("");
     setCorrective("");
-    setTransId(0);;
+    setTransId(0);
+    setSelectedFiles([]);
+    setSelectedImage([]);
   };
 
   const handleDelete = async () => {
@@ -636,7 +656,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
-              <>  
+              <>
                 {selectedImage.map((file, index) => (
                   <HtmlTooltip
                     key={index}
@@ -668,7 +688,6 @@ export default function StopCardDetails({ id, action, apiName }) {
                           height: "70px",
                           width: "70px",
                           cursor: "pointer",
-                         
                         }}
                       />
                     </MDBCol>
@@ -705,7 +724,6 @@ export default function StopCardDetails({ id, action, apiName }) {
                           height: "70px",
                           width: "70px",
                           cursor: "pointer",
-                         
                         }}
                       />
                     </MDBCol>
@@ -754,14 +772,14 @@ export default function StopCardDetails({ id, action, apiName }) {
 
         <Loader open={open} handleClose={handleClose} />
         <ImageModal
-        isOpen={isImageModalOpen}
-        imageUrl={
-          type === 1 && selectedFiles[selectedImageIndex]
-            ? URL.createObjectURL(selectedFiles[selectedImageIndex])
-            : selectedImage[selectedImageIndex]
-        }
-        handleCloseImagePopup={handleCloseImagePopup}
-      />
+          isOpen={isImageModalOpen}
+          imageUrl={
+            type === 1 && selectedFiles[selectedImageIndex]
+              ? URL.createObjectURL(selectedFiles[selectedImageIndex])
+              : selectedImage[selectedImageIndex]
+          }
+          handleCloseImagePopup={handleCloseImagePopup}
+        />
       </form>
     </>
   );

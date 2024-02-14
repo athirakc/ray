@@ -64,14 +64,10 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   const iUser = Number(localStorage.getItem("userId"));
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
-  const [projectCode, setProjectCode] = useState("");
-  const [projectDes, setProjectDes] = useState()
+  const [projectDes, setProjectDes] = useState();
   const [location, setLocation] = useState("");
-  const [activity, setActivity] = useState("");
-  const [observation, setObservation] = useState("");
-  const [corrective, setCorrective] = useState("");
-  const [observer, setObserver] = useState();
-  const [employeeCode, setEmployeeCode] = useState();
+  const [date, setDate] = useState("");
+
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [transId, setTransId] = useState(id);
   const [sign, setSign] = useState("");
@@ -100,7 +96,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     const fetchData = async () => {
       handleOpen();
       if (transId !== 0 && apiName) {
-        const response = await getDetails({ iTransId: transId }, apiName);
+        console.log(transId , iUser);
+        const response = await getDetails({ TransId: transId, UserId:iUser }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           console.log(myObject);
@@ -115,12 +112,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     };
     fetchData();
   }, [transId]);
-
-  useEffect(()=>{
-    if(project?.sCode){
-        setProjectCode(project?.sCode)
-    }
-  },[project])
 
   function convertTo24HourFormat(time12Hour) {
     const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
@@ -374,21 +365,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardHeader
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              paddingBottom: 0,
-            }}
-          >
-            <Typography
-              variant="h6"
-              component="h6"
-              style={{ fontSize: "16px" }}
-            >
-              Report Originated By :
-            </Typography>
-          </MDBCardHeader>
           <MDBCardBody style={{ paddingBottom: 0 }}>
             <MDBRow>
               <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -409,82 +385,12 @@ export default function CloseHSEDetail({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                  <Autocomplete
-                    id={`size-small-filled-assetType`}
-                    size="small"
-                    value={type || ""}
-                    onChange={(event, newValue) => {
-                      setType(newValue);
-                    }}
-                    options={suggestionType.map((data) => ({
-                      sName: data?.sName,
-                      iId: data?.iId,
-                    }))}
-                    filterOptions={(options, { inputValue }) => {
-                      return options.filter((option) =>
-                        option.sName
-                          .toLowerCase()
-                          .includes(inputValue.toLowerCase())
-                      );
-                    }}
-                    autoHighlight
-                    getOptionLabel={(option) =>
-                      option && option.sName ? option.sName : ""
-                    }
-                    renderOption={(props, option) => (
-                      <li {...props}>
-                        <div
-                          className=""
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            width: "100%",
-                          }}
-                        >
-                          <Typography
-                            style={{
-                              marginRight: "auto",
-                              fontSize: "12px",
-                              fontWeight: "normal",
-                            }}
-                          >
-                            {option.sName}
-                          </Typography>
-                        </div>
-                      </li>
-                    )}
-                    renderInput={(params) => (
-                      <TextField
-                        required
-                        label="Type"
-                        {...params}
-                        inputProps={{
-                          ...params.inputProps,
-                          autoComplete: "new-password",
-                          style: {
-                            borderWidth: "1px",
-                            borderColor: "#ddd",
-                            borderRadius: "10px",
-                            fontSize: "15px",
-                            height: "20px",
-                            paddingLeft: "6px",
-                          },
-                        }}
-                      />
-                    )}
-                    style={{ width: `auto` }}
+                  <AutoComplete
+                    apiName={getProject}
+                    value={project}
+                    onChangeName={setProject}
+                    onChangeDes={setProjectDes}
                   />
-                </div>
-              </MDBCol>
-
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                <AutoComplete
-            apiName={getProject}
-            value={project}
-            onChangeName={setProject}
-            onChangeDes={setProjectDes}
-          />
                 </div>
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -494,15 +400,16 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
-                    label="Project Code"
-                    value={projectCode}
-                    onChange={(e) => setProjectCode(e.target.value)}
+                    label="Project Details"
+                    value={projectDes}
+                    onChange={(e) => setProjectDes(e.target.value)}
                     labelStyle={{
                       fontSize: "15px",
                     }}
                   />
                 </div>
               </MDBCol>
+
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
                   <MDBInput
@@ -524,80 +431,18 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                   <MDBInput
                     required
                     id={`form3Example`}
-                    type="text"
+                    type="date"
                     size="small"
-                    label="Activity"
-                    value={activity}
-                    onChange={(e) => setActivity(e.target.value)}
+                    label="Date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
                     labelStyle={{
                       fontSize: "15px",
                     }}
                   />
                 </div>
               </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                <AutoComplete2
-                        required
-                        id="form6Example4"
-                        value={observer}
-                        setValue={setObserver}
-                        apiName={getEmployee}
-                        setValue2={setEmployeeCode}
-                        field="Observer"
-                      />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Employee Code"
-                    value={employeeCode}
-                    onChange={(e) => setEmployeeCode(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Observation"
-                    size="small"
-                    rows={2}
-                    onChange={(e) => setObservation(e.target.value)}
-                    value={observation}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Corrective Action"
-                    size="small"
-                    rows={2}
-                    onChange={(e) => setCorrective(e.target.value)}
-                    value={corrective}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
+          
              
             </MDBRow>
           </MDBCardBody>

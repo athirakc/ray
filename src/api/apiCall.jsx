@@ -1,5 +1,5 @@
 import axios from "axios"
-import { baseUrl } from "../config";
+import { baseUrl, baseUrlWEB } from "../config";
 
 export const getLogin = async (payload) => {
     try {
@@ -134,5 +134,16 @@ export const getLogin = async (payload) => {
       return response?.data;
     } catch (error) {
       console.log('PostStopCard',error);
+    }
+  };
+
+  export const projectDetails= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}ProjectDetails`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('ProjectDetails',error);
     }
   };

@@ -35,6 +35,7 @@ import { buttonColors, secondaryColorTheme } from "../../config";
 import IncidentDetailPage from "../DetailPage/Incident/IncidentDetailPage";
 import StopCardDetails from "../DetailPage/StopCard/StopCardDetails";
 import CloseHSEDetail from "../DetailPage/CloseHSE/CloseHSEDetail";
+import LGICDetails from "../DetailPage/LGIC/LGICDetails";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -292,7 +293,7 @@ export default function SummaryPage() {
       return false; // Ignore other types
     })
   );
-
+  console.log(details);
   const visibleRows = React.useMemo(
     () =>
       stableSort(filteredRows, getComparator(order, orderBy)).slice(
@@ -569,6 +570,12 @@ export default function SummaryPage() {
                 />
               ): details?.iScreenId === 7 ? (
                 <CloseHSEDetail
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                />
+              ) : details?.iScreenId === 47 ? (
+                <LGICDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}

@@ -155,6 +155,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           if (myObject?.Header[0]?.imageFiles?.length) {
             setSelectedFiles(myObject?.Header[0]?.imageFiles);
+          }else{
+            setSelectedFiles([])
           }
           if (myObject?.Header[0]?.sImage) {
             const imageArray = myObject?.Header[0]?.sImage.split(";");
