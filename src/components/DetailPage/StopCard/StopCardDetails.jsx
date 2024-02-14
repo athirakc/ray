@@ -19,10 +19,12 @@ import {
   IconButton,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
+import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
@@ -46,6 +48,8 @@ import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
+import { styled } from "@mui/system";
+import ImageModal from "../ImageViewer";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -57,10 +61,20 @@ const buttonStyle = {
   padding: "6px 10px",
 };
 
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
+
 export default function StopCardDetails({ id, action, apiName }) {
-  const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
-  const [childData, setChildData] = useState([]);
   const iUser = Number(localStorage.getItem("userId"));
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
@@ -73,6 +87,9 @@ export default function StopCardDetails({ id, action, apiName }) {
   const [observer, setObserver] = useState();
   const [employeeCode, setEmployeeCode] = useState();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [selectedImage, setSelectedImage] = useState([]);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [transId, setTransId] = useState(id);
   const [sign, setSign] = useState("");
   const [docNo, setDocNo] = useState("");
@@ -83,11 +100,15 @@ export default function StopCardDetails({ id, action, apiName }) {
     { iId: 1, sName: "Stop Card" },
     { iId: 2, sName: "Near MIss" },
   ];
-  const handleCloseImagePopup = () => {
-    setIsImageModalOpen(false);
-  };
-  const handleImageClick = (index) => {
+  const handleImageClick = (index, types) => {
+    setType(types);
+    setSelectedImageIndex(index);
     setIsImageModalOpen(true);
+  };
+
+  const handleCloseImagePopup = () => {
+    setSelectedImageIndex(null);
+    setIsImageModalOpen(false);
   };
   const handleClose = () => {
     setOpen(false);
@@ -117,6 +138,16 @@ export default function StopCardDetails({ id, action, apiName }) {
           setObservation(myObject?.sObservation);
           setCorrective(myObject?.sCorrectiveAction);
           setTransId(myObject?.iTransId);
+          if (myObject?.imageFiles?.length) {
+            setSelectedFiles(myObject?.imageFiles);
+          }
+          if (myObject?.sImages) {
+            const imageArray = myObject?.sImages.split(";");
+            const fullImagePathArray = imageArray.map(
+              (image) => `${myObject?.sPath}${image}`
+            );
+            setSelectedImage(fullImagePathArray);
+          }
         }
       } else {
         handleClear();
@@ -153,32 +184,28 @@ export default function StopCardDetails({ id, action, apiName }) {
     }
   };
 
+  const handleFileChange = (e) => {
+    const files = e.target.files;
+    const filesArray = Array.from(files);
+    setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
-    console.log(childData);
-    // Map and transform childData
-    const updatedChildData = childData.map((obj, index) => {
-      return {
-        ...obj,
-        iResponsible: obj.iActionBy,
-        sCloseDate: obj.sActionReq,
-        iAction: obj.sObservation,
-        sAction_Des: obj.iRiskLevel,
-        sExtraDetails: obj.sImages,
-      };
-    });
+  
 
     // // Create updatedData object
-    // const updatedData = {
-    //   DocDate: date,
-    //   Project: project?.iId,
-    //   ProjectDes: projectDes,
-    //   Location: location,
-    //   UserId: iUser,
-    //   iTransId: transId,
-    //   Signature: "",
-    //   Body: updatedChildData,
-    // };
+    const updatedData = {
+      iTransId: transId,
+      Project: project?.iId,
+      ProjectCode: project?.sCode,
+      Location: location,
+      UserId: iUser,
+      Activity: activity,
+      Observation: observation,
+      iObserver: observer?.iId,
+      Images:" "
+    };
     // // Create FormData
     // const formData = new FormData();
 
@@ -217,7 +244,11 @@ export default function StopCardDetails({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
-    const response = await getPrev_NextDocNo({ iTransId: 0, iType: 3,iForm:3 });
+    const response = await getPrev_NextDocNo({
+      iTransId: 0,
+      iType: 3,
+      iForm: 3,
+    });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setDocNo(myObject[0].sDocNo);
@@ -230,12 +261,15 @@ export default function StopCardDetails({ id, action, apiName }) {
     const hours = String(currentDate.getHours()).padStart(2, "0");
     const minutes = String(currentDate.getMinutes()).padStart(2, "0");
     const currentTime = `${hours}:${minutes}`;
-
-    setTransId(0);
-  };
-
-  const handleChildData = (data) => {
-    setChildData(data);
+    setType("");
+    setProject("");
+    setProjectCode("");
+    setLocation("");
+    setActivity("");
+    setObserver("");
+    setObservation("");
+    setCorrective("");
+    setTransId(0);;
   };
 
   const handleDelete = async () => {
@@ -287,6 +321,15 @@ export default function StopCardDetails({ id, action, apiName }) {
       setTransId(0);
     }
   };
+
+  const HtmlTooltip = styled((props) => (
+    <Tooltip {...props} classes={{ popper: props.className }} />
+  ))({
+    tooltip: {
+      backgroundColor: "#f5f5f9",
+      maxWidth: "auto",
+    },
+  });
 
   return (
     <>
@@ -593,11 +636,132 @@ export default function StopCardDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
+              <>  
+                {selectedImage.map((file, index) => (
+                  <HtmlTooltip
+                    key={index}
+                    title={
+                      <React.Fragment>
+                        <Tooltip title="Remove">
+                          <IconButton
+                            onClick={() => handleRemoveImage2(index)}
+                            size="small"
+                            style={{
+                              color: `${buttonColors}`,
+                              backgroundColor: `${secondaryColorTheme}`,
+                              marginRight: 2,
+                            }}
+                          >
+                            <DeleteIcon style={{ fontSize: "16px" }} />
+                          </IconButton>
+                        </Tooltip>
+                      </React.Fragment>
+                    }
+                  >
+                    <MDBCol xl="1" lg="3" md="3" sm="6" xs="12">
+                      <img
+                        onClick={() => handleImageClick(index, 2)}
+                        key={index}
+                        src={file}
+                        alt={`uploaded-${index}`}
+                        style={{
+                          height: "70px",
+                          width: "70px",
+                          cursor: "pointer",
+                         
+                        }}
+                      />
+                    </MDBCol>
+                  </HtmlTooltip>
+                ))}
+                {selectedFiles.map((file, index) => (
+                  <HtmlTooltip
+                    key={index}
+                    title={
+                      <React.Fragment>
+                        <Tooltip title="Remove">
+                          <IconButton
+                            onClick={() => handleRemoveImage1(index)}
+                            size="small"
+                            style={{
+                              color: `${buttonColors}`,
+                              backgroundColor: `${secondaryColorTheme}`,
+                              marginRight: 2,
+                            }}
+                          >
+                            <DeleteIcon style={{ fontSize: "16px" }} />
+                          </IconButton>
+                        </Tooltip>
+                      </React.Fragment>
+                    }
+                  >
+                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                      <img
+                        key={index}
+                        onClick={() => handleImageClick(index, 1)}
+                        src={URL.createObjectURL(file)}
+                        alt={`uploaded-${index}`}
+                        style={{
+                          height: "70px",
+                          width: "70px",
+                          cursor: "pointer",
+                         
+                        }}
+                      />
+                    </MDBCol>
+                  </HtmlTooltip>
+                ))}
+              </>
+              <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                <div className="mb-3">
+                  <div
+                    className="file-upload-container"
+                    style={{
+                      textAlign: "center",
+                      border: "3px dashed rgb(210, 227, 244)",
+                      padding: "0.2rem",
+                      position: "relative",
+                      cursor: "pointer",
+                      borderRadius: 10,
+                      height: "70px",
+                      width: "70px",
+                    }}
+                  >
+                    <Button component="label">
+                      <div>
+                        <AddAPhotoIcon style={{ color: "#adacac" }} />
+                        <h3
+                          style={{
+                            fontSize: "0.6rem",
+                            color: "#adacac",
+                          }}
+                        >
+                          Upload Image
+                        </h3>
+                      </div>
+                      <VisuallyHiddenInput
+                        type="file"
+                        multiple
+                        onChange={(e) => handleFileChange(e)}
+                      />
+                    </Button>
+                  </div>
+                </div>
+              </MDBCol>
             </MDBRow>
           </MDBCardBody>
         </MDBCard>
 
         <Loader open={open} handleClose={handleClose} />
+        <ImageModal
+        isOpen={isImageModalOpen}
+        imageUrl={
+          type === 1 && selectedFiles[selectedImageIndex]
+            ? URL.createObjectURL(selectedFiles[selectedImageIndex])
+            : selectedImage[selectedImageIndex]
+        }
+        handleCloseImagePopup={handleCloseImagePopup}
+      />
       </form>
     </>
   );

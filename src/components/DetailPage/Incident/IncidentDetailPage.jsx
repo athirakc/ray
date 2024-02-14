@@ -24,6 +24,7 @@ import {
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
+import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import AddIcon from "@mui/icons-material/Add";
@@ -501,31 +502,30 @@ export default function IncidentDetailPage({ id, action, apiName }) {
         >
           <>
             <div>
-              <Accordion defaultExpanded sx={{padding:0, margin:0}}>
-                <AccordionSummary  sx={{margin:0,paddingBottom:0}}
+              <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+                <AccordionSummary
+                  sx={{  paddingBottom: 0,marginLeft:1 }}
                   expandIcon={<ExpandMoreIcon />}
-                 
                 >
-                <MDBCol lg="3" md="4" sm="6" xs="12">
-                        <div >
-                          <MDBInput
-                            required
-                            id={`form3Example`}
-                            type="text"
-                            size="small"
-                            label="Document Number"
-                            value={docNo}
-                            onChange={(e) => setDocNo(e.target.value)}
-                            labelStyle={{
-                              fontSize: "15px",
-                            }}
-                          />
-                        </div>
-                      </MDBCol>
-                  
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div>
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Document Number"
+                        value={docNo}
+                        onChange={(e) => setDocNo(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
                 </AccordionSummary>
-                <AccordionDetails>
-                <MDBCardHeader
+                <AccordionDetails style={{ padding: 0, margin: 0 }}>
+                  <MDBCardHeader
                     style={{
                       display: "flex",
                       justifyContent: "flex-start",
@@ -542,7 +542,6 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                   </MDBCardHeader>
                   <MDBCardBody style={{ paddingBottom: 0 }}>
                     <MDBRow>
-                    
                       <MDBCol lg="3" md="4" sm="6" xs="12">
                         <div className="mb-3">
                           <AutoComplete
@@ -767,9 +766,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                           />
                         </div>
                       </MDBCol>
-                    </MDBRow>
-                    <>
-                      <MDBRow className="mb-4">
+                     
+                      <>
                         {selectedImage.map((file, index) => (
                           <HtmlTooltip
                             key={index}
@@ -791,6 +789,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                               </React.Fragment>
                             }
                           >
+                             <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
                             <img
                               onClick={() => handleImageClick(index, 2)}
                               key={index}
@@ -803,6 +802,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                                 cursor: "pointer",
                               }}
                             />
+                            </MDBCol>
                           </HtmlTooltip>
                         ))}
                         {selectedFiles.map((file, index) => (
@@ -826,6 +826,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                               </React.Fragment>
                             }
                           >
+                             <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
                             <img
                               key={index}
                               onClick={() => handleImageClick(index, 1)}
@@ -838,11 +839,48 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                                 marginRight: 2,
                               }}
                             />
+                            </MDBCol>
                           </HtmlTooltip>
                         ))}
-                      </MDBRow>
+                
                     </>
-                    <MDBRow className="m-4">
+                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                        <div className="mb-3">
+                          <div
+                            className="file-upload-container"
+                            style={{
+                              textAlign: "center",
+                              border: "3px dashed rgb(210, 227, 244)",
+                              padding: "0.2rem",
+                              position: "relative",
+                              cursor: "pointer",
+                              borderRadius: 10,
+                            }}
+                          >
+                            <Button component="label">
+                              <div>
+                                <AddAPhotoIcon style={{ color: "#adacac" }} />
+                                <h3
+                                  style={{
+                                    fontSize: "0.6rem",
+                                    color: "#adacac",
+                                  }}
+                                >
+                                  Upload Image
+                                </h3>
+                              </div>
+                              <VisuallyHiddenInput
+                                type="file"
+                                multiple
+                                onChange={(e) => handleFileChange(e)}
+                              />
+                            </Button>
+                          </div>
+                        </div>
+                      </MDBCol>
+                    </MDBRow>
+                    
+                    {/* <MDBRow className="m-4">
                       <Button
                         component="label"
                         variant="contained"
@@ -858,7 +896,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                           onChange={(e) => handleFileChange(e)}
                         />
                       </Button>
-                    </MDBRow>
+                    </MDBRow> */}
                   </MDBCardBody>
                 </AccordionDetails>
               </Accordion>

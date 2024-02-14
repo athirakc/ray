@@ -123,3 +123,16 @@ export const getLogin = async (payload) => {
       console.log('PostIncident',error);
     }
   };
+
+  export const postStopCard = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostStopCard`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostStopCard',error);
+    }
+  };
