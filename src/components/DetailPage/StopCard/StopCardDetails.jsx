@@ -85,7 +85,7 @@ export default function StopCardDetails({ id, action, apiName }) {
   const [activity, setActivity] = useState("");
   const [observation, setObservation] = useState("");
   const [corrective, setCorrective] = useState("");
-  const [date, setDate] = useState()
+  const [date, setDate] = useState();
   const [observer, setObserver] = useState();
   const [employeeCode, setEmployeeCode] = useState();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -93,6 +93,7 @@ export default function StopCardDetails({ id, action, apiName }) {
   const [selectedImage, setSelectedImage] = useState([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [transId, setTransId] = useState(id);
+  const [testUser, setTestUser] = useState(0);
   const [sign, setSign] = useState("");
   const [docNo, setDocNo] = useState("");
   const locations = useLocation();
@@ -141,10 +142,11 @@ export default function StopCardDetails({ id, action, apiName }) {
             sName: myObject?.Observer,
             sCode: myObject?.ObserverCode,
           });
-          setEmployeeCode(myObject?.ObserverCode)
+          setEmployeeCode(myObject?.ObserverCode);
           setObservation(myObject?.sObservation);
           setCorrective(myObject?.sCorrectiveAction);
           setTransId(myObject?.iTransId);
+          setTestUser(myObject?.iUser);
           if (myObject?.imageFiles?.length) {
             setSelectedFiles(myObject?.imageFiles);
           } else {
@@ -201,64 +203,108 @@ export default function StopCardDetails({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    let fileNames = "";
-    let pathUrl = "";
-
-    if (selectedImage && selectedImage.length) {
-      fileNames = selectedImage
-        .map((url) => url.substring(url.lastIndexOf("/") + 1))
-        .join(";");
-
-      const baseUrl = new URL(selectedImage[0]);
-      baseUrl.pathname = baseUrl.pathname.substring(
-        0,
-        baseUrl.pathname.lastIndexOf("/") + 1
-      );
-      pathUrl = baseUrl.href;
-    }
-    const filenames = selectedFiles?.map((file) => file.name);
-    const filenamesString = filenames?.join(";");
-    const newFileName =
-      fileNames +
-      (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
-    const updatedData = {
-      iTransId: transId,
-      Project: project?.iId,
-      ProjectCode: projectCode,
-      Location: location,
-      UserId: iUser,
-      Activity: activity,
-      Observation: observation,
-      iObserver: observer?.iId,
-      Images: newFileName,
-      iType: type?.iId,
-    };
-    const formData = new FormData();
-
-    formData.append("data", JSON.stringify(updatedData));
-
-    if (selectedFiles && selectedFiles.length) {
-      selectedFiles.forEach((file, index) => {
-        formData.append(`imageFiles[${index}]`, file);
-      });
-    }
-
-    try {
-      // Make the API call with FormData
-      const response = await postStopCard(formData);
-      if (response.Status === "Success") {
-        handleClear;
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Oops...",
-          text: "Something went wrong!",
-          confirmButtonColor: "#3085d6",
+    if(testUser === iUser){
+      let fileNames = "";
+      let pathUrl = "";
+  
+      if (selectedImage && selectedImage.length) {
+        fileNames = selectedImage
+          .map((url) => url.substring(url.lastIndexOf("/") + 1))
+          .join(";");
+  
+        const baseUrl = new URL(selectedImage[0]);
+        baseUrl.pathname = baseUrl.pathname.substring(
+          0,
+          baseUrl.pathname.lastIndexOf("/") + 1
+        );
+        pathUrl = baseUrl.href;
+      }
+      const filenames = selectedFiles?.map((file) => file.name);
+      const filenamesString = filenames?.join(";");
+      const newFileName =
+        fileNames +
+        (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
+      const updatedData = {
+        iTransId: transId,
+        Project: project?.iId,
+        ProjectCode: projectCode,
+        Location: location,
+        UserId: iUser,
+        Activity: activity,
+        CorrectiveAction: corrective,
+        Observation: observation,
+        iObserver: observer?.iId,
+        Images: newFileName,
+        iType: type?.iId,
+        DocDate: "2024-02-15",
+      };
+      const formData = new FormData();
+  
+      formData.append("data", JSON.stringify(updatedData));
+  
+      if (selectedFiles && selectedFiles.length) {
+        selectedFiles.forEach((file, index) => {
+          formData.append(`imageFiles[${index}]`, file);
         });
       }
-    } catch (error) {
-      console.error("Error posting data:", error);
+  
+      try {
+        Swal.fire({
+          title: "Are you sure?",
+          text: "You won't to Save this!",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Yes",
+        }).then(async (result) => {
+          if (result.value) {
+            const response = await postStopCard(formData);
+            console.log(response);
+            if (response?.Status === "Success") {
+              Swal.fire({
+                title: "Saved",
+                text: "Your file has been Saved!",
+                icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
+              }).then(() => {
+                handleClear();
+              });
+            } else {
+              Swal.fire({
+                icon: "error",
+                title: `${response?.Status}`,
+                text: `${response?.MessageDescription}`,
+                confirmButtonColor: "#3085d6",
+              });
+            }
+          }
+        });
+      } catch (error) {
+        console.error("Error posting data:", error);
+      }
+    }else{
+      Swal.fire({
+        icon: "error",
+        title: "Failure",
+        text: "You Don't Have Access Right!",
+        confirmButtonColor: "#3085d6",
+      });
     }
+  
+  };
+
+  const handleRemoveImage1 = (index) => {
+    const updatedFiles = [...selectedFiles];
+    updatedFiles.splice(index, 1);
+    setSelectedFiles(updatedFiles);
+  };
+  const handleRemoveImage2 = (index) => {
+    setSelectedImage((prevFiles) => {
+      const updatedFiles = [...prevFiles];
+      updatedFiles.splice(index, 1);
+      return updatedFiles;
+    });
   };
 
   const handleClear = async () => {
@@ -290,45 +336,55 @@ export default function StopCardDetails({ id, action, apiName }) {
     setTransId(0);
     setSelectedFiles([]);
     setSelectedImage([]);
+    setTestUser(iUser);
   };
 
   const handleDelete = async () => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You won't to delete this!",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes",
-    }).then(async (result) => {
-      if (result.value) {
-        const response = await deleteSummary(
-          {
-            iTransId: transId,
-            UserId: iUser,
-          },
-          details?.sName
-        );
-        if (response?.Status === "Success") {
-          Swal.fire({
-            title: "Deleted",
-            text: "Your file has been deleted!",
-            icon: "success",
-            showConfirmButton: false,
-            timer: 1500,
-          }).then(() => {
-            handleClear();
-          });
-        } else {
-          Swal.fire({
-            icon: "error",
-            title: "Oops...",
-            text: "Something went wrong!",
-            confirmButtonColor: "#3085d6",
-          });
+    if (testUser === iUser) {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't to delete this!",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes",
+      }).then(async (result) => {
+        if (result.value) {
+          const response = await deleteSummary(
+            {
+              iTransId: transId,
+              UserId: iUser,
+            },
+            details?.sName
+          );
+          if (response?.Status === "Success") {
+            Swal.fire({
+              title: "Deleted",
+              text: "Your file has been deleted!",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(() => {
+              handleClear();
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Oops...",
+              text: "Something went wrong!",
+              confirmButtonColor: "#3085d6",
+            });
+          }
         }
-      }
-    });
+      });
+    } else {
+      Swal.fire({
+        icon: "error",
+        title: "Failure",
+        text: "You Don't Have Access Right!",
+        confirmButtonColor: "#3085d6",
+      });
+    }
   };
 
   const handlePages = async (iType, iTransId) => {
@@ -513,6 +569,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                     )}
                     renderInput={(params) => (
                       <TextField
+                      readonly={iUser !== testUser}
                         required
                         label="Type"
                         {...params}

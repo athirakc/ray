@@ -104,6 +104,7 @@ export default function LGICDetails({ id, action, apiName }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
+          console.log(myObject);
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           setTransId(myObject?.Header[0]?.iTransId || "");
           setProject({

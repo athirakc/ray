@@ -186,7 +186,7 @@ EnhancedTableToolbar.propTypes = {
 };
 
 export default function SummaryPage() {
-  const iUser = localStorage.getItem("userId");
+  const iUser = Number(localStorage.getItem("userId"));
   const location = useLocation();
   const details = location.state;
   const [order, setOrder] = React.useState("asc");
@@ -195,7 +195,7 @@ export default function SummaryPage() {
   const [page, setPage] = React.useState(0);
   const [dense, setDense] = React.useState(true);
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [rowsPerPage, setRowsPerPage] = React.useState(15);
   const [data, setData] = React.useState([]);
   const [sortDir, setSortDir] = React.useState("asc");
   const [open, setOpen] = React.useState(false);
@@ -206,7 +206,8 @@ export default function SummaryPage() {
     color: `${secondaryColorTheme}`, // Set text color
     backgroundColor: `${buttonColors}`, // Set background color
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-    fontSize: "12px", padding: "6px 10px"
+    fontSize: "12px",
+    padding: "6px 10px",
   };
 
   const handleClose = () => {
@@ -220,7 +221,13 @@ export default function SummaryPage() {
     handleOpen();
     setNavigate(false);
     setSelected([]);
-    const response = await getSummary({ UserId: 0 }, details?.sName);
+    let response;
+    if (details?.iScreenId === 7) {
+      response = await getSummary({ UserId: iUser }, details?.sName);
+    } else {
+      response = await getSummary({ UserId: 0 }, details?.sName);
+    }
+
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setData(myObject);
@@ -305,42 +312,58 @@ export default function SummaryPage() {
 
   const handleDelete = async () => {
     const ids = selected.join();
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You won't to delete this!",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes",
-    }).then(async (result) => {
-      if (result.value) {
-        const response = await deleteSummary(
-          {
-            iTransId: ids,
-            UserId: iUser,
-          },
-          details?.sName
-        );
-        if (response?.Status === "Success") {
-          Swal.fire({
-            title: "Deleted",
-            text: "Your file has been deleted!",
-            icon: "success",
-            showConfirmButton: false,
-            timer: 1500,
-          });
-          setSelected([]);
-        } else {
-          Swal.fire({
-            icon: "error",
-            title: "Oops...",
-            text: "Something went wrong!",
-            confirmButtonColor: "#3085d6",
-          });
+    function checkCondition(iUser, ids) {
+      const result = data.find(
+        (obj) => obj.iUser === iUser && obj.iTransId === Number(ids)
+      );
+      return result !== undefined;
+    }
+    const isMatch = checkCondition(iUser, ids);
+    if (details?.iScreenId === 6 && !isMatch) {
+      Swal.fire({
+        icon: "error",
+        title: "Failure",
+        text: "You Don't Have Access Right!",
+        confirmButtonColor: "#3085d6",
+      });
+    } else {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't to delete this!",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes",
+      }).then(async (result) => {
+        if (result.value) {
+          const response = await deleteSummary(
+            {
+              iTransId: ids,
+              UserId: iUser,
+            },
+            details?.sName
+          );
+          if (response?.Status === "Success") {
+            Swal.fire({
+              title: "Deleted",
+              text: "Your file has been deleted!",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            });
+            setSelected([]);
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Oops...",
+              text: "Something went wrong!",
+              confirmButtonColor: "#3085d6",
+            });
+          }
+          fetchData();
         }
-        fetchData();
-      }
-    });
+      });
+    }
   };
 
   const handleNavigate = () => {
@@ -403,7 +426,7 @@ export default function SummaryPage() {
                 <Button
                   onClick={handleDelete}
                   variant="contained"
-                  disabled={selected.length <= 0}
+                  disabled={selected.length !== 1}
                   startIcon={<DeleteIcon />}
                   style={buttonStyle}
                 >
@@ -443,7 +466,7 @@ export default function SummaryPage() {
                   <TableContainer
                     style={{
                       display: "block",
-                      maxHeight: "calc(100vh - 400px)",
+                      maxHeight: "calc(100vh - 250px)",
                       overflowY: "auto",
                       scrollbarWidth: "thin",
                       scrollbarColor: "#888 #f5f5f5",
@@ -538,7 +561,7 @@ export default function SummaryPage() {
                   </TableContainer>
                 )}
                 <TablePagination
-                  rowsPerPageOptions={[10, 25, 50, 100]}
+                  rowsPerPageOptions={[15, 25, 50, 100]}
                   component="div"
                   count={data.length}
                   rowsPerPage={rowsPerPage}
@@ -562,13 +585,13 @@ export default function SummaryPage() {
                   action={handleEditClose}
                   apiName={details?.sName}
                 />
-              ): details?.iScreenId === 6 ? (
+              ) : details?.iScreenId === 6 ? (
                 <StopCardDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                 />
-              ): details?.iScreenId === 7 ? (
+              ) : details?.iScreenId === 7 ? (
                 <CloseHSEDetail
                   id={selected[0] || 0}
                   action={handleEditClose}

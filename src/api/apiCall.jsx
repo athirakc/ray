@@ -147,3 +147,14 @@ export const getLogin = async (payload) => {
       console.log('ProjectDetails',error);
     }
   };
+
+  export const getCloseHSEStatus= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetCloseHSEStatus`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetCloseHSEStatus',error);
+    }
+  };
