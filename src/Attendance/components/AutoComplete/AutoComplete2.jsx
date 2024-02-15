@@ -77,7 +77,7 @@ const AutoComplete2 = ({
     <Autocomplete
       size="small"
       PaperComponent={({ children }) => (
-        <Paper style={{ width: 'fit-content', minWidth: '150px', maxWidth: '300px'  }}>{children}</Paper>
+        <Paper style={{ width: 'auto', minWidth: '150px', maxWidth: '600px'  }}>{children}</Paper>
       )} 
       id={autoId}
       options={Menu}

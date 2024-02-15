@@ -10,6 +10,14 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
       console.log('getSupervisor_attendance',error);
     }
   };
+  export const AttendanceSummary = async ({displayLength,displayStart,FromDate,ToDate,iEmployee,iProject,searchKey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}AttendanceSummary?DisplayLength=${displayLength}&DisplayStart=${displayStart}&FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iProject=${iProject}&Search=${searchKey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('AttendanceSummary_Web',error);
+    }
+  };
   export const AttendanceSummary_Web = async ({displayLength,displayStart,FromDate,ToDate,iEmployee,iProject,searchKey}) => {
     try {
       const response = await axios.get(`${baseUrlWEB}AttendanceSummary_Web?DisplayLength=${displayLength}&DisplayStart=${displayStart}&FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iProject=${iProject}&Search=${searchKey}`);

@@ -17,6 +17,8 @@ import { useNavigate } from "react-router-dom";
 import { Stack } from "@mui/material";
 import { getRoleDetails } from "../../api/apiCall";
 import { colourTheme, secondaryColorTheme } from "../../config";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+
 
 function Header() {
   const navigate = useNavigate();
@@ -29,6 +31,12 @@ function Header() {
   const [menuId, setMenuId] = React.useState(0)
   const [activeSubMenuId, setActiveSubMenuId] = React.useState(null);
 
+  React.useEffect(() => {
+    if (!iUser) {
+      navigate('/');
+    }
+  }, []);
+  
   React.useEffect(() => {
     const fetchData = async () => {
       const response = await getRoleDetails({iUser})
@@ -79,12 +87,13 @@ function Header() {
     if (menu.iType=="1") {
       navigate('/summary',{state:menu})
     }
+    else if(menu.iType=="2"){
+      navigate('/Reportsummary',{state:menu})
+    }
     else if(menu.iType=="3"){
       navigate('/Attendance',{ state: { attendancePage: menu} })
     }
-    else{
-      navigate('/Reportsummary',{state:menu})
-    }
+    
    
     handleMenuList()
   }
@@ -101,7 +110,7 @@ function Header() {
     // Sub-menu items
     menuItems = [
       <MenuItem key="back" onClick={() => setActiveSubMenuId(null)}>
-        <Typography textAlign="center">Back</Typography>
+         <ArrowBackIcon sx={{color:colourTheme}} />
       </MenuItem>,
       ...menu.filter(menuList => menuList.iType === activeSubMenuId).map((menuList) => (
         <MenuItem key={menuList.iScreenId} onClick={() => handleClickEvent(menuList)}>

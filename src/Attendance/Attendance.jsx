@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   MDBInput,
   MDBCol,
@@ -38,6 +38,7 @@ import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import Header from "../components/Header/Header";
 import {
+  AttendanceSummary,
   AttendanceSummary_Web,
   DeleteAttendance,
   getSupervisor_attendance,
@@ -47,6 +48,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
 import EnhancedTable from "./components/AttendanceTable";
 import AttendanceNew from "./components/PopUpattendance/AttendanceNew";
+import EnhancedTableLog from "./components/AttendanceLogTable";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -79,19 +81,22 @@ function Attendance() {
   const [sortDir, setsortDir] = useState(0); //asc or desc
   const [searchKey, setsearchKey] = useState("");
   const [data, setdata] = useState([]);
+  const [dataLog, setdataLog] = useState([]);
   const [newOpen, setnewOpen] = useState(false); //new modal
   const [open, setOpen] = React.useState(false); //loader
   const [changesTriggered, setchangesTriggered] = useState(false);
   const [selectedDatas, setselectedDatas] = useState([]);
   const [selectediIds, setselectediIds] = useState("");
-  const [doubleClickediId, setdoubleClickediId] = useState("");
   const [anchorElDelete, setAnchorElDelete] = useState(null);
   const [editOpen, seteditOpen] = useState(false);
   const [mode, setMode] = useState("new");
+  
 
   const iUser = Number(localStorage.getItem("userId"));
   const location = useLocation();
   const pageTitle = location.state?.attendancePage;
+
+  const prevPageTitleRef = useRef();
   
   const navigate = useNavigate();
 
@@ -181,51 +186,14 @@ function Attendance() {
   };
 
   const handleDateChange = (field, value) => {
+
+    
+    // Update formData with the new value for the specified field
     const newFormData = { ...formData, [field]: value };
-    const fromDate = new Date(newFormData.FromDate);
-    const toDate = new Date(newFormData.ToDate);
-    const timeDiff = toDate.getTime() - fromDate.getTime();
-    const dayDiff = timeDiff / (1000 * 3600 * 24);
-
-    if (dayDiff < 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "To Date Should be Greater than From Date",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-      if (field === "FromDate") {
-        const adjustedToDate = new Date(fromDate);
-        adjustedToDate.setDate(adjustedToDate.getDate() + 1);
-        newFormData.ToDate = adjustedToDate.toISOString().split("T")[0];
-      } else if (field === "ToDate") {
-        const adjustedFromDate = new Date(toDate);
-        adjustedFromDate.setDate(adjustedFromDate.getDate() - 1);
-        newFormData.FromDate = adjustedFromDate.toISOString().split("T")[0];
-      }
-    }
-    if (dayDiff > 31) {
-      Swal.fire({
-        title: "Error!",
-        text: "Date range exceeds 31 days limit",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-
-      // Adjust the other date based on which date was changed to maintain the 31-day gap
-      if (field === "FromDate") {
-        const adjustedToDate = new Date(fromDate);
-        adjustedToDate.setDate(adjustedToDate.getDate() + 31);
-        newFormData.ToDate = adjustedToDate.toISOString().split("T")[0];
-      } else if (field === "ToDate") {
-        const adjustedFromDate = new Date(toDate);
-        adjustedFromDate.setDate(adjustedFromDate.getDate() - 31);
-        newFormData.FromDate = adjustedFromDate.toISOString().split("T")[0];
-      }
-    }
-
+  
+    // Update the state with the new formData
     setFormData(newFormData);
-  };
+  }; 
   const handleClose = () => {
     setOpen(false);
   };
@@ -243,7 +211,15 @@ function Attendance() {
   };
 
   const handleClear = () => {
-    setFormData(getInitialFormData());
+    const resetFormData = getInitialFormData();
+      setFormData(resetFormData);
+      setdisplayLength(10)
+      setdisplayStart(0)
+      setsearchKey("")
+      setchangesTriggered(true)
+      // As we want to fetch data only when pageTitle changes,
+      // we call the fetchData function directly in this effect.
+      fetchData(resetFormData);
   };
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
@@ -263,46 +239,48 @@ function Attendance() {
   };
 
   const handleSearch = async () => {
+    const fromDate = new Date(formData.FromDate);
+  const toDate = new Date(formData.ToDate);
+  const timeDiff = toDate.getTime() - fromDate.getTime();
+  const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+  if (!formData.FromDate|| !formData.ToDate) {
+    Swal.fire({
+      title: "Error!",
+      text: "Please Enter From Date & To Date",
+      icon: "error",
+      confirmButtonText: "OK",
+    });
+    return; // Stop execution if the date range is invalid
+  }
+  // Check if ToDate is before FromDate
+  if (dayDiff < 0) {
+    Swal.fire({
+      title: "Error!",
+      text: "To Date should be greater than or equal to From Date",
+      icon: "error",
+      confirmButtonText: "OK",
+    });
+    return; // Stop execution if the date range is invalid
+  }
+
+  // Check if the date range exceeds 31 days
+  if (dayDiff > 31) {
+    Swal.fire({
+      title: "Error!",
+      text: "The date range should not exceed 31 days",
+      icon: "error",
+      confirmButtonText: "OK",
+    });
+    return; // Stop execution if the date range is invalid
+  }
     try {
+      handleOpen();
       const FromDate = formData.FromDate;
       const ToDate = formData.ToDate;
       const iEmployee = formData.iEmployee;
       const iProject = formData.iProject;
-      const response = await AttendanceSummary_Web({
-        displayLength,
-        displayStart,
-        FromDate,
-        ToDate,
-        iEmployee,
-        iProject,
-        searchKey,
-      });
-      const updatedData = response.map(({ ...rest }) => rest);
-
-      // Set the state with the updated data
-      setdata(updatedData);
-      setchangesTriggered(true);
-    } catch (error) {
-      console.log(error);
-      setchangesTriggered(true);
-    }
-  };
-
-  //get summary
-  useEffect(() => {
-    const fetchData = async () => {
-      handleOpen();
-      try {
-        const config = {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        };
-
-        const FromDate = formData.FromDate;
-        const ToDate = formData.ToDate;
-        const iEmployee = formData.iEmployee;
-        const iProject = formData.iProject;
+      if(pageTitle.iScreenId !== 11){
         const response = await AttendanceSummary_Web({
           displayLength,
           displayStart,
@@ -312,35 +290,228 @@ function Attendance() {
           iProject,
           searchKey,
         });
-
         const updatedData = response.map(({ ...rest }) => rest);
-
+       
         // Set the state with the updated data
         setdata(updatedData);
-        handleClose();
-      } catch (error) {
-        console.log(error);
-        handleClose();
       }
-    };
+      else{
+        const response = await AttendanceSummary({
+          displayLength,
+          displayStart,
+          FromDate,
+          ToDate,
+          iEmployee,
+          iProject,
+          searchKey,
+        });
+        const updatedData = response.map(({ ...rest }) => rest);
+        
+        // Set the state with the updated data
+        setdataLog(updatedData);
 
-    fetchData();
-  }, [
-    displayLength,
-    displayStart,
-    sortCol,
-    sortDir,
-    searchKey,
-    newOpen,
-    anchorElDelete,
-    editOpen,
-  ]);
+      }
+      
+      setchangesTriggered(true);
+      handleClose()
+    } catch (error) {
+      console.log(error);
+      setchangesTriggered(true);
+      handleClose()
+    }
+  };
 
   useEffect(() => {
     if (!pageTitle) {
       navigate("/home");
     }
   }, [pageTitle, navigate]);
+
+  useEffect(() => {
+    // Check if pageTitle has changed
+    if (prevPageTitleRef.current !== pageTitle) {
+     
+      prevPageTitleRef.current = pageTitle; // Update the ref to the current title
+  
+      // Reset formData
+      const resetFormData = getInitialFormData();
+      setFormData(resetFormData);
+      setdisplayLength(10)
+      setdisplayStart(0)
+      setsearchKey("")
+      setchangesTriggered(true)
+  
+      // As we want to fetch data only when pageTitle changes,
+      // we call the fetchData function directly in this effect.
+      fetchData(resetFormData);
+    }
+  }, [pageTitle]);
+
+
+  const fetchData = async (formDataToUse) => {
+    
+    handleOpen(); // Show loader
+    try {
+      const FromDate = formDataToUse.FromDate;
+      const ToDate = formDataToUse.ToDate;
+      const iEmployee = formDataToUse.iEmployee;
+      const iProject = formDataToUse.iProject;
+  
+      const response = pageTitle.iScreenId !== 11
+        ? await AttendanceSummary_Web({
+            displayLength,
+            displayStart,
+            FromDate,
+            ToDate,
+            iEmployee,
+            iProject,
+            searchKey,
+          })
+        : await AttendanceSummary({
+            displayLength,
+            displayStart,
+            FromDate,
+            ToDate,
+            iEmployee,
+            iProject,
+            searchKey,
+          });
+  
+      const updatedData = response.map(({ ...rest }) => rest);
+      if (pageTitle.iScreenId !== 11) {
+        setdata(updatedData);
+      } else {
+        setdataLog(updatedData);
+      }
+      handleClose(); // Hide loader
+    } catch (error) {
+      console.error(error);
+      handleClose(); // Hide loader
+    }
+  };
+
+  useEffect(() => {
+    if (prevPageTitleRef.current === pageTitle) {
+     
+      // Only fetch data if pageTitle hasn't changed, implying searchKey triggered the update
+      fetchData(formData);
+    }
+  }, [displayLength,
+      displayStart,
+      sortCol,
+      sortDir,
+      searchKey,
+      newOpen,
+      anchorElDelete,
+      editOpen]);
+
+  // //get summary attendance Log
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     handleOpen();
+  //     try {
+  //       const config = {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //       };
+
+  //       const FromDate = formData.FromDate;
+  //       const ToDate = formData.ToDate;
+  //       const iEmployee = formData.iEmployee;
+  //       const iProject = formData.iProject;
+  //       const response = await AttendanceSummary({
+  //         displayLength,
+  //         displayStart,
+  //         FromDate,
+  //         ToDate,
+  //         iEmployee,
+  //         iProject,
+  //         searchKey,
+  //       });
+        
+  //       const updatedData = response.map(({ ...rest }) => rest);
+
+  //       // Set the state with the updated data
+  //       setdataLog(updatedData);
+  //       handleClose();
+  //     } catch (error) {
+  //       console.log(error);
+  //       handleClose();
+  //     }
+  //   };
+
+  //   if(pageTitle?.iScreenId === 11){
+  //     fetchData();
+  //   }
+    
+  // }, [
+  //   displayLength,
+  //   displayStart,
+  //   sortCol,
+  //   sortDir,
+  //   searchKey,
+  //   newOpen,
+  //   anchorElDelete,
+  //   editOpen,
+  //   pageTitle
+  // ]);
+  // //get summary attendance manager && ... project
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     handleOpen();
+  //     try {
+  //       const config = {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //       };
+
+  //       const FromDate = formData.FromDate;
+  //       const ToDate = formData.ToDate;
+  //       const iEmployee = formData.iEmployee;
+  //       const iProject = formData.iProject;
+  //       const response = await AttendanceSummary_Web({
+  //         displayLength,
+  //         displayStart,
+  //         FromDate,
+  //         ToDate,
+  //         iEmployee,
+  //         iProject,
+  //         searchKey,
+  //       });
+       
+  //       const updatedData = response.map(({ ...rest }) => rest);
+
+  //       // Set the state with the updated data
+  //       setdata(updatedData);
+  //       handleClose();
+  //     } catch (error) {
+  //       console.log(error);
+  //       handleClose();
+  //     }
+  //   };
+
+  //   if(pageTitle?.iScreenId !== 11){
+  //     fetchData();
+  //   }
+    
+  // }, [
+  //   displayLength,
+  //   displayStart,
+  //   sortCol,
+  //   sortDir,
+  //   searchKey,
+  //   newOpen,
+  //   anchorElDelete,
+  //   editOpen,
+  //   pageTitle
+  // ]);
+
+
+  
+  
+ 
 
   // useEffect(() => {
 
@@ -580,6 +751,7 @@ function Attendance() {
             </MDBCardBody>
           </MDBCard>
 
+          {pageTitle.iScreenId !== 11 && (
           <MDBCard
             style={{
               boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
@@ -602,6 +774,31 @@ function Attendance() {
               onRowDoubleClick={handleRowDoubleClick}
             />
           </MDBCard>
+          )}
+          {pageTitle.iScreenId === 11 && (
+          <MDBCard
+            style={{
+              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+              zIndex: 1,
+              marginTop: 20,
+            }}
+          >
+            <Loader open={open} handleClose={handleClose} />
+            <EnhancedTableLog
+              rows={dataLog}
+              //onExportData={handleExportData}
+              onDisplayLengthChange={handleDisplayLengthChange}
+              onDisplayStartChange={handleDisplayStartChange}
+              onSortChange={handleSortChange}
+              onSearchKeyChange={handleSearchKeyChange}
+              pageTitle={pageTitle.iScreenId}
+              changesTriggered={changesTriggered}
+              setchangesTriggered={resetChangesTrigger}
+              
+              
+            />
+          </MDBCard>
+          )}
         </Box>
         {newOpen && (
           <AttendanceNew
