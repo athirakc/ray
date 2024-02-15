@@ -1,0 +1,663 @@
+import React, { useEffect, useState } from "react";
+import {
+  MDBInput,
+  MDBCol,
+  MDBRow,
+  MDBCard,
+  MDBCardBody,
+  MDBCardHeader,
+  MDBTabs,
+  MDBTabsItem,
+  MDBTabsLink,
+  MDBCheckbox,
+} from "mdb-react-ui-kit";
+import {
+  Autocomplete,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  IconButton,
+  Popover,
+  Stack,
+  Typography,
+} from "@mui/material";
+import { useLocation, useNavigate } from "react-router-dom";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
+import PrintIcon from "@mui/icons-material/Print";
+import CloseIcon from "@mui/icons-material/Close";
+import Loader from "../components/Loader/Loader";
+import SaveIcon from "@mui/icons-material/Save";
+import { buttonColors, secondaryColorTheme } from "../../src/config";
+
+import NoteAltIcon from "@mui/icons-material/NoteAlt";
+import { Details } from "@mui/icons-material";
+import Swal from "sweetalert2";
+import Header from "../components/Header/Header";
+import {
+  AttendanceSummary_Web,
+  DeleteAttendance,
+  getSupervisor_attendance,
+} from "../api/apiHelper";
+import AutoComplete2 from "./components/AutoComplete/AutoComplete2";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
+import EnhancedTable from "./components/AttendanceTable";
+import AttendanceNew from "./components/PopUpattendance/AttendanceNew";
+
+const buttonStyle = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: `${secondaryColorTheme}`, // Set text color
+  backgroundColor: `${buttonColors}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  margin: 3,
+};
+
+function Attendance() {
+  const getInitialFormData = () => {
+    const initialToDate = new Date();
+    const initialFromDate = new Date();
+    initialFromDate.setDate(initialToDate.getDate() - 31);
+
+    return {
+      FromDate: initialFromDate.toISOString().split("T")[0],
+      ToDate: initialToDate.toISOString().split("T")[0],
+      sEmp: "",
+      iEmployee: 0,
+      sProj: "",
+      iProject: 0,
+    };
+  };
+
+  const [formData, setFormData] = useState(getInitialFormData);
+  const [displayLength, setdisplayLength] = useState(10);
+  const [displayStart, setdisplayStart] = useState(0);
+  const [sortCol, setsortCol] = useState(0);
+  const [sortDir, setsortDir] = useState(0); //asc or desc
+  const [searchKey, setsearchKey] = useState("");
+  const [data, setdata] = useState([]);
+  const [newOpen, setnewOpen] = useState(false); //new modal
+  const [open, setOpen] = React.useState(false); //loader
+  const [changesTriggered, setchangesTriggered] = useState(false);
+  const [selectedDatas, setselectedDatas] = useState([]);
+  const [selectediIds, setselectediIds] = useState("");
+  const [doubleClickediId, setdoubleClickediId] = useState("");
+  const [anchorElDelete, setAnchorElDelete] = useState(null);
+  const [editOpen, seteditOpen] = useState(false);
+  const [mode, setMode] = useState("new");
+
+  const iUser = Number(localStorage.getItem("userId"));
+  const location = useLocation();
+  const pageTitle = location.state?.attendancePage;
+  
+  const navigate = useNavigate();
+
+  const handleDeleteClick = (event) => {
+    const iIds = selectedDatas.map((row) => [
+      row.iAttendance_In,
+      row.iAttendance_Out,
+    ]);
+    setselectediIds(iIds);
+    if (iIds.length === 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "Select Row To Delete",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    } else {
+      setAnchorElDelete(event.currentTarget);
+    }
+  };
+  const handleDeleteClose = () => {
+    setAnchorElDelete(null);
+  };
+  const handleSelectedRowsChange = (selectedRowsData) => {
+    setselectedDatas(selectedRowsData);
+  };
+  const handleEdit = () => {
+    const iIds = selectedDatas.map((row) => [
+      row.iAttendance_In,
+      row.iAttendance_Out,
+    ]);
+    setselectediIds(iIds);
+    if (iIds.length === 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "Select Row To Edit",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    } else {
+      if (pageTitle.iScreenId !== 12) {
+        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
+      } else {
+        setMode("edit");
+      }
+      setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
+    }
+  };
+  const handleRowDoubleClick = (row) => {
+    if (row === null) {
+    } else {
+      setselectedDatas(row);
+      if (pageTitle.iScreenId !== 12) {
+        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
+      } else {
+        setMode("edit");
+      }
+      setnewOpen(true);
+    }
+  };
+  const resetChangesTrigger = () => {
+    setchangesTriggered(false);
+  };
+  const handleDelete = async () => {
+    const stringWithComma = selectediIds.join(",");
+
+    const formDataDelete = {
+      iId: `${stringWithComma}`,
+      iUser: iUser,
+    };
+
+    try {
+      // Logic to delete selected rows
+      // This might involve calling an API or updating your data source
+
+      const response = await DeleteAttendance(formDataDelete);
+
+      setselectedDatas([]);
+      setselectediIds([]);
+      setchangesTriggered(true);
+      setAnchorElDelete(null);
+    } catch (error) {
+      console.log(error);
+      setchangesTriggered(true);
+      setAnchorElDelete(null);
+    }
+  };
+
+  const handleDateChange = (field, value) => {
+    const newFormData = { ...formData, [field]: value };
+    const fromDate = new Date(newFormData.FromDate);
+    const toDate = new Date(newFormData.ToDate);
+    const timeDiff = toDate.getTime() - fromDate.getTime();
+    const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+    if (dayDiff < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "To Date Should be Greater than From Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      if (field === "FromDate") {
+        const adjustedToDate = new Date(fromDate);
+        adjustedToDate.setDate(adjustedToDate.getDate() + 1);
+        newFormData.ToDate = adjustedToDate.toISOString().split("T")[0];
+      } else if (field === "ToDate") {
+        const adjustedFromDate = new Date(toDate);
+        adjustedFromDate.setDate(adjustedFromDate.getDate() - 1);
+        newFormData.FromDate = adjustedFromDate.toISOString().split("T")[0];
+      }
+    }
+    if (dayDiff > 31) {
+      Swal.fire({
+        title: "Error!",
+        text: "Date range exceeds 31 days limit",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+
+      // Adjust the other date based on which date was changed to maintain the 31-day gap
+      if (field === "FromDate") {
+        const adjustedToDate = new Date(fromDate);
+        adjustedToDate.setDate(adjustedToDate.getDate() + 31);
+        newFormData.ToDate = adjustedToDate.toISOString().split("T")[0];
+      } else if (field === "ToDate") {
+        const adjustedFromDate = new Date(toDate);
+        adjustedFromDate.setDate(adjustedFromDate.getDate() - 31);
+        newFormData.FromDate = adjustedFromDate.toISOString().split("T")[0];
+      }
+    }
+
+    setFormData(newFormData);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+  const handleNewClick = () => {
+    setMode("new");
+    setnewOpen(true);
+  };
+  const handleNewClose = () => {
+    setnewOpen(false);
+    seteditOpen(false);
+    setchangesTriggered(true);
+  };
+
+  const handleClear = () => {
+    setFormData(getInitialFormData());
+  };
+  const handleDisplayLengthChange = (newDisplayLength) => {
+    setdisplayLength(newDisplayLength);
+  };
+
+  const handleDisplayStartChange = (newDisplayStart) => {
+    setdisplayStart(newDisplayStart);
+  };
+
+  const handleSortChange = (newSortCol, newSortDir) => {
+    setsortCol(newSortCol);
+    setsortDir(newSortDir);
+  };
+
+  const handleSearchKeyChange = (newSearchKey) => {
+    setsearchKey(newSearchKey);
+  };
+
+  const handleSearch = async () => {
+    try {
+      const FromDate = formData.FromDate;
+      const ToDate = formData.ToDate;
+      const iEmployee = formData.iEmployee;
+      const iProject = formData.iProject;
+      const response = await AttendanceSummary_Web({
+        displayLength,
+        displayStart,
+        FromDate,
+        ToDate,
+        iEmployee,
+        iProject,
+        searchKey,
+      });
+      const updatedData = response.map(({ ...rest }) => rest);
+
+      // Set the state with the updated data
+      setdata(updatedData);
+      setchangesTriggered(true);
+    } catch (error) {
+      console.log(error);
+      setchangesTriggered(true);
+    }
+  };
+
+  //get summary
+  useEffect(() => {
+    const fetchData = async () => {
+      handleOpen();
+      try {
+        const config = {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        };
+
+        const FromDate = formData.FromDate;
+        const ToDate = formData.ToDate;
+        const iEmployee = formData.iEmployee;
+        const iProject = formData.iProject;
+        const response = await AttendanceSummary_Web({
+          displayLength,
+          displayStart,
+          FromDate,
+          ToDate,
+          iEmployee,
+          iProject,
+          searchKey,
+        });
+
+        const updatedData = response.map(({ ...rest }) => rest);
+
+        // Set the state with the updated data
+        setdata(updatedData);
+        handleClose();
+      } catch (error) {
+        console.log(error);
+        handleClose();
+      }
+    };
+
+    fetchData();
+  }, [
+    displayLength,
+    displayStart,
+    sortCol,
+    sortDir,
+    searchKey,
+    newOpen,
+    anchorElDelete,
+    editOpen,
+  ]);
+
+  useEffect(() => {
+    if (!pageTitle) {
+      navigate("/home");
+    }
+  }, [pageTitle, navigate]);
+
+  // useEffect(() => {
+
+  //   if(selectedDatas.length !==0){
+  //     const iIds = selectedDatas.map(row => [row.iAttendance_In, row.iAttendance_Out]);
+
+  //     setselectediIds(iIds);
+  //   }
+
+  // }, [selectedDatas]);
+  
+
+  return (
+    pageTitle ? (
+    <>
+      <Header />
+      <Box
+        sx={{
+          margin: 0,
+          background: `${secondaryColorTheme}`,
+          height: "200px",
+          boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
+        }}
+      >
+        <Box
+          sx={{
+            width: "auto",
+            paddingLeft: 2,
+            paddingRight: 2,
+            zIndex: 1,
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1}
+            padding={1}
+            justifyContent="space-between"
+          >
+            <Box>
+              <Typography
+                style={{
+                  color: `${buttonColors}`,
+                  margin: 3,
+                }}
+                sx={{
+                  fontSize: {
+                    xs: "0.875rem", // smaller font size on extra-small devices
+                    sm: "1.25rem", // default h6 font size on small devices and above
+                  },
+                }}
+                variant="h6"
+                component="h2"
+              >
+                {pageTitle.sScreen}
+              </Typography>
+            </Box>
+            <Box>
+              {pageTitle.iScreenId === 12 && (
+                <Button
+                  onClick={handleNewClick}
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  style={buttonStyle}
+                  sx={{
+                    ...buttonStyle,
+                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                  }}
+                >
+                  New
+                </Button>
+              )}
+              {pageTitle.iScreenId !== 11 && (
+                <Button
+                  onClick={handleEdit}
+                  variant="contained"
+                  startIcon={<EditIcon />}
+                  style={buttonStyle}
+                  sx={{
+                    ...buttonStyle,
+                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                  }}
+                >
+                  Edit
+                </Button>
+              )}
+              {pageTitle.iScreenId === 12 && (
+                <Button
+                  onClick={handleDeleteClick}
+                  variant="contained"
+                  startIcon={<DeleteIcon />}
+                  style={buttonStyle}
+                  sx={{
+                    ...buttonStyle,
+                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                  }}
+                >
+                  Delete
+                </Button>
+              )}
+              <Button
+                onClick={() => navigate("/home")}
+                variant="contained"
+                startIcon={<CloseIcon />}
+                style={buttonStyle}
+                sx={{
+                  ...buttonStyle,
+                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                }}
+              >
+                Close
+              </Button>
+            </Box>
+          </Stack>
+          <MDBCard
+            className="text-center "
+            style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
+          >
+            <MDBCardBody>
+              <MDBRow>
+                <MDBCol lg="3" md="4" sm="6" xs="12">
+                  <div className="mb-3">
+                    <MDBInput
+                      required
+                      id={`form3Example`}
+                      type="date"
+                      size="small"
+                      label="From Date"
+                      value={formData.FromDate}
+                      onChange={(e) =>
+                        handleDateChange("FromDate", e.target.value)
+                      }
+                      labelStyle={{
+                        fontSize: "15px",
+                      }}
+                    />
+                  </div>
+                </MDBCol>
+                <MDBCol lg="3" md="4" sm="6" xs="12">
+                  <div className="mb-3">
+                    <MDBInput
+                      required
+                      id={`form3Example`}
+                      type="date"
+                      size="small"
+                      label="To Date"
+                      value={formData.ToDate}
+                      onChange={(e) =>
+                        handleDateChange("ToDate", e.target.value)
+                      }
+                      labelStyle={{
+                        fontSize: "15px",
+                      }}
+                    />
+                  </div>
+                </MDBCol>
+                <MDBCol lg="3" md="4" sm="6" xs="12">
+                  <div className="mb-3">
+                    <AutoComplete2
+                      formData={formData}
+                      setFormData={setFormData}
+                      autoId={`Employee`}
+                      label={"Employee/Supervisor"}
+                      apiKey={"GetAllEmployee?"}
+                      formDataName={"sEmp"}
+                      formDataiId={"iEmployee"}
+                    />
+                  </div>
+                </MDBCol>
+                <MDBCol lg="3" md="4" sm="6" xs="12">
+                  <div className="mb-3">
+                    <AutoComplete2
+                      formData={formData}
+                      setFormData={setFormData}
+                      autoId={`projects`}
+                      label={"Projects"}
+                      apiKey={"GetProject?iStatus=1"}
+                      formDataName={"sProj"}
+                      formDataiId={"iProject"}
+                    />
+                  </div>
+                </MDBCol>
+
+                <MDBCol lg="12" md="12" sm="12" xs="12">
+                  <div
+                    className="mb-1"
+                    style={{ display: "flex", justifyContent: "flex-end" }}
+                  >
+                    <Button
+                      onClick={handleSearch}
+                      variant="contained"
+                      startIcon={<SearchIcon />}
+                      style={buttonStyle}
+                      sx={{
+                        ...buttonStyle,
+                        fontSize: {
+                          xs: "0.60rem",
+                          sm: "0.75rem",
+                          md: "0.875rem",
+                        }, // Adjust font size based on screen size
+                        padding: {
+                          xs: "1px 2px",
+                          sm: "3px 6px",
+                          md: "6px 12px",
+                        }, // Adjust padding based on screen size
+                      }}
+                    >
+                      Search
+                    </Button>
+                    <Button
+                      onClick={handleClear}
+                      variant="contained"
+                      startIcon={<ClearAllIcon />}
+                      style={buttonStyle}
+                      sx={{
+                        ...buttonStyle,
+                        fontSize: {
+                          xs: "0.60rem",
+                          sm: "0.75rem",
+                          md: "0.875rem",
+                        }, // Adjust font size based on screen size
+                        padding: {
+                          xs: "1px 2px",
+                          sm: "3px 6px",
+                          md: "6px 12px",
+                        }, // Adjust padding based on screen size
+                      }}
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                </MDBCol>
+              </MDBRow>
+            </MDBCardBody>
+          </MDBCard>
+
+          <MDBCard
+            style={{
+              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+              zIndex: 1,
+              marginTop: 20,
+            }}
+          >
+            <Loader open={open} handleClose={handleClose} />
+            <EnhancedTable
+              rows={data}
+              //onExportData={handleExportData}
+              onDisplayLengthChange={handleDisplayLengthChange}
+              onDisplayStartChange={handleDisplayStartChange}
+              onSortChange={handleSortChange}
+              onSearchKeyChange={handleSearchKeyChange}
+              pageTitle={pageTitle.iScreenId}
+              changesTriggered={changesTriggered}
+              setchangesTriggered={resetChangesTrigger}
+              onSelectedRowsChange={handleSelectedRowsChange}
+              onRowDoubleClick={handleRowDoubleClick}
+            />
+          </MDBCard>
+        </Box>
+        {newOpen && (
+          <AttendanceNew
+            isOpen={newOpen}
+            handleNewClose={handleNewClose}
+            mode={mode}
+            formDataEdit={
+              mode === "edit" || mode === "editProject" ? selectedDatas : null
+            }
+          />
+        )}
+        <Popover
+          open={Boolean(anchorElDelete)}
+          anchorEl={anchorElDelete}
+          onClose={handleDeleteClose}
+          anchorOrigin={{
+            vertical: "bottom",
+            horizontal: "center",
+          }}
+          transformOrigin={{
+            vertical: "top",
+            horizontal: "center",
+          }}
+        >
+          <DialogContent>
+            <DialogContentText>
+              Are you sure you want to delete {selectediIds.length} row ?
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              onClick={handleDelete}
+              style={{
+                textTransform: "none",
+                backgroundColor: secondaryColorTheme,
+                color: "white",
+              }}
+            >
+              Delete
+            </Button>
+            <Button
+              onClick={handleDeleteClose}
+              style={{
+                textTransform: "none",
+                backgroundColor: secondaryColorTheme,
+                color: "white",
+              }}
+            >
+              Cancel
+            </Button>
+          </DialogActions>
+        </Popover>
+      </Box>
+    </>
+     ) : null
+  );
+}
+
+export default Attendance;

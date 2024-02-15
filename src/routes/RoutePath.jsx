@@ -3,6 +3,9 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Login from '../components/Login/LoginPage';
 import Home from '../components/Home/Home';
 import SummaryPage from '../components/SummaryPage/SummaryPage';
+import ReportSummaryPage from '../ReportComponents/ReportSummary/SummaryPage';
+import Attendance from '../Attendance/Attendance';
+
 
 export default function RoutesPath() {
   return (
@@ -10,6 +13,26 @@ export default function RoutesPath() {
     <Route path="/" element={<Login />} />
     <Route path="/home" element={<Home />} />
     <Route path="/summary" element={<SummaryPage />} />
+
+
+
+
+
+
+{/* ------------------REPORTS----------------------------------- */}
+
+    <Route path="/Reportsummary" element={<ReportSummaryPage />} />
+
+
+
+
+
+
+
+{/* ------------------ATTENDANCE----------------------------------- */}
+
+<Route path="/Attendance" element={<Attendance />} />
+
     </Routes>
   )
 }

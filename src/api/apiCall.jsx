@@ -1,5 +1,5 @@
 import axios from "axios"
-import { baseUrl } from "../config";
+import { baseUrl, baseUrlWEB } from "../config";
 
 export const getLogin = async (payload) => {
     try {
@@ -84,5 +84,77 @@ export const getLogin = async (payload) => {
       return response?.data;
     } catch (error) {
       console.log('GetEmployee',error);
+    }
+  };
+
+  export const PostHSE = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostHSE`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostHSE',error);
+    }
+  };
+
+  export const getPrev_NextDocNo = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetPrev_NextDocNo`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetPrev_NextDocNo',error);
+    }
+  };
+
+  export const postIncident = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostIncident`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostIncident',error);
+    }
+  };
+
+  export const postStopCard = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostStopCard`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostStopCard',error);
+    }
+  };
+
+  export const projectDetails= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}ProjectDetails`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('ProjectDetails',error);
+    }
+  };
+
+  export const getCloseHSEStatus= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetCloseHSEStatus`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetCloseHSEStatus',error);
     }
   };

@@ -1,0 +1,391 @@
+import * as React from "react";
+import PropTypes from "prop-types";
+import { alpha, styled } from "@mui/material/styles";
+import Box from "@mui/material/Box";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TablePagination from "@mui/material/TablePagination";
+import TableRow from "@mui/material/TableRow";
+import TableSortLabel from "@mui/material/TableSortLabel";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import Checkbox from "@mui/material/Checkbox";
+import IconButton from "@mui/material/IconButton";
+import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import SettingsIcon from "@mui/icons-material/Settings";
+import AddIcon from "@mui/icons-material/Add";
+import PrintIcon from "@mui/icons-material/Print";
+import CloseIcon from "@mui/icons-material/Close";
+import { visuallyHidden } from "@mui/utils";
+import { Avatar, Button, ButtonGroup, TextField } from "@mui/material";
+import SendIcon from "@mui/icons-material/Send";
+import Stack from "@mui/material/Stack";
+import { useLocation } from "react-router-dom";
+import Swal from "sweetalert2";
+import PhotoIcon from "@mui/icons-material/Photo";
+import Loader from "../../Loader/Loader";
+import IncidentModal from "./IncidentModal";
+import { buttonColors, secondaryColorTheme } from "../../../config";
+
+function EnhancedTableHead(props) {
+  const {
+
+    rowCount,
+
+    rows,
+  } = props;
+
+  return (
+    <TableHead
+      style={{
+        background: `${secondaryColorTheme}`,
+        position: "sticky",
+        top: 0,
+        zIndex: "0.5",
+      }}
+    >
+      <TableRow>
+        <TableCell
+          sx={{
+            border: "1px solid #ddd",
+            whiteSpace: "nowrap",
+          }}
+          align="left" // Set the alignment to left
+        >
+          <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
+        </TableCell>
+        <TableCell
+          sx={{
+            border: "1px solid #ddd",
+            whiteSpace: "nowrap",
+          }}
+          component="th"
+          scope="row"
+          padding="normal"
+          align="center"
+        >
+          <TableSortLabel sx={{ color: "#fff" }}>Action</TableSortLabel>
+        </TableCell>
+        {rows.map((header, index) => {
+          if (
+            header !== "iTransId" &&
+            header !== "iTransDtId" 
+          ) {
+            // Exclude "iId", "iAssetType", and "sAltName" from the header
+            return (
+              <TableCell
+                sx={{ border: "1px solid #ddd" }}
+                key={index + header}
+                align="center" // Set the alignment to left
+                padding="normal"
+              >
+                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+              </TableCell>
+            );
+          }
+        })}
+      </TableRow>
+    </TableHead>
+  );
+}
+
+EnhancedTableHead.propTypes = {
+  onRequestSort: PropTypes.func.isRequired,
+  rowCount: PropTypes.number.isRequired,
+};
+
+export default function IncidentTable({ data, handleChildData }) {
+ 
+  const iUser = localStorage.getItem("userId");
+  const location = useLocation();
+  const details = location.state;
+  const [page, setPage] = React.useState(0);
+  const [dense, setDense] = React.useState(true);
+  const [open, setOpen] = React.useState(false);
+  const [navigate, setNavigate] = React.useState(false);
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [popup, setPopup] = React.useState();
+  const [isNewPage, setIsNewPage] = React.useState(false);
+  const [childData, setChildData] = React.useState();
+  const [tableData, setTableData] = React.useState([]);
+  const [rowIndex, setRowIndex] = React.useState(-1);
+
+  const buttonStyle = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: `${buttonColors}`, // Set text color
+    backgroundColor: ` ${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+
+  const fetchData = async () => {
+    if (data <= 0) {
+      setPopup([]);
+      setTableData([]);
+    } else {
+      setTableData(data);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchData();
+  }, [data]);
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = async (e, row, index) => {
+    setPopup(row);
+    setIsModalOpen(true);
+    setRowIndex(index);
+  };
+
+  const handleNewPage = () => {
+    setRowIndex(-1);
+    setIsNewPage(true);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setIsNewPage(false); // Reset the isNewPage state
+  };
+
+  const HtmlTooltip = styled(({ className, ...props }) => (
+    <Tooltip {...props} classes={{ popper: className }} />
+  ))(({ theme }) => ({
+    [`& .${tooltipClasses.tooltip}`]: {
+      backgroundColor: "#f5f5f9",
+      color: "rgba(0, 0, 0, 0.87)",
+      maxWidth: "auto",
+      fontSize: theme.typography.pxToRem(12),
+      border: "1px solid #dadde9",
+    },
+  }));
+
+  const handleRowData = (receive, index) => {
+    if (index >= 0) {
+      const update = [...tableData];
+      update[index] = receive;
+      setTableData(update);
+    } else {
+      setTableData((prevTableData) => [...prevTableData, receive]);
+    }
+    handleCloseModal();
+  };
+
+  React.useEffect(() => {
+    handleChildData(tableData);
+  }, [tableData]);
+
+  return (
+    <>
+      <>
+        <Box
+          sx={{
+            width: "auto",
+            marginTop: 3,
+            padding: 3,
+
+            zIndex: 1,
+            backgroundColor: "#ffff",
+            borderRadius: 2,
+            boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+          }}
+        >
+          {tableData && tableData.length > 0 ? (
+            <Paper
+              sx={{
+                width: "100%",
+              }}
+            >
+              <TableContainer
+                style={{
+                  display: "block",
+                  maxHeight: "calc(100vh - 400px)",
+                  overflowY: "auto",
+                  scrollbarWidth: "thin",
+                  scrollbarColor: "#888 #f5f5f5",
+                  scrollbarTrackColor: "#f5f5f5",
+                }}
+              >
+                <Table
+                  sx={{ minWidth: 750 }}
+                  aria-labelledby="tableTitle"
+                  size={dense ? "small" : "medium"}
+                >
+                  <EnhancedTableHead
+                    rowCount={tableData.length}
+                    rows={Object.keys(tableData[0])}
+                  />
+
+                  <TableBody>
+                    {tableData.map((row, index) => {
+                      const labelId = `enhanced-table-checkbox-${index}`;
+
+                      return (
+                        <TableRow
+                          hover
+                          className={`table-row `}
+                          role="checkbox"
+                          tabIndex={-1}
+                          key={row.iTransDtId}
+                          sx={{ cursor: "pointer" }}
+                        >
+                          <TableCell
+                            sx={{
+                              border: "1px solid #ddd",
+                              whiteSpace: "nowrap",
+                            }}
+                            align="center"
+                          >
+                            {index + 1}
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              border: "1px solid #ddd",
+                              whiteSpace: "nowrap",
+                              display: "flex",
+                              justifyContent: "center",
+                            }}
+                            align="center"
+                          >
+                            <HtmlTooltip
+                              title={
+                                <React.Fragment>
+                                  <Tooltip title="Add row">
+                                    <IconButton
+                                      onClick={handleNewPage}
+                                      size="small"
+                                      style={{
+                                        color: `${buttonColors}`, // Set text color
+                                        backgroundColor: ` ${secondaryColorTheme}`,
+                                        marginRight: 2,
+                                      }}
+                                    >
+                                      <AddIcon style={{ fontSize: "16px" }} />
+                                    </IconButton>
+                                  </Tooltip>
+                                  <Tooltip title="Edit row">
+                                    <IconButton
+                                      onClick={(e) => handleEdit(e, row, index)}
+                                      size="small"
+                                      style={{
+                                        color: `${buttonColors}`, // Set text color
+                                        backgroundColor: ` ${secondaryColorTheme}`,
+                                        marginRight: 2,
+                                      }}
+                                    >
+                                      <EditIcon style={{ fontSize: "16px" }} />
+                                    </IconButton>
+                                  </Tooltip>
+                                  <Tooltip title="Delete row">
+                                    <IconButton
+                                      size="small"
+                                      style={{
+                                        color: `${buttonColors}`, // Set text color
+                                        backgroundColor: ` ${secondaryColorTheme}`,
+                                        marginRight: 2,
+                                      }}
+                                    >
+                                      <DeleteIcon
+                                        style={{ fontSize: "16px" }}
+                                      />
+                                    </IconButton>
+                                  </Tooltip>
+                                </React.Fragment>
+                              }
+                            >
+                              <Avatar
+                                sx={{
+                                  bgcolor: ` ${secondaryColorTheme}`,
+                                  width: 25,
+                                  height: 25,
+                                }}
+                              >
+                                <SettingsIcon
+                                  style={{
+                                    color: `${buttonColors}`,
+                                    fontSize: 16,
+                                  }}
+                                />
+                              </Avatar>
+                            </HtmlTooltip>
+                          </TableCell>
+                          {Object.keys(tableData[0]).map((column, index) => {
+                            if (
+                              column !== "iTransId" &&
+                              column !== "iTransDtId" 
+                            ) {
+                              return (
+                                <>
+                                  <TableCell
+                                    sx={{
+                                      border: "1px solid #ddd",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                    key={row[column]}
+                                    component="th"
+                                    id={labelId}
+                                    scope="row"
+                                    padding="normal"
+                                    align="center"
+                                  >
+                                    {row[column]}
+                                  </TableCell>
+                                </>
+                              );
+                            }
+                          })}
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Paper>
+          ) : (
+            <>
+              <Stack
+                direction="row"
+                spacing={1}
+                padding={1}
+                justifyContent="flex-center"
+              >
+                <Button
+                  onClick={handleOpenModal}
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  style={buttonStyle}
+                >
+                  Add
+                </Button>
+              </Stack>
+            </>
+          )}
+        </Box>
+      </>
+      <IncidentModal
+        isOpen={isModalOpen}
+        data={isNewPage ? null : popup}
+        handleCloseModal={handleCloseModal}
+        handleRowData={handleRowData}
+        rowIndex={rowIndex}
+      />
+      <Loader open={open} handleClose={handleClose} />
+    </>
+  );
+}
