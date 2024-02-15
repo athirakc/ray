@@ -93,7 +93,7 @@ export default function AttendanceNew({
   const [formData, setFormData] = useState([]);
   const [open, setOpen] = React.useState(false); //loader
   const [mode1, setMode1] = useState("");
-
+  
   const modalStyle = {
     display: isOpen ? "block" : "none",
   };
@@ -335,12 +335,16 @@ export default function AttendanceNew({
       // Check if the dates are valid before proceeding
       if (!startTime.isValid() || !endTime.isValid()) {
         console.error("Invalid date format");
+        setFormData((prevFormData) => ({
+          ...prevFormData,
+          sHrs: "0", // Reset hours if invalid
+        }));
         return;
       }
   
       const timeDifference = endTime.diff(startTime, "second");
       const hours = timeDifference / 3600;
-  
+
       if (hours < 0) {
         Swal.fire({
           title: "Error!",
@@ -351,7 +355,7 @@ export default function AttendanceNew({
         });
         setFormData((prevFormData) => ({
           ...prevFormData,
-          sHrs: "", // Reset hours if invalid
+          sHrs: hours, // Reset hours if invalid
         }));
       } else {
         setFormData((prevFormData) => ({

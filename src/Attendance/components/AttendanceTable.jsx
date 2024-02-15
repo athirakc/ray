@@ -452,17 +452,20 @@ export default function EnhancedTable(props) {
             },
             ".MuiTablePagination-selectLabel": {
               margin: 0, // Adjust or remove margin as needed
+              display:"none"
             },
             ".MuiTablePagination-select": {
               textAlign: "center", // Center the text inside the select input
+              display:"none"
             },
             ".MuiTablePagination-selectIcon": {
-              position: "relative", // Adjust the position of the icon as needed
+              display:"none" // Adjust the position of the icon as needed
             },
             ".MuiTablePagination-displayedRows": {
               textAlign: "left", // Align the "1-4 of 4" text to the left
               flexShrink: 0, // Prevent the text from shrinking
               order: -1, // Place it at the beginning
+              
             },
             ".MuiTablePagination-actions": {
               flexShrink: 0, // Prevent the actions from shrinking
