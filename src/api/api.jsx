@@ -66,3 +66,110 @@ import { baseUrlWEB } from "../config";
       console.log('CrystalPrint ERROR',error);
     }
   };
+
+  export const IncidentReactReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}IncidentReactReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('IncidentReactReport ERROR',error);
+    }
+  };
+
+
+  export const StopcardReactReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}StopcardReactReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('StopcardReactReport ERROR',error);
+    }
+  };
+
+  export const LGICReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}LGICReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('LGICReport ERROR',error);
+    }
+  };
+
+  export const GetAllEmployee = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetAllEmployee`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetAllEmployee ERROR',error);
+    }
+  };
+
+
+  export const QHSEReactReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}QHSEReactReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('QHSEReactReport ERROR',error);
+    }
+  };
+
+  export const PPEReactReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}PPEReactReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PPEReactReport ERROR',error);
+    }
+  };
+
+  export const MCCReactReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}MCCReactReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('MCCReactReport ERROR',error);
+    }
+  };
+
+
+  export const TBTReactReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}TBTReactReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('TBTReactReport ERROR',error);
+    }
+  };
+
+
+  export const GetUser = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetUser`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetUser ERROR',error);
+    }
+  };
+
+
+
+  

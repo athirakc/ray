@@ -89,9 +89,9 @@ function Header() {
     } else if (menu.iType == "3") {
       navigate("/Attendance", { state: { attendancePage: menu } });
     }
+    handleMenuList()
+  }
 
-    handleMenuList();
-  };
 
   let menuItems;
   if (activeSubMenuId == null) {
