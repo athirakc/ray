@@ -6,7 +6,11 @@ import { colourTheme, secondaryColorTheme } from '../../config'
 export default function Loader({open,handleClose}) {
   return (
     <Backdrop
-    sx={{ color: "#fff", zIndex: (theme) => theme.zIndex.drawer + 2 }}
+    sx={{
+      color: "#fff",
+      zIndex:5, // Set a high value for maximum z-index
+      
+    }}
     open={open}
     onClick={handleClose}
   >

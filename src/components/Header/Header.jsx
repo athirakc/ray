@@ -17,8 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { Stack } from "@mui/material";
 import { getRoleDetails } from "../../api/apiCall";
 import { colourTheme, secondaryColorTheme } from "../../config";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 function Header() {
   const navigate = useNavigate();
@@ -28,18 +27,18 @@ function Header() {
   const [anchorElUser, setAnchorElUser] = React.useState(null);
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [menu, setMenu] = React.useState([]);
-  const [menuId, setMenuId] = React.useState(0)
+  const [menuId, setMenuId] = React.useState(0);
   const [activeSubMenuId, setActiveSubMenuId] = React.useState(null);
 
   React.useEffect(() => {
     if (!iUser) {
-      navigate('/');
+      navigate("/");
     }
   }, []);
-  
+
   React.useEffect(() => {
     const fetchData = async () => {
-      const response = await getRoleDetails({iUser})
+      const response = await getRoleDetails({ iUser });
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
         setMenu(myObject);
@@ -47,16 +46,16 @@ function Header() {
     };
     fetchData();
   }, [iUser]);
-    
+
   const handleMenuList = () => {
     setAnchorEl(null);
     setAnchorElNav(null); // This line will close the menu
-  setActiveSubMenuId(null);
+    setActiveSubMenuId(null);
   };
 
-  const handleSubMenu = (event,Id) => {
+  const handleSubMenu = (event, Id) => {
     setAnchorEl(event.currentTarget);
-    setMenuId(Id)
+    setMenuId(Id);
   };
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
@@ -82,41 +81,47 @@ function Header() {
     navigate("/");
   };
 
+  const handleClickEvent = async (menu) => {
+    if (menu.iType == "1") {
+      navigate("/summary", { state: menu });
+    } else if (menu.iType == "2") {
+      navigate("/Reportsummary", { state: menu });
+    } else if (menu.iType == "3") {
+      navigate("/Attendance", { state: { attendancePage: menu } });
+    }
 
-  const handleClickEvent =async(menu)=>{
-    if (menu.iType=="1") {
-      navigate('/summary',{state:menu})
-    }
-    else if(menu.iType=="2"){
-      navigate('/Reportsummary',{state:menu})
-    }
-    else if(menu.iType=="3"){
-      navigate('/Attendance',{ state: { attendancePage: menu} })
-    }
-    
-   
-    handleMenuList()
-  }
+    handleMenuList();
+  };
 
   let menuItems;
   if (activeSubMenuId == null) {
     // Main menu items
-    menuItems = menu.filter(menuList => menuList.iType === 0).map((menuList) => (
-      <MenuItem key={menuList.iScreenId} onClick={() => setActiveSubMenuId(menuList.iScreenId)}>
-        <Typography textAlign="center">{menuList.sScreen}</Typography>
-      </MenuItem>
-    ));
+    menuItems = menu
+      .filter((menuList) => menuList.iType === 0)
+      .map((menuList) => (
+        <MenuItem
+          key={menuList.iScreenId}
+          onClick={() => setActiveSubMenuId(menuList.iScreenId)}
+        >
+          <Typography textAlign="center">{menuList.sScreen}</Typography>
+        </MenuItem>
+      ));
   } else {
     // Sub-menu items
     menuItems = [
       <MenuItem key="back" onClick={() => setActiveSubMenuId(null)}>
-         <ArrowBackIcon sx={{color:colourTheme}} />
+        <ArrowBackIcon sx={{ color: colourTheme }} />
       </MenuItem>,
-      ...menu.filter(menuList => menuList.iType === activeSubMenuId).map((menuList) => (
-        <MenuItem key={menuList.iScreenId} onClick={() => handleClickEvent(menuList)}>
-          <Typography textAlign="center">{menuList.sScreen}</Typography>
-        </MenuItem>
-      ))
+      ...menu
+        .filter((menuList) => menuList.iType === activeSubMenuId)
+        .map((menuList) => (
+          <MenuItem
+            key={menuList.iScreenId}
+            onClick={() => handleClickEvent(menuList)}
+          >
+            <Typography textAlign="center">{menuList.sScreen}</Typography>
+          </MenuItem>
+        )),
     ];
   }
   return (
@@ -124,7 +129,7 @@ function Header() {
       <AppBar
         position="static"
         sx={{
-          bgcolor:`${secondaryColorTheme}`,
+          bgcolor: `${secondaryColorTheme}`,
           boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)", // Changed the vertical offset to 5px
         }}
       >
@@ -147,7 +152,7 @@ function Header() {
               >
                 <MenuIcon />
               </IconButton>
-              
+
               <Menu
                 id="menu-appbar"
                 anchorEl={anchorElNav}
@@ -166,9 +171,8 @@ function Header() {
                   display: { xs: "block", md: "none" },
                 }}
               >
-               {menuItems}
+                {menuItems}
               </Menu>
-              
             </Box>
 
             <Box
@@ -184,14 +188,14 @@ function Header() {
                   .filter((menuList) => menuList.iType === 0)
                   .map((menuList, index) => (
                     <Button
-                    key={menuList.iScreenId}
+                      key={menuList.iScreenId}
                       aria-controls="master-menu"
                       aria-haspopup="true"
-                      onClick={(e)=>handleSubMenu(e,menuList.iScreenId)}
+                      onClick={(e) => handleSubMenu(e, menuList.iScreenId)}
                       variant="#00498E"
                       sx={{
                         mr: 0,
-                        bgcolor:`${secondaryColorTheme}`,
+                        bgcolor: `${secondaryColorTheme}`,
                         color: "white",
                       }}
                     >
@@ -206,12 +210,16 @@ function Header() {
                 onClose={handleMenuList}
               >
                 {menu &&
-                menu
-                  .filter((menuList) => menuList.iType === menuId)
-                  .map((menuList, index) => (
-                    <MenuItem key={menuList.iScreenId} onClick={()=>handleClickEvent(menuList)} >{menuList.sScreen}</MenuItem>
-                  ))}
-              
+                  menu
+                    .filter((menuList) => menuList.iType === menuId)
+                    .map((menuList, index) => (
+                      <MenuItem
+                        key={menuList.iScreenId}
+                        onClick={() => handleClickEvent(menuList)}
+                      >
+                        {menuList.sScreen}
+                      </MenuItem>
+                    ))}
               </Menu>
             </Box>
 
@@ -231,7 +239,6 @@ function Header() {
                   </Stack>
                 </IconButton>
               </Tooltip>
-            
             </Box>
           </Toolbar>
         </Container>
