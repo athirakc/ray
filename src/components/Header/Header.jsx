@@ -81,16 +81,20 @@ function Header() {
     navigate("/");
   };
 
-  const handleClickEvent = async (menu) => {
-    if (menu.iType == "1") {
-      navigate("/summary", { state: menu });
-    } else if (menu.iType == "2") {
-      navigate("/Reportsummary", { state: menu });
-    } else if (menu.iType == "3") {
-      navigate("/Attendance", { state: { attendancePage: menu } });
+  const handleClickEvent =async(menu)=>{
+    if (menu.iType=="1") {
+      navigate('/summary',{state:menu})
     }
+    else if(menu.iType=="2"){
+      navigate('/Reports',{state:menu})
+    }
+    else if(menu.iType=="3"){
+      navigate('/Attendance',{ state: { attendancePage: menu} })
+    }
+    
+   
     handleMenuList()
-  }
+  }
 
 
   let menuItems;

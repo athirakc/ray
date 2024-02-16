@@ -43,6 +43,7 @@ import {
   getPrev_NextDocNo,
   getProject,
   postLGIC,
+  postPPE,
   projectDetails,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
@@ -80,10 +81,8 @@ const VisuallyHiddenInput = styled("input")({
 
 export default function PPEDetails({ id, action, apiName }) {
   const [body, setBody] = useState(0);
-  const [body2, setBody2] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData1, setChildData1] = useState([]);
-  const [childData2, setChildData2] = useState([]);
   const iUser = Number(localStorage.getItem("userId"));
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
@@ -139,8 +138,7 @@ export default function PPEDetails({ id, action, apiName }) {
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           console.log(myObject);
-          setBody(myObject?.Body?.filter((item) => item.iType === 1));
-          setBody2(myObject?.Body?.filter((item) => item.iType === 2));
+          setBody(myObject?.Body);
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           setTransId(myObject?.Header[0]?.iTransId || "");
           setProject({
@@ -221,7 +219,7 @@ export default function PPEDetails({ id, action, apiName }) {
     e.preventDefault();
 
     // Map and transform childData
-    const updatedChildData = [...childData1, ...childData2].map(
+    const updatedChildData = [...childData1].map(
       (obj, index) => {
         return {
           SlNo: obj.iSLNo,
@@ -297,7 +295,7 @@ export default function PPEDetails({ id, action, apiName }) {
           confirmButtonText: "Yes",
         }).then(async (result) => {
           if (result.value) {
-            const response = await postLGIC(formData);
+            const response = await postPPE(formData);
             console.log(response);
             if (response?.Status === "Success") {
               Swal.fire({
@@ -334,17 +332,13 @@ export default function PPEDetails({ id, action, apiName }) {
       const myObject = JSON.parse(response.ResultData);
       setDocNo(myObject[0].sDocNo);
     }
-    const response2 = await getFormData({FormId:7,iType:1})
+    const response2 = await getFormData({FormId:7 , iType:0})
     if (response2.Status === "Success") {
       const myObject = JSON.parse(response2.ResultData);
       console.log(myObject);
       setBody(myObject);
     }
-    const response3 = await getFormData({FormId:7,iType:2})
-    if (response3.Status === "Success") {
-      const myObject = JSON.parse(response3.ResultData);
-      setBody2(myObject);
-    }
+   
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
@@ -368,8 +362,6 @@ export default function PPEDetails({ id, action, apiName }) {
   const handleChildData = (data, type) => {
     if (type === 1) {
       setChildData1(data);
-    } else if (type === 2) {
-      setChildData2(data);
     }
   };
 
@@ -789,7 +781,7 @@ export default function PPEDetails({ id, action, apiName }) {
           </MDBCardBody>
         </MDBCard>
         <LGICTable data={body} handleChildData={handleChildData} />
-        <LGICTable2 data={body2} handleChildData={handleChildData} />
+       
         <Loader open={open} handleClose={handleClose} />
       </form>
       <ImageModal

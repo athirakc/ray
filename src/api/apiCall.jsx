@@ -196,5 +196,20 @@ export const getLogin = async (payload) => {
     }
   };
 
+  
+  export const postPPE= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostPPE`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostPPE',error);
+    }
+  };
+
+
 
   
