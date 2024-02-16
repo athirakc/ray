@@ -47,7 +47,7 @@ function EnhancedTableHead(props) {
         background: `${secondaryColorTheme}`,
         position: "sticky",
         top: 0,
-        zIndex: "0.5",
+        zIndex: "1",
       }}
     >
       <TableRow>
@@ -101,7 +101,6 @@ EnhancedTableHead.propTypes = {
 };
 
 export default function IncidentTable({ data, handleChildData }) {
- 
   const iUser = localStorage.getItem("userId");
   const location = useLocation();
   const details = location.state;
