@@ -22,7 +22,7 @@ export default function RoutesPath() {
 
 {/* ------------------REPORTS----------------------------------- */}
 
-    <Route path="/Reports" element={<ReportSummaryPage />} />
+    <Route path="/Reportsummary" element={<ReportSummaryPage />} />
 
 
 

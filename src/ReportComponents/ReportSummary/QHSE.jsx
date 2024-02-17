@@ -311,9 +311,6 @@ function QHSE({ data,name }) {
               Close
             </Button>
           </Stack>
-
-
-
           <form onSubmit={handleSave}>
             <Stack
               direction="row"
@@ -333,10 +330,6 @@ function QHSE({ data,name }) {
                 </Typography>
               </Box>
               <Box>
-
-
-
-
               </Box>
             </Stack>
             <MDBCard

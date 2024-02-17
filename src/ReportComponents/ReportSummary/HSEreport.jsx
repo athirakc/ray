@@ -116,6 +116,10 @@ console.log(name,"name");
   const handleExportToExcel = () => {
     exportToExcel(visibleData, visibleHeaders,PageName); // Pass your filtered/visibleRows data here
   };
+console.log(visibleData,"visibleData-----------------119--HseREport");
+console.log(rowsPerPage,"rowsPerPage-----------------120--rowsPerPage");
+console.log(page,"page-----------------121--page");
+
 
 
   const handleClose = () => {
@@ -709,15 +713,7 @@ console.log(name,"name");
        
       </Box>
       
-          {/* {details?.iScreenId === 20 ? (
-            <IncidentReport />
-          ) : (details?.iScreenId === 21 ? (
-            <StopCardReport />
-          ) : null)} */}
-
-
-
-
+        
         </>
     </div >
   )
