@@ -360,7 +360,7 @@ export default function EnhancedTable(props) {
       <Paper sx={{ width: "100%", mb: 2 }}>
         {/* <EnhancedTableToolbar numSelected={selected.length} /> */}
         {/* <TableContainer sx={{maxHeight:"60vh",overflow:"scroll" }}> */}
-        <TableContainer sx={{ maxHeight: "50vh", overflow: "scroll" }}>
+        <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
           <Table
             stickyHeader
             sx={{ minWidth: 750 }}
@@ -506,7 +506,22 @@ const TablePaginationActions = (props) => {
       )}
       {pages.map((pageNum) => (
         <IconButton
-          sx={{ padding: "0px" }}
+        sx={{
+          width:"30px",
+          height:"30px",
+          padding: '0px',
+          margin: '0px',
+          borderRadius: '50%', // Make the background round
+          color: 'inherit',
+          backgroundColor: pageNum === page ? 'grey' : 'white',
+          '&:hover': {
+            backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
+          },
+          '&.Mui-disabled': {
+            backgroundColor: 'white',
+          }
+        }}
+          
           key={pageNum}
           color={pageNum === page ? "primary" : "default"}
           onClick={() => handlePageButtonClick(pageNum)}

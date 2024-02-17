@@ -5,6 +5,7 @@ import Home from '../components/Home/Home';
 import SummaryPage from '../components/SummaryPage/SummaryPage';
 import ReportSummaryPage from '../ReportComponents/ReportSummary/SummaryPage';
 import Attendance from '../Attendance/Attendance';
+import AttendanceReport from '../Attendance/AttendanceReport';
 
 
 export default function RoutesPath() {
@@ -32,6 +33,7 @@ export default function RoutesPath() {
 {/* ------------------ATTENDANCE----------------------------------- */}
 
 <Route path="/Attendance" element={<Attendance />} />
+<Route path="/AttendanceReport" element={<AttendanceReport />} />
 
     </Routes>
   )

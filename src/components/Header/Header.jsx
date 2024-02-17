@@ -153,7 +153,7 @@ function Header() {
     <>
       <AppBar
         position="static"
-        style={{
+ style={{
           position: "sticky",
           zIndex: 100, // Adjust the z-index as needed
           top: 0,

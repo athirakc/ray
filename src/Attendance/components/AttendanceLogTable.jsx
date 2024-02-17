@@ -12,6 +12,7 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import { visuallyHidden } from "@mui/utils";
 import ImageIcon from '@mui/icons-material/Image';
+import BrokenImageIcon from '@mui/icons-material/BrokenImage';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -371,7 +372,7 @@ export default function EnhancedTableLog(props) {
       <Paper sx={{ width: "100%", mb: 2 }}>
         {/* <EnhancedTableToolbar numSelected={selected.length} /> */}
         {/* <TableContainer sx={{maxHeight:"60vh",overflow:"scroll" }}> */}
-        <TableContainer sx={{ maxHeight: "50vh", overflow: "scroll" }}>
+        <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
           <Table
             stickyHeader
             sx={{ minWidth: 750 }}
@@ -439,7 +440,7 @@ export default function EnhancedTableLog(props) {
       onClick={() => handleClickOpen(row[column.id])}
     /> // Display icon if there's a value for sPhoto
       ) : (
-        <><ImageIcon sx={{color:secondaryColorTheme}} /><span>No image</span></>// Display text if sPhoto is null or empty
+        <><BrokenImageIcon sx={{color:secondaryColorTheme}} /><span>No image</span></>// Display text if sPhoto is null or empty
       )
     ) : column.id === "sLocation" ? (
         row[column.id] ? (
@@ -575,7 +576,21 @@ const TablePaginationActions = (props) => {
       )}
       {pages.map((pageNum) => (
         <IconButton
-          sx={{ padding: "0px" }}
+        sx={{
+          width:"30px",
+          height:"30px",
+          padding: '0px',
+          margin: '0px',
+          borderRadius: '50%', // Make the background round
+          color: 'inherit',
+          backgroundColor: pageNum === page ? 'grey' : 'white',
+          '&:hover': {
+            backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
+          },
+          '&.Mui-disabled': {
+            backgroundColor: 'white',
+          }
+        }}
           key={pageNum}
           color={pageNum === page ? "primary" : "default"}
           onClick={() => handlePageButtonClick(pageNum)}

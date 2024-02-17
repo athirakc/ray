@@ -62,3 +62,11 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
       console.log('Attendance Post',error);
     }
   };
+  export const DailyProjectReport = async ({displayLength,displayStart,FromDate,ToDate,iEmployee,iProject,searchKey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}DailyProjectReport?FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iProject=${iProject}&Search=${searchKey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('DailyProjectReport',error);
+    }
+  };
