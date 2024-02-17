@@ -43,6 +43,7 @@ import {
   getPrev_NextDocNo,
   getProject,
   postLGIC,
+  postMCC,
   postPPE,
   projectDetails,
 } from "../../../api/apiCall";
@@ -91,10 +92,10 @@ export default function MCCDetails({ id, action, apiName }) {
   const [date, setDate] = useState("");
   const [client, setClient] = useState("");
   const [incharge, setInCharge] = useState("");
-  const [makemodel, setMakeModel] = useState("")
-  const [dLExpiry, setDLExpiry] = useState("")
-  const [register, setRegister] = useState("")
-  const [operator, setOperator] = useState("")
+  const [makemodel, setMakeModel] = useState("");
+  const [dLExpiry, setDLExpiry] = useState("");
+  const [register, setRegister] = useState("");
+  const [operator, setOperator] = useState("");
   const [demo, setDemo] = useState();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [isImageModalOpenSign, setIsImageModalOpenSign] = useState(false);
@@ -173,10 +174,10 @@ export default function MCCDetails({ id, action, apiName }) {
             `${myObject?.Header[0]?.SignaturePath}${myObject?.Header[0]?.sSignature}` ||
               ""
           );
-          setMakeModel(myObject?.Header[0]?.sMark_Model)
-          setDLExpiry(formatDate(myObject?.Header[0]?.DrivingLicenceExpiry))
-          setRegister(myObject?.Header[0]?.sRegistrationNo)
-          setOperator(myObject?.Header[0]?.sOperatorName)
+          setMakeModel(myObject?.Header[0]?.sMark_Model);
+          setDLExpiry(formatDate(myObject?.Header[0]?.DrivingLicenceExpiry));
+          setRegister(myObject?.Header[0]?.sRegistrationNo);
+          setOperator(myObject?.Header[0]?.sOperatorName);
         }
       } else {
         handleClear();
@@ -227,16 +228,15 @@ export default function MCCDetails({ id, action, apiName }) {
     e.preventDefault();
 
     // Map and transform childData
-    const updatedChildData = [...childData1].map(
-      (obj, index) => {
-        return {
-          SlNo: obj.iSLNo,
-          Items: obj.iItems,
-          Compliance: obj.iCompliance,
-          Remarks: obj.sRemarks,
-        };
-      }
-    );
+    const updatedChildData = [...childData1].map((obj, index) => {
+      return {
+        SlNo: obj.iSLNo,
+        Items: obj.iItems,
+        Compliance: obj.iCompliance,
+        Remarks: obj.sRemarks,
+        ActionTaken: obj.sAction_Taken,
+      };
+    });
 
     let fileNames = "";
     let pathUrl = "";
@@ -259,13 +259,13 @@ export default function MCCDetails({ id, action, apiName }) {
     const newFileName =
       fileNames +
       (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
-      let fileSign
-      if(sign){
-        const urlObject = new URL(sign);
-        fileSign = urlObject.pathname.split('/').pop();
-      }else{
-        fileSign=''
-      }
+    let fileSign;
+    if (sign) {
+      const urlObject = new URL(sign);
+      fileSign = urlObject.pathname.split("/").pop();
+    } else {
+      fileSign = "";
+    }
     // // Create updatedData object
     const updatedData = {
       iTransId: transId,
@@ -277,6 +277,10 @@ export default function MCCDetails({ id, action, apiName }) {
       Client: client || "",
       sGeneralComments: general,
       UserId: iUser,
+      Mark_Model: makemodel,
+      DrivingLicenceExpiry: dLExpiry,
+      RegistrationNo: register,
+      OperatorName: operator,
       Images: newFileName,
       Signature: fileSign,
       Body: updatedChildData,
@@ -284,50 +288,50 @@ export default function MCCDetails({ id, action, apiName }) {
     console.log(updatedData);
     // // Create FormData
     const formData = new FormData();
-  
-      formData.append("data", JSON.stringify(updatedData));
-  
-      if (selectedFiles && selectedFiles.length) {
-        selectedFiles.forEach((file, index) => {
-          formData.append(`imageFiles[${index}]`, file);
-        });
-      }
 
-      try {
-        Swal.fire({
-          title: "Are you sure?",
-          text: "You won't to Save this!",
-          showCancelButton: true,
-          confirmButtonColor: "#3085d6",
-          cancelButtonColor: "#d33",
-          confirmButtonText: "Yes",
-        }).then(async (result) => {
-          if (result.value) {
-            const response = await postPPE(formData);
-            console.log(response);
-            if (response?.Status === "Success") {
-              Swal.fire({
-                title: "Saved",
-                text: "Your file has been Saved!",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                handleClear();
-              });
-            } else {
-              Swal.fire({
-                icon: "error",
-                title: `${response?.Status}`,
-                text: `${response?.MessageDescription}`,
-                confirmButtonColor: "#3085d6",
-              });
-            }
+    formData.append("data", JSON.stringify(updatedData));
+
+    if (selectedFiles && selectedFiles.length) {
+      selectedFiles.forEach((file, index) => {
+        formData.append(`imageFiles[${index}]`, file);
+      });
+    }
+
+    try {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't to Save this!",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes",
+      }).then(async (result) => {
+        if (result.value) {
+          const response = await postMCC(formData);
+          console.log(response);
+          if (response?.Status === "Success") {
+            Swal.fire({
+              title: "Saved",
+              text: "Your file has been Saved!",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(() => {
+              handleClear();
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: `${response?.Status}`,
+              text: `${response?.MessageDescription}`,
+              confirmButtonColor: "#3085d6",
+            });
           }
-        });
-      } catch (error) {
-        console.error("Error posting data:", error);
-      }
+        }
+      });
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
   };
 
   const handleClear = async () => {
@@ -340,13 +344,13 @@ export default function MCCDetails({ id, action, apiName }) {
       const myObject = JSON.parse(response.ResultData);
       setDocNo(myObject[0].sDocNo);
     }
-    const response2 = await getFormData({FormId:8 , iType:0})
+    const response2 = await getFormData({ FormId: 8, iType: 0 });
     if (response2.Status === "Success") {
       const myObject = JSON.parse(response2.ResultData);
       console.log(myObject);
       setBody(myObject);
     }
-   
+
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
@@ -365,10 +369,10 @@ export default function MCCDetails({ id, action, apiName }) {
     setSelectedFiles([]);
     setSelectedImage([]);
     setSign("");
-    setMakeModel("")
-    setDLExpiry("")
-    setRegister("")
-    setOperator("")
+    setMakeModel("");
+    setDLExpiry("");
+    setRegister("");
+    setOperator("");
   };
 
   const handleChildData = (data, type) => {
@@ -646,7 +650,7 @@ export default function MCCDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <MDBInput
+                  <MDBInput
                     required
                     id={`form3Example`}
                     type="text"
@@ -662,7 +666,7 @@ export default function MCCDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <MDBInput
+                  <MDBInput
                     required
                     id={`form3Example`}
                     type="date"
@@ -678,7 +682,7 @@ export default function MCCDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <MDBInput
+                  <MDBInput
                     required
                     id={`form3Example`}
                     type="text"
@@ -694,7 +698,7 @@ export default function MCCDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <MDBInput
+                  <MDBInput
                     required
                     id={`form3Example`}
                     type="text"
@@ -725,7 +729,7 @@ export default function MCCDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
-              
+
               <>
                 {selectedImage.map((file, index) => (
                   <HtmlTooltip
@@ -844,11 +848,11 @@ export default function MCCDetails({ id, action, apiName }) {
                       aria-label="signature"
                     >
                       <NoteAltIcon
-                  style={{
-                    textTransform: "none",
-                    color: `${secondaryColorTheme}`,
-                  }}
-                />
+                        style={{
+                          textTransform: "none",
+                          color: `${secondaryColorTheme}`,
+                        }}
+                      />
                     </IconButton>
                   ) : null}
                 </div>
@@ -857,7 +861,7 @@ export default function MCCDetails({ id, action, apiName }) {
           </MDBCardBody>
         </MDBCard>
         <LGICTable data={body} handleChildData={handleChildData} />
-       
+
         <Loader open={open} handleClose={handleClose} />
       </form>
       <ImageModal

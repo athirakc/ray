@@ -210,6 +210,18 @@ export const getLogin = async (payload) => {
     }
   };
 
+  export const postMCC= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostMCC`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostMCC',error);
+    }
+  };
 
 
   
