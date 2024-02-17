@@ -17,7 +17,6 @@ export default function AutoComplete4({
       const response = await apiName(payload);
       if (response?.Status === "Success") {
         const myObject = JSON.parse(response?.ResultData);
-        console.log(myObject);
         setSuggestion(myObject);
       } else {
         setSuggestion([]);

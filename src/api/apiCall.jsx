@@ -158,3 +158,58 @@ export const getLogin = async (payload) => {
       console.log('GetCloseHSEStatus',error);
     }
   };
+
+  export const postLGIC= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostLGIC`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostLGIC',error);
+    }
+  };
+
+  export const getFormData= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetFormData`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetFormData',error);
+    }
+  };
+
+  export const postQHSE= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostQHSE`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostQHSE',error);
+    }
+  };
+
+  
+  export const postPPE= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostPPE`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostPPE',error);
+    }
+  };
+
+
+
+  

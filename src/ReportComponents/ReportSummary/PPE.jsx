@@ -1,0 +1,550 @@
+import React, { useEffect, useState } from 'react'
+import Header from "../../components/Header/Header";
+import { Box, Paper } from '@mui/material';
+import { buttonColors, secondaryColorTheme } from "../../config";
+import Stack from "@mui/material/Stack";
+import { Button, ButtonGroup, TextField } from "@mui/material";
+import PrintIcon from "@mui/icons-material/Print";
+import CloseIcon from "@mui/icons-material/Close";
+import Typography from "@mui/material/Typography";
+import AutoComplete from "../AutoComplete/AutocompleteGetprjct";
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import exportToExcel from './ExportTOexcel'
+
+import TablePagination from '@mui/material/TablePagination';
+
+import {
+  Autocomplete,
+} from "@mui/material";
+
+
+import {
+  MDBInput,
+  MDBCol,
+  MDBRow,
+  MDBCard,
+  MDBCardBody,
+
+} from "mdb-react-ui-kit";
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Grid from '@mui/material/Grid';
+import SearchIcon from '@mui/icons-material/Search';
+import { CrystalPrint, GetAllEmployee, GetProject,  PPEReactReport } from '../../api/api';
+import ImageModal from './ImgViewModals';
+import Loader from '../../components/Loader/Loader';
+import { useLocation, useNavigate } from 'react-router-dom';
+import IncidentReport from './IncidentReport';
+import StopCardReport from './StopCardReport';
+import SiteIncharge from '../AutoComplete/SiteInCharge';
+
+
+
+function PPE({ data,name }) {
+  const [ProjectsList, setProjectLists] = useState([])
+  const [FromDate, setFromDate] = useState("")
+  const [TODate, setTodate] = useState('')
+  const [Project, setProject] = useState(0)
+  const [Employee, setEmployee] = useState('')
+  const [images, setImages] = useState([])
+  const [openModal, setOpenModal] = useState(false);
+  const [open, setOpen] = React.useState(false);
+  const [iProjects, setIproject] = useState(0)
+  const [intiate, setinitiate] = useState(0)
+  const [visibleData, setVisibleData] = useState([]);
+  const [visibleHeaders, setVisibleHeaders] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [PageName, setPageName] = React.useState(name);
+
+  const location = useLocation();
+  const details = location.state;
+
+  
+
+
+  const navigates = useNavigate()
+ 
+
+  useEffect(() => {
+    console.log(details, "details");
+
+    if (ProjectsList && ProjectsList.length > 0) {
+      // Filter out unnecessary keys and set visible data and headers
+      const filteredData = ProjectsList.map(row =>
+        Object.fromEntries(
+          Object.entries(row).filter(([key]) =>
+            !["totalRows", "sPath", "iTransId", "iTransDtId"].includes(key)
+          )
+        )
+      );
+      setVisibleData(filteredData);
+      // Set visible headers
+      setVisibleHeaders(
+        Object.keys(ProjectsList[0])
+          .filter(key => !["totalRows", "sPath", "iTransId", "iTransDtId"].includes(key))
+      );
+    }
+  }, [ProjectsList]);
+
+  const handleExportToExcel = () => {
+    exportToExcel(visibleData, visibleHeaders,PageName); // Pass your filtered/visibleRows data here
+  };
+
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+
+  const handleOpenImages = (images) => {
+
+    if (images && images.sImages && images.sPath) {
+      const Image = images.sImages;
+      const Path = images.sPath;
+
+      console.log(Image, "img");
+      console.log(Path, "path");
+
+
+      const imageArray = images.sImages.split(";");
+
+      const imageUrlArray = imageArray.map(image => Path + image);
+
+      console.log(imageUrlArray[0], "imageUrlArray-----------85");
+      setImages(imageUrlArray);
+
+      setOpenModal(true);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+  };
+
+  const buttonStyle = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: `${secondaryColorTheme}`, // Set text color
+    backgroundColor: `${buttonColors}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  };
+
+//   const suggestionRistLevel = [
+//     { iId: 1, sName: "Low" },
+//     { iId: 2, sName: "Medium" },
+//     { iId: 3, sName: "High" },
+//   ];
+
+  const handleSave = async (e) => {
+    // console.log(riskLevel,"riskLevel");
+
+    e.preventDefault();
+    handleOpen()
+    try {
+      const res = await PPEReactReport({
+        DisplayLength: 0,
+        DisplayStart: 0,
+        FromDate: FromDate,
+        ToDate: TODate,
+        iProject: iProjects,
+        iSiteincharge:intiate,
+        istatus: 0,
+        Search: "",
+      });
+      console.log(res, "result-------171");
+      const res1 = await Promise.all(res.map(async (item) => {
+        let fileUrl;
+        let fileUrl1
+        if (item?.iTransId) {
+          const crystalRes = await CrystalPrint({
+            iTransId: item.iTransId,
+            iFormtype: 1,
+          });
+          fileUrl = crystalRes?.ResultData;
+        }
+
+        if (item?.iTransDtId) {
+          const crystalRes = await CrystalPrint({
+            iTransId: item.iTransDtId,
+            iFormtype: 3,
+          });
+          fileUrl1 = crystalRes?.ResultData;
+        }
+
+        return {
+          ...item,
+          fileUrl,
+          fileUrl1
+        };
+      }));
+      setProjectLists(res1);
+      handleClose()
+    } catch (error) {
+      console.log(error);
+      handleClose()
+    }
+  };
+
+
+  useEffect(() => {
+    const getProjects = async () => {
+      try {
+        const res = await GetProject({
+          iStatus: 1,
+          sSearch: ""
+        })
+
+        const data = JSON.parse(res?.ResultData)
+        setProject(data.sName)
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getProjects()
+
+    const GetAllEmployees = async () => {
+      try {
+        const res = await GetAllEmployee({
+          sSearch: ""
+        })
+        const data = JSON.parse(res?.ResultData)
+        setEmployee(data)
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    GetAllEmployees()
+
+   
+    setSearchQuery("");
+  }, [])
+
+  const hndlPrjctChange = async (obj) => {
+    setIproject(obj.iId)
+  }
+  const handleInitiate = async (obj) => {
+    setinitiate(obj.iId)
+  }
+
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+  const handleSearch = (event) => {
+    setSearchQuery(event.target.value);
+  };
+
+  // Avoid a layout jump when reaching the last page with empty rows.
+  const filteredRows = visibleData.filter((row) =>
+    Object.values(row).some((value) => {
+      if (typeof value === "string") {
+        return value.toLowerCase().includes(searchQuery.toLowerCase());
+      }
+      if (typeof value === "number") {
+        return value.toString().includes(searchQuery.toLowerCase());
+      }
+      return false; // Ignore other types
+    })
+  );
+
+
+
+
+  const clickClose = () => {
+    navigates("/home");
+  }
+  return (
+    <div>
+      <>
+      <Header />
+      <Box
+        sx={{
+          margin: 0,
+          background: `${secondaryColorTheme}`,
+          height: "200px",
+          boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
+          marginBottom: "100px"
+        }}
+      >
+        <Box
+          sx={{
+            width: "auto",
+            paddingLeft: 2,
+            paddingRight: 2,
+            zIndex: 1,
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1}
+            padding={1}
+            justifyContent="flex-end"
+          >
+            <Button
+              variant="contained"
+              startIcon={<PrintIcon />}
+              style={buttonStyle}
+              onClick={handleExportToExcel}
+            >
+              Excel
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<CloseIcon />}
+              style={buttonStyle}
+              onClick={clickClose}
+            >
+              Close
+            </Button>
+          </Stack>
+
+
+
+          <form onSubmit={handleSave}>
+            <Stack
+              direction="row"
+              spacing={1}
+              padding={1}
+              justifyContent="space-between"
+            >
+              <Box>
+                <Typography
+                  style={{
+                    // color: ${buttonColors},
+                    margin: 3,
+                  }}
+                  variant="h6"
+                  component="h2"
+                >
+                </Typography>
+              </Box>
+              <Box>
+
+
+
+
+              </Box>
+            </Stack>
+            <MDBCard
+              className="text-center "
+              style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
+            >
+              <MDBCardBody>
+
+                <MDBRow>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="date"
+                        size="small"
+                        label="From Date"
+                        value={FromDate}
+                        onChange={(e) => setFromDate(e.target.value)}
+                        labelStyle={{
+                          fontSize: '15px',
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        // id={form3Example}
+                        type="date"
+                        size="small"
+                        label=" To Date"
+                        value={TODate}
+                        onChange={(e) => setTodate(e.target.value)}
+                        labelStyle={{
+                          fontSize: '15px',
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <div className="mb-3">
+                        <AutoComplete
+                          apiName={GetProject}
+                          value={Project}
+                          onChangeName={hndlPrjctChange}
+                        />
+                      </div>
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <div className="mb-3">
+                        <SiteIncharge
+                          apiName={GetAllEmployee}
+                          value={Employee}
+                          onChangeName={handleInitiate}
+                        />
+                      </div>
+                    </div>
+                  </MDBCol>
+                 
+                </MDBRow>
+                <button type="submit" className="btn btn-primary">Submit</button>
+
+              </MDBCardBody>
+            </MDBCard>
+
+            <Loader open={open} handleClose={handleClose} />
+
+          </form>
+
+
+
+        </Box>
+      </Box>
+      <Box>
+        {visibleData.length > 0 && (
+          <TableContainer>
+            <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 1 }}>
+              <Grid item sx={{ marginTop: '3px' }}>
+                <TextField
+                  label="Search"
+                  variant="outlined"
+                  size="small"
+                  value={searchQuery}
+                  onChange={handleSearch}
+                  sx={{
+                    height: '1px', // Adjust the height as needed
+                    '& input': {
+                      padding: '3px 4px', // Adjust padding for input text
+                    },
+                  }} InputProps={{
+                    startAdornment: (
+                      <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
+                    ),
+                  }}
+                />
+              </Grid>
+
+            </Grid>
+
+
+            <Table sx={{ minWidth: 650 }} >
+              <TableHead>
+                {ProjectsList && ProjectsList.length > 0 && (
+                  <TableRow>
+                    {Object.keys(ProjectsList[0])
+                      .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                      .map((key) => (
+                        <TableCell
+                          key={key}
+                          padding='normal'
+                          id='tableHRtext'
+                          sx={{
+                            border: "1px solid #ddd",
+                            whiteSpace: "nowrap",
+                          }}
+                          align="center"
+                        >
+                          {key === "sImages" ? "Images" :
+                            key === "fileUrl" ? "Pdf" :
+                              key === "fileUrl1" ? "Closed Pdf" :
+                                key}
+                        </TableCell>
+                      ))}
+                  </TableRow>
+
+                )}
+              </TableHead>
+
+              <TableBody>
+                {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                  .map((row, index) => {
+
+
+                    return (
+                      <TableRow
+                        hover
+                        className={`table-row `}
+                        role="checkbox"
+                        tabIndex={-1}
+                        sx={{ cursor: "pointer" }}
+                        key={row.iId} // Fix: Use row.id instead of row.iId
+                        style={{ height: '10px' }} // Adjust row height as needed
+                      >
+
+                        {Object.keys(row)
+                          .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                          .map((key, idx) => (
+                            <TableCell
+                              sx={{
+                                border: "1px solid #ddd",
+                                whiteSpace: "nowrap",
+                              }}
+                              align="center"
+                              key={idx}
+                              style={{ width: '50px' }} // Adjust column width as needed
+                            >
+                              {key === "sImages" ? (
+                                <Button onClick={() => handleOpenImages(row)}>
+                                  <ImageIcon />
+                                </Button>
+                              ) : key === "fileUrl" ? (
+                                <Button onClick={() => window.open(row[key], "_blank")}>
+                                  <PictureAsPdfIcon />
+                                </Button>
+                              ) : key === "fileUrl1" ? (
+                                <Button onClick={() => window.open(row[key], "_blank")}>
+                                  <PictureAsPdfIcon />
+                                </Button>
+                              ) : (
+                                row[key]
+                              )}
+                            </TableCell>
+                          ))}
+                      </TableRow>
+                    );
+                  })}
+              </TableBody>
+
+
+            </Table>
+
+          </TableContainer>
+        )}
+        <TablePagination
+          rowsPerPageOptions={[5, 10, 25]}
+          component="div"
+          count={visibleData.length}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
+        <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+
+        
+       
+      </Box>
+      
+        
+        </>
+    </div >
+  )
+}
+
+
+export default PPE
