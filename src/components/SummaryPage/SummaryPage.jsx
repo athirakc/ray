@@ -572,6 +572,39 @@ export default function SummaryPage() {
                   page={page}
                   onPageChange={handleChangePage}
                   onRowsPerPageChange={handleChangeRowsPerPage}
+                  sx={{
+                    display: "flex", // Use flexbox for the container
+                    justifyContent: "space-between", // Space between the elements
+                    alignItems: "center", // Center the elements vertically
+                    ".MuiTablePagination-toolbar": {
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      width: "100%", // Ensure the toolbar takes the full width
+                    },
+                    ".MuiTablePagination-spacer": {
+                      flex: "1 1 100%", // Force the spacer to take up all available space
+                    },
+                    ".MuiTablePagination-selectLabel": {
+                      margin: 0, // Adjust or remove margin as needed
+                
+                    },
+                    ".MuiTablePagination-select": {
+                      textAlign: "center", // Center the text inside the select input
+           
+                    },
+                    ".MuiTablePagination-selectIcon": {
+                 
+                    },
+                    ".MuiTablePagination-displayedRows": {
+                      textAlign: "left", // Align the "1-4 of 4" text to the left
+                      flexShrink: 0, // Prevent the text from shrinking
+                      order: -1, // Place it at the beginning
+                    },
+                    ".MuiTablePagination-actions": {
+                      flexShrink: 0, // Prevent the actions from shrinking
+                    },
+                    // Add other styles as needed
+                  }}
                 />
               </Paper>
             </>
