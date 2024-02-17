@@ -229,7 +229,7 @@ export default function LGICTable({ data, handleChildData }) {
 
   const handleRemark = async (index) => {
     Swal.fire({
-      title: "Remarks",
+      title: "Enter Remarks",
       input: "text",
       inputAttributes: {
         autocapitalize: "off",
@@ -248,6 +248,35 @@ export default function LGICTable({ data, handleChildData }) {
         Swal.fire({
           title: `Added`,
           text: `Remark Added.`,
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      },
+    });
+  };
+
+  const handleActionTaken = async (index) => {
+    Swal.fire({
+      title: "Enter Action to be Taken",
+      input: "text",
+      inputAttributes: {
+        autocapitalize: "off",
+        maxlength: 200,
+      },
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      showCancelButton: true,
+      confirmButtonText: `Add`,
+      showLoaderOnConfirm: true,
+      preConfirm: async (login) => {
+        let update = [...tableData];
+        update[index].sAction_Taken = login;
+        setTableData([...update]);
+
+        Swal.fire({
+          title: `Added`,
+          text: `Action to be Taken Added.`,
           icon: "success",
           showConfirmButton: false,
           timer: 1500,
@@ -382,6 +411,22 @@ export default function LGICTable({ data, handleChildData }) {
                                       }}
                                       key={row[column]}
                                       onClick={() => handleRemark(index1)}
+                                      component="th"
+                                      id={labelId}
+                                      scope="row"
+                                      padding="normal"
+                                      align="center"
+                                    >
+                                      {row[column]}
+                                    </TableCell>
+                                  ): column === "sAction_Taken" ? (
+                                    <TableCell
+                                      sx={{
+                                        border: "1px solid #ddd",
+                                        whiteSpace: "nowrap",
+                                      }}
+                                      key={row[column]}
+                                      onClick={() => handleActionTaken(index1)}
                                       component="th"
                                       id={labelId}
                                       scope="row"

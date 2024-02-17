@@ -227,7 +227,7 @@ export default function LGICTable2({ data, handleChildData }) {
 
   const handleRemark = async (index) => {
     Swal.fire({
-      title: "Remarks",
+      title: "Enter Remarks",
       input: "text",
       inputAttributes: {
         autocapitalize: "off",

@@ -38,6 +38,8 @@ import CloseHSEDetail from "../DetailPage/CloseHSE/CloseHSEDetail";
 import LGICDetails from "../DetailPage/LGIC/LGICDetails";
 import QHSEDetails from "../DetailPage/QHSE/QHSEDetails";
 import PPEDetails from "../DetailPage/PPE/PPEDetails";
+import MCCDetails from "../DetailPage/MCC/MCCDetails";
+import TBTDetails from "../DetailPage/TBT/TBTDetails";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -613,6 +615,18 @@ export default function SummaryPage() {
                 />
               ): details?.iScreenId === 49 ? (
                 <PPEDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                />
+              ): details?.iScreenId === 50 ? (
+                <MCCDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                />
+              ): details?.iScreenId === 54 ? (
+                <TBTDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
