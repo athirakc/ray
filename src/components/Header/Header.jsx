@@ -14,7 +14,13 @@ import MenuItem from "@mui/material/MenuItem";
 import SettingsIcon from "@mui/icons-material/Settings";
 import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
 import { useNavigate } from "react-router-dom";
-import { Stack } from "@mui/material";
+import {
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  Popover,
+  Stack,
+} from "@mui/material";
 import { getRoleDetails } from "../../api/apiCall";
 import { colourTheme, secondaryColorTheme } from "../../config";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -29,6 +35,7 @@ function Header() {
   const [menu, setMenu] = React.useState([]);
   const [menuId, setMenuId] = React.useState(0);
   const [activeSubMenuId, setActiveSubMenuId] = React.useState(null);
+  const [anchorElLogout, setAnchorElLogout] = React.useState(null);
 
   React.useEffect(() => {
     if (!iUser) {
@@ -74,27 +81,25 @@ function Header() {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
+  const screenIdsAttendance = ["16", "42", "23", "38", "40", "17"];//menu.iType===2
+  const handleClickEvent = async (menu) => {
+    if (menu.iType == "1") {
+      navigate("/summary", { state: menu });
+    }
+    else if (screenIdsAttendance.includes(menu.iScreenId.toString())) {
+      navigate("/AttendanceReport", { state: { attendanceReport: menu } })
+    }
+    else if (menu.iType == "2") {
+      navigate("/Reportsummary", { state: menu });
+    } else if (menu.iType == "3") {
+      navigate("/Attendance", { state: { attendancePage: menu } });
+    }
+    else{
+      navigate("/Home")
+    }
 
-  const onClickLog = () => {
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userName");
-    navigate("/");
+    handleMenuList();
   };
-
-  const handleClickEvent =async(menu)=>{
-    if (menu.iType=="1") {
-      navigate('/summary',{state:menu})
-    }
-    else if(menu.iType=="2"){
-      navigate('/Reports',{state:menu})
-    }
-    else if(menu.iType=="3"){
-      navigate('/Attendance',{ state: { attendancePage: menu} })
-    }
-    
-   
-    handleMenuList()
-  }
 
 
   let menuItems;
@@ -128,13 +133,32 @@ function Header() {
         )),
     ];
   }
+
+  const handleLogoutClick = (event) => {
+    setAnchorElLogout(event.currentTarget);
+  };
+
+  const handleLogoutClose = () => {
+    setAnchorElLogout(null);
+  };
+
+  const handleConfirmLogout = () => {
+    // Perform the logout action, such as clearing localStorage and navigating to the login page
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
+    navigate("/");
+  };
+  
   return (
     <>
       <AppBar
         position="static"
-        sx={{
+        style={{
+          position: "sticky",
+          zIndex: 100, // Adjust the z-index as needed
+          top: 0,
           bgcolor: `${secondaryColorTheme}`,
-          boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)", // Changed the vertical offset to 5px
+          boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
         }}
       >
         <Container maxWidth="xl">
@@ -189,23 +213,23 @@ function Header() {
             >
               {menu &&
                 menu
-                  .filter((menuList) => menuList.iType === 0)
-                  .map((menuList, index) => (
-                    <Button
-                      key={menuList.iScreenId}
-                      aria-controls="master-menu"
-                      aria-haspopup="true"
-                      onClick={(e) => handleSubMenu(e, menuList.iScreenId)}
-                      variant="#00498E"
-                      sx={{
-                        mr: 0,
-                        bgcolor: `${secondaryColorTheme}`,
-                        color: "white",
-                      }}
-                    >
-                      {menuList.sScreen}
-                    </Button>
-                  ))}
+                .filter((menuList) => menuList.iType === 0)
+                .map((menuList, index) => (
+                  <Button
+                    key={menuList.iScreenId}
+                    aria-controls="master-menu"
+                    aria-haspopup="true"
+                    onClick={(e) => handleSubMenu(e, menuList.iScreenId)}
+                    variant="#00498E"  // Note: This is not a valid variant, you might want to use 'contained', 'outlined', or 'text'
+                    sx={{
+                      mr: 0,
+                      bgcolor: `#1976d2`,  // Use template literal here
+                      color: "white",
+                    }}
+                  >
+                    {menuList.sScreen}
+                  </Button>
+                ))}
 
               <Menu
                 id="master-menu"
@@ -229,10 +253,19 @@ function Header() {
 
             <Box sx={{ flexGrow: 0 }}>
               <SettingsIcon sx={{ marginRight: "20px" }} />
-              <PowerSettingsNewIcon
-                sx={{ marginRight: "20px" }}
-                onClick={onClickLog}
-              />
+              <Tooltip title="Log out">
+                <IconButton
+                  onClick={handleLogoutClick}
+                  sx={{
+                    p: 0,
+                    "&:hover": { backgroundColor: "transparent !important" },
+                  }}
+                >
+                  <PowerSettingsNewIcon
+                    sx={{ marginRight: "20px", color: "#FFF" }}
+                  />
+                </IconButton>
+              </Tooltip>
             </Box>
 
             <Box sx={{ flexGrow: 0 }}>
@@ -245,6 +278,47 @@ function Header() {
               </Tooltip>
             </Box>
           </Toolbar>
+          <Popover
+            open={Boolean(anchorElLogout)}
+            anchorEl={anchorElLogout}
+            onClose={handleLogoutClose}
+            anchorOrigin={{
+              vertical: "bottom",
+              horizontal: "center",
+            }}
+            transformOrigin={{
+              vertical: "top",
+              horizontal: "center",
+            }}
+          >
+            <DialogContent>
+              <DialogContentText>
+                Are you sure you want to log out?
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button
+                onClick={handleConfirmLogout}
+                style={{
+                  textTransform: "none",
+                  backgroundColor: secondaryColorTheme,
+                  color: "white",
+                }}
+              >
+                Logout
+              </Button>
+              <Button
+                onClick={handleLogoutClose}
+                style={{
+                  textTransform: "none",
+                  backgroundColor: secondaryColorTheme,
+                  color: "white",
+                }}
+              >
+                Cancel
+              </Button>
+            </DialogActions>
+          </Popover>
         </Container>
       </AppBar>
     </>
