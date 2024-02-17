@@ -3,7 +3,7 @@ import Header from "../../components/Header/Header";
 import { Box, Paper } from '@mui/material';
 import { buttonColors, secondaryColorTheme } from "../../config";
 import Stack from "@mui/material/Stack";
-import { Button, ButtonGroup, TextField } from "@mui/material";
+import { Button,  TextField } from "@mui/material";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
@@ -36,15 +36,11 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Grid from '@mui/material/Grid';
 import SearchIcon from '@mui/icons-material/Search';
-import { CrystalPrint, GetEmployee, GetProject, GetUser, IncidentReactReport, StopcardReactReport } from '../../api/api';
+import { CrystalPrint, GetProject, GetUser, StopcardReactReport } from '../../api/api';
 import ImageModal from './ImgViewModals';
 import Loader from '../../components/Loader/Loader';
 import { useNavigate } from 'react-router-dom';
-
-
-
 function StopCardReport({data}) {
-
   const [ProjectsList, setProjectLists] = useState([])
   const [FromDate, setFromDate] = useState("")
   const [TODate, setTodate] = useState('')
@@ -56,7 +52,6 @@ function StopCardReport({data}) {
   const [open, setOpen] = React.useState(false);
   const [iProjects, setIproject] = useState(0)
   const [intiate,setinitiate]=useState(0)
-  const[Action,setAction]=useState(0)
   const [visibleData, setVisibleData] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
   const [page, setPage] = useState(0);
