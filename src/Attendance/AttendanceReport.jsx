@@ -7,7 +7,7 @@ function AttendanceReport() {
   const location = useLocation();
   const navigate = useNavigate();
   const pageTitle = location.state?.attendanceReport;
-
+// attendancereport
   useEffect(() => {
     if (!pageTitle) {
       navigate("/home");
