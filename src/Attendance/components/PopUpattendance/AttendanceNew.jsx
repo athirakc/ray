@@ -38,6 +38,7 @@ import {
   PostAttendance,
   UpdateAttendanceProject,
 } from "../../../api/apiHelper";
+import ErrorMessage from "../../../components/ErrorMessage/ErrorMessage";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -93,11 +94,23 @@ export default function AttendanceNew({
   const [formData, setFormData] = useState([]);
   const [open, setOpen] = React.useState(false); //loader
   const [mode1, setMode1] = useState("");
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
   
   const modalStyle = {
     display: isOpen ? "block" : "none",
+    position:"absolute"
   };
 
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
   const newButtonClick = () => {
     setFormData({
       // Spread to fill in any missing fields with defaults
@@ -153,43 +166,77 @@ export default function AttendanceNew({
   
   const handleSaveAccount = async () => {
     if (!isOnline) {
-      Swal.fire({
-        title: "Error!",
-        text: "No Internet Connection",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
+      // Swal.fire({
+      //   title: "Error!",
+      //   text: "No Internet Connection",
+      //   icon: "error",
+      //   confirmButtonText: "Ok",
+      //   confirmButtonColor: secondaryColorTheme,
+      // });
+      handleOpenAlert();
+      setMessage(
+        `No Internet Connection`
+      );
       return; // Return early if offline
     }
     if (!formData.iEmployee) {
-      Swal.fire({
-        title: "Error!",
-        text: "Employee is required",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
+      // Swal.fire({
+      //   title: "Error!",
+      //   text: "Employee is required",
+      //   icon: "error",
+      //   confirmButtonText: "Ok",
+      //   confirmButtonColor: secondaryColorTheme,
+      // });
+      handleOpenAlert();
+      setMessage(
+        `Employee is required`
+      );
       return;
     }
     if (!formData.iProject) {
-      Swal.fire({
-        title: "Error!",
-        text: "Project is required",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
+      // Swal.fire({
+      //   title: "Error!",
+      //   text: "Project is required",
+      //   icon: "error",
+      //   confirmButtonText: "Ok",
+      //   confirmButtonColor: secondaryColorTheme,
+      // });
+      handleOpenAlert();
+      setMessage(
+        `Project is required`
+      );
       return;
     }
+    const checkOutDate = dayjs(formData.sCheckOutDate, "DD-MM-YYYY");
+  const todayDate = dayjs();
+
+  // Check if checkOutDate is after today
+  if (checkOutDate.isAfter(todayDate, 'day')) {
+    // Swal.fire({
+    //   title: "Warning!",
+    //   text: "Check Out Date cannot be a future date.",
+    //   icon: "warning",
+    //   confirmButtonText: "Ok",
+    //   confirmButtonColor: secondaryColorTheme,
+    // });
+    handleOpenAlert();
+      setMessage(
+        `Check Out Date cannot be a future date`
+      );
+    return; // Stop execution if checkOutDate is a future date
+  }
     if (!formData.sHrs  || Number(formData.sHrs) < 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "The number of hours is not valid.",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
+      // Swal.fire({
+      //   title: "Error!",
+      //   text: "The number of hours is not valid.",
+      //   icon: "error",
+      //   confirmButtonText: "Ok",
+      //   confirmButtonColor: secondaryColorTheme,
+      // });
+      handleOpenAlert();
+      setMessage(
+        `The number of hours is not valid`
+      );
       return;
     }
 
@@ -245,24 +292,32 @@ export default function AttendanceNew({
 
   const handleProjectUpdate = async () => {
     if (!isOnline) {
-      Swal.fire({
-        title: "Error!",
-        text: "No Internet Connection",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
+      // Swal.fire({
+      //   title: "Error!",
+      //   text: "No Internet Connection",
+      //   icon: "error",
+      //   confirmButtonText: "Ok",
+      //   confirmButtonColor: secondaryColorTheme,
+      // });
+      handleOpenAlert();
+      setMessage(
+        `No Internet Connection`
+      );
       return; // Return early if offline
     }
 
     if (!formData.iProject) {
-      Swal.fire({
-        title: "Error!",
-        text: "Project is required",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
+      // Swal.fire({
+      //   title: "Error!",
+      //   text: "Project is required",
+      //   icon: "error",
+      //   confirmButtonText: "Ok",
+      //   confirmButtonColor: secondaryColorTheme,
+      // });
+      handleOpenAlert();
+      setMessage(
+        `Project is required`
+      );
       return;
     }
 
@@ -346,13 +401,13 @@ export default function AttendanceNew({
       const hours = timeDifference / 3600;
 
       if (hours < 0) {
-        Swal.fire({
-          title: "Error!",
-          text: "Checkout time should be greater than check-in time.",
-          icon: "error",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
-        });
+        // Swal.fire({
+        //   title: "Error!",
+        //   text: "Checkout time should be greater than check-in time.",
+        //   icon: "error",
+        //   confirmButtonText: "Ok",
+        //   confirmButtonColor: secondaryColorTheme,
+        // });
         setFormData((prevFormData) => ({
           ...prevFormData,
           sHrs: hours, // Reset hours if invalid
@@ -443,12 +498,12 @@ export default function AttendanceNew({
           className={`modal ${isOpen ? "modal-open" : ""}`}
           style={modalStyle}
         >
-          <div className="modal-dialog modal-dialog-centered modal-md">
+          <div style={{marginTop:"20%"}} className="modal-dialog  modal-md">
             <div className="modal-content">
               <Stack
                 direction="row"
                 spacing={1}
-                padding={2}
+                padding={1}
                 justifyContent="flex-end"
               >
                 {(mode1 === "new" || mode1 === "edit") && (
@@ -624,7 +679,14 @@ export default function AttendanceNew({
             </div>
           </div>
         </div>
+        
       </Zoom>
+      <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
+      
     </div>
   );
 }

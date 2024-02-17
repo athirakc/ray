@@ -49,6 +49,7 @@ const customTheme = createTheme({
         // If the above doesn't work, consider targeting more specific parts
       },
     },
+    
 
     // If you need to target the picker dialog specifically, you can add overrides for MuiPickersModal or similar components here
   },
@@ -103,7 +104,7 @@ export default function BasicDateTimePicker({
           <DateTimePicker
             slotProps={{
               actionBar: {
-                actions: ["today", "clear","cancel"],
+                actions: ["accept","today", "clear","cancel"],
               },
             }}
             views={["year", "month", "day", "hours", "minutes", "seconds"]}
@@ -112,7 +113,8 @@ export default function BasicDateTimePicker({
             onChange={handleDateTimeChange}
             ampm={false}
             format="DD/MM/YYYY HH:mm:ss"
-            
+            timeSteps={{ hours: 1, minutes: 1, seconds: 1 }}
+            disableFuture
           />
         </Box>
       </LocalizationProvider>

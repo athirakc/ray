@@ -49,6 +49,7 @@ import ClearAllIcon from "@mui/icons-material/ClearAll";
 import EnhancedTable from "./components/AttendanceTable";
 import AttendanceNew from "./components/PopUpattendance/AttendanceNew";
 import EnhancedTableLog from "./components/AttendanceLogTable";
+import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -62,7 +63,7 @@ function Attendance() {
   const getInitialFormData = () => {
     const initialToDate = new Date();
     const initialFromDate = new Date();
-    initialFromDate.setDate(initialToDate.getDate() - 31);
+    initialFromDate.setDate(initialToDate.getDate() - 30);
 
     return {
       FromDate: initialFromDate.toISOString().split("T")[0],
@@ -90,16 +91,28 @@ function Attendance() {
   const [anchorElDelete, setAnchorElDelete] = useState(null);
   const [editOpen, seteditOpen] = useState(false);
   const [mode, setMode] = useState("new");
+  const [openAlert, setOpenAlert] = React.useState(false);
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
   
 
   const iUser = Number(localStorage.getItem("userId"));
   const location = useLocation();
   const pageTitle = location.state?.attendancePage;
 
-  const prevPageTitleRef = useRef();
+  const prevPageTitleRef = useRef(pageTitle?.iScreenId);
   
   const navigate = useNavigate();
 
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
   const handleDeleteClick = (event) => {
     const iIds = selectedDatas.map((row) => [
       row.iAttendance_In,
@@ -187,12 +200,33 @@ function Attendance() {
 
   const handleDateChange = (field, value) => {
 
-    
-    // Update formData with the new value for the specified field
-    const newFormData = { ...formData, [field]: value };
+  const selectedDate = new Date(value);
+ 
+  if (field === 'FromDate') {
+    const toDate = new Date(selectedDate);
+
+    // Check if the selected FromDate is the first day of the month
+    if (selectedDate.getDate() === 1) {
+      toDate.setMonth(toDate.getMonth() + 1); // Move to the next month
+      toDate.setDate(0); // Set the date to the last day of the previous month (0 wraps around)
+    } else {
+      toDate.setDate(toDate.getDate() + 30); // Otherwise, add 30 days to the selected FromDate
+    }
+
+    // Update formData with the new FromDate and calculated ToDate
+    setFormData({
+      ...formData,
+      FromDate: selectedDate.toISOString().split("T")[0],
+      ToDate: toDate.toISOString().split("T")[0],
+    });
+  } else {
   
-    // Update the state with the new formData
-    setFormData(newFormData);
+    // For other fields, simply update the formData
+    setFormData({
+      ...formData,
+      [field]: value,
+    });
+  }
   }; 
   const handleClose = () => {
     setOpen(false);
@@ -213,9 +247,7 @@ function Attendance() {
   const handleClear = () => {
     const resetFormData = getInitialFormData();
       setFormData(resetFormData);
-      setdisplayLength(10)
-      setdisplayStart(0)
-      setsearchKey("")
+      
       setchangesTriggered(true)
       // As we want to fetch data only when pageTitle changes,
       // we call the fetchData function directly in this effect.
@@ -265,7 +297,7 @@ function Attendance() {
   }
 
   // Check if the date range exceeds 31 days
-  if (dayDiff > 31) {
+  if (dayDiff > 30) {
     Swal.fire({
       title: "Error!",
       text: "The date range should not exceed 31 days",
@@ -327,10 +359,12 @@ function Attendance() {
     }
   }, [pageTitle, navigate]);
 
+  
   useEffect(() => {
+   
     // Check if pageTitle has changed
-    if (prevPageTitleRef.current !== pageTitle) {
-     
+    if (pageTitle && prevPageTitleRef.current !== pageTitle) {
+      
       prevPageTitleRef.current = pageTitle; // Update the ref to the current title
   
       // Reset formData
@@ -350,7 +384,7 @@ function Attendance() {
 
   const fetchData = async (formDataToUse) => {
     
-    handleOpen(); // Show loader
+    // handleOpen(); // Show loader
     try {
       const FromDate = formDataToUse.FromDate;
       const ToDate = formDataToUse.ToDate;
@@ -383,16 +417,16 @@ function Attendance() {
       } else {
         setdataLog(updatedData);
       }
-      handleClose(); // Hide loader
+      // handleClose(); // Hide loader
     } catch (error) {
       console.error(error);
-      handleClose(); // Hide loader
+      // handleClose(); // Hide loader
     }
   };
 
   useEffect(() => {
     if (prevPageTitleRef.current === pageTitle) {
-     
+    
       // Only fetch data if pageTitle hasn't changed, implying searchKey triggered the update
       fetchData(formData);
     }
@@ -668,6 +702,7 @@ function Attendance() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
+                      
                     />
                   </div>
                 </MDBCol>
@@ -761,6 +796,7 @@ function Attendance() {
           >
             <Loader open={open} handleClose={handleClose} />
             <EnhancedTable
+              key={pageTitle.iScreenId}
               rows={data}
               //onExportData={handleExportData}
               onDisplayLengthChange={handleDisplayLengthChange}
@@ -785,6 +821,7 @@ function Attendance() {
           >
             <Loader open={open} handleClose={handleClose} />
             <EnhancedTableLog
+              key={pageTitle.iScreenId}
               rows={dataLog}
               //onExportData={handleExportData}
               onDisplayLengthChange={handleDisplayLengthChange}
@@ -851,6 +888,11 @@ function Attendance() {
             </Button>
           </DialogActions>
         </Popover>
+        <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
       </Box>
     </>
      ) : null

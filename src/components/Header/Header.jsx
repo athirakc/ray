@@ -14,11 +14,16 @@ import MenuItem from "@mui/material/MenuItem";
 import SettingsIcon from "@mui/icons-material/Settings";
 import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
 import { useNavigate } from "react-router-dom";
-import { Stack } from "@mui/material";
+import {
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  Popover,
+  Stack,
+} from "@mui/material";
 import { getRoleDetails } from "../../api/apiCall";
 import { colourTheme, secondaryColorTheme } from "../../config";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 function Header() {
   const navigate = useNavigate();
@@ -28,18 +33,19 @@ function Header() {
   const [anchorElUser, setAnchorElUser] = React.useState(null);
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [menu, setMenu] = React.useState([]);
-  const [menuId, setMenuId] = React.useState(0)
+  const [menuId, setMenuId] = React.useState(0);
   const [activeSubMenuId, setActiveSubMenuId] = React.useState(null);
+  const [anchorElLogout, setAnchorElLogout] = React.useState(null);
 
   React.useEffect(() => {
     if (!iUser) {
-      navigate('/');
+      navigate("/");
     }
   }, []);
-  
+
   React.useEffect(() => {
     const fetchData = async () => {
-      const response = await getRoleDetails({iUser})
+      const response = await getRoleDetails({ iUser });
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
         setMenu(myObject);
@@ -47,16 +53,16 @@ function Header() {
     };
     fetchData();
   }, [iUser]);
-    
+
   const handleMenuList = () => {
     setAnchorEl(null);
     setAnchorElNav(null); // This line will close the menu
-  setActiveSubMenuId(null);
+    setActiveSubMenuId(null);
   };
 
-  const handleSubMenu = (event,Id) => {
+  const handleSubMenu = (event, Id) => {
     setAnchorEl(event.currentTarget);
-    setMenuId(Id)
+    setMenuId(Id);
   };
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
@@ -75,56 +81,80 @@ function Header() {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
+  const screenIdsAttendance = ["16", "42", "23", "38", "40", "17"];//menu.iType===2
+  const handleClickEvent = async (menu) => {
+    if (menu.iType == "1") {
+      navigate("/summary", { state: menu });
+    }
+    else if (screenIdsAttendance.includes(menu.iScreenId.toString())) {
+      navigate("/AttendanceReport", { state: { attendanceReport: menu } })
+    }
+    else if (menu.iType == "2") {
+      navigate("/Reportsummary", { state: menu });
+    } else if (menu.iType == "3") {
+      navigate("/Attendance", { state: { attendancePage: menu } });
+    }
+    else{
+      navigate("/Home")
+    }
 
-  const onClickLog = () => {
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userName");
-    navigate("/");
+    handleMenuList();
   };
-
-
-  const handleClickEvent =async(menu)=>{
-    if (menu.iType=="1") {
-      navigate('/summary',{state:menu})
-    }
-    else if(menu.iType=="2"){
-      navigate('/Reportsummary',{state:menu})
-    }
-    else if(menu.iType=="3"){
-      navigate('/Attendance',{ state: { attendancePage: menu} })
-    }
-    
-   
-    handleMenuList()
-  }
 
   let menuItems;
   if (activeSubMenuId == null) {
     // Main menu items
-    menuItems = menu.filter(menuList => menuList.iType === 0).map((menuList) => (
-      <MenuItem key={menuList.iScreenId} onClick={() => setActiveSubMenuId(menuList.iScreenId)}>
-        <Typography textAlign="center">{menuList.sScreen}</Typography>
-      </MenuItem>
-    ));
+    menuItems = menu
+      .filter((menuList) => menuList.iType === 0)
+      .map((menuList) => (
+        <MenuItem
+          key={menuList.iScreenId}
+          onClick={() => setActiveSubMenuId(menuList.iScreenId)}
+        >
+          <Typography textAlign="center">{menuList.sScreen}</Typography>
+        </MenuItem>
+      ));
   } else {
     // Sub-menu items
     menuItems = [
       <MenuItem key="back" onClick={() => setActiveSubMenuId(null)}>
-         <ArrowBackIcon sx={{color:colourTheme}} />
+        <ArrowBackIcon sx={{ color: colourTheme }} />
       </MenuItem>,
-      ...menu.filter(menuList => menuList.iType === activeSubMenuId).map((menuList) => (
-        <MenuItem key={menuList.iScreenId} onClick={() => handleClickEvent(menuList)}>
-          <Typography textAlign="center">{menuList.sScreen}</Typography>
-        </MenuItem>
-      ))
+      ...menu
+        .filter((menuList) => menuList.iType === activeSubMenuId)
+        .map((menuList) => (
+          <MenuItem
+            key={menuList.iScreenId}
+            onClick={() => handleClickEvent(menuList)}
+          >
+            <Typography textAlign="center">{menuList.sScreen}</Typography>
+          </MenuItem>
+        )),
     ];
   }
+
+  const handleLogoutClick = (event) => {
+    setAnchorElLogout(event.currentTarget);
+  };
+
+  const handleLogoutClose = () => {
+    setAnchorElLogout(null);
+  };
+
+  const handleConfirmLogout = () => {
+    // Perform the logout action, such as clearing localStorage and navigating to the login page
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
+    navigate("/");
+  };
+  
   return (
     <>
       <AppBar
         position="static"
+        style={{ position: "sticky", zIndex: 100, top: 0 }}
         sx={{
-          bgcolor:`${secondaryColorTheme}`,
+          bgcolor: `${secondaryColorTheme}`,
           boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)", // Changed the vertical offset to 5px
         }}
       >
@@ -147,7 +177,7 @@ function Header() {
               >
                 <MenuIcon />
               </IconButton>
-              
+
               <Menu
                 id="menu-appbar"
                 anchorEl={anchorElNav}
@@ -166,9 +196,8 @@ function Header() {
                   display: { xs: "block", md: "none" },
                 }}
               >
-               {menuItems}
+                {menuItems}
               </Menu>
-              
             </Box>
 
             <Box
@@ -184,14 +213,14 @@ function Header() {
                   .filter((menuList) => menuList.iType === 0)
                   .map((menuList, index) => (
                     <Button
-                    key={menuList.iScreenId}
+                      key={menuList.iScreenId}
                       aria-controls="master-menu"
                       aria-haspopup="true"
-                      onClick={(e)=>handleSubMenu(e,menuList.iScreenId)}
+                      onClick={(e) => handleSubMenu(e, menuList.iScreenId)}
                       variant="#00498E"
                       sx={{
                         mr: 0,
-                        bgcolor:`${secondaryColorTheme}`,
+                        bgcolor: `${secondaryColorTheme}`,
                         color: "white",
                       }}
                     >
@@ -206,21 +235,34 @@ function Header() {
                 onClose={handleMenuList}
               >
                 {menu &&
-                menu
-                  .filter((menuList) => menuList.iType === menuId)
-                  .map((menuList, index) => (
-                    <MenuItem key={menuList.iScreenId} onClick={()=>handleClickEvent(menuList)} >{menuList.sScreen}</MenuItem>
-                  ))}
-              
+                  menu
+                    .filter((menuList) => menuList.iType === menuId)
+                    .map((menuList, index) => (
+                      <MenuItem
+                        key={menuList.iScreenId}
+                        onClick={() => handleClickEvent(menuList)}
+                      >
+                        {menuList.sScreen}
+                      </MenuItem>
+                    ))}
               </Menu>
             </Box>
 
             <Box sx={{ flexGrow: 0 }}>
               <SettingsIcon sx={{ marginRight: "20px" }} />
-              <PowerSettingsNewIcon
-                sx={{ marginRight: "20px" }}
-                onClick={onClickLog}
-              />
+              <Tooltip title="Log out">
+                <IconButton
+                  onClick={handleLogoutClick}
+                  sx={{
+                    p: 0,
+                    "&:hover": { backgroundColor: "transparent !important" },
+                  }}
+                >
+                  <PowerSettingsNewIcon
+                    sx={{ marginRight: "20px", color: "#FFF" }}
+                  />
+                </IconButton>
+              </Tooltip>
             </Box>
 
             <Box sx={{ flexGrow: 0 }}>
@@ -231,9 +273,49 @@ function Header() {
                   </Stack>
                 </IconButton>
               </Tooltip>
-            
             </Box>
           </Toolbar>
+          <Popover
+            open={Boolean(anchorElLogout)}
+            anchorEl={anchorElLogout}
+            onClose={handleLogoutClose}
+            anchorOrigin={{
+              vertical: "bottom",
+              horizontal: "center",
+            }}
+            transformOrigin={{
+              vertical: "top",
+              horizontal: "center",
+            }}
+          >
+            <DialogContent>
+              <DialogContentText>
+                Are you sure you want to log out?
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button
+                onClick={handleConfirmLogout}
+                style={{
+                  textTransform: "none",
+                  backgroundColor: secondaryColorTheme,
+                  color: "white",
+                }}
+              >
+                Logout
+              </Button>
+              <Button
+                onClick={handleLogoutClose}
+                style={{
+                  textTransform: "none",
+                  backgroundColor: secondaryColorTheme,
+                  color: "white",
+                }}
+              >
+                Cancel
+              </Button>
+            </DialogActions>
+          </Popover>
         </Container>
       </AppBar>
     </>
