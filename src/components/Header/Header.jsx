@@ -101,6 +101,7 @@ function Header() {
     handleMenuList();
   };
 
+
   let menuItems;
   if (activeSubMenuId == null) {
     // Main menu items

@@ -1,5 +1,5 @@
 import axios from "axios"
-import { baseUrl } from "../config";
+import { baseUrl, baseUrlWEB } from "../config";
 
 export const getLogin = async (payload) => {
     try {
@@ -123,3 +123,105 @@ export const getLogin = async (payload) => {
       console.log('PostIncident',error);
     }
   };
+
+  export const postStopCard = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostStopCard`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostStopCard',error);
+    }
+  };
+
+  export const projectDetails= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}ProjectDetails`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('ProjectDetails',error);
+    }
+  };
+
+  export const getCloseHSEStatus= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetCloseHSEStatus`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetCloseHSEStatus',error);
+    }
+  };
+
+  export const postLGIC= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostLGIC`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostLGIC',error);
+    }
+  };
+
+  export const getFormData= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetFormData`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetFormData',error);
+    }
+  };
+
+  export const postQHSE= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostQHSE`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostQHSE',error);
+    }
+  };
+
+  
+  export const postPPE= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostPPE`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostPPE',error);
+    }
+  };
+
+  export const postMCC= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostMCC`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostMCC',error);
+    }
+  };
+
+
+  

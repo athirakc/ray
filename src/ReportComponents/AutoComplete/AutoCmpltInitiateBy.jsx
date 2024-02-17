@@ -1,7 +1,7 @@
 import { Autocomplete, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 // import Loader from "../../components/Loader/Loader";
-import { GetEmployee } from "../../api/api";
+import { GetEmployee, GetUser } from "../../api/api";
 
 export default function AutoComplete({
   value,
@@ -15,7 +15,7 @@ export default function AutoComplete({
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
-      const response = await GetEmployee({
+      const response = await GetUser({
         sSearch: ""
       });
       if (response?.Status === "Success") {
