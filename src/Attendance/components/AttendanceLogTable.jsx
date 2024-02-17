@@ -12,6 +12,7 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import { visuallyHidden } from "@mui/utils";
 import ImageIcon from '@mui/icons-material/Image';
+import BrokenImageIcon from '@mui/icons-material/BrokenImage';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -439,7 +440,7 @@ export default function EnhancedTableLog(props) {
       onClick={() => handleClickOpen(row[column.id])}
     /> // Display icon if there's a value for sPhoto
       ) : (
-        <><ImageIcon sx={{color:secondaryColorTheme}} /><span>No image</span></>// Display text if sPhoto is null or empty
+        <><BrokenImageIcon sx={{color:secondaryColorTheme}} /><span>No image</span></>// Display text if sPhoto is null or empty
       )
     ) : column.id === "sLocation" ? (
         row[column.id] ? (
