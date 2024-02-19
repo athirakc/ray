@@ -54,6 +54,10 @@ import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
+import TBTTable1 from "./TBTTable1";
+import TBTTable2 from "./TBTTable2";
+import TBTTable3 from "./TBTTable3";
+import TBTTable4 from "./TBTTable4";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -80,6 +84,8 @@ const VisuallyHiddenInput = styled("input")({
 export default function TBTDetails({ id, action, apiName }) {
   const [body, setBody] = useState(0);
   const [body2, setBody2] = useState(0);
+  const [body3, setBody3] = useState(0);
+  const [body4, setBody4] = useState(0)
   const [open, setOpen] = React.useState(false);
   const [childData1, setChildData1] = useState([]);
   const [childData2, setChildData2] = useState([]);
@@ -89,7 +95,7 @@ export default function TBTDetails({ id, action, apiName }) {
   const [projectDes, setProjectDes] = useState();
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
-  const [incharge, setInCharge] = useState("");
+  const [supervisor, setSupervisor] = useState("");
   const [client, setClient] = useState("");
   const [time, setTime] = useState();
   const [manPower, setManPower] = useState("");
@@ -145,8 +151,10 @@ export default function TBTDetails({ id, action, apiName }) {
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           console.log(myObject);
-          setBody(myObject?.Body?.filter((item) => item.iType === 1));
-          setBody2(myObject?.Body?.filter((item) => item.iType === 2));
+          setBody(myObject?.Details?.filter((item) => item.iType === 1));
+          setBody2(myObject?.Details?.filter((item) => item.iType === 2));
+          setBody3(myObject?.Details?.filter((item) => item.iType === 3));
+          setBody4(myObject?.HCS)
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           setTransId(myObject?.Header[0]?.iTransId || "");
           setProject({
@@ -156,9 +164,13 @@ export default function TBTDetails({ id, action, apiName }) {
           });
           setLocation(myObject?.Header[0]?.sLocation);
           setDate(formatDate(myObject?.Header[0]?.sDate));
-          setInCharge({
-            sName: myObject?.Header[0]?.sSiteIncharge,
-            iId: myObject?.Header[0]?.iSiteIncharge,
+          setSupervisor({
+            sName: myObject?.Header[0]?.sSupervisor,
+            iId: myObject?.Header[0]?.iSupervisor,
+          });
+          setContacted({
+            sName: myObject?.Header[0]?.sConductedBy,
+            iId: myObject?.Header[0]?.iConductedBy,
           });
           if (myObject?.Header[0]?.imageFiles?.length) {
             setSelectedFiles(myObject?.Header[0]?.imageFiles);
@@ -258,7 +270,7 @@ export default function TBTDetails({ id, action, apiName }) {
       ProjectDes: projectDes,
       Location: location,
       Client: "",
-      SiteIncharge: incharge?.iId,
+      SiteIncharge: supervisor?.iId,
       UserId: iUser,
       Signature: fileSign,
       Body: updatedChildData,
@@ -310,19 +322,19 @@ export default function TBTDetails({ id, action, apiName }) {
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
-      iForm: 6,
+      iForm: 9,
     });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setDocNo(myObject[0].sDocNo);
     }
-    const response2 = await getFormData({ FormId: 6, iType: 1 });
+    const response2 = await getFormData({ FormId: 9, iType: 1 });
     if (response2.Status === "Success") {
       const myObject = JSON.parse(response2.ResultData);
-      console.log(myObject);
+      console.log(myObject,'---');
       setBody(myObject);
     }
-    const response3 = await getFormData({ FormId: 6, iType: 2 });
+    const response3 = await getFormData({ FormId: 9, iType: 2 });
     if (response3.Status === "Success") {
       const myObject = JSON.parse(response3.ResultData);
       setBody2(myObject);
@@ -339,7 +351,8 @@ export default function TBTDetails({ id, action, apiName }) {
     setProject("");
     setLocation("");
     setDate(formattedDate);
-    setInCharge("");
+    setSupervisor("");
+    setContacted("");
     setSelectedFiles([]);
     setSelectedImage([]);
     setSign("");
@@ -395,7 +408,7 @@ export default function TBTDetails({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 6 });
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 9 });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setTransId(myObject[0]?.iTransId);
@@ -614,11 +627,11 @@ export default function TBTDetails({ id, action, apiName }) {
                   <AutoComplete2
                     required
                     id="form6Example4"
-                    value={incharge}
-                    setValue={setInCharge}
+                    value={supervisor}
+                    setValue={setSupervisor}
                     apiName={getEmployee}
                     setValue2={setDemo}
-                    field="Site Incharge"
+                    field="Supervisor"
                   />
                 </div>
               </MDBCol>
@@ -721,25 +734,19 @@ export default function TBTDetails({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                  <MDBInput
+                  <AutoComplete2
                     required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Conducted By"
+                    id="form6Example4"
                     value={contacted}
-                    onChange={(e) => setContacted(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
+                    setValue={setContacted}
+                    apiName={getEmployee}
+                    setValue2={setDemo}
+                    field="Conducted By"
                   />
                 </div>
               </MDBCol>
-              <>
-               
-                
-              </>
-             
+              <></>
+
               <MDBCol lg="1" md="4" sm="6" xs="12">
                 <div>
                   {sign ? (
@@ -760,11 +767,13 @@ export default function TBTDetails({ id, action, apiName }) {
             </MDBRow>
           </MDBCardBody>
         </MDBCard>
-        {/* <LGICTable data={body} handleChildData={handleChildData} />
-        <LGICTable2 data={body2} handleChildData={handleChildData} /> */}
+        <TBTTable1 data={body} handleChildData={handleChildData} />
+        <TBTTable2 data={body2} handleChildData={handleChildData} />
+        <TBTTable3 data={body3} handleChildData={handleChildData} />
+        <TBTTable4 data={body4} handleChildData={handleChildData} />
         <Loader open={open} handleClose={handleClose} />
       </form>
-   
+
       <ImageModal
         isOpen={isImageModalOpenSign}
         imageUrl={sign}
