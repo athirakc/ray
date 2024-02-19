@@ -127,7 +127,6 @@ export default function StopCardDetails({ id, action, apiName }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
           const result = suggestionType.find(
             (item) => item.iId === myObject?.iType
           );
@@ -259,7 +258,6 @@ export default function StopCardDetails({ id, action, apiName }) {
         }).then(async (result) => {
           if (result.value) {
             const response = await postStopCard(formData);
-            console.log(response);
             if (response?.Status === "Success") {
               Swal.fire({
                 title: "Saved",
@@ -388,7 +386,6 @@ export default function StopCardDetails({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    console.log(iType, iTransId);
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 3 });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);

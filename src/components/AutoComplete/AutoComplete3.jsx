@@ -1,12 +1,12 @@
 import { Autocomplete, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import Loader from "../Loader/Loader";
+import { getCompany } from "../../api/apiCall";
 
-export default function AutoComplete3({
-    label , value, onChangeName
-}) {
+export default function AutoComplete3({ label, value, onChangeName }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
+
   const incidentType = [
     { sName: "Near Miss", iId: 1 },
     { sName: "First Aid Case", iId: 2 },
@@ -37,27 +37,39 @@ export default function AutoComplete3({
     { sName: "Almost Certain", iId: 5 },
   ];
   const type = [
-    {sName:"Corrective", iId: 1},
-    {sName:"Preventive", iId: 2}
-  ]
+    { sName: "Corrective", iId: 1 },
+    { sName: "Preventive", iId: 2 },
+  ];
 
-  useEffect(()=>{
-     if(label === 'Incident Type'){
-        setSuggestion(incidentType)
-     }else if(label=== 'Severity rate'){
-        setSuggestion(severityRates)
-     }else if(label === 'Potential rate'){
-        setSuggestion(potentialRates)
-     }else if(label === "Type"){
-        setSuggestion(type)
-     }else{
-        setSuggestion([])
-     }
-  },[label])
+  const fetchData = async () => {
+    const response = await getCompany();
+    if (response.Status === "Success") {
+      const myObject = JSON.parse(response.ResultData);
+      setSuggestion(myObject);
+    } else {
+      setSuggestion([]);
+    }
+  };
+
+  useEffect(() => {
+    if (label === "Incident Type") {
+      setSuggestion(incidentType);
+    } else if (label === "Severity rate") {
+      setSuggestion(severityRates);
+    } else if (label === "Potential rate") {
+      setSuggestion(potentialRates);
+    } else if (label === "Type") {
+      setSuggestion(type);
+    } else if (label === "Company") {
+      fetchData();
+    } else {
+      setSuggestion([]);
+    }
+  }, [label]);
 
   const getOptionById = (id, options) => {
-    return options.find(option => option.iId === id) || null;
-  }
+    return options.find((option) => option.iId === id) || null;
+  };
 
   return (
     <>
@@ -66,7 +78,7 @@ export default function AutoComplete3({
         size="small"
         value={getOptionById(value?.iId, suggestion)}
         onChange={(event, newValue) => {
-            onChangeName(newValue);
+          onChangeName(newValue);
         }}
         options={suggestion.map((data) => ({
           sName: data?.sName,
@@ -125,7 +137,6 @@ export default function AutoComplete3({
         )}
         style={{ width: `auto` }}
       />
- 
     </>
   );
 }

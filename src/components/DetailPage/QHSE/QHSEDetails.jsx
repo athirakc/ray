@@ -139,7 +139,7 @@ export default function QHSEDetails({ id, action, apiName }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
+   
           setBody(myObject?.Body?.filter((item) => item.iType === 1));
           setBody2(myObject?.Body?.filter((item) => item.iType === 2));
           setDocNo(myObject?.Header[0]?.sDocNo || "");
@@ -271,7 +271,7 @@ export default function QHSEDetails({ id, action, apiName }) {
       Signature: fileSign,
       Body: updatedChildData,
     };
-    console.log(updatedData);
+  
     // // Create FormData
     const formData = new FormData();
   
@@ -294,7 +294,7 @@ export default function QHSEDetails({ id, action, apiName }) {
         }).then(async (result) => {
           if (result.value) {
             const response = await postQHSE(formData);
-            console.log(response);
+          
             if (response?.Status === "Success") {
               Swal.fire({
                 title: "Saved",
@@ -333,7 +333,6 @@ export default function QHSEDetails({ id, action, apiName }) {
     const response2 = await getFormData({FormId:6,iType:1})
     if (response2.Status === "Success") {
       const myObject = JSON.parse(response2.ResultData);
-      console.log(myObject);
       setBody(myObject);
     }
     const response3 = await getFormData({FormId:6,iType:2})

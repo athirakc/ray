@@ -69,17 +69,16 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   const [projectDes, setProjectDes] = useState();
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
-  const [status, setStatus] = useState("")
-  const [logs, setLogs] = useState("")
-  const [remark, setRemark] = useState("")
+  const [status, setStatus] = useState("");
+  const [logs, setLogs] = useState("");
+  const [remark, setRemark] = useState("");
 
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [transId, setTransId] = useState(id);
- 
+
   const locations = useLocation();
   const details = locations?.state;
 
- 
   const handleCloseImagePopup = () => {
     setIsImageModalOpen(false);
   };
@@ -96,12 +95,20 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
-      if (transId !== 0 && apiName) {
-        const response = await getDetails({ TransId: transId, UserId:iUser }, apiName);
+      if (transId !== 0) {
+        const response = await getDetails(
+          { TransId: transId, UserId: iUser },
+          "ReactCloseHSE"
+        );
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
-          setStatus({iId:myObject[0]?.iStatus, sName:myObject[0]?.sStatus})
+          console.log(myObject, "---");
+          setProject({
+            sName: myObject?.Table1[0]?.sProject,
+            iId: myObject?.Table1[0]?.iProject,
+          });
+          setLocation(myObject?.Table1[0]?.sLocation)
+          setDate(formatDate(myObject?.Table1[0]?.Date))
         }
       } else {
         handleClear();
@@ -196,7 +203,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
-    
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
@@ -285,9 +291,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
             </Typography>
           </Box>
           <Box>
-            
-
-            
             <Button
               type="submit"
               variant="contained"
@@ -343,7 +346,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
         >
           <MDBCardBody style={{ paddingBottom: 0 }}>
             <MDBRow>
-              
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
                   <AutoComplete
@@ -405,15 +407,15 @@ export default function CloseHSEDetail({ id, action, apiName }) {
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                <AutoComplete4
-                        required
-                        id="form6Example4"
-                        value={status}
-                        setValue={setStatus}
-                        apiName={getCloseHSEStatus}
-                        field="Status"
-                        payload={{ UserId: iUser, Status: status?.iId || 0}}
-                      />
+                  <AutoComplete4
+                    required
+                    id="form6Example4"
+                    value={status}
+                    setValue={setStatus}
+                    apiName={getCloseHSEStatus}
+                    field="Status"
+                    payload={{ UserId: iUser, Status: status?.iId || 0 }}
+                  />
                 </div>
               </MDBCol>
               <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -448,7 +450,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
-             
             </MDBRow>
           </MDBCardBody>
         </MDBCard>

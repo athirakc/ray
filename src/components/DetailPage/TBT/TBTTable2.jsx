@@ -69,7 +69,16 @@ function EnhancedTableHead(props) {
             header !== "iTransId" &&
             header !== "iTransDtId" &&
             header !== "sImage" &&
-            header !== "ImagePath" 
+            header !== "ImagePath" &&
+            header !== "iType" &&
+            header !== "iItems" && 
+            header!== "TypeName" &&
+            header !== "iId" &&
+            header !== "iSiNo" &&
+            header !== "sPath" && 
+            header !== "iCompliance" &&
+            header !== "sRemarks" && 
+            header !== "sAction_Taken"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -126,7 +135,7 @@ export default function TBTTable2({ data, handleChildData }) {
   };
 
   React.useEffect(() => {
-    handleChildData(tableData, 1);
+    handleChildData(tableData, 2);
   }, [tableData]);
 
   const suggestionRistLevel = [
@@ -218,7 +227,7 @@ export default function TBTTable2({ data, handleChildData }) {
 
   const handleChange = (row, type) => {
     let update = [...tableData];
-    update[row].iCompliance = type;
+    update[row].iDiscussed = type;
     setTableData([...update]);
   };
 
@@ -337,11 +346,20 @@ export default function TBTTable2({ data, handleChildData }) {
                                 column !== "iTransId" &&
                                 column !== "iTransDtId" &&
                                 column !== "sImage" &&
-                                column !== "ImagePath"
+                                column !== "ImagePath"  &&
+                                column !== "iType" &&
+                                column !== "iItems" && 
+                                column !== "TypeName" &&
+                                column !== "iId" &&
+                                column !== "iSiNo" &&
+                                column !== "sPath" && 
+                                column !== "iCompliance" &&
+                                column !== "sRemarks" && 
+                                column !== "sAction_Taken"
                             ) {
                               return (
                                 <>
-                                  {column === "iCompliance" ? (
+                                  {column === "iDiscussed" ? (
                                     <TableCell
                                       sx={{
                                         border: "1px solid #ddd",
@@ -370,59 +388,35 @@ export default function TBTTable2({ data, handleChildData }) {
                                               handleChange(index1, 1)
                                             }
                                           />
+                                        
                                           <FormControlLabel
-                                            value="no"
+                                            value="N/A"
                                             control={<Radio />}
-                                            label="No"
+                                            label="N/A"
                                             sx={radioButtonStyle}
                                             checked={row[column] === 2}
                                             onChange={() =>
                                               handleChange(index1, 2)
                                             }
                                           />
-                                          <FormControlLabel
-                                            value="N/A"
-                                            control={<Radio />}
-                                            label="N/A"
-                                            sx={radioButtonStyle}
-                                            checked={row[column] === 3}
-                                            onChange={() =>
-                                              handleChange(index1, 3)
-                                            }
-                                          />
                                         </RadioGroup>
                                       </FormControl>
                                     </TableCell>
-                                  ) : column === "sRemarks" ? (
+                                  ): column === "sDescription" ? (
                                     <TableCell
                                       sx={{
                                         border: "1px solid #ddd",
                                         whiteSpace: "nowrap",
+                                        gap: "2px",
                                       }}
                                       key={row[column]}
-                                      onClick={() => handleRemark(index1)}
                                       component="th"
                                       id={labelId}
                                       scope="row"
                                       padding="normal"
-                                      align="center"
+                                      align="justify"
                                     >
-                                      {row[column]}
-                                    </TableCell>
-                                  ): column === "sAction_Taken" ? (
-                                    <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                      key={row[column]}
-                                      onClick={() => handleActionTaken(index1)}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="normal"
-                                      align="center"
-                                    >
+                                     
                                       {row[column]}
                                     </TableCell>
                                   ) : (
@@ -435,7 +429,7 @@ export default function TBTTable2({ data, handleChildData }) {
                                       component="th"
                                       id={labelId}
                                       scope="row"
-                                      padding="normal"
+                                       padding="normal"
                                       align="center"
                                     >
                                       {row[column]}

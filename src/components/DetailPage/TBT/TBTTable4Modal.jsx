@@ -59,15 +59,12 @@ export default function TBTTable4Modal({
   handleRowData,
   rowIndex,
 }) {
-  const [type, setType] = useState();
-  const [riskLevel, setRiskLevel] = useState();
-  const [actionReq, setActionReq] = useState("");
-  const [actionBy, setActionBy] = useState();
-  const [EmployeeCode, setEmployeeCode] = useState("");
-  const [closeDate, setCloseDate] = useState("");
+  const [task, setTask] = useState("");
+  const [hazard, setHazard] = useState("");
+  const [control, setControl] = useState("");
+  const [responsibilities, setResponsibilities] = useState("");
   const [transId, setTransId] = useState(0);
   const [open, setOpen] = React.useState(false);
-  const [corrective, setCorrective] = useState("");
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -80,18 +77,11 @@ export default function TBTTable4Modal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
-      setTransId(data?.iTransId || 0);
-      setActionBy(
-        {
-          iId: data?.iResponsible,
-          sName: data?.Responsible,
-          sCode: data?.ResponsibleCode,
-        } || ""
-      );
-      setEmployeeCode(data?.ResponsibleCode || "");
-      setType({ iId: data?.iAction } || "");
-      setCorrective(data?.sAction_Des || "");
-      setCloseDate(data?.CloseDate || "");
+      setTransId(data?.iTransDtId);
+      setHazard(data?.sHazards);
+      setTask(data?.sTask);
+      setControl(data?.sControls);
+      setResponsibilities(data?.sResponsibilities);
     } else {
       handleClear();
     }
@@ -120,11 +110,10 @@ export default function TBTTable4Modal({
 
   const handleClear = () => {
     setTransId(0);
-    setActionBy("");
-    setEmployeeCode("");
-    setType("");
-    setCorrective("");
-    setCloseDate("");
+    setHazard("");
+    setTask("");
+    setControl("");
+    setResponsibilities("");
   };
 
   const handleAllClear = () => {
@@ -135,11 +124,10 @@ export default function TBTTable4Modal({
   const handleSave = (e) => {
     e.preventDefault();
     const emptyFields = [];
-    if (!closeDate) emptyFields.push("Close Date");
-    if (!actionBy?.iId) emptyFields.push("Responsible");
-    if (!type) emptyFields.push("Type");
-    if (!EmployeeCode) emptyFields.push("Employee Code");
-    if (!corrective) emptyFields.push("Corrective and preventive actions");
+    if (!task) emptyFields.push("Task");
+    if (!hazard) emptyFields.push("Hazard");
+    if (!control) emptyFields.push("Control");
+    if (!responsibilities) emptyFields.push("Responsibilities");
 
     if (emptyFields.length > 0) {
       handleOpenAlert();
@@ -152,15 +140,11 @@ export default function TBTTable4Modal({
     }
 
     const saveData = {
-      CloseDate: closeDate,
-      iResponsible: actionBy?.iId,
-      iAction: type?.iId,
-      sActionBy_Code: EmployeeCode,
-      Responsible: actionBy?.sName,
-      ResponsibleCode: actionBy?.sCode,
-      iTransId: transId,
-      sAction_Des: corrective,
-      
+      iTransDtId: transId,
+      sTask: task,
+      sHazards: hazard,
+      sControls: control,
+      sResponsibilities: responsibilities,
     };
     handleRowData(saveData, rowIndex);
     handleAllClear();
@@ -243,16 +227,16 @@ export default function TBTTable4Modal({
                     borderRadius: 2,
                   }}
                 >
-                 
                   <MDBRow className="mb-4">
                     <MDBCol>
                       <MDBTextArea
                         required
-                        value={corrective}
+                        value={task}
                         id="form6Example3"
-                        label="Corrective and preventive actions"
+                        label="Enter task"
                         rows={2}
-                        onChange={(e) => setCorrective(e.target.value)}
+                        maxLength={200}
+                        onChange={(e) => setTask(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
                         }}
@@ -261,11 +245,12 @@ export default function TBTTable4Modal({
                     <MDBCol>
                       <MDBTextArea
                         required
-                        value={corrective}
+                        value={hazard}
                         id="form6Example3"
-                        label="Corrective and preventive actions"
+                        label="Enter hazard"
+                        maxLength={200}
                         rows={2}
-                        onChange={(e) => setCorrective(e.target.value)}
+                        onChange={(e) => setHazard(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
                         }}
@@ -276,11 +261,12 @@ export default function TBTTable4Modal({
                     <MDBCol>
                       <MDBTextArea
                         required
-                        value={corrective}
+                        value={control}
                         id="form6Example3"
-                        label="Corrective and preventive actions"
+                        label="Enter control"
                         rows={2}
-                        onChange={(e) => setCorrective(e.target.value)}
+                        maxLength={800}
+                        onChange={(e) => setControl(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
                         }}
@@ -289,11 +275,12 @@ export default function TBTTable4Modal({
                     <MDBCol>
                       <MDBTextArea
                         required
-                        value={corrective}
+                        value={responsibilities}
                         id="form6Example3"
-                        label="Corrective and preventive actions"
+                        label="Enter responsibilities"
                         rows={2}
-                        onChange={(e) => setCorrective(e.target.value)}
+                        maxLength={100}
+                        onChange={(e) => setResponsibilities(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
                         }}

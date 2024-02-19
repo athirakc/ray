@@ -184,8 +184,32 @@ export default function TBTTable4({ data, handleChildData }) {
   };
 
   React.useEffect(() => {
-    handleChildData(tableData);
+    handleChildData(tableData,4);
   }, [tableData]);
+
+  const handleDeleteRow = (e, index) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't to delete this!",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+    }).then(async (result) => {
+      if (result.value) {
+        const newDoc = [...tableData];
+        newDoc.splice(index, 1);
+        setTableData([...newDoc]);
+        Swal.fire({
+          title: "Deleted",
+          text: "Your file has been deleted!",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      }
+    });
+  };
 
   return (
     <>
@@ -290,6 +314,7 @@ export default function TBTTable4({ data, handleChildData }) {
                                   </Tooltip>
                                   <Tooltip title="Delete row">
                                     <IconButton
+                                     onClick={(e) => handleDeleteRow(e, index)}
                                       size="small"
                                       style={{
                                         color: `${buttonColors}`, // Set text color

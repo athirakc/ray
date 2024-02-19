@@ -67,7 +67,16 @@ function EnhancedTableHead(props) {
             header !== "iTransId" &&
             header !== "iTransDtId" &&
             header !== "sImage" &&
-            header !== "ImagePath" 
+            header !== "ImagePath"  &&
+            header !== "iType" &&
+            header !== "iItems" && 
+            header!== "TypeName" &&
+            header !== "iId" &&
+            header !== "iSiNo" &&
+            header !== "sPath" && 
+            header !== "iCompliance" &&
+            header !== "sRemarks" && 
+            header !== "sAction_Taken"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -216,67 +225,10 @@ export default function TBTTable1({ data, handleChildData }) {
 
   const handleChange = (row, type) => {
     let update = [...tableData];
-    update[row].iCompliance = type;
+    update[row].iDiscussed = type;
     setTableData([...update]);
   };
 
-  const handleRemark = async (index) => {
-    Swal.fire({
-      title: "Enter Remarks",
-      input: "text",
-      inputAttributes: {
-        autocapitalize: "off",
-        maxlength: 200,
-      },
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      showCancelButton: true,
-      confirmButtonText: `Add`,
-      showLoaderOnConfirm: true,
-      preConfirm: async (login) => {
-        let update = [...tableData];
-        update[index].sRemarks = login;
-        setTableData([...update]);
-
-        Swal.fire({
-          title: `Added`,
-          text: `Remark Added.`,
-          icon: "success",
-          showConfirmButton: false,
-          timer: 1500,
-        });
-      },
-    });
-  };
-
-  const handleActionTaken = async (index) => {
-    Swal.fire({
-      title: "Enter Action to be Taken",
-      input: "text",
-      inputAttributes: {
-        autocapitalize: "off",
-        maxlength: 200,
-      },
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      showCancelButton: true,
-      confirmButtonText: `Add`,
-      showLoaderOnConfirm: true,
-      preConfirm: async (login) => {
-        let update = [...tableData];
-        update[index].sAction_Taken = login;
-        setTableData([...update]);
-
-        Swal.fire({
-          title: `Added`,
-          text: `Action to be Taken Added.`,
-          icon: "success",
-          showConfirmButton: false,
-          timer: 1500,
-        });
-      },
-    });
-  };
 
   return (
     <>
@@ -335,11 +287,20 @@ export default function TBTTable1({ data, handleChildData }) {
                               column !== "iTransId" &&
                               column !== "iTransDtId" &&
                               column !== "sImage" &&
-                              column !== "ImagePath"
+                              column !== "ImagePath"  &&
+                              column !== "iType" &&
+                              column !== "iItems" && 
+                              column !== "TypeName" &&
+                              column !== "iId" &&
+                              column !== "iSiNo" &&
+                              column !== "sPath" && 
+                              column !== "iCompliance" &&
+                              column !== "sRemarks" && 
+                              column !== "sAction_Taken"
                             ) {
                               return (
                                 <>
-                                  {column === "iCompliance" ? (
+                                  {column === "iDiscussed" ? (
                                     <TableCell
                                       sx={{
                                         border: "1px solid #ddd",
@@ -368,24 +329,15 @@ export default function TBTTable1({ data, handleChildData }) {
                                               handleChange(index1, 1)
                                             }
                                           />
-                                          <FormControlLabel
-                                            value="no"
-                                            control={<Radio />}
-                                            label="No"
-                                            sx={radioButtonStyle}
-                                            checked={row[column] === 2}
-                                            onChange={() =>
-                                              handleChange(index1, 2)
-                                            }
-                                          />
+                                        
                                           <FormControlLabel
                                             value="N/A"
                                             control={<Radio />}
                                             label="N/A"
                                             sx={radioButtonStyle}
-                                            checked={row[column] === 3}
+                                            checked={row[column] === 2}
                                             onChange={() =>
-                                              handleChange(index1, 3)
+                                              handleChange(index1, 2)
                                             }
                                           />
                                         </RadioGroup>
@@ -419,23 +371,7 @@ export default function TBTTable1({ data, handleChildData }) {
                                       />
                                       {row[column]}
                                     </TableCell>
-                                  ) : column === "sAction_Taken" ? (
-                                    <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                      key={row[column]}
-                                      onClick={() => handleActionTaken(index1)}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="normal"
-                                      align="center"
-                                    >
-                                      {row[column]}
-                                    </TableCell>
-                                  ) : (
+                                  )  : (
                                     <TableCell
                                       sx={{
                                         border: "1px solid #ddd",

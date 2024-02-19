@@ -223,5 +223,38 @@ export const getLogin = async (payload) => {
     }
   };
 
+  export const getEmpDesignation= async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}GetEmpDesignation`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetEmpDesignation',error);
+    }
+  };
+
+  export const getCompany= async () => {
+    try {
+      const response = await axios.get(`${baseUrl}GetCompany`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetCompany',error);
+    }
+  };
+
+  export const postTBT= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostTBT`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostTBT',error);
+    }
+  };
+
 
   

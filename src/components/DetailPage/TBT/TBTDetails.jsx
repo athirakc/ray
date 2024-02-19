@@ -44,6 +44,7 @@ import {
   getProject,
   postLGIC,
   postQHSE,
+  postTBT,
   projectDetails,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
@@ -58,6 +59,7 @@ import TBTTable1 from "./TBTTable1";
 import TBTTable2 from "./TBTTable2";
 import TBTTable3 from "./TBTTable3";
 import TBTTable4 from "./TBTTable4";
+import TBTTable5 from "./TBTTable5";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -85,10 +87,14 @@ export default function TBTDetails({ id, action, apiName }) {
   const [body, setBody] = useState(0);
   const [body2, setBody2] = useState(0);
   const [body3, setBody3] = useState(0);
-  const [body4, setBody4] = useState(0)
+  const [body4, setBody4] = useState(0);
+  const [body5, setBody5] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData1, setChildData1] = useState([]);
   const [childData2, setChildData2] = useState([]);
+  const [childData3, setChildData3] = useState([]);
+  const [childData4, setChildData4] = useState([]);
+  const [childData5, setChildData5] = useState([]);
   const iUser = Number(localStorage.getItem("userId"));
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
@@ -146,6 +152,7 @@ export default function TBTDetails({ id, action, apiName }) {
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
+      setTime(getCurrentTime());
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
@@ -154,7 +161,8 @@ export default function TBTDetails({ id, action, apiName }) {
           setBody(myObject?.Details?.filter((item) => item.iType === 1));
           setBody2(myObject?.Details?.filter((item) => item.iType === 2));
           setBody3(myObject?.Details?.filter((item) => item.iType === 3));
-          setBody4(myObject?.HCS)
+          setBody4(myObject?.HCS);
+          setBody5(myObject?.Attendance);
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           setTransId(myObject?.Header[0]?.iTransId || "");
           setProject({
@@ -219,12 +227,12 @@ export default function TBTDetails({ id, action, apiName }) {
     fetchData();
   }, [project]);
 
-  function convertTo24HourFormat(time12Hour) {
-    const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
-    const options = { hour: "numeric", minute: "numeric", hour12: false };
-    const time24Hour = date.toLocaleTimeString("en-US", options);
-    return time24Hour;
-  }
+  const getCurrentTime = () => {
+    const currentDate = new Date();
+    const hours = currentDate.getHours().toString().padStart(2, "0");
+    const minutes = currentDate.getMinutes().toString().padStart(2, "0");
+    return `${hours}:${minutes}`;
+  };
 
   const formatDate = (inputDate) => {
     if (!inputDate) return ""; // handle empty date
@@ -242,19 +250,38 @@ export default function TBTDetails({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-
     // Map and transform childData
-    const updatedChildData = [...childData1, ...childData2].map(
+    const Details = [...childData1, ...childData2, ...childData3].map(
       (obj, index) => {
         return {
           SlNo: obj.iSLNo,
           Items: obj.iItems,
-          Compliance: obj.iCompliance,
-          Remarks: obj.sRemarks,
+          Discussed: obj.iDiscussed,
         };
       }
     );
 
+    const HCS = childData4.map((obj, index) => {
+      return {
+        Task: obj.sTask,
+        Hazards: obj.sHazards,
+        Controls: obj.sControls,
+        Responsibilities: obj.sResponsibilities,
+      };
+    });
+  
+    const Attendance = childData5.map((obj, index) => {
+      return {
+        Emp: obj.iEmp,
+        EmpName: obj.sEmpName,
+        Company: obj.sCompany,
+        Designation: obj.sDesignation,
+        Signature : obj.sSignature,
+        sCompany : obj.iCompany,
+        SlNo:index+1
+      };
+    });
+ 
     let fileSign;
     if (sign) {
       const urlObject = new URL(sign);
@@ -262,24 +289,31 @@ export default function TBTDetails({ id, action, apiName }) {
     } else {
       fileSign = "";
     }
-    // // Create updatedData object
+    // // // Create updatedData object
     const updatedData = {
       iTransId: transId,
-      DocDate: date,
+      Date: date,
       Project: project?.iId,
       ProjectDes: projectDes,
       Location: location,
-      Client: "",
-      SiteIncharge: supervisor?.iId,
+      Supervisor: supervisor?.iId,
+      No_Manpower:manPower,
       UserId: iUser,
-      Signature: fileSign,
-      Body: updatedChildData,
+      JobType:jobType,
+      JobDescription:jobDes,
+      Tools_Equipment:tqUsed,
+      StartTime:jobStart,
+      EndTime:jobEnd,
+      ConductedBy:contacted.iId,
+      Signature:fileSign,
+      Details,
+      HCS,
+      Attendance
     };
-    console.log(updatedData);
-    // // Create FormData
     const formData = new FormData();
-
+  
     formData.append("data", JSON.stringify(updatedData));
+    // // // Create FormData
 
     try {
       Swal.fire({
@@ -291,7 +325,7 @@ export default function TBTDetails({ id, action, apiName }) {
         confirmButtonText: "Yes",
       }).then(async (result) => {
         if (result.value) {
-          const response = await postQHSE(formData);
+          const response = await postTBT(formData);
           console.log(response);
           if (response?.Status === "Success") {
             Swal.fire({
@@ -331,13 +365,17 @@ export default function TBTDetails({ id, action, apiName }) {
     const response2 = await getFormData({ FormId: 9, iType: 1 });
     if (response2.Status === "Success") {
       const myObject = JSON.parse(response2.ResultData);
-      console.log(myObject,'---');
       setBody(myObject);
     }
     const response3 = await getFormData({ FormId: 9, iType: 2 });
     if (response3.Status === "Success") {
       const myObject = JSON.parse(response3.ResultData);
       setBody2(myObject);
+    }
+    const response4 = await getFormData({ FormId: 9, iType: 3 });
+    if (response4.Status === "Success") {
+      const myObject = JSON.parse(response4.ResultData);
+      setBody3(myObject);
     }
     const currentDate = new Date();
     const year = currentDate.getFullYear();
@@ -350,6 +388,8 @@ export default function TBTDetails({ id, action, apiName }) {
     setTransId(0);
     setProject("");
     setLocation("");
+    setBody4([]);
+    setBody5([]);
     setDate(formattedDate);
     setSupervisor("");
     setContacted("");
@@ -365,6 +405,12 @@ export default function TBTDetails({ id, action, apiName }) {
       setChildData1(data);
     } else if (type === 2) {
       setChildData2(data);
+    } else if (type === 3) {
+      setChildData3(data);
+    } else if (type === 4) {
+      setChildData4(data);
+    } else if (type === 5) {
+      setChildData5(data);
     }
   };
 
@@ -721,7 +767,7 @@ export default function TBTDetails({ id, action, apiName }) {
                   <MDBInput
                     required
                     id={`form3Example`}
-                    type="text"
+                    type="time"
                     size="small"
                     label="Job end time"
                     value={jobEnd}
@@ -771,6 +817,7 @@ export default function TBTDetails({ id, action, apiName }) {
         <TBTTable2 data={body2} handleChildData={handleChildData} />
         <TBTTable3 data={body3} handleChildData={handleChildData} />
         <TBTTable4 data={body4} handleChildData={handleChildData} />
+        <TBTTable5 data={body5} handleChildData={handleChildData} />
         <Loader open={open} handleClose={handleClose} />
       </form>
 

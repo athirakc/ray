@@ -304,7 +304,6 @@ export default function SummaryPage() {
       return false; // Ignore other types
     })
   );
-  console.log(details);
   const visibleRows = React.useMemo(
     () =>
       stableSort(filteredRows, getComparator(order, orderBy)).slice(

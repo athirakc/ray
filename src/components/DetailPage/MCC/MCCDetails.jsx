@@ -142,7 +142,6 @@ export default function MCCDetails({ id, action, apiName }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
           setBody(myObject?.Body);
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           setTransId(myObject?.Header[0]?.iTransId || "");
@@ -347,7 +346,7 @@ export default function MCCDetails({ id, action, apiName }) {
     const response2 = await getFormData({ FormId: 8, iType: 0 });
     if (response2.Status === "Success") {
       const myObject = JSON.parse(response2.ResultData);
-      console.log(myObject);
+      console.log(myObject,'---');
       setBody(myObject);
     }
 

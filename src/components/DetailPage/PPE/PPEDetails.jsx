@@ -137,7 +137,7 @@ export default function PPEDetails({ id, action, apiName }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
+
           setBody(myObject?.Body);
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           setTransId(myObject?.Header[0]?.iTransId || "");
@@ -273,8 +273,7 @@ export default function PPEDetails({ id, action, apiName }) {
       Signature: fileSign,
       Body: updatedChildData,
     };
-    console.log(updatedData);
-    // // Create FormData
+  
     const formData = new FormData();
   
       formData.append("data", JSON.stringify(updatedData));
@@ -296,7 +295,7 @@ export default function PPEDetails({ id, action, apiName }) {
         }).then(async (result) => {
           if (result.value) {
             const response = await postPPE(formData);
-            console.log(response);
+        
             if (response?.Status === "Success") {
               Swal.fire({
                 title: "Saved",
@@ -335,7 +334,7 @@ export default function PPEDetails({ id, action, apiName }) {
     const response2 = await getFormData({FormId:7 , iType:0})
     if (response2.Status === "Success") {
       const myObject = JSON.parse(response2.ResultData);
-      console.log(myObject);
+    
       setBody(myObject);
     }
    
@@ -366,7 +365,7 @@ export default function PPEDetails({ id, action, apiName }) {
   };
 
   const handleDelete = async () => {
-    console.log(sign);
+   
     Swal.fire({
       title: "Are you sure?",
       text: "You won't to delete this!",

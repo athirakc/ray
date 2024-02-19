@@ -74,7 +74,9 @@ function EnhancedTableHead(props) {
             header !== "iId"  && 
             header !== "sImage" &&
             header !== "sPath" &&
-            header!== "iSiNo"
+            header!== "iSiNo" &&
+            header !== "ImagePath" &&
+            header !== "iDiscussed"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -347,7 +349,9 @@ export default function LGICTable({ data, handleChildData }) {
                               column !== "iId" && 
                               column !== "sImage" &&
                               column!== "sPath" &&
-                              column !== "iSiNo"
+                              column !== "iSiNo" &&
+                              column !== "ImagePath" &&
+                              column !== "iDiscussed"
                             ) {
                               return (
                                 <>
