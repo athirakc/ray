@@ -151,27 +151,16 @@ function MCC({ data,name }) {
       });
       const res1 = await Promise.all(res.map(async (item) => {
         let fileUrl;
-        let fileUrl1
         if (item?.iTransId) {
           const crystalRes = await CrystalPrint({
             iTransId: item.iTransId,
-            iFormtype: 1,
+            iFormtype: 8,
           });
           fileUrl = crystalRes?.ResultData;
         }
-
-        if (item?.iTransDtId) {
-          const crystalRes = await CrystalPrint({
-            iTransId: item.iTransDtId,
-            iFormtype: 3,
-          });
-          fileUrl1 = crystalRes?.ResultData;
-        }
-
         return {
           ...item,
           fileUrl,
-          fileUrl1
         };
       }));
       setProjectLists(res1);
@@ -295,7 +284,7 @@ spacing={1}
    style={{
     color: `${buttonColors}`,
     margin: 3,
-    marginRight:900
+    marginRight:700
   }}
     sx={{
       fontSize: {
@@ -341,30 +330,6 @@ spacing={1}
 
 
           <form onSubmit={handleSave}>
-            <Stack
-              direction="row"
-              spacing={1}
-              padding={1}
-              justifyContent="space-between"
-            >
-              <Box>
-                <Typography
-                  style={{
-                    // color: ${buttonColors},
-                    margin: 3,
-                  }}
-                  variant="h6"
-                  component="h2"
-                >
-                </Typography>
-              </Box>
-              <Box>
-
-
-
-
-              </Box>
-            </Stack>
             <MDBCard
               className="text-center "
               style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
@@ -441,12 +406,32 @@ spacing={1}
 
 
         </Box>
-      </Box>
-      <Box>
-        {visibleData.length > 0 && (
-          <TableContainer>
-            <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 1 }}>
-              <Grid item sx={{ marginTop: '3px' }}>
+        <Box>
+
+<MDBCard
+  style={{
+    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+    zIndex: 1,
+    marginTop: 20,
+  }}
+>
+  {visibleData.length > 0 && (
+    <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
+
+      <Paper sx={{ width: "100%", mb: 2 }}>
+
+        <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
+          <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 2 }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                width: "100%",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Grid item sx={{ marginTop: '10px', marginBottom: '10px' }}>
                 <TextField
                   label="Search"
                   variant="outlined"
@@ -466,92 +451,92 @@ spacing={1}
                 />
               </Grid>
 
-            </Grid>
-
-
-            <Table sx={{ minWidth: 650 }} >
-              <TableHead>
-                {ProjectsList && ProjectsList.length > 0 && (
-                  <TableRow>
-                    {Object.keys(ProjectsList[0])
-                      .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                      .map((key) => (
-                        <TableCell
-                          key={key}
-                          padding='normal'
-                          id='tableHRtext'
-                          sx={{
-                            border: "1px solid #ddd",
-                            whiteSpace: "nowrap",
-                          }}
-                          align="center"
-                        >
-                          {key === "sImages" ? "Images" :
-                            key === "fileUrl" ? "Pdf" :
-                              key === "fileUrl1" ? "Closed Pdf" :
-                                key}
-                        </TableCell>
-                      ))}
-                  </TableRow>
-
-                )}
-              </TableHead>
-
-              <TableBody>
-                {ProjectsList && ProjectsList.length > 0 && ProjectsList
-                  .map((row, index) => {
-
-
-                    return (
-                      <TableRow
-                        hover
-                        className={`table-row `}
-                        role="checkbox"
-                        tabIndex={-1}
-                        sx={{ cursor: "pointer" }}
-                        key={row.iId} // Fix: Use row.id instead of row.iId
-                        style={{ height: '10px' }} // Adjust row height as needed
+            </div>
+          </Grid>
+          <Table
+            stickyHeader
+            sx={{ minWidth: 750 }}
+            aria-labelledby="tableTitle"
+          // size={dense ? "small" : "medium"}
+          >
+            <TableHead>
+              {ProjectsList && ProjectsList.length > 0 && (
+                <TableRow>
+                  {Object.keys(ProjectsList[0])
+                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                    .map((key) => (
+                      <TableCell
+                        key={key}
+                        align={"left"}
+                        //sortDirection={orderBy === headCell.id ? order : false}
+                        sx={{
+                          padding: "4px",
+                          border: " 1px solid #ddd",
+                          fontWeight: "600",
+                          font: "14px",
+                          backgroundColor: secondaryColorTheme,
+                          color: "white",
+                        }}
                       >
+                        {key === "sImages" ? "Images" :
+                          key === "fileUrl" ? "Print" :
+                              key}
+                      </TableCell>
+                    ))}
+                </TableRow>
 
-                        {Object.keys(row)
-                          .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                          .map((key, idx) => (
-                            <TableCell
-                              sx={{
-                                border: "1px solid #ddd",
-                                whiteSpace: "nowrap",
-                              }}
-                              align="center"
-                              key={idx}
-                              style={{ width: '50px' }} // Adjust column width as needed
-                            >
-                              {key === "sImages" ? (
-                                <Button onClick={() => handleOpenImages(row)}>
-                                  <ImageIcon />
-                                </Button>
-                              ) : key === "fileUrl" ? (
-                                <Button onClick={() => window.open(row[key], "_blank")}>
-                                  <PictureAsPdfIcon />
-                                </Button>
-                              ) : key === "fileUrl1" ? (
-                                <Button onClick={() => window.open(row[key], "_blank")}>
-                                  <PictureAsPdfIcon />
-                                </Button>
-                              ) : (
-                                row[key]
-                              )}
-                            </TableCell>
-                          ))}
-                      </TableRow>
-                    );
-                  })}
-              </TableBody>
+              )}
+            </TableHead>
+
+            <TableBody>
+              {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                .map((row, index) => {
+                  return (
+                    <TableRow
+                      hover
+                      // className={`table-row `}
+                      role="checkbox"
+                      tabIndex={-1}
+                      sx={{ cursor: "pointer" }}
+                      key={row.iId} // Fix: Use row.id instead of row.iId
+                    >
+                     
+                      {Object.keys(row)
+                        .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                        .map((key, idx) => (
+                          <TableCell
+                            sx={{
+                              padding: "4px",
+                              border: " 1px solid #ddd",
+                              minWidth: "100px",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                            key={idx}
+                          >
+                            {key === "sImages" ? (
+                              <Button onClick={() => handleOpenImages(row)}>
+                                <ImageIcon />
+                              </Button>
+                            ) : key === "fileUrl" ? (
+                              <Button onClick={() => window.open(row[key], "_blank")}>
+                                <PictureAsPdfIcon />
+                              </Button>
+                            ) : (
+                              row[key]
+                            )}
+                          </TableCell>
+                        ))}
+                    </TableRow>
+                  );
+                })}
+            </TableBody>
 
 
-            </Table>
+          </Table>
 
-          </TableContainer>
-        )}
+        </TableContainer>
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
@@ -561,13 +546,19 @@ spacing={1}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
-        <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+      </Paper>
+    </Box>
 
-        
-       
-      </Box>
-      
-        
+  )}
+
+
+  <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+</MDBCard>
+
+
+
+</Box>
+</Box>
         </>
     </div >
   )

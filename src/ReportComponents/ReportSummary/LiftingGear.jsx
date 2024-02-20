@@ -35,7 +35,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Grid from '@mui/material/Grid';
 import SearchIcon from '@mui/icons-material/Search';
-import { CrystalPrint, GetAllEmployee, GetProject,  LGICReport } from '../../api/api';
+import { CrystalPrint, GetAllEmployee, GetProject, LGICReport } from '../../api/api';
 import ImageModal from './ImgViewModals';
 import Loader from '../../components/Loader/Loader';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -45,7 +45,7 @@ import SiteIncharge from '../AutoComplete/SiteInCharge';
 
 
 
-function LiftingGear({ data,name }) {
+function LiftingGear({ data, name }) {
   const [ProjectsList, setProjectLists] = useState([])
   const [FromDate, setFromDate] = useState("")
   const [TODate, setTodate] = useState('')
@@ -67,11 +67,11 @@ function LiftingGear({ data,name }) {
   const location = useLocation();
   const details = location.state;
 
-  
+
 
 
   const navigates = useNavigate()
- 
+
 
   useEffect(() => {
 
@@ -94,7 +94,7 @@ function LiftingGear({ data,name }) {
   }, [ProjectsList]);
 
   const handleExportToExcel = () => {
-    exportToExcel(visibleData, visibleHeaders,PageName); // Pass your filtered/visibleRows data here
+    exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
   };
 
 
@@ -130,11 +130,11 @@ function LiftingGear({ data,name }) {
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   };
 
-//   const suggestionRistLevel = [
-//     { iId: 1, sName: "Low" },
-//     { iId: 2, sName: "Medium" },
-//     { iId: 3, sName: "High" },
-//   ];
+  //   const suggestionRistLevel = [
+  //     { iId: 1, sName: "Low" },
+  //     { iId: 2, sName: "Medium" },
+  //     { iId: 3, sName: "High" },
+  //   ];
 
   const handleSave = async (e) => {
     // console.log(riskLevel,"riskLevel");
@@ -148,33 +148,25 @@ function LiftingGear({ data,name }) {
         FromDate: FromDate,
         ToDate: TODate,
         iProject: iProjects,
-        iSiteincharge:intiate,
+        iSiteincharge: intiate,
         istatus: 0,
         Search: "",
       });
       const res1 = await Promise.all(res.map(async (item) => {
         let fileUrl;
-        let fileUrl1
         if (item?.iTransId) {
           const crystalRes = await CrystalPrint({
             iTransId: item.iTransId,
-            iFormtype: 1,
+            iFormtype: 5,
           });
           fileUrl = crystalRes?.ResultData;
         }
 
-        if (item?.iTransDtId) {
-          const crystalRes = await CrystalPrint({
-            iTransId: item.iTransDtId,
-            iFormtype: 3,
-          });
-          fileUrl1 = crystalRes?.ResultData;
-        }
+       
 
         return {
           ...item,
           fileUrl,
-          fileUrl1
         };
       }));
       setProjectLists(res1);
@@ -216,14 +208,15 @@ function LiftingGear({ data,name }) {
     }
     GetAllEmployees()
 
-   
+
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
     setFromDate(formattedDate);
-    setTodate(formattedDate);  }, [])
+    setTodate(formattedDate);
+  }, [])
 
   const hndlPrjctChange = async (obj) => {
     setIproject(obj.iId)
@@ -267,319 +260,314 @@ function LiftingGear({ data,name }) {
   return (
     <div>
       <>
-      <Header />
-      <Box
-        sx={{
-          margin: 0,
-          background: `${secondaryColorTheme}`,
-          height: "200px",
-          boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
-          marginBottom: "100px"
-        }}
-      >
+        <Header />
         <Box
           sx={{
-            width: "auto",
-            paddingLeft: 2,
-            paddingRight: 2,
-            zIndex: 1,
+            margin: 0,
+            background: `${secondaryColorTheme}`,
+            height: "200px",
+            boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
+            marginBottom: "100px"
           }}
         >
-      <Box>
+          <Box
+            sx={{
+              width: "auto",
+              paddingLeft: 2,
+              paddingRight: 2,
+              zIndex: 1,
+            }}
+          >
+            <Box>
 
-<Stack
-direction={{ xs: "column", sm: "row" }}
-spacing={1}
-  padding={1}
-  justifyContent="flex-end"
->
-   <Box>
-  <Typography
-   style={{
-    color: `${buttonColors}`,
-    margin: 3,
-    marginRight:900
-  }}
-    sx={{
-      fontSize: {
-        xs: "0.875rem", // smaller font size on extra-small devices
-        sm: "1.25rem", // default h6 font size on small devices and above
-      },
-    }}
-    variant="h6"
-    component="h2"
-  >
-    {details.sScreen}
-  </Typography>
-</Box>
-  <Button
-    variant="contained"
-    startIcon={<PrintIcon />}
-    style={buttonStyle}
-    onClick={handleExportToExcel}
-    sx={{
-      ...buttonStyle,
-      fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-      padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-    }}
-  >
-    Excel
-  </Button>
-  <Button
-    variant="contained"
-    startIcon={<CloseIcon />}
-    style={buttonStyle}
-    onClick={clickClose}
-    sx={{
-      ...buttonStyle,
-      fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-      padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-    }}
-  >
-    Close
-  </Button>
-</Stack>
-</Box>
-
-
-
-          <form onSubmit={handleSave}>
-            <Stack
-              direction="row"
-              spacing={1}
-              padding={1}
-              justifyContent="space-between"
-            >
-              <Box>
-                <Typography
-                  style={{
-                    // color: ${buttonColors},
-                    margin: 3,
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1}
+                padding={1}
+                justifyContent="flex-end"
+              >
+                <Box>
+                  <Typography
+                    style={{
+                      color: `${buttonColors}`,
+                      margin: 3,
+                      marginRight: 700
+                    }}
+                    sx={{
+                      fontSize: {
+                        xs: "0.875rem", // smaller font size on extra-small devices
+                        sm: "1.25rem", // default h6 font size on small devices and above
+                      },
+                    }}
+                    variant="h6"
+                    component="h2"
+                  >
+                    {details.sScreen}
+                  </Typography>
+                </Box>
+                <Button
+                  variant="contained"
+                  startIcon={<PrintIcon />}
+                  style={buttonStyle}
+                  onClick={handleExportToExcel}
+                  sx={{
+                    ...buttonStyle,
+                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
                   }}
-                  variant="h6"
-                  component="h2"
                 >
-                </Typography>
-              </Box>
-              <Box>
+                  Excel
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<CloseIcon />}
+                  style={buttonStyle}
+                  onClick={clickClose}
+                  sx={{
+                    ...buttonStyle,
+                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                  }}
+                >
+                  Close
+                </Button>
+              </Stack>
+            </Box>
 
 
 
+            <form onSubmit={handleSave}>
+              <MDBCard
+                className="text-center "
+                style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
+              >
+                <MDBCardBody>
 
-              </Box>
-            </Stack>
+                  <MDBRow>
+                    <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <div className="mb-3">
+                        <MDBInput
+                          required
+                          id={`form3Example`}
+                          type="date"
+                          size="small"
+                          label="From Date"
+                          value={FromDate}
+                          onChange={(e) => setFromDate(e.target.value)}
+                          labelStyle={{
+                            fontSize: '15px',
+                          }}
+                        />
+                      </div>
+                    </MDBCol>
+                    <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <div className="mb-3">
+                        <MDBInput
+                          required
+                          // id={form3Example}
+                          type="date"
+                          size="small"
+                          label=" To Date"
+                          value={TODate}
+                          onChange={(e) => setTodate(e.target.value)}
+                          labelStyle={{
+                            fontSize: '15px',
+                          }}
+                        />
+                      </div>
+                    </MDBCol>
+
+                    <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <div className="mb-3">
+                        <div className="mb-3">
+                          <AutoComplete
+                            apiName={GetProject}
+                            value={Project}
+                            onChangeName={hndlPrjctChange}
+                          />
+                        </div>
+                      </div>
+                    </MDBCol>
+                    <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <div className="mb-3">
+                        <div className="mb-3">
+                          <SiteIncharge
+                            apiName={GetAllEmployee}
+                            value={Employee}
+                            onChangeName={handleInitiate}
+                          />
+                        </div>
+                      </div>
+                    </MDBCol>
+
+                  </MDBRow>
+                  <button type="submit" className="btn btn-primary">Submit</button>
+
+                </MDBCardBody>
+              </MDBCard>
+
+              <Loader open={open} handleClose={handleClose} />
+
+            </form>
+
+
+
+          </Box>
+          <Box>
+
             <MDBCard
-              className="text-center "
-              style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
+              style={{
+                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+                zIndex: 1,
+                marginTop: 20,
+              }}
             >
-              <MDBCardBody>
+              {visibleData.length > 0 && (
+                <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
 
-                <MDBRow>
-                  <MDBCol lg="3" md="4" sm="6" xs="12">
-                    <div className="mb-3">
-                      <MDBInput
-                        required
-                        id={`form3Example`}
-                        type="date"
-                        size="small"
-                        label="From Date"
-                        value={FromDate}
-                        onChange={(e) => setFromDate(e.target.value)}
-                        labelStyle={{
-                          fontSize: '15px',
-                        }}
-                      />
-                    </div>
-                  </MDBCol>
-                  <MDBCol lg="3" md="4" sm="6" xs="12">
-                    <div className="mb-3">
-                      <MDBInput
-                        required
-                        // id={form3Example}
-                        type="date"
-                        size="small"
-                        label=" To Date"
-                        value={TODate}
-                        onChange={(e) => setTodate(e.target.value)}
-                        labelStyle={{
-                          fontSize: '15px',
-                        }}
-                      />
-                    </div>
-                  </MDBCol>
+                  <Paper sx={{ width: "100%", mb: 2 }}>
 
-                  <MDBCol lg="3" md="4" sm="6" xs="12">
-                    <div className="mb-3">
-                      <div className="mb-3">
-                        <AutoComplete
-                          apiName={GetProject}
-                          value={Project}
-                          onChangeName={hndlPrjctChange}
-                        />
-                      </div>
-                    </div>
-                  </MDBCol>
-                  <MDBCol lg="3" md="4" sm="6" xs="12">
-                    <div className="mb-3">
-                      <div className="mb-3">
-                        <SiteIncharge
-                          apiName={GetAllEmployee}
-                          value={Employee}
-                          onChangeName={handleInitiate}
-                        />
-                      </div>
-                    </div>
-                  </MDBCol>
-                 
-                </MDBRow>
-                <button type="submit" className="btn btn-primary">Submit</button>
+                    <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
+                      <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 2 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "row",
+                            width: "100%",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                          }}
+                        >
+                          <Grid item sx={{ marginTop: '10px', marginBottom: '10px' }}>
+                            <TextField
+                              label="Search"
+                              variant="outlined"
+                              size="small"
+                              value={searchQuery}
+                              onChange={handleSearch}
+                              sx={{
+                                height: '1px', // Adjust the height as needed
+                                '& input': {
+                                  padding: '3px 4px', // Adjust padding for input text
+                                },
+                              }} InputProps={{
+                                startAdornment: (
+                                  <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
+                                ),
+                              }}
+                            />
+                          </Grid>
 
-              </MDBCardBody>
+                        </div>
+                      </Grid>
+                      <Table
+                        stickyHeader
+                        sx={{ minWidth: 750 }}
+                        aria-labelledby="tableTitle"
+                      // size={dense ? "small" : "medium"}
+                      >
+                        <TableHead>
+                          {ProjectsList && ProjectsList.length > 0 && (
+                            <TableRow>
+                              {Object.keys(ProjectsList[0])
+                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                                .map((key) => (
+                                  <TableCell
+                                    key={key}
+                                    align={"left"}
+                                    //sortDirection={orderBy === headCell.id ? order : false}
+                                    sx={{
+                                      padding: "4px",
+                                      border: " 1px solid #ddd",
+                                      fontWeight: "600",
+                                      font: "14px",
+                                      backgroundColor: secondaryColorTheme,
+                                      color: "white",
+                                    }}
+                                  >
+                                    {key === "sImages" ? "Images" :
+                                      key === "fileUrl" ? "Print" :
+                                          key}
+                                  </TableCell>
+                                ))}
+                            </TableRow>
+
+                          )}
+                        </TableHead>
+
+                        <TableBody>
+                          {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                            .map((row, index) => {
+                              return (
+                                <TableRow
+                                  hover
+                                  // className={`table-row `}
+                                  role="checkbox"
+                                  tabIndex={-1}
+                                  sx={{ cursor: "pointer" }}
+                                  key={row.iId} // Fix: Use row.id instead of row.iId
+                                >
+
+                                  {Object.keys(row)
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                                    .map((key, idx) => (
+                                      <TableCell
+                                        sx={{
+                                          padding: "4px",
+                                          border: " 1px solid #ddd",
+                                          minWidth: "100px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        key={idx}
+                                      >
+                                        {key === "sImages" ? (
+                                          <Button onClick={() => handleOpenImages(row)}>
+                                            <ImageIcon />
+                                          </Button>
+                                        ) : key === "fileUrl" ? (
+                                          <Button onClick={() => window.open(row[key], "_blank")}>
+                                            <PictureAsPdfIcon />
+                                          </Button>
+                                        )  : (
+                                          row[key]
+                                        )}
+                                      </TableCell>
+                                    ))}
+                                </TableRow>
+                              );
+                            })}
+                        </TableBody>
+
+
+                      </Table>
+
+                    </TableContainer>
+                    <TablePagination
+                      rowsPerPageOptions={[5, 10, 25]}
+                      component="div"
+                      count={visibleData.length}
+                      rowsPerPage={rowsPerPage}
+                      page={page}
+                      onPageChange={handleChangePage}
+                      onRowsPerPageChange={handleChangeRowsPerPage}
+                    />
+                  </Paper>
+                </Box>
+
+              )}
+
+
+              <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
             </MDBCard>
 
-            <Loader open={open} handleClose={handleClose} />
-
-          </form>
 
 
-
+          </Box>
         </Box>
-      </Box>
-      <Box>
-        {visibleData.length > 0 && (
-          <TableContainer>
-            <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 1 }}>
-              <Grid item sx={{ marginTop: '3px' }}>
-                <TextField
-                  label="Search"
-                  variant="outlined"
-                  size="small"
-                  value={searchQuery}
-                  onChange={handleSearch}
-                  sx={{
-                    height: '1px', // Adjust the height as needed
-                    '& input': {
-                      padding: '3px 4px', // Adjust padding for input text
-                    },
-                  }} InputProps={{
-                    startAdornment: (
-                      <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                    ),
-                  }}
-                />
-              </Grid>
 
-            </Grid>
-
-
-            <Table sx={{ minWidth: 650 }} >
-              <TableHead>
-                {ProjectsList && ProjectsList.length > 0 && (
-                  <TableRow>
-                    {Object.keys(ProjectsList[0])
-                      .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                      .map((key) => (
-                        <TableCell
-                          key={key}
-                          padding='normal'
-                          id='tableHRtext'
-                          sx={{
-                            border: "1px solid #ddd",
-                            whiteSpace: "nowrap",
-                          }}
-                          align="center"
-                        >
-                          {key === "sImages" ? "Images" :
-                            key === "fileUrl" ? "Pdf" :
-                              key === "fileUrl1" ? "Closed Pdf" :
-                                key}
-                        </TableCell>
-                      ))}
-                  </TableRow>
-
-                )}
-              </TableHead>
-
-              <TableBody>
-                {ProjectsList && ProjectsList.length > 0 && ProjectsList
-                  .map((row, index) => {
-
-
-                    return (
-                      <TableRow
-                        hover
-                        className={`table-row `}
-                        role="checkbox"
-                        tabIndex={-1}
-                        sx={{ cursor: "pointer" }}
-                        key={row.iId} // Fix: Use row.id instead of row.iId
-                        style={{ height: '10px' }} // Adjust row height as needed
-                      >
-
-                        {Object.keys(row)
-                          .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                          .map((key, idx) => (
-                            <TableCell
-                              sx={{
-                                border: "1px solid #ddd",
-                                whiteSpace: "nowrap",
-                              }}
-                              align="center"
-                              key={idx}
-                              style={{ width: '50px' }} // Adjust column width as needed
-                            >
-                              {key === "sImages" ? (
-                                <Button onClick={() => handleOpenImages(row)}>
-                                  <ImageIcon />
-                                </Button>
-                              ) : key === "fileUrl" ? (
-                                <Button onClick={() => window.open(row[key], "_blank")}>
-                                  <PictureAsPdfIcon />
-                                </Button>
-                              ) : key === "fileUrl1" ? (
-                                <Button onClick={() => window.open(row[key], "_blank")}>
-                                  <PictureAsPdfIcon />
-                                </Button>
-                              ) : (
-                                row[key]
-                              )}
-                            </TableCell>
-                          ))}
-                      </TableRow>
-                    );
-                  })}
-              </TableBody>
-
-
-            </Table>
-
-          </TableContainer>
-        )}
-        <TablePagination
-          rowsPerPageOptions={[5, 10, 25]}
-          component="div"
-          count={visibleData.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-        />
-        <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
-
-        
-       
-      </Box>
-      
-          {/* {details?.iScreenId === 20 ? (
-            <IncidentReport />
-          ) : (details?.iScreenId === 21 ? (
-            <StopCardReport />
-          ) : null)} */}
-
-
-
-
-        </>
+      </>
     </div >
   )
 }

@@ -72,7 +72,7 @@ function HSEreport({ data, name }) {
 
   const location = useLocation();
   const details = location.state;
-
+console.log(ProjectsList,"ProjectsList");
 
 
 
@@ -115,10 +115,7 @@ function HSEreport({ data, name }) {
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
-
-
-
-      const imageArray = images.sImages.split(";");
+       const imageArray = images.sImages.split(";");
 
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
@@ -379,7 +376,7 @@ function HSEreport({ data, name }) {
                     style={{
                       color: `${buttonColors}`,
                       margin: 3,
-                      marginRight: 900
+                      marginRight: 700
                     }}
                     sx={{
                       fontSize: {
@@ -681,8 +678,8 @@ function HSEreport({ data, name }) {
                           {ProjectsList && ProjectsList.length > 0 && (
                             <TableRow>
                               {Object.keys(ProjectsList[0])
-                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                                .map((key) => (
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"&& key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes"  ) // Exclude sPath from the keys
+                                    .map((key) => (
                                   <TableCell
                                     key={key}
                                     align={"left"}
@@ -697,8 +694,9 @@ function HSEreport({ data, name }) {
                                     }}
                                   >
                                     {key === "sImages" ? "Images" :
-                                      key === "fileUrl" ? "Pdf" :
+                                      key === "fileUrl" ? "OpenPdf" :
                                         key === "fileUrl1" ? "Closed Pdf" :
+                                        key === "RaisedBy" ? "InitiatedBy" :
                                           key}
                                   </TableCell>
                                 ))}
@@ -719,18 +717,9 @@ function HSEreport({ data, name }) {
                                   sx={{ cursor: "pointer" }}
                                   key={row.iId} // Fix: Use row.id instead of row.iId
                                 >
-                                  {/* {pageTitle !==11 && (
-                      
-                      <TableCell sx={{ padding: "0px" }}>
-                        <Checkbox
-                          sx={{ padding: "0px" }}
-                          checked={isItemSelected}
-                          inputProps={{ "aria-labelledby": labelId }}
-                        />
-                      </TableCell>
-                    )} */}
+                                 
                                   {Object.keys(row)
-                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"&& key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes"  ) // Exclude sPath from the keys
                                     .map((key, idx) => (
                                       <TableCell
                                         sx={{

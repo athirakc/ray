@@ -9,7 +9,9 @@ import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
 import AutoComplete from "../AutoComplete/AutocompleteGetprjct";
 import AutoComplete2 from "../AutoComplete/AutoCmpltInitiateBy";
-import ImageIcon from '@mui/icons-material/Image';
+// import ImageIcon from '@mui/icons-material/Image';
+import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
+
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import exportToExcel from './ExportTOexcel'
 
@@ -102,8 +104,7 @@ function IncidentReport({ data }) {
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
-
-      const imageArray = images.sImages.split(";");
+       const imageArray = images.sImages.split(";");
 
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
@@ -149,7 +150,7 @@ function IncidentReport({ data }) {
         if (item?.iTransId) {
           const crystalRes = await CrystalPrint({
             iTransId: item.iTransId,
-            iFormtype: 1,
+            iFormtype: 2,
           });
           fileUrl = crystalRes?.ResultData;
         }
@@ -303,7 +304,7 @@ function IncidentReport({ data }) {
                   style={{
                     color: `${buttonColors}`,
                     margin: 3,
-                    marginRight: 900
+                    marginRight: 700
                   }}
                   sx={{
                     fontSize: {
@@ -567,7 +568,7 @@ function IncidentReport({ data }) {
                                   }}
                                 >
                                   {key === "sImages" ? "Images" :
-                                    key === "fileUrl" ? "Pdf" :
+                                    key === "fileUrl" ? "OpenPdf" :
                                       key === "fileUrl1" ? "Closed Pdf" :
                                         key}
                                 </TableCell>
@@ -589,47 +590,38 @@ function IncidentReport({ data }) {
                                 sx={{ cursor: "pointer" }}
                                 key={row.iId} // Fix: Use row.id instead of row.iId
                               >
-                                {/* {pageTitle !==11 && (
-                      
-                      <TableCell sx={{ padding: "0px" }}>
-                        <Checkbox
-                          sx={{ padding: "0px" }}
-                          checked={isItemSelected}
-                          inputProps={{ "aria-labelledby": labelId }}
-                        />
-                      </TableCell>
-                    )} */}
-                                {Object.keys(row)
-                                  .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                                  .map((key, idx) => (
-                                    <TableCell
-                                      sx={{
-                                        padding: "4px",
-                                        border: " 1px solid #ddd",
-                                        minWidth: "100px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                      key={idx}
-                                    >
-                                      {key === "sImages" ? (
-                                        <Button onClick={() => handleOpenImages(row)}>
-                                          <ImageIcon />
-                                        </Button>
-                                      ) : key === "fileUrl" ? (
-                                        <Button onClick={() => window.open(row[key], "_blank")}>
-                                          <PictureAsPdfIcon />
-                                        </Button>
-                                      ) : key === "fileUrl1" ? (
-                                        <Button onClick={() => window.open(row[key], "_blank")}>
-                                          <PictureAsPdfIcon />
-                                        </Button>
-                                      ) : (
-                                        row[key]
-                                      )}
-                                    </TableCell>
-                                  ))}
+                               
+                               {Object.keys(row)
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"&& key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes"  ) // Exclude sPath from the keys
+                                    .map((key, idx) => (
+                                      <TableCell
+                                        sx={{
+                                          padding: "4px",
+                                          border: " 1px solid #ddd",
+                                          minWidth: "100px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        key={idx}
+                                      >
+                                        {key === "sImages" ? (
+                                          <Button onClick={() => handleOpenImages(row)}>
+                                            <PictureAsPdfIcon />
+                                          </Button>
+                                        ) : key === "fileUrl" ? (
+                                          <Button onClick={() => window.open(row[key], "_blank")}>
+                                            <PictureAsPdfIcon />
+                                          </Button>
+                                        ) : key === "fileUrl1" ? (
+                                          <Button onClick={() => window.open(row[key], "_blank")}>
+                                            <PictureAsPdfIcon />
+                                          </Button>
+                                        ) : (
+                                          row[key]
+                                        )}
+                                      </TableCell>
+                                    ))}
                               </TableRow>
                             );
                           })}
