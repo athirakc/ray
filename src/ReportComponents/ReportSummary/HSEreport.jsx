@@ -96,9 +96,12 @@ function HSEreport({ data, name }) {
       );
     }
   }, [ProjectsList]);
-
   const handleExportToExcel = () => {
-    exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    console.log(visibleData.length,"visibleData.length");
+    if (visibleData.length>0) {
+      exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    }
+
   };
 
 
