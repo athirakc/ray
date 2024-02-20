@@ -9,8 +9,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
 import AutoComplete from "../AutoComplete/AutocompleteGetprjct";
 import AutoComplete2 from "../AutoComplete/AutoCmpltInitiateBy";
-// import ImageIcon from '@mui/icons-material/Image';
-import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
+import ImageIcon from '@mui/icons-material/Image';
+// import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
 
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import exportToExcel from './ExportTOexcel'
@@ -67,7 +67,7 @@ function IncidentReport({ data }) {
   const location = useLocation();
   const details = location.state;
   const navigate = useNavigate()
-
+console.log(ProjectsList,"project list incidet");
   useEffect(() => {
     if (ProjectsList && ProjectsList.length > 0) {
       // Filter out unnecessary keys and set visible data and headers
@@ -244,29 +244,24 @@ function IncidentReport({ data }) {
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
-
-  // Avoid a layout jump when reaching the last page with empty rows.
-  const filteredRows = visibleData.filter((row) =>
-    Object.values(row).some((value) => {
-      if (typeof value === "string") {
-        return value.toLowerCase().includes(searchQuery.toLowerCase());
-      }
-      if (typeof value === "number") {
-        return value.toString().includes(searchQuery.toLowerCase());
-      }
-      return false; // Ignore other types
-    })
-  );
-
-  // const visibleRows = React.useMemo(
-  //   () =>
-  //     stableSort(filteredRows, getComparator(order, orderBy)).slice(
-  //       page * rowsPerPage,
-  //       page * rowsPerPage + rowsPerPage
-  //     ),
-  //   [order, orderBy, page, rowsPerPage, filteredRows]
-  // );
-
+  useEffect(() => {
+    if (searchQuery) {
+      const filteredRows = visibleData.filter((row) =>
+        Object.values(row).some((value) => {
+          if (typeof value === "string") {
+            return value.toLowerCase().includes(searchQuery.toLowerCase());
+          }
+          if (typeof value === "number") {
+            return value.toString().includes(searchQuery.toLowerCase());
+          }
+          return false; // Ignore other types
+        })
+      );
+      setFilteredRows(filteredRows);
+    } else {
+      setFilteredRows(visibleData);
+    }
+  }, [searchQuery, visibleData]);
 
   const clickClose = () => {
     navigate("/home");
@@ -567,7 +562,7 @@ function IncidentReport({ data }) {
                                     color: "white",
                                   }}
                                 >
-                                  {key === "sImages" ? "Images" :
+                                  {key === "sImage" ? "Images" :
                                     key === "fileUrl" ? "OpenPdf" :
                                       key === "fileUrl1" ? "Closed Pdf" :
                                         key}
@@ -605,9 +600,9 @@ function IncidentReport({ data }) {
                                         }}
                                         key={idx}
                                       >
-                                        {key === "sImages" ? (
+                                        {key === "sImage" ? (
                                           <Button onClick={() => handleOpenImages(row)}>
-                                            <PictureAsPdfIcon />
+                                            <ImageIcon />
                                           </Button>
                                         ) : key === "fileUrl" ? (
                                           <Button onClick={() => window.open(row[key], "_blank")}>

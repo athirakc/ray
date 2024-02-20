@@ -72,7 +72,8 @@ function HSEreport({ data, name }) {
 
   const location = useLocation();
   const details = location.state;
-console.log(ProjectsList,"ProjectsList");
+  console.log(filteredRows, "filteredRows");
+
 
 
 
@@ -115,7 +116,7 @@ console.log(ProjectsList,"ProjectsList");
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
-       const imageArray = images.sImages.split(";");
+      const imageArray = images.sImages.split(";");
 
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
@@ -285,9 +286,8 @@ console.log(ProjectsList,"ProjectsList");
   };
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
-    setPage(0);
-
-  };
+  }; 
+  console.log(searchQuery,"search");
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   function descendingComparator(a, b, orderBy) {
     if (b[orderBy] < a[orderBy]) {
@@ -314,7 +314,7 @@ console.log(ProjectsList,"ProjectsList");
   };
   // Avoid a layout jump when reaching the last page with empty rows.
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (searchQuery) {
       const filteredRows = visibleData.filter((row) =>
         Object.values(row).some((value) => {
@@ -327,12 +327,9 @@ console.log(ProjectsList,"ProjectsList");
           return false; // Ignore other types
         })
       );
-
-      const transformedRows = transformData(filteredRows);
-      setFilteredRows(transformedRows);
+      setFilteredRows(filteredRows);
     } else {
-      const transformedRows = transformData(visibleData);
-      setFilteredRows(transformedRows);
+      setFilteredRows(visibleData);
     }
   }, [searchQuery, visibleData]);
 
@@ -654,11 +651,11 @@ console.log(ProjectsList,"ProjectsList");
                               value={searchQuery}
                               onChange={handleSearch}
                               sx={{
-                                height: '1px', // Adjust the height as needed
                                 '& input': {
                                   padding: '3px 4px', // Adjust padding for input text
                                 },
-                              }} InputProps={{
+                              }}
+                              InputProps={{
                                 startAdornment: (
                                   <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
                                 ),
@@ -678,8 +675,8 @@ console.log(ProjectsList,"ProjectsList");
                           {ProjectsList && ProjectsList.length > 0 && (
                             <TableRow>
                               {Object.keys(ProjectsList[0])
-                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"&& key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes"  ) // Exclude sPath from the keys
-                                    .map((key) => (
+                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude sPath from the keys
+                                .map((key) => (
                                   <TableCell
                                     key={key}
                                     align={"left"}
@@ -692,12 +689,13 @@ console.log(ProjectsList,"ProjectsList");
                                       backgroundColor: secondaryColorTheme,
                                       color: "white",
                                     }}
+                                    
                                   >
                                     {key === "sImages" ? "Images" :
                                       key === "fileUrl" ? "OpenPdf" :
                                         key === "fileUrl1" ? "Closed Pdf" :
-                                        key === "RaisedBy" ? "InitiatedBy" :
-                                          key}
+                                          key === "RaisedBy" ? "InitiatedBy" :
+                                            key}
                                   </TableCell>
                                 ))}
                             </TableRow>
@@ -706,7 +704,7 @@ console.log(ProjectsList,"ProjectsList");
                         </TableHead>
 
                         <TableBody>
-                          {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                          {filteredRows && filteredRows.length > 0 && filteredRows
                             .map((row, index) => {
                               return (
                                 <TableRow
@@ -717,9 +715,9 @@ console.log(ProjectsList,"ProjectsList");
                                   sx={{ cursor: "pointer" }}
                                   key={row.iId} // Fix: Use row.id instead of row.iId
                                 >
-                                 
+
                                   {Object.keys(row)
-                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"&& key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes"  ) // Exclude sPath from the keys
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude sPath from the keys
                                     .map((key, idx) => (
                                       <TableCell
                                         sx={{

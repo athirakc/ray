@@ -266,6 +266,15 @@ function StopCardReport({ data }) {
   const clickClose = () => {
     navigate("/home");
   }
+
+
+
+  const isTextOverflow = (text, maxWidth) => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    context.font = "12px Arial"; // Set the same font styles as your TableCell
+    return context.measureText(text).width > maxWidth;
+  };
   return (
     <div>
       <Header />
@@ -608,11 +617,15 @@ function StopCardReport({ data }) {
                                 tabIndex={-1}
                                 sx={{ cursor: "pointer" }}
                                 key={row.iId} // Fix: Use row.id instead of row.iId
-                              >
 
-                                {Object.keys(row)
+                               
+                      
+                              >
+                              {
+                                Object.keys(row)
                                   .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
                                   .map((key, idx) => (
+
                                     <TableCell
                                       sx={{
                                         padding: "4px",
@@ -622,6 +635,19 @@ function StopCardReport({ data }) {
                                         overflow: "hidden",
                                         textOverflow: "ellipsis",
                                       }}
+                                      style={{
+                                        // width: ${columnWidths[columnKey]}px,
+                                        maxWidth: "300px",
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        borderBottom: "1px solid #ddd",
+                                        borderLeft: "1px solid #ddd",
+                                        borderRight: "1px solid #ddd",
+                                        fontSize: "12px",
+                                        // textAlign: shouldAlignRight ? "right" : "left",
+                                      }}
+
                                       key={idx}
                                     >
                                       {key === "sImages" ? (
@@ -640,38 +666,40 @@ function StopCardReport({ data }) {
                                         row[key]
                                       )}
                                     </TableCell>
-                                  ))}
+                                  ))
+                              }
+                            
                               </TableRow>
-                            );
+                      );
                           })}
-                      </TableBody>
+                    </TableBody>
 
 
-                    </Table>
+                  </Table>
 
-                  </TableContainer>
-                  <TablePagination
-                    rowsPerPageOptions={[5, 10, 25]}
-                    component="div"
-                    count={visibleData.length}
-                    rowsPerPage={rowsPerPage}
-                    page={page}
-                    onPageChange={handleChangePage}
-                    onRowsPerPageChange={handleChangeRowsPerPage}
-                  />
-                </Paper>
+                </TableContainer>
+                <TablePagination
+                  rowsPerPageOptions={[5, 10, 25]}
+                  component="div"
+                  count={visibleData.length}
+                  rowsPerPage={rowsPerPage}
+                  page={page}
+                  onPageChange={handleChangePage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                />
+              </Paper>
               </Box>
 
             )}
 
 
-            <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
-          </MDBCard>
+        <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+      </MDBCard>
 
 
 
-        </Box>
-      </Box>
+    </Box>
+      </Box >
     </div >
   )
 }
