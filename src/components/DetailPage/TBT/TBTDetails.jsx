@@ -277,7 +277,7 @@ export default function TBTDetails({ id, action, apiName }) {
         Company: obj.sCompany,
         Designation: obj.sDesignation,
         Signature : obj.sSignature,
-        sCompany : obj.iCompany,
+        Company : obj.iCompany,
         SlNo:index+1
       };
     });
@@ -294,11 +294,10 @@ export default function TBTDetails({ id, action, apiName }) {
       iTransId: transId,
       Date: date,
       Project: project?.iId,
-      ProjectDes: projectDes,
       Location: location,
       Supervisor: supervisor?.iId,
       No_Manpower:manPower,
-      UserId: iUser,
+      User: iUser,
       JobType:jobType,
       JobDescription:jobDes,
       Tools_Equipment:tqUsed,
@@ -310,10 +309,10 @@ export default function TBTDetails({ id, action, apiName }) {
       HCS,
       Attendance
     };
+    console.log(updatedData);
     const formData = new FormData();
   
     formData.append("data", JSON.stringify(updatedData));
-    // // // Create FormData
 
     try {
       Swal.fire({

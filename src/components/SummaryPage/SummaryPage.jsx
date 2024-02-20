@@ -279,6 +279,7 @@ export default function SummaryPage() {
   };
 
   const handleChangePage = (event, newPage) => {
+    console.log(newPage);
     setPage(newPage);
   };
 
@@ -409,14 +410,17 @@ export default function SummaryPage() {
                 padding={1}
                 justifyContent="flex-end"
               >
-                <Button
-                  onClick={handleNewNavigate}
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  style={buttonStyle}
-                >
-                  New
-                </Button>
+                {details?.iScreenId === 7 ? null : (
+                  <Button
+                    onClick={handleNewNavigate}
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    style={buttonStyle}
+                  >
+                    New
+                  </Button>
+                )}
+
                 <Button
                   onClick={handleNavigate}
                   variant="contained"
@@ -585,15 +589,11 @@ export default function SummaryPage() {
                     },
                     ".MuiTablePagination-selectLabel": {
                       margin: 0, // Adjust or remove margin as needed
-                
                     },
                     ".MuiTablePagination-select": {
                       textAlign: "center", // Center the text inside the select input
-           
                     },
-                    ".MuiTablePagination-selectIcon": {
-                 
-                    },
+                    ".MuiTablePagination-selectIcon": {},
                     ".MuiTablePagination-displayedRows": {
                       textAlign: "left", // Align the "1-4 of 4" text to the left
                       flexShrink: 0, // Prevent the text from shrinking
@@ -603,7 +603,7 @@ export default function SummaryPage() {
                       flexShrink: 0, // Prevent the actions from shrinking
                     },
                     // Add other styles as needed
-                  }}
+                  }}
                 />
               </Paper>
             </>
@@ -639,25 +639,25 @@ export default function SummaryPage() {
                   action={handleEditClose}
                   apiName={details?.sName}
                 />
-              ): details?.iScreenId === 48 ? (
+              ) : details?.iScreenId === 48 ? (
                 <QHSEDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                 />
-              ): details?.iScreenId === 49 ? (
+              ) : details?.iScreenId === 49 ? (
                 <PPEDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                 />
-              ): details?.iScreenId === 50 ? (
+              ) : details?.iScreenId === 50 ? (
                 <MCCDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                 />
-              ): details?.iScreenId === 54 ? (
+              ) : details?.iScreenId === 54 ? (
                 <TBTDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
