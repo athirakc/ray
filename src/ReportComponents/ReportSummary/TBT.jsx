@@ -62,6 +62,7 @@ function TBT({ data,name }) {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [PageName, setPageName] = React.useState(name);
+  const [filteredRows, setFilteredRows] = React.useState([]);
 
   const location = useLocation();
   const details = location.state;
@@ -93,8 +94,9 @@ function TBT({ data,name }) {
   }, [ProjectsList]);
 
   const handleExportToExcel = () => {
-    exportToExcel(visibleData, visibleHeaders,PageName); // Pass your filtered/visibleRows data here
-  };
+    if (visibleData.length>0) {
+      exportToExcel(visibleData, visibleHeaders); // Pass your filtered/visibleRows data here
+    }  };
 
 
   const handleClose = () => {
@@ -146,27 +148,16 @@ function TBT({ data,name }) {
       });
       const res1 = await Promise.all(res.map(async (item) => {
         let fileUrl;
-        let fileUrl1
         if (item?.iTransId) {
           const crystalRes = await CrystalPrint({
             iTransId: item.iTransId,
-            iFormtype: 1,
+            iFormtype: 9,
           });
           fileUrl = crystalRes?.ResultData;
         }
-
-        if (item?.iTransDtId) {
-          const crystalRes = await CrystalPrint({
-            iTransId: item.iTransDtId,
-            iFormtype: 3,
-          });
-          fileUrl1 = crystalRes?.ResultData;
-        }
-
         return {
           ...item,
           fileUrl,
-          fileUrl1
         };
       }));
       setProjectLists(res1);
@@ -237,19 +228,24 @@ function TBT({ data,name }) {
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
-
-  // Avoid a layout jump when reaching the last page with empty rows.
-  const filteredRows = visibleData.filter((row) =>
-    Object.values(row).some((value) => {
-      if (typeof value === "string") {
-        return value.toLowerCase().includes(searchQuery.toLowerCase());
-      }
-      if (typeof value === "number") {
-        return value.toString().includes(searchQuery.toLowerCase());
-      }
-      return false; // Ignore other types
-    })
-  );
+  useEffect(() => {
+    if (searchQuery) {
+      const filteredRows = visibleData.filter((row) =>
+        Object.values(row).some((value) => {
+          if (typeof value === "string") {
+            return value.toLowerCase().includes(searchQuery.toLowerCase());
+          }
+          if (typeof value === "number") {
+            return value.toString().includes(searchQuery.toLowerCase());
+          }
+          return false; // Ignore other types
+        })
+      );
+      setFilteredRows(filteredRows);
+    } else {
+      setFilteredRows(visibleData);
+    }
+  }, [searchQuery, visibleData]);
 
 
 
@@ -291,7 +287,7 @@ spacing={1}
    style={{
     color: `${buttonColors}`,
     margin: 3,
-    marginRight:900
+    marginRight:800
   }}
     sx={{
       fontSize: {
@@ -337,30 +333,7 @@ spacing={1}
 
 
           <form onSubmit={handleSave}>
-            <Stack
-              direction="row"
-              spacing={1}
-              padding={1}
-              justifyContent="space-between"
-            >
-              <Box>
-                <Typography
-                  style={{
-                    // color: ${buttonColors},
-                    margin: 3,
-                  }}
-                  variant="h6"
-                  component="h2"
-                >
-                </Typography>
-              </Box>
-              <Box>
-
-
-
-
-              </Box>
-            </Stack>
+           
             <MDBCard
               className="text-center "
               style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
@@ -423,9 +396,31 @@ spacing={1}
                       </div>
                     </div>
                   </MDBCol>
-                 
+                  <MDBCol lg="12" md="12" sm="12" xs="12">
+                      <div
+                        className="mb-1"
+                        style={{ display: "flex", justifyContent: "flex-end" }}
+                      >
+                        <Button type="submit"
+                          className="btn btn-primary"
+                          style={buttonStyle}
+                          sx={{
+                            ...buttonStyle,
+                            fontSize: {
+                              xs: "0.60rem",
+                              sm: "0.75rem",
+                              md: "0.875rem",
+                            }, // Adjust font size based on screen size
+                            padding: {
+                              xs: "1px 2px",
+                              sm: "3px 6px",
+                              md: "6px 12px",
+                            }, // Adjust padding based on screen size
+                          }}
+                        >Submit</Button>
+                      </div>
+                    </MDBCol>
                 </MDBRow>
-                <button type="submit" className="btn btn-primary">Submit</button>
 
               </MDBCardBody>
             </MDBCard>
@@ -437,12 +432,32 @@ spacing={1}
 
 
         </Box>
-      </Box>
-      <Box>
-        {visibleData.length > 0 && (
-          <TableContainer>
-            <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 1 }}>
-              <Grid item sx={{ marginTop: '3px' }}>
+        <Box>
+
+<MDBCard
+  style={{
+    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+    zIndex: 1,
+    marginTop: 20,
+  }}
+>
+  {visibleData.length > 0 && (
+    <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
+
+      <Paper sx={{ width: "100%", mb: 2 }}>
+
+        <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
+          <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 2 }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                width: "100%",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Grid item sx={{ marginTop: '10px', marginBottom: '10px' }}>
                 <TextField
                   label="Search"
                   variant="outlined"
@@ -462,92 +477,92 @@ spacing={1}
                 />
               </Grid>
 
-            </Grid>
-
-
-            <Table sx={{ minWidth: 650 }} >
-              <TableHead>
-                {ProjectsList && ProjectsList.length > 0 && (
-                  <TableRow>
-                    {Object.keys(ProjectsList[0])
-                      .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                      .map((key) => (
-                        <TableCell
-                          key={key}
-                          padding='normal'
-                          id='tableHRtext'
-                          sx={{
-                            border: "1px solid #ddd",
-                            whiteSpace: "nowrap",
-                          }}
-                          align="center"
-                        >
-                          {key === "sImages" ? "Images" :
-                            key === "fileUrl" ? "Pdf" :
-                              key === "fileUrl1" ? "Closed Pdf" :
-                                key}
-                        </TableCell>
-                      ))}
-                  </TableRow>
-
-                )}
-              </TableHead>
-
-              <TableBody>
-                {ProjectsList && ProjectsList.length > 0 && ProjectsList
-                  .map((row, index) => {
-
-
-                    return (
-                      <TableRow
-                        hover
-                        className={`table-row `}
-                        role="checkbox"
-                        tabIndex={-1}
-                        sx={{ cursor: "pointer" }}
-                        key={row.iId} // Fix: Use row.id instead of row.iId
-                        style={{ height: '10px' }} // Adjust row height as needed
+            </div>
+          </Grid>
+          <Table
+            stickyHeader
+            sx={{ minWidth: 750 }}
+            aria-labelledby="tableTitle"
+          // size={dense ? "small" : "medium"}
+          >
+            <TableHead>
+              {ProjectsList && ProjectsList.length > 0 && (
+                <TableRow>
+                  {Object.keys(ProjectsList[0])
+                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                    .map((key) => (
+                      <TableCell
+                        key={key}
+                        align={"left"}
+                        //sortDirection={orderBy === headCell.id ? order : false}
+                        sx={{
+                          padding: "4px",
+                          border: " 1px solid #ddd",
+                          fontWeight: "600",
+                          font: "14px",
+                          backgroundColor: secondaryColorTheme,
+                          color: "white",
+                        }}
                       >
+                        {key === "sImages" ? "Images" :
+                          key === "fileUrl" ? "Print" :
+                              key}
+                      </TableCell>
+                    ))}
+                </TableRow>
 
-                        {Object.keys(row)
-                          .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                          .map((key, idx) => (
-                            <TableCell
-                              sx={{
-                                border: "1px solid #ddd",
-                                whiteSpace: "nowrap",
-                              }}
-                              align="center"
-                              key={idx}
-                              style={{ width: '50px' }} // Adjust column width as needed
-                            >
-                              {key === "sImages" ? (
-                                <Button onClick={() => handleOpenImages(row)}>
-                                  <ImageIcon />
-                                </Button>
-                              ) : key === "fileUrl" ? (
-                                <Button onClick={() => window.open(row[key], "_blank")}>
-                                  <PictureAsPdfIcon />
-                                </Button>
-                              ) : key === "fileUrl1" ? (
-                                <Button onClick={() => window.open(row[key], "_blank")}>
-                                  <PictureAsPdfIcon />
-                                </Button>
-                              ) : (
-                                row[key]
-                              )}
-                            </TableCell>
-                          ))}
-                      </TableRow>
-                    );
-                  })}
-              </TableBody>
+              )}
+            </TableHead>
+
+            <TableBody>
+              {filteredRows && filteredRows.length > 0 && filteredRows
+                .map((row, index) => {
+                  return (
+                    <TableRow
+                      hover
+                      // className={`table-row `}
+                      role="checkbox"
+                      tabIndex={-1}
+                      sx={{ cursor: "pointer" }}
+                      key={row.iId} // Fix: Use row.id instead of row.iId
+                    >
+                     
+                      {Object.keys(row)
+                        .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                        .map((key, idx) => (
+                          <TableCell
+                            sx={{
+                              padding: "4px",
+                              border: " 1px solid #ddd",
+                              minWidth: "100px",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                            key={idx}
+                          >
+                            {key === "sImages" ? (
+                              <Button onClick={() => handleOpenImages(row)}>
+                                <ImageIcon />
+                              </Button>
+                            ) : key === "fileUrl" ? (
+                              <Button onClick={() => window.open(row[key], "_blank")}>
+                                <PictureAsPdfIcon />
+                              </Button>
+                            ) : (
+                              row[key]
+                            )}
+                          </TableCell>
+                        ))}
+                    </TableRow>
+                  );
+                })}
+            </TableBody>
 
 
-            </Table>
+          </Table>
 
-          </TableContainer>
-        )}
+        </TableContainer>
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
@@ -557,13 +572,19 @@ spacing={1}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
-        <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+      </Paper>
+    </Box>
 
-        
-       
-      </Box>
-      
-        
+  )}
+
+
+  <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+</MDBCard>
+
+
+
+</Box>
+</Box>
         </>
     </div >
   )

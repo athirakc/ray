@@ -95,9 +95,10 @@ function HSEreport({ data, name }) {
       );
     }
   }, [ProjectsList]);
-
   const handleExportToExcel = () => {
-    exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    if (visibleData.length>0) {
+      exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    }
   };
 
 
@@ -115,9 +116,6 @@ function HSEreport({ data, name }) {
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
-
-
-
       const imageArray = images.sImages.split(";");
 
       const imageUrlArray = imageArray.map(image => Path + image);
@@ -288,9 +286,8 @@ function HSEreport({ data, name }) {
   };
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
-    setPage(0);
-
-  };
+  }; 
+  console.log(searchQuery,"search");
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   function descendingComparator(a, b, orderBy) {
     if (b[orderBy] < a[orderBy]) {
@@ -317,7 +314,7 @@ function HSEreport({ data, name }) {
   };
   // Avoid a layout jump when reaching the last page with empty rows.
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (searchQuery) {
       const filteredRows = visibleData.filter((row) =>
         Object.values(row).some((value) => {
@@ -330,12 +327,9 @@ function HSEreport({ data, name }) {
           return false; // Ignore other types
         })
       );
-
-      const transformedRows = transformData(filteredRows);
-      setFilteredRows(transformedRows);
+      setFilteredRows(filteredRows);
     } else {
-      const transformedRows = transformData(visibleData);
-      setFilteredRows(transformedRows);
+      setFilteredRows(visibleData);
     }
   }, [searchQuery, visibleData]);
 
@@ -379,7 +373,7 @@ function HSEreport({ data, name }) {
                     style={{
                       color: `${buttonColors}`,
                       margin: 3,
-                      marginRight: 900
+                      marginRight: 800
                     }}
                     sx={{
                       fontSize: {
@@ -657,11 +651,11 @@ function HSEreport({ data, name }) {
                               value={searchQuery}
                               onChange={handleSearch}
                               sx={{
-                                height: '1px', // Adjust the height as needed
                                 '& input': {
                                   padding: '3px 4px', // Adjust padding for input text
                                 },
-                              }} InputProps={{
+                              }}
+                              InputProps={{
                                 startAdornment: (
                                   <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
                                 ),
@@ -681,7 +675,7 @@ function HSEreport({ data, name }) {
                           {ProjectsList && ProjectsList.length > 0 && (
                             <TableRow>
                               {Object.keys(ProjectsList[0])
-                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude sPath from the keys
                                 .map((key) => (
                                   <TableCell
                                     key={key}
@@ -695,11 +689,13 @@ function HSEreport({ data, name }) {
                                       backgroundColor: secondaryColorTheme,
                                       color: "white",
                                     }}
+                                    
                                   >
                                     {key === "sImages" ? "Images" :
-                                      key === "fileUrl" ? "Pdf" :
+                                      key === "fileUrl" ? "OpenPdf" :
                                         key === "fileUrl1" ? "Closed Pdf" :
-                                          key}
+                                          key === "RaisedBy" ? "InitiatedBy" :
+                                            key}
                                   </TableCell>
                                 ))}
                             </TableRow>
@@ -708,7 +704,7 @@ function HSEreport({ data, name }) {
                         </TableHead>
 
                         <TableBody>
-                          {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                          {filteredRows && filteredRows.length > 0 && filteredRows
                             .map((row, index) => {
                               return (
                                 <TableRow
@@ -719,18 +715,9 @@ function HSEreport({ data, name }) {
                                   sx={{ cursor: "pointer" }}
                                   key={row.iId} // Fix: Use row.id instead of row.iId
                                 >
-                                  {/* {pageTitle !==11 && (
-                      
-                      <TableCell sx={{ padding: "0px" }}>
-                        <Checkbox
-                          sx={{ padding: "0px" }}
-                          checked={isItemSelected}
-                          inputProps={{ "aria-labelledby": labelId }}
-                        />
-                      </TableCell>
-                    )} */}
+
                                   {Object.keys(row)
-                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude sPath from the keys
                                     .map((key, idx) => (
                                       <TableCell
                                         sx={{
@@ -740,6 +727,18 @@ function HSEreport({ data, name }) {
                                           whiteSpace: "nowrap",
                                           overflow: "hidden",
                                           textOverflow: "ellipsis",
+                                        }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "1px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "12px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
                                         }}
                                         key={idx}
                                       >

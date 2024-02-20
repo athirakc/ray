@@ -10,6 +10,8 @@ import Typography from "@mui/material/Typography";
 import AutoComplete from "../AutoComplete/AutocompleteGetprjct";
 import AutoComplete2 from "../AutoComplete/AutoCmpltInitiateBy";
 import ImageIcon from '@mui/icons-material/Image';
+// import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
+
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import exportToExcel from './ExportTOexcel'
 
@@ -61,11 +63,11 @@ function IncidentReport({ data }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [filteredRows, setFilteredRows] = React.useState([]);
 
   const location = useLocation();
   const details = location.state;
   const navigate = useNavigate()
-
   useEffect(() => {
     if (ProjectsList && ProjectsList.length > 0) {
       // Filter out unnecessary keys and set visible data and headers
@@ -86,7 +88,9 @@ function IncidentReport({ data }) {
   }, [ProjectsList]);
 
   const handleExportToExcel = () => {
-    exportToExcel(visibleData, visibleHeaders); // Pass your filtered/visibleRows data here
+    if (visibleData.length>0) {
+      exportToExcel(visibleData, visibleHeaders); // Pass your filtered/visibleRows data here
+    }
   };
 
 
@@ -102,8 +106,7 @@ function IncidentReport({ data }) {
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
-
-      const imageArray = images.sImages.split(";");
+       const imageArray = images.sImages.split(";");
 
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
@@ -149,7 +152,7 @@ function IncidentReport({ data }) {
         if (item?.iTransId) {
           const crystalRes = await CrystalPrint({
             iTransId: item.iTransId,
-            iFormtype: 1,
+            iFormtype: 2,
           });
           fileUrl = crystalRes?.ResultData;
         }
@@ -243,29 +246,24 @@ function IncidentReport({ data }) {
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
-
-  // Avoid a layout jump when reaching the last page with empty rows.
-  const filteredRows = visibleData.filter((row) =>
-    Object.values(row).some((value) => {
-      if (typeof value === "string") {
-        return value.toLowerCase().includes(searchQuery.toLowerCase());
-      }
-      if (typeof value === "number") {
-        return value.toString().includes(searchQuery.toLowerCase());
-      }
-      return false; // Ignore other types
-    })
-  );
-
-  // const visibleRows = React.useMemo(
-  //   () =>
-  //     stableSort(filteredRows, getComparator(order, orderBy)).slice(
-  //       page * rowsPerPage,
-  //       page * rowsPerPage + rowsPerPage
-  //     ),
-  //   [order, orderBy, page, rowsPerPage, filteredRows]
-  // );
-
+  useEffect(() => {
+    if (searchQuery) {
+      const filteredRows = visibleData.filter((row) =>
+        Object.values(row).some((value) => {
+          if (typeof value === "string") {
+            return value.toLowerCase().includes(searchQuery.toLowerCase());
+          }
+          if (typeof value === "number") {
+            return value.toString().includes(searchQuery.toLowerCase());
+          }
+          return false; // Ignore other types
+        })
+      );
+      setFilteredRows(filteredRows);
+    } else {
+      setFilteredRows(visibleData);
+    }
+  }, [searchQuery, visibleData]);
 
   const clickClose = () => {
     navigate("/home");
@@ -303,7 +301,7 @@ function IncidentReport({ data }) {
                   style={{
                     color: `${buttonColors}`,
                     margin: 3,
-                    marginRight: 900
+                    marginRight: 800
                   }}
                   sx={{
                     fontSize: {
@@ -478,11 +476,33 @@ function IncidentReport({ data }) {
                       style={{ width: `auto` }}
                     />
                   </MDBCol>
-
+                  <MDBCol lg="12" md="12" sm="12" xs="12">
+                      <div
+                        className="mb-1"
+                        style={{ display: "flex", justifyContent: "flex-end" }}
+                      >
+                        <Button type="submit"
+                          className="btn btn-primary"
+                          style={buttonStyle}
+                          sx={{
+                            ...buttonStyle,
+                            fontSize: {
+                              xs: "0.60rem",
+                              sm: "0.75rem",
+                              md: "0.875rem",
+                            }, // Adjust font size based on screen size
+                            padding: {
+                              xs: "1px 2px",
+                              sm: "3px 6px",
+                              md: "6px 12px",
+                            }, // Adjust padding based on screen size
+                          }}
+                        >Submit</Button>
+                      </div>
+                    </MDBCol>
 
 
                 </MDBRow>
-                <button type="submit" className="btn btn-primary">Submit</button>
 
               </MDBCardBody>
             </MDBCard>
@@ -566,8 +586,8 @@ function IncidentReport({ data }) {
                                     color: "white",
                                   }}
                                 >
-                                  {key === "sImages" ? "Images" :
-                                    key === "fileUrl" ? "Pdf" :
+                                  {key === "sImage" ? "Images" :
+                                    key === "fileUrl" ? "OpenPdf" :
                                       key === "fileUrl1" ? "Closed Pdf" :
                                         key}
                                 </TableCell>
@@ -578,7 +598,7 @@ function IncidentReport({ data }) {
                       </TableHead>
 
                       <TableBody>
-                        {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                        {filteredRows && filteredRows.length > 0 && filteredRows
                           .map((row, index) => {
                             return (
                               <TableRow
@@ -589,47 +609,50 @@ function IncidentReport({ data }) {
                                 sx={{ cursor: "pointer" }}
                                 key={row.iId} // Fix: Use row.id instead of row.iId
                               >
-                                {/* {pageTitle !==11 && (
-                      
-                      <TableCell sx={{ padding: "0px" }}>
-                        <Checkbox
-                          sx={{ padding: "0px" }}
-                          checked={isItemSelected}
-                          inputProps={{ "aria-labelledby": labelId }}
-                        />
-                      </TableCell>
-                    )} */}
-                                {Object.keys(row)
-                                  .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                                  .map((key, idx) => (
-                                    <TableCell
-                                      sx={{
-                                        padding: "4px",
-                                        border: " 1px solid #ddd",
-                                        minWidth: "100px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                      key={idx}
-                                    >
-                                      {key === "sImages" ? (
-                                        <Button onClick={() => handleOpenImages(row)}>
-                                          <ImageIcon />
-                                        </Button>
-                                      ) : key === "fileUrl" ? (
-                                        <Button onClick={() => window.open(row[key], "_blank")}>
-                                          <PictureAsPdfIcon />
-                                        </Button>
-                                      ) : key === "fileUrl1" ? (
-                                        <Button onClick={() => window.open(row[key], "_blank")}>
-                                          <PictureAsPdfIcon />
-                                        </Button>
-                                      ) : (
-                                        row[key]
-                                      )}
-                                    </TableCell>
-                                  ))}
+                               
+                               {Object.keys(row)
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"&& key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes"  ) // Exclude sPath from the keys
+                                    .map((key, idx) => (
+                                      <TableCell
+                                        sx={{
+                                          padding: "4px",
+                                          border: " 1px solid #ddd",
+                                          minWidth: "100px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "1px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "12px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
+                                        }}
+                                        key={idx}
+                                      >
+                                        {key === "sImage" ? (
+                                          <Button onClick={() => handleOpenImages(row)}>
+                                            <ImageIcon />
+                                          </Button>
+                                        ) : key === "fileUrl" ? (
+                                          <Button onClick={() => window.open(row[key], "_blank")}>
+                                            <PictureAsPdfIcon />
+                                          </Button>
+                                        ) : key === "fileUrl1" ? (
+                                          <Button onClick={() => window.open(row[key], "_blank")}>
+                                            <PictureAsPdfIcon />
+                                          </Button>
+                                        ) : (
+                                          row[key]
+                                        )}
+                                      </TableCell>
+                                    ))}
                               </TableRow>
                             );
                           })}
