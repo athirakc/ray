@@ -72,8 +72,6 @@ function PPE({ data,name }) {
  
 
   useEffect(() => {
-    console.log(details, "details");
-
     if (ProjectsList && ProjectsList.length > 0) {
       // Filter out unnecessary keys and set visible data and headers
       const filteredData = ProjectsList.map(row =>
@@ -109,16 +107,9 @@ function PPE({ data,name }) {
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
-
-      console.log(Image, "img");
-      console.log(Path, "path");
-
-
       const imageArray = images.sImages.split(";");
 
       const imageUrlArray = imageArray.map(image => Path + image);
-
-      console.log(imageUrlArray[0], "imageUrlArray-----------85");
       setImages(imageUrlArray);
 
       setOpenModal(true);
@@ -158,7 +149,6 @@ function PPE({ data,name }) {
         istatus: 0,
         Search: "",
       });
-      console.log(res, "result-------171");
       const res1 = await Promise.all(res.map(async (item) => {
         let fileUrl;
         let fileUrl1
@@ -224,8 +214,14 @@ function PPE({ data,name }) {
     GetAllEmployees()
 
    
-    setSearchQuery("");
-  }, [])
+    const currentDate = new Date();
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+    const day = String(currentDate.getDate()).padStart(2, "0");
+    const formattedDate = `${year}-${month}-${day}`;
+    setFromDate(formattedDate);
+    setTodate(formattedDate);
+    }, [])
 
   const hndlPrjctChange = async (obj) => {
     setIproject(obj.iId)
@@ -287,29 +283,61 @@ function PPE({ data,name }) {
             zIndex: 1,
           }}
         >
-          <Stack
-            direction="row"
-            spacing={1}
-            padding={1}
-            justifyContent="flex-end"
-          >
-            <Button
-              variant="contained"
-              startIcon={<PrintIcon />}
-              style={buttonStyle}
-              onClick={handleExportToExcel}
-            >
-              Excel
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<CloseIcon />}
-              style={buttonStyle}
-              onClick={clickClose}
-            >
-              Close
-            </Button>
-          </Stack>
+          <Box>
+
+<Stack
+direction={{ xs: "column", sm: "row" }}
+spacing={1}
+  padding={1}
+  justifyContent="flex-end"
+>
+   <Box>
+  <Typography
+   style={{
+    color: `${buttonColors}`,
+    margin: 3,
+    marginRight:900
+  }}
+    sx={{
+      fontSize: {
+        xs: "0.875rem", // smaller font size on extra-small devices
+        sm: "1.25rem", // default h6 font size on small devices and above
+      },
+    }}
+    variant="h6"
+    component="h2"
+  >
+    {details.sScreen}
+  </Typography>
+</Box>
+  <Button
+    variant="contained"
+    startIcon={<PrintIcon />}
+    style={buttonStyle}
+    onClick={handleExportToExcel}
+    sx={{
+      ...buttonStyle,
+      fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+      padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+    }}
+  >
+    Excel
+  </Button>
+  <Button
+    variant="contained"
+    startIcon={<CloseIcon />}
+    style={buttonStyle}
+    onClick={clickClose}
+    sx={{
+      ...buttonStyle,
+      fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+      padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+    }}
+  >
+    Close
+  </Button>
+</Stack>
+</Box>
 
 
 
