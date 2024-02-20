@@ -19,7 +19,9 @@ import {
   IconButton,
   Stack,
   TextField,
+  Tooltip,
   Typography,
+  styled,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
@@ -35,19 +37,35 @@ import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
   PostHSE,
   deleteSummary,
+  fileUpload,
   getCloseHSEStatus,
   getDetails,
   getEmployee,
   getPrev_NextDocNo,
   getProject,
+  postCloseHSE,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
 import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import Loader from "../../Loader/Loader";
+import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import AutoComplete4 from "../../AutoComplete/AutoComplete4";
+import ImageModal from "../ImageViewer";
+
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -57,6 +75,14 @@ const buttonStyle = {
   margin: 3,
   fontSize: "12px",
   padding: "6px 10px",
+};
+
+const readOnlyStyle = {
+  cursor: "text",
+  color: "inherit",
+  backgroundColor: "transparent",
+  border: "none",
+  borderBottom: "1px solid #ced4da",
 };
 
 export default function CloseHSEDetail({ id, action, apiName }) {
@@ -72,25 +98,43 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   const [status, setStatus] = useState("");
   const [logs, setLogs] = useState("");
   const [remark, setRemark] = useState("");
-
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [selectedImage, setSelectedImage] = useState([]);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [transDtId, setTransDtId] = useState(0);
+  const [HSETransDtId, setHSETransDtId] = useState(0);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [transId, setTransId] = useState(id);
 
   const locations = useLocation();
   const details = locations?.state;
 
-  const handleCloseImagePopup = () => {
-    setIsImageModalOpen(false);
-  };
-  const handleImageClick = (index) => {
+  const handleImageClick = (index, types) => {
+    setType(types);
+    setSelectedImageIndex(index);
     setIsImageModalOpen(true);
   };
+
+  const handleCloseImagePopup = () => {
+    setSelectedImageIndex(null);
+    setIsImageModalOpen(false);
+  };
+
   const handleClose = () => {
     setOpen(false);
   };
   const handleOpen = () => {
     setOpen(true);
   };
+
+  const HtmlTooltip = styled((props) => (
+    <Tooltip {...props} classes={{ popper: props.className }} />
+  ))({
+    tooltip: {
+      backgroundColor: "#f5f5f9",
+      maxWidth: "auto",
+    },
+  });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -102,13 +146,24 @@ export default function CloseHSEDetail({ id, action, apiName }) {
         );
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject, "---");
-          setProject({
-            sName: myObject?.Table1[0]?.sProject,
-            iId: myObject?.Table1[0]?.iProject,
+          setProject(myObject?.Table1[0]?.sProject);
+          setProjectDes(myObject?.Table1[0]?.sProjectDes);
+          setLocation(myObject?.Table1[0]?.sLocation);
+          setDate(formatDate(myObject?.Table1[0]?.Date));
+          setStatus({
+            sName: myObject?.Table[0]?.sStatus,
+            iId: myObject?.Table[0]?.iStatus,
           });
-          setLocation(myObject?.Table1[0]?.sLocation)
-          setDate(formatDate(myObject?.Table1[0]?.Date))
+          setLogs(myObject?.Table[0]?.sRemarks);
+          setTransDtId(myObject?.Table[0]?.iTransDtId);
+          setHSETransDtId(myObject?.Table[0]?.iHSETransDtId);
+          if (myObject?.Table[0]?.CloseHseImages) {
+            const imageArray = myObject?.Table[0]?.CloseHseImages.split(";");
+            const fullImagePathArray = imageArray.map(
+              (image) => `${myObject?.Table[0]?.sPath}${image}`
+            );
+            setSelectedImage(fullImagePathArray);
+          }
         }
       } else {
         handleClear();
@@ -141,78 +196,84 @@ export default function CloseHSEDetail({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    console.log(childData);
-    // Map and transform childData
-    const updatedChildData = childData.map((obj, index) => {
-      return {
-        ...obj,
-        iResponsible: obj.iActionBy,
-        sCloseDate: obj.sActionReq,
-        iAction: obj.sObservation,
-        sAction_Des: obj.iRiskLevel,
-        sExtraDetails: obj.sImages,
-      };
-    });
 
+    let fileNames = "";
+    let pathUrl = "";
+
+    if (selectedImage && selectedImage.length) {
+      fileNames = selectedImage
+        .map((url) => url.substring(url.lastIndexOf("/") + 1))
+        .join(";");
+
+      const baseUrl = new URL(selectedImage[0]);
+      baseUrl.pathname = baseUrl.pathname.substring(
+        0,
+        baseUrl.pathname.lastIndexOf("/") + 1
+      );
+      pathUrl = baseUrl.href;
+    }
+
+    const filenames = selectedFiles?.map((file) => file.name);
+    const filenamesString = filenames?.join(";");
+    const newFileName =
+      fileNames +
+      (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
     // // Create updatedData object
-    // const updatedData = {
-    //   DocDate: date,
-    //   Project: project?.iId,
-    //   ProjectDes: projectDes,
-    //   Location: location,
-    //   UserId: iUser,
-    //   iTransId: transId,
-    //   Signature: "",
-    //   Body: updatedChildData,
-    // };
-    // // Create FormData
-    // const formData = new FormData();
+    const updatedData = {
+      iTransDtId: transDtId,
+      iHSETransDtId: HSETransDtId,
+      Date: date,
+      Status: status?.iId || 0,
+      UserId: iUser,
+      Remarks: remark,
+      Images: newFileName,
+    };
+    const formData = new FormData();
+    
+    formData.append('4', 4);
 
-    // // Append JSON data to FormData
-    // formData.append("data", JSON.stringify(updatedData));
+    if (selectedFiles && selectedFiles.length) {
+      selectedFiles.forEach((file, index) => {
+        formData.append(`imageFiles[${index}]`, file);
+      });
+    }
 
-    // // Append files to FormData
-    // updatedChildData.forEach((obj, index) => {
-    //   if (Array.isArray(obj.imageFiles)) {
-    //     // If imageFiles is an array of File objects
-    //     obj.imageFiles.forEach((file, fileIndex) => {
-    //       formData.append(`imageFiles[${index}][${fileIndex}]`, file);
-    //     });
-    //   } else if (typeof obj.imageFiles === "string") {
-    //     // If imageFiles is a string (image URL)
-    //     formData.append(`imageFiles[${index}]`, obj.imageFiles);
-    //   }
-    // });
-
-    // try {
-    //   // Make the API call with FormData
-    //   const response = await PostHSE(formData);
-    //   if (response.Status === "Success") {
-    //     handleClear;
-    //   } else {
-    //     Swal.fire({
-    //       icon: "error",
-    //       title: "Oops...",
-    //       text: "Something went wrong!",
-    //       confirmButtonColor: "#3085d6",
-    //     });
-    //   }
-    // } catch (error) {
-    //   console.error("Error posting data:", error);
-    // }
+    try {
+      // Make the API call with FormData
+      const response = await postCloseHSE(updatedData);
+      const response2 = await fileUpload(formData)
+      console.log(response2 , response);
+      if (response.Status === "Success" && response2.Status === "Success" ) {
+        handleClear();
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Oops...",
+          text: "Something went wrong!",
+          confirmButtonColor: "#3085d6",
+        });
+      }
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
   };
 
   const handleClear = async () => {
-    const currentDate = new Date();
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
-    const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedDate = `${year}-${month}-${day}`;
-    const hours = String(currentDate.getHours()).padStart(2, "0");
-    const minutes = String(currentDate.getMinutes()).padStart(2, "0");
-    const currentTime = `${hours}:${minutes}`;
-
+ 
+    setProject();
+    setProjectDes("");
+    setLocation("");
+    setDate("");
+    setStatus("");
+    setLogs("");
+    setTransDtId(0);
+    setHSETransDtId(0);
+  
+      setSelectedImage([]);
+      setSelectedFiles([])
+  
     setTransId(0);
+    action()
   };
 
   const handleChildData = (data) => {
@@ -259,14 +320,32 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    console.log(iType, iTransId);
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 2 });
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 4 });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
+  };
+
+  const handleFileChange = (e) => {
+    const files = e.target.files;
+    const filesArray = Array.from(files);
+    setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+  };
+
+  const handleRemoveImage1 = (index) => {
+    const updatedFiles = [...selectedFiles];
+    updatedFiles.splice(index, 1);
+    setSelectedFiles(updatedFiles);
+  };
+  const handleRemoveImage2 = (index) => {
+    setSelectedImage((prevFiles) => {
+      const updatedFiles = [...prevFiles];
+      updatedFiles.splice(index, 1);
+      return updatedFiles;
+    });
   };
 
   return (
@@ -348,11 +427,19 @@ export default function CloseHSEDetail({ id, action, apiName }) {
             <MDBRow>
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
-                  <AutoComplete
-                    apiName={getProject}
+                  <MDBInput
+                    required
+                    id={`form3Example`}
+                    type="text"
+                    size="small"
+                    label="Project"
                     value={project}
-                    onChangeName={setProject}
-                    onChangeDes={setProjectDes}
+                    onChange={(e) => setProject(e.target.value)}
+                    labelStyle={{
+                      fontSize: "15px",
+                    }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>
@@ -369,6 +456,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>
@@ -386,6 +475,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>
@@ -402,6 +493,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>
@@ -431,6 +524,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>
@@ -450,12 +545,131 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
+              <>
+                {selectedImage.map((file, index) => (
+                  <HtmlTooltip
+                    key={index}
+                    title={
+                      <React.Fragment>
+                        <Tooltip title="Remove">
+                          <IconButton
+                            onClick={() => handleRemoveImage2(index)}
+                            size="small"
+                            style={{
+                              color: `${buttonColors}`,
+                              backgroundColor: `${secondaryColorTheme}`,
+                              marginRight: 2,
+                            }}
+                          >
+                            <DeleteIcon style={{ fontSize: "16px" }} />
+                          </IconButton>
+                        </Tooltip>
+                      </React.Fragment>
+                    }
+                  >
+                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                      <img
+                        onClick={() => handleImageClick(index, 2)}
+                        key={index}
+                        src={file}
+                        alt={`uploaded-${index}`}
+                        style={{
+                          height: "50px",
+                          width: "70px",
+                          margin: 2,
+                          cursor: "pointer",
+                        }}
+                      />
+                    </MDBCol>
+                  </HtmlTooltip>
+                ))}
+                {selectedFiles.map((file, index) => (
+                  <HtmlTooltip
+                    key={index}
+                    title={
+                      <React.Fragment>
+                        <Tooltip title="Remove">
+                          <IconButton
+                            onClick={() => handleRemoveImage1(index)}
+                            size="small"
+                            style={{
+                              color: `${buttonColors}`,
+                              backgroundColor: `${secondaryColorTheme}`,
+                              marginRight: 2,
+                            }}
+                          >
+                            <DeleteIcon style={{ fontSize: "16px" }} />
+                          </IconButton>
+                        </Tooltip>
+                      </React.Fragment>
+                    }
+                  >
+                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                      <img
+                        key={index}
+                        onClick={() => handleImageClick(index, 1)}
+                        src={URL.createObjectURL(file)}
+                        alt={`uploaded-${index}`}
+                        style={{
+                          height: "50px",
+                          width: "70px",
+                          cursor: "pointer",
+                          marginRight: 2,
+                        }}
+                      />
+                    </MDBCol>
+                  </HtmlTooltip>
+                ))}
+              </>
+              <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                <div className="mb-3">
+                  <div
+                    className="file-upload-container"
+                    style={{
+                      textAlign: "center",
+                      border: "3px dashed rgb(210, 227, 244)",
+                      padding: "0.2rem",
+                      position: "relative",
+                      cursor: "pointer",
+                      borderRadius: 10,
+                    }}
+                  >
+                    <Button component="label">
+                      <div>
+                        <AddAPhotoIcon style={{ color: "#adacac" }} />
+                        <h3
+                          style={{
+                            fontSize: "0.6rem",
+                            color: "#adacac",
+                          }}
+                        >
+                          Upload Image
+                        </h3>
+                      </div>
+                      <VisuallyHiddenInput
+                        type="file"
+                        multiple
+                        onChange={(e) => handleFileChange(e)}
+                      />
+                    </Button>
+                  </div>
+                </div>
+              </MDBCol>
             </MDBRow>
           </MDBCardBody>
         </MDBCard>
 
         <Loader open={open} handleClose={handleClose} />
       </form>
+      <ImageModal
+        isOpen={isImageModalOpen}
+        imageUrl={
+          type === 1 && selectedFiles[selectedImageIndex]
+            ? URL.createObjectURL(selectedFiles[selectedImageIndex])
+            : selectedImage[selectedImageIndex]
+        }
+        handleCloseImagePopup={handleCloseImagePopup}
+      />
     </>
   );
 }

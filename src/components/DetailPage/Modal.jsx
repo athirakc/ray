@@ -5,6 +5,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import {
   Autocomplete,
   Box,
@@ -70,6 +71,7 @@ export default function Modal({
   const { register, handleSubmit, reset } = useForm();
 
   const handleImageClick = (index, types) => {
+    ``;
     setType(types);
     setSelectedImageIndex(index);
     setIsImageModalOpen(true);
@@ -551,10 +553,36 @@ export default function Modal({
                           />
                         </HtmlTooltip>
                       ))}
+                      <div
+                        className="file-upload-container"
+                        style={{
+                          textAlign: "center",
+                          border: "3px dashed rgb(210, 227, 244)",
+                          padding: "0.2rem",
+                          position: "relative",
+                          cursor: "pointer",
+                          borderRadius: 10,
+                          height: "50px",
+                          width: "70px",
+                          cursor: "pointer",
+                          marginRight: 2,
+                        }}
+                      >
+                        <Button component="label">
+                          <div>
+                            <AddAPhotoIcon style={{ color: "#adacac" }} />
+                          </div>
+                          <VisuallyHiddenInput
+                            type="file"
+                            multiple
+                            onChange={(e) => handleFileChange(e)}
+                          />
+                        </Button>
+                      </div>
                     </MDBRow>
                   </>
 
-                  <MDBRow className="mb-4">
+                  {/* <MDBRow className="mb-4">
                     <Button
                       component="label"
                       variant="contained"
@@ -567,7 +595,7 @@ export default function Modal({
                         onChange={(e) => handleFileChange(e)}
                       />
                     </Button>
-                  </MDBRow>
+                  </MDBRow> */}
                 </Box>
               </form>
             </div>

@@ -47,7 +47,7 @@ import { saveAs } from "file-saver";
         const headerStyle = { alignment: { horizontal: "left" }, font: { bold: true } };
         const dataCellStyle = { alignment: { horizontal: "left" } };
         const headers = Object.keys(filteredData[0])
-            // .filter((key) => !excludedKeys.includes(key))
+            .filter((key) => !excludedKeys.includes(key))
             .map((key) => ({
                 header: getHeaderName(key),
                 key: key,

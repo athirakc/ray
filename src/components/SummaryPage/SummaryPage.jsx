@@ -26,7 +26,7 @@ import Loader from "../Loader/Loader";
 import { Button, ButtonGroup, TextField } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import Stack from "@mui/material/Stack";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import DetailPage from "../DetailPage/DetailPage";
 import { deleteSummary, getSummary } from "../../api/apiCall";
@@ -40,6 +40,7 @@ import QHSEDetails from "../DetailPage/QHSE/QHSEDetails";
 import PPEDetails from "../DetailPage/PPE/PPEDetails";
 import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
+import exportToExcel from "../../ReportComponents/ReportSummary/ExportTOexcel";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -193,6 +194,7 @@ export default function SummaryPage() {
   const iUser = Number(localStorage.getItem("userId"));
   const location = useLocation();
   const details = location.state;
+  const direction = useNavigate()
   const [order, setOrder] = React.useState("asc");
   const [orderBy, setOrderBy] = React.useState(0);
   const [selected, setSelected] = React.useState([]);
@@ -242,6 +244,7 @@ export default function SummaryPage() {
   React.useEffect(() => {
     fetchData(); // Initial data fetch
     setSearchQuery("");
+    setPage(0)
   }, [details]);
 
   const handleRequestSort = (event, property) => {
@@ -279,7 +282,6 @@ export default function SummaryPage() {
   };
 
   const handleChangePage = (event, newPage) => {
-    console.log(newPage);
     setPage(newPage);
   };
 
@@ -383,6 +385,11 @@ export default function SummaryPage() {
     fetchData();
   };
 
+  const handleExcel = ()=>{
+    const Id =["iTransId"]
+    exportToExcel(data, details?.sName, Id);
+  }
+  console.log(details);
   return (
     <>
       <Header />
@@ -439,7 +446,8 @@ export default function SummaryPage() {
                 >
                   Delete
                 </Button>
-                <Button
+                <Button 
+                onClick={handleExcel}
                   variant="contained"
                   startIcon={<PrintIcon />}
                   style={buttonStyle}
@@ -447,6 +455,7 @@ export default function SummaryPage() {
                   Print
                 </Button>
                 <Button
+                onClick={()=>direction("/home")}
                   variant="contained"
                   startIcon={<CloseIcon />}
                   style={buttonStyle}

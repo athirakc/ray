@@ -256,5 +256,27 @@ export const getLogin = async (payload) => {
     }
   };
 
+  export const postCloseHSE = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostCloseHSE`, payload);
+      return response?.data;
+    } catch (error) {
+      console.log('PostCloseHSE',error);
+    }
+  };
+
+  export const fileUpload= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}FileUpload`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('FileUpload',error);
+    }
+  };
+
 
   

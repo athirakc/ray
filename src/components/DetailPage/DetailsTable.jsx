@@ -24,8 +24,9 @@ import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import { visuallyHidden } from "@mui/utils";
 import Loader from "../Loader/Loader";
-import { Avatar, Button, ButtonGroup, TextField } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Avatar, Button, ButtonGroup, TextField } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Stack from "@mui/material/Stack";
 import { useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -34,6 +35,8 @@ import Header from "../Header/Header";
 import { buttonColors, secondaryColorTheme } from "../../config";
 import Modal from "./Modal";
 import PhotoIcon from "@mui/icons-material/Photo";
+import { MDBCardHeader } from "mdb-react-ui-kit";
+
 
 function EnhancedTableHead(props) {
   const {
@@ -91,7 +94,7 @@ function EnhancedTableHead(props) {
                 align="center" // Set the alignment to left
                 padding="normal"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+                <TableSortLabel sx={{ color: "#fff" }}>{header === "TargetDate"? header : header?.slice(1)}</TableSortLabel>
               </TableCell>
             );
           }
@@ -234,7 +237,7 @@ export default function DetailsTable({ data, handleChildData }) {
           sx={{
             width: "auto",
             marginTop: 3,
-            padding: 3,
+      
 
             zIndex: 1,
             backgroundColor: "#ffff",
@@ -243,6 +246,30 @@ export default function DetailsTable({ data, handleChildData }) {
           }}
         >
           {tableData && tableData.length > 0 ? (
+             <>
+             <div>
+               <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+                 <AccordionSummary
+                   sx={{ paddingBottom: 0, marginLeft: 1 }}
+                   expandIcon={<ExpandMoreIcon />}
+                 >
+                   <MDBCardHeader
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-start",
+                      paddingBottom: 0,
+                    }}
+                  >
+                    <Typography
+                      variant="h6"
+                      component="h6"
+                      style={{ fontSize: "16px" }}
+                    >
+                     General Conditions
+                    </Typography>
+                  </MDBCardHeader>
+                 </AccordionSummary>
+                   <AccordionDetails style={{ padding: 0, margin: 0 }}>
             <Paper
               sx={{
                 width: "100%",
@@ -274,12 +301,12 @@ export default function DetailsTable({ data, handleChildData }) {
 
                       return (
                         <TableRow
-                        key={row.iTransDtId}
-                        hover
-                        className={`table-row `}
-                        role="checkbox"
-                        tabIndex={-1}
-                        sx={{ cursor: "pointer" }}
+                          key={row.iTransDtId}
+                          hover
+                          className={`table-row `}
+                          role="checkbox"
+                          tabIndex={-1}
+                          sx={{ cursor: "pointer" }}
                         >
                           <TableCell
                             sx={{
@@ -403,9 +430,13 @@ export default function DetailsTable({ data, handleChildData }) {
                 </Table>
               </TableContainer>
             </Paper>
+            </AccordionDetails>
+              </Accordion>
+            </div>
+          </>
           ) : (
             <>
-              <Stack
+              {/* <Stack
                 direction="row"
                 spacing={1}
                 padding={1}
@@ -419,7 +450,33 @@ export default function DetailsTable({ data, handleChildData }) {
                 >
                   Add
                 </Button>
-              </Stack>
+              </Stack> */}
+              <div
+                className="file-upload-container"
+                onClick={handleOpenModal}
+                style={{
+                  textAlign: "center",
+                  border: "3px dashed rgb(210, 227, 244)",
+                  padding: "0.2rem",
+                  position: "relative",
+                  cursor: "pointer",
+                  borderRadius: 10,
+                }}
+              >
+                <Button component="label">
+                  <div>
+                    <AddIcon style={{ color: "#4f4f4f" }} />
+                    <h3
+                      style={{
+                        fontSize: "0.6rem",
+                        color: "#4f4f4f",
+                      }}
+                    >
+                      Add General Conditions
+                    </h3>
+                  </div>
+                </Button>
+              </div>
             </>
           )}
         </Box>
