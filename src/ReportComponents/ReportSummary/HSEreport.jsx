@@ -72,7 +72,6 @@ function HSEreport({ data, name }) {
 
   const location = useLocation();
   const details = location.state;
-  console.log(filteredRows, "filteredRows");
 
 
 
@@ -97,11 +96,9 @@ function HSEreport({ data, name }) {
     }
   }, [ProjectsList]);
   const handleExportToExcel = () => {
-    console.log(visibleData.length,"visibleData.length");
     if (visibleData.length>0) {
       exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
     }
-
   };
 
 
@@ -376,7 +373,7 @@ function HSEreport({ data, name }) {
                     style={{
                       color: `${buttonColors}`,
                       margin: 3,
-                      marginRight: 700
+                      marginRight: 800
                     }}
                     sx={{
                       fontSize: {
@@ -730,6 +727,18 @@ function HSEreport({ data, name }) {
                                           whiteSpace: "nowrap",
                                           overflow: "hidden",
                                           textOverflow: "ellipsis",
+                                        }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "1px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "12px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
                                         }}
                                         key={idx}
                                       >

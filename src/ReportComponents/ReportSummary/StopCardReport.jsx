@@ -57,6 +57,8 @@ function StopCardReport({ data }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [filteredRows, setFilteredRows] = React.useState([]);
+
   const location = useLocation();
   const details = location.state;
   const navigate = useNavigate()
@@ -81,8 +83,9 @@ function StopCardReport({ data }) {
   }, [ProjectsList]);
 
   const handleExportToExcel = () => {
-    exportToExcel(visibleData, visibleHeaders); // Pass your filtered/visibleRows data here
-  };
+    if (visibleData.length>0) {
+      exportToExcel(visibleData, visibleHeaders); // Pass your filtered/visibleRows data here
+    }  };
 
 
   const handleClose = () => {
@@ -239,29 +242,24 @@ function StopCardReport({ data }) {
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
-
-  // Avoid a layout jump when reaching the last page with empty rows.
-  const filteredRows = visibleData.filter((row) =>
-    Object.values(row).some((value) => {
-      if (typeof value === "string") {
-        return value.toLowerCase().includes(searchQuery.toLowerCase());
-      }
-      if (typeof value === "number") {
-        return value.toString().includes(searchQuery.toLowerCase());
-      }
-      return false; // Ignore other types
-    })
-  );
-
-  // const visibleRows = React.useMemo(
-  //   () =>
-  //     stableSort(filteredRows, getComparator(order, orderBy)).slice(
-  //       page * rowsPerPage,
-  //       page * rowsPerPage + rowsPerPage
-  //     ),
-  //   [order, orderBy, page, rowsPerPage, filteredRows]
-  // );
-
+  useEffect(() => {
+    if (searchQuery) {
+      const filteredRows = visibleData.filter((row) =>
+        Object.values(row).some((value) => {
+          if (typeof value === "string") {
+            return value.toLowerCase().includes(searchQuery.toLowerCase());
+          }
+          if (typeof value === "number") {
+            return value.toString().includes(searchQuery.toLowerCase());
+          }
+          return false; // Ignore other types
+        })
+      );
+      setFilteredRows(filteredRows);
+    } else {
+      setFilteredRows(visibleData);
+    }
+  }, [searchQuery, visibleData]);
 
   const clickClose = () => {
     navigate("/home");
@@ -308,7 +306,7 @@ function StopCardReport({ data }) {
                   style={{
                     color: `${buttonColors}`,
                     margin: 3,
-                    marginRight: 700
+                    marginRight: 800
                   }}
                   sx={{
                     fontSize: {
@@ -354,30 +352,7 @@ function StopCardReport({ data }) {
 
 
           <form onSubmit={handleSave}>
-            <Stack
-              direction="row"
-              spacing={1}
-              padding={1}
-              justifyContent="space-between"
-            >
-              <Box>
-                <Typography
-                  style={{
-                    // color: ${buttonColors},
-                    margin: 3,
-                  }}
-                  variant="h6"
-                  component="h2"
-                >
-                </Typography>
-              </Box>
-              <Box>
-
-
-
-
-              </Box>
-            </Stack>
+          
             <MDBCard
               className="text-center "
               style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
@@ -509,9 +484,31 @@ function StopCardReport({ data }) {
                   </MDBCol>
 
 
-
+                  <MDBCol lg="12" md="12" sm="12" xs="12">
+                      <div
+                        className="mb-1"
+                        style={{ display: "flex", justifyContent: "flex-end" }}
+                      >
+                        <Button type="submit"
+                          className="btn btn-primary"
+                          style={buttonStyle}
+                          sx={{
+                            ...buttonStyle,
+                            fontSize: {
+                              xs: "0.60rem",
+                              sm: "0.75rem",
+                              md: "0.875rem",
+                            }, // Adjust font size based on screen size
+                            padding: {
+                              xs: "1px 2px",
+                              sm: "3px 6px",
+                              md: "6px 12px",
+                            }, // Adjust padding based on screen size
+                          }}
+                        >Submit</Button>
+                      </div>
+                    </MDBCol>
                 </MDBRow>
-                <button type="submit" className="btn btn-primary">Submit</button>
 
               </MDBCardBody>
             </MDBCard>
@@ -549,24 +546,25 @@ function StopCardReport({ data }) {
                         }}
                       >
                         <Grid item sx={{ marginTop: '10px', marginBottom: '10px' }}>
-                          <TextField
-                            label="Search"
-                            variant="outlined"
-                            size="small"
-                            value={searchQuery}
-                            onChange={handleSearch}
-                            sx={{
-                              height: '1px', // Adjust the height as needed
-                              '& input': {
-                                padding: '3px 4px', // Adjust padding for input text
-                              },
-                            }} InputProps={{
-                              startAdornment: (
-                                <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                              ),
-                            }}
-                          />
-                        </Grid>
+                            <TextField
+                              label="Search"
+                              variant="outlined"
+                              size="small"
+                              value={searchQuery}
+                              onChange={handleSearch}
+                              sx={{
+                                '& input': {
+                                  padding: '3px 4px', // Adjust padding for input text
+                                },
+                              }}
+                              InputProps={{
+                                startAdornment: (
+                                  <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
+                                ),
+                              }}
+                            />
+                          </Grid>
+
 
                       </div>
                     </Grid>
@@ -607,7 +605,7 @@ function StopCardReport({ data }) {
                       </TableHead>
 
                       <TableBody>
-                        {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                        {filteredRows && filteredRows.length > 0 && filteredRows
                           .map((row, index) => {
                             return (
                               <TableRow
@@ -617,10 +615,7 @@ function StopCardReport({ data }) {
                                 tabIndex={-1}
                                 sx={{ cursor: "pointer" }}
                                 key={row.iId} // Fix: Use row.id instead of row.iId
-
-                               
-                      
-                              >
+                               >
                               {
                                 Object.keys(row)
                                   .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys

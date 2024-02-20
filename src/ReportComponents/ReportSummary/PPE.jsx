@@ -41,6 +41,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import IncidentReport from './IncidentReport';
 import StopCardReport from './StopCardReport';
 import SiteIncharge from '../AutoComplete/SiteInCharge';
+import ImageIcon from '@mui/icons-material/Image';
 
 
 
@@ -61,6 +62,7 @@ function PPE({ data, name }) {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [PageName, setPageName] = React.useState(name);
+  const [filteredRows, setFilteredRows] = React.useState([]);
 
   const location = useLocation();
   const details = location.state;
@@ -91,8 +93,9 @@ function PPE({ data, name }) {
   }, [ProjectsList]);
 
   const handleExportToExcel = () => {
-    exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
-  };
+    if (visibleData.length>0) {
+      exportToExcel(visibleData, visibleHeaders); // Pass your filtered/visibleRows data here
+    }  };
 
 
   const handleClose = () => {
@@ -232,18 +235,24 @@ function PPE({ data, name }) {
     setSearchQuery(event.target.value);
   };
 
-  // Avoid a layout jump when reaching the last page with empty rows.
-  const filteredRows = visibleData.filter((row) =>
-    Object.values(row).some((value) => {
-      if (typeof value === "string") {
-        return value.toLowerCase().includes(searchQuery.toLowerCase());
-      }
-      if (typeof value === "number") {
-        return value.toString().includes(searchQuery.toLowerCase());
-      }
-      return false; // Ignore other types
-    })
-  );
+  useEffect(() => {
+    if (searchQuery) {
+      const filteredRows = visibleData.filter((row) =>
+        Object.values(row).some((value) => {
+          if (typeof value === "string") {
+            return value.toLowerCase().includes(searchQuery.toLowerCase());
+          }
+          if (typeof value === "number") {
+            return value.toString().includes(searchQuery.toLowerCase());
+          }
+          return false; // Ignore other types
+        })
+      );
+      setFilteredRows(filteredRows);
+    } else {
+      setFilteredRows(visibleData);
+    }
+  }, [searchQuery, visibleData]);
 
 
 
@@ -285,7 +294,7 @@ function PPE({ data, name }) {
                     style={{
                       color: `${buttonColors}`,
                       margin: 3,
-                      marginRight: 700
+                      marginRight: 800
                     }}
                     sx={{
                       fontSize: {
@@ -393,9 +402,31 @@ function PPE({ data, name }) {
                         </div>
                       </div>
                     </MDBCol>
-
+                    <MDBCol lg="12" md="12" sm="12" xs="12">
+                      <div
+                        className="mb-1"
+                        style={{ display: "flex", justifyContent: "flex-end" }}
+                      >
+                        <Button type="submit"
+                          className="btn btn-primary"
+                          style={buttonStyle}
+                          sx={{
+                            ...buttonStyle,
+                            fontSize: {
+                              xs: "0.60rem",
+                              sm: "0.75rem",
+                              md: "0.875rem",
+                            }, // Adjust font size based on screen size
+                            padding: {
+                              xs: "1px 2px",
+                              sm: "3px 6px",
+                              md: "6px 12px",
+                            }, // Adjust padding based on screen size
+                          }}
+                        >Submit</Button>
+                      </div>
+                    </MDBCol>
                   </MDBRow>
-                  <button type="submit" className="btn btn-primary">Submit</button>
 
                 </MDBCardBody>
               </MDBCard>
@@ -490,12 +521,11 @@ function PPE({ data, name }) {
                         </TableHead>
 
                         <TableBody>
-                          {ProjectsList && ProjectsList.length > 0 && ProjectsList
+                          {filteredRows && filteredRows.length > 0 && filteredRows
                             .map((row, index) => {
                               return (
                                 <TableRow
                                   hover
-                                  // className={`table-row `}
                                   role="checkbox"
                                   tabIndex={-1}
                                   sx={{ cursor: "pointer" }}
@@ -514,9 +544,21 @@ function PPE({ data, name }) {
                                           overflow: "hidden",
                                           textOverflow: "ellipsis",
                                         }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "1px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "12px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
+                                        }}
                                         key={idx}
                                       >
-                                        {key === "sImages" ? (
+                                        {key === "sImage" ? (
                                           <Button onClick={() => handleOpenImages(row)}>
                                             <ImageIcon />
                                           </Button>
