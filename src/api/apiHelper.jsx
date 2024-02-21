@@ -62,11 +62,55 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
       console.log('Attendance Post',error);
     }
   };
-  export const DailyProjectReport = async ({displayLength,displayStart,FromDate,ToDate,iEmployee,iProject,searchKey}) => {
+  //Old_ Daily Attendance Project Wise  - new_ Daily Project Wise
+  export const DailyProjectReport = async ({FromDate,ToDate,iEmployee,iProject,searchKey}) => {
     try {
       const response = await axios.get(`${baseUrlWEB}DailyProjectReport?FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iProject=${iProject}&Search=${searchKey}`);
       return response?.data;
     } catch (error) {
       console.log('DailyProjectReport',error);
+    }
+  };
+  //Variance Report 
+  export const VarienceReport = async ({FromDate,ToDate,iEmployee,iProject,searchKey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}VarienceReport?FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iProject=${iProject}&Search=${searchKey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('VarienceReport',error);
+    }
+  };
+  //Daily Absentees
+  export const DailyAbsenceReport = async ({FromDate,ToDate,iEmployee,iType,searchKey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}DailyAbsenceReport?FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iType=${iType}&Search=${searchKey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('DailyAbsenceReport',error);
+    }
+  };
+  //Monthly summary project wise
+  export const MonthlySummaryProjectReport = async ({displayLength,displayStart,Month,year,iEmployee,iProject,searchKey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}MonthlySummaryProjectReport?DisplayLength=${displayLength}&DisplayStart=${displayStart}&Month=${Month}&year=${year}&iEmployee=${iEmployee}&iProject=${iProject}&Search=${searchKey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('MonthlySummaryProjectReport',error);
+    }
+  };
+  export const GetLayout = async ({FromDate,ToDate,iEmployee,iType,searchKey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetLayout?FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iType=${iType}&Search=${searchKey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetLayout',error);
+    }
+  };
+  export const GenerateExcelReport = async ({ Month, year, iEmployee,iProject,iType}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GenerateExcelReport?year=${year}&month=${Month}&iEmployee=${iEmployee}&iProject=${iProject}&iType=${iType}`);
+      return response?.data;
+    } catch (error) {
+      console.log('GenerateExcelReport',error);
     }
   };

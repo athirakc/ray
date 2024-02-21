@@ -32,7 +32,7 @@ import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
-import { colourTheme, secondaryColorTheme } from "../../config";
+import { colourTheme, secondaryColorTheme } from "../../../config";
 import { select } from "@material-tailwind/react";
 
 
@@ -44,7 +44,7 @@ const columnOrder = [
   { id: 'sTime', label: 'Time' },
   { id: 'iType', label: 'Mode' },
   { id: 'sDeviceId', label: 'DeviceID' },
-  { id: 'sPhoto', label: 'Photo' },
+  { id: 'sPhoto', label: 'Image' },
   { id: 'sLocation', label: 'GeoLoc' },
   { id: 'Supervisor', label: 'Supervisor' },
   { id: 'sSite', label: 'Site' }
@@ -577,10 +577,12 @@ const TablePaginationActions = (props) => {
       {pages.map((pageNum) => (
         <IconButton
         sx={{
-          width:"30px",
-          height:"30px",
-          padding: '0px',
-          margin: '0px',
+          minWidth:"30px",
+          minHeight:"30px",
+          padding: '2px',
+          margin: '1px',
+          justifyContent: 'center',
+          alignItems: 'center',
           borderRadius: '50%', // Make the background round
           color: 'inherit',
           backgroundColor: pageNum === page ? 'grey' : 'white',
@@ -589,7 +591,8 @@ const TablePaginationActions = (props) => {
           },
           '&.Mui-disabled': {
             backgroundColor: 'white',
-          }
+          },
+          fontSize:"14px"
         }}
           key={pageNum}
           color={pageNum === page ? "primary" : "default"}

@@ -46,9 +46,9 @@ import {
 import AutoComplete2 from "./components/AutoComplete/AutoComplete2";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
-import EnhancedTable from "./components/AttendanceTable";
+import EnhancedTable from "./components/Tables/AttendanceTable";
 import AttendanceNew from "./components/PopUpattendance/AttendanceNew";
-import EnhancedTableLog from "./components/AttendanceLogTable";
+import EnhancedTableLog from "./components/Tables/AttendanceLogTable";
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 
 const buttonStyle = {
@@ -63,7 +63,8 @@ function Attendance() {
   const getInitialFormData = () => {
     const initialToDate = new Date();
     const initialFromDate = new Date();
-    initialFromDate.setDate(initialToDate.getDate() - 30);
+    // initialFromDate.setDate(initialToDate.getDate() - 30);
+    initialFromDate.setDate(1);
 
     return {
       FromDate: initialFromDate.toISOString().split("T")[0],
@@ -439,123 +440,9 @@ function Attendance() {
       anchorElDelete,
       editOpen]);
 
-  // //get summary attendance Log
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     handleOpen();
-  //     try {
-  //       const config = {
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       };
-
-  //       const FromDate = formData.FromDate;
-  //       const ToDate = formData.ToDate;
-  //       const iEmployee = formData.iEmployee;
-  //       const iProject = formData.iProject;
-  //       const response = await AttendanceSummary({
-  //         displayLength,
-  //         displayStart,
-  //         FromDate,
-  //         ToDate,
-  //         iEmployee,
-  //         iProject,
-  //         searchKey,
-  //       });
-        
-  //       const updatedData = response.map(({ ...rest }) => rest);
-
-  //       // Set the state with the updated data
-  //       setdataLog(updatedData);
-  //       handleClose();
-  //     } catch (error) {
-  //       console.log(error);
-  //       handleClose();
-  //     }
-  //   };
-
-  //   if(pageTitle?.iScreenId === 11){
-  //     fetchData();
-  //   }
-    
-  // }, [
-  //   displayLength,
-  //   displayStart,
-  //   sortCol,
-  //   sortDir,
-  //   searchKey,
-  //   newOpen,
-  //   anchorElDelete,
-  //   editOpen,
-  //   pageTitle
-  // ]);
-  // //get summary attendance manager && ... project
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     handleOpen();
-  //     try {
-  //       const config = {
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       };
-
-  //       const FromDate = formData.FromDate;
-  //       const ToDate = formData.ToDate;
-  //       const iEmployee = formData.iEmployee;
-  //       const iProject = formData.iProject;
-  //       const response = await AttendanceSummary_Web({
-  //         displayLength,
-  //         displayStart,
-  //         FromDate,
-  //         ToDate,
-  //         iEmployee,
-  //         iProject,
-  //         searchKey,
-  //       });
-       
-  //       const updatedData = response.map(({ ...rest }) => rest);
-
-  //       // Set the state with the updated data
-  //       setdata(updatedData);
-  //       handleClose();
-  //     } catch (error) {
-  //       console.log(error);
-  //       handleClose();
-  //     }
-  //   };
-
-  //   if(pageTitle?.iScreenId !== 11){
-  //     fetchData();
-  //   }
-    
-  // }, [
-  //   displayLength,
-  //   displayStart,
-  //   sortCol,
-  //   sortDir,
-  //   searchKey,
-  //   newOpen,
-  //   anchorElDelete,
-  //   editOpen,
-  //   pageTitle
-  // ]);
-
-
   
-  
- 
 
-  // useEffect(() => {
 
-  //   if(selectedDatas.length !==0){
-  //     const iIds = selectedDatas.map(row => [row.iAttendance_In, row.iAttendance_Out]);
-
-  //     setselectediIds(iIds);
-  //   }
-
-  // }, [selectedDatas]);
   
 
   return (
@@ -719,6 +606,7 @@ function Attendance() {
                     />
                   </div>
                 </MDBCol>
+                {pageTitle.iScreenId !== 55 && (
                 <MDBCol lg="3" md="4" sm="6" xs="12">
                   <div className="mb-3">
                     <AutoComplete2
@@ -732,6 +620,22 @@ function Attendance() {
                     />
                   </div>
                 </MDBCol>
+                )}
+                {pageTitle.iScreenId === 55 && (
+                   <MDBCol lg="3" md="4" sm="6" xs="12">
+                   <div className="mb-3">
+                     <AutoComplete2
+                       formData={formData}
+                       setFormData={setFormData}
+                       autoId={`projects`}
+                       label={"Projects"}
+                       apiKey={`GetProject_User?iUser=${iUser}`}
+                       formDataName={"sProj"}
+                       formDataiId={"iProject"}
+                     />
+                   </div>
+                 </MDBCol>
+                )}
 
                 <MDBCol lg="12" md="12" sm="12" xs="12">
                   <div

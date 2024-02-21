@@ -11,6 +11,15 @@ import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import { visuallyHidden } from "@mui/utils";
+import ImageIcon from '@mui/icons-material/Image';
+import BrokenImageIcon from '@mui/icons-material/BrokenImage';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import CloseIcon from '@mui/icons-material/Close';
+
+
+
 import {
   FormControl,
   InputLabel,
@@ -23,17 +32,10 @@ import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
-import { secondaryColorTheme } from "../../config";
+import { colourTheme, secondaryColorTheme } from "../../../config";
 import { select } from "@material-tailwind/react";
 
 
-const columnOrder = [
-  { id: 'sEmployee', label: 'Name' },
-  { id: 'sEmployeeCode', label: 'Code' },
-  { id: 'sProject', label: 'Project' },
-  { id: 'sCheckIn', label: 'Check In' },
-  { id: 'sCheckOut', label: 'Check Out' }
-];
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -73,38 +75,17 @@ function EnhancedTableHead(props) {
     rowCount,
     onRequestSort,
     headCells,
-    pageTitle,
+    columnOrder
   } = props;
 
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
   };
-  const visibleColumns = ["sEmployee", "sEmployeeCode", "sProject", "sCheckIn", "sCheckOut"];
+ 
   return (
     <TableHead>
       <TableRow>
-        {pageTitle !== 11 && (
-          <TableCell
-            sx={{
-              padding: "0px",
-              backgroundColor: secondaryColorTheme,
-              color: "white",
-            }}
-          >
-            {/* <Checkbox
-              // indeterminate={numSelected > 0 && numSelected < rowCount}
-              checked={rowCount > 0 && numSelected === rowCount}
-              onChange={onSelectAllClick}
-              sx={{
-                padding: "0px",
-                color: "white", // White color for the checkbox
-                "&.Mui-checked": {
-                  color: "white", // Keep the checkbox white even after being checked
-                },
-              }}
-            /> */}
-          </TableCell>
-        )}
+        
        {columnOrder.map((headCell) => (
           <TableCell
             key={headCell.id}
@@ -147,8 +128,8 @@ EnhancedTableHead.propTypes = {
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function EnhancedTable(props) {
-  const { rows, pageTitle } = props;
+export default function EnhancedTableMonthlySummary(props) {
+  const { rows,columnOrder } = props;
   const [order, setOrder] = React.useState("asc");
   const [orderBy, setOrderBy] = React.useState("");
   const [selected, setSelected] = React.useState([]);
@@ -158,8 +139,18 @@ export default function EnhancedTable(props) {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [filteredRows, setFilteredRows] = React.useState([]);
   const [doubleclickedState, setdoubleclickedState] = React.useState([]);
-
+  const [openDialog, setOpenDialog] = React.useState(false);
+  const [dialogImageSrc, setDialogImageSrc] = React.useState('');
   
+
+  const handleClickOpen = (imageUrl) => {
+    setOpenDialog(true);
+    setDialogImageSrc(imageUrl);
+  };
+  
+  const handleClose = () => {
+    setOpenDialog(false);
+  };
 
   const transformData = (rows) => {
     return rows.map((row) => {
@@ -270,18 +261,7 @@ export default function EnhancedTable(props) {
     [order, orderBy, page, rowsPerPage, filteredRows]
   );
 
-  const handleRowDoubleClick = (event, row) => {
-    if (pageTitle === 11) {
-      // If it matches, return early to disable double-click functionality
-      return;
-    }
-    // Create a new array with just the double-clicked row
-    const doubleClickedRow = row;
-
-    // Now call the onRowDoubleClick prop with the new array
-    props.onRowDoubleClick(doubleClickedRow);
-  };
-
+ 
   React.useEffect(() => {
     if (searchTerm) {
       const filteredData = rows.filter((row) =>
@@ -311,9 +291,7 @@ export default function EnhancedTable(props) {
     setSelected([]);
   }, [props.changesTriggered]);
 
-  React.useEffect(() => {
-    props.onSelectedRowsChange(selected);
-  }, [selected]);
+  
 
   return (
     <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
@@ -375,7 +353,7 @@ export default function EnhancedTable(props) {
               onRequestSort={handleRequestSort}
               rowCount={rows.length > 0 ? rows[0].totalRows : 0}
               headCells={headCells}
-              pageTitle={pageTitle}
+              columnOrder={columnOrder}
             />
             <TableBody>
               {filteredRows.map((row, index) => {
@@ -387,25 +365,16 @@ export default function EnhancedTable(props) {
                 return (
                   <TableRow
                     hover
-                    onClick={(event) => handleClick(event, row)}
+                   
                     role="checkbox"
                     aria-checked={isItemSelected}
-                    onDoubleClick={(event) => handleRowDoubleClick(event, row)}
+                    
                     tabIndex={-1}
                     key={row.iId}
                     sx={{ cursor: "default" }}
                     //className={isEvenRow ? "FXTeven-row" : "FXTodd-row"}
                   >
-                    {pageTitle !==11 && (
-                      
-                      <TableCell sx={{ padding: "0px" }}>
-                        <Checkbox
-                          sx={{ padding: "0px" }}
-                          checked={isItemSelected}
-                          inputProps={{ "aria-labelledby": labelId }}
-                        />
-                      </TableCell>
-                    )}
+                    
                    {columnOrder.map((column) => (
                       <TableCell
                         sx={{
@@ -417,9 +386,9 @@ export default function EnhancedTable(props) {
                           textOverflow: "ellipsis",
                         }}
                         key={column.id}
-                        align="left"
+                        align={column.id === "sPhoto" || column.id === "sLocation" ? "center" : "left"}
                       >
-                        {row[column.id]}
+                       {row[column.id]}
                       </TableCell>
                       ))}
                       </TableRow>
@@ -465,7 +434,6 @@ export default function EnhancedTable(props) {
               textAlign: "left", // Align the "1-4 of 4" text to the left
               flexShrink: 0, // Prevent the text from shrinking
               order: -1, // Place it at the beginning
-              
             },
             ".MuiTablePagination-actions": {
               flexShrink: 0, // Prevent the actions from shrinking
@@ -474,6 +442,41 @@ export default function EnhancedTable(props) {
           }}
         />
       </Paper>
+      <Dialog
+  open={openDialog}
+  onClose={handleClose}
+  aria-labelledby="image-dialog-title"
+  sx={{
+    '& .MuiDialog-container': {
+      '& .MuiPaper-root': {
+        width: '60%', // Set the dialog width to 60% of the screen size
+        maxHeight: '80vh',
+      },
+    },
+  }}
+>
+  <IconButton
+    aria-label="close"
+    onClick={handleClose}
+    sx={{
+      position: 'absolute',
+      right: 20,
+      top: 8,
+      color: "#FFF",
+      backgroundColor:secondaryColorTheme,
+      '&:hover': { // Overrides the default hover style
+        backgroundColor: secondaryColorTheme, // Keeps the same background color on hover
+        // Optionally, you can adjust the opacity to 1 if it still fades
+        opacity: 1,
+      },
+    }}
+  >
+    <CloseIcon />
+  </IconButton>
+  <DialogContent dividers>
+    <img src={dialogImageSrc} alt="Full Size" style={{ width: '100%', height: 'auto' }} />
+  </DialogContent>
+</Dialog>
     </Box>
   );
 }
@@ -507,10 +510,12 @@ const TablePaginationActions = (props) => {
       {pages.map((pageNum) => (
         <IconButton
         sx={{
-          width:"30px",
-          height:"30px",
-          padding: '0px',
-          margin: '0px',
+          minWidth:"30px",
+          minHeight:"30px",
+          padding: '2px',
+          margin: '1px',
+          justifyContent: 'center',
+          alignItems: 'center',
           borderRadius: '50%', // Make the background round
           color: 'inherit',
           backgroundColor: pageNum === page ? 'grey' : 'white',
@@ -519,9 +524,9 @@ const TablePaginationActions = (props) => {
           },
           '&.Mui-disabled': {
             backgroundColor: 'white',
-          }
+          },
+          fontSize:"14px"
         }}
-          
           key={pageNum}
           color={pageNum === page ? "primary" : "default"}
           onClick={() => handlePageButtonClick(pageNum)}
