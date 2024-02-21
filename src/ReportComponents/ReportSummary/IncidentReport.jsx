@@ -148,7 +148,6 @@ function IncidentReport({ data }) {
       });
       const res1 = await Promise.all(res.map(async (item) => {
         let fileUrl;
-        let fileUrl1
         if (item?.iTransId) {
           const crystalRes = await CrystalPrint({
             iTransId: item.iTransId,
@@ -157,18 +156,10 @@ function IncidentReport({ data }) {
           fileUrl = crystalRes?.ResultData;
         }
 
-        if (item?.iTransDtId) {
-          const crystalRes = await CrystalPrint({
-            iTransId: item.iTransDtId,
-            iFormtype: 3,
-          });
-          fileUrl1 = crystalRes?.ResultData;
-        }
-
+    
         return {
           ...item,
           fileUrl,
-          fileUrl1
         };
       }));
       setProjectLists(res1);
@@ -221,9 +212,17 @@ function IncidentReport({ data }) {
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedDate = `${year}-${month}-${day}`;
-    setFromDate(formattedDate);
-    setTodate(formattedDate);
+    const formattedCurrentDate = `${year}-${month}-${day}`;
+    
+    const tenDaysAgoDate = new Date();
+    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+    
+    setFromDate(formattedTenDaysAgoDate);
+    setTodate(formattedCurrentDate);
 
   }, [])
 
@@ -288,62 +287,60 @@ function IncidentReport({ data }) {
             zIndex: 1,
           }}
         >
-          <Box>
-
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={1}
-              padding={1}
-              justifyContent="flex-end"
-            >
-              <Box>
-                <Typography
-                  style={{
-                    color: `${buttonColors}`,
-                    margin: 3,
-                    marginRight: 800
-                  }}
-                  sx={{
-                    fontSize: {
-                      xs: "0.875rem", // smaller font size on extra-small devices
-                      sm: "1.25rem", // default h6 font size on small devices and above
-                    },
-                  }}
-                  variant="h6"
-                  component="h2"
+          <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1}
+                padding={1}
+                justifyContent="space-between"
                 >
-                  {details.sScreen}
-                </Typography>
-              </Box>
-              <Button
-                variant="contained"
-                startIcon={<PrintIcon />}
-                style={buttonStyle}
-                onClick={handleExportToExcel}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                Excel
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<CloseIcon />}
-                style={buttonStyle}
-                onClick={clickClose}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                Close
-              </Button>
-            </Stack>
-          </Box>
-
+                <Box >
+                  <Typography
+                    style={{
+                      color: `${buttonColors}`,
+                      margin: 3,
+                      // marginRight: 1200
+                    }}
+                    sx={{
+                      fontSize: {
+                        xs: "0.875rem", // smaller font size on extra-small devices
+                        sm: "1.25rem", // default h6 font size on small devices and above
+                      },
+                    }}
+                    variant="h6"
+                    component="h2"
+                  >
+                    {details.sScreen}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', gap: '9px' }}>
+                <Button
+                  variant="contained"
+                  startIcon={<PrintIcon />}
+                  style={buttonStyle}
+                  onClick={handleExportToExcel}
+                  sx={{
+                    ...buttonStyle,
+                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                  }}
+                >
+                  Excel
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<CloseIcon />}
+                  style={buttonStyle}
+                  onClick={clickClose}
+                  sx={{
+                    ...buttonStyle,
+                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                  }}
+                >
+                  Close
+                </Button>
+                </Box>
+              </Stack>
 
 
           <form onSubmit={handleSave}>
@@ -571,7 +568,7 @@ function IncidentReport({ data }) {
                         {ProjectsList && ProjectsList.length > 0 && (
                           <TableRow>
                             {Object.keys(ProjectsList[0])
-                              .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                              .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"  && key !== "Action"  && key !== "Action_Des"   && key !== "Des_Damage" && key !== "Des_incident" && key !== "Details_Persons" && key !== "ImmediateCauses" && key !== "Others"  && key !== "Potential_Rate"    && key !== "Severity_Rate"   && key !== "UnderlyingCauses"   ) // Exclude sPath from the keys
                               .map((key) => (
                                 <TableCell
                                   key={key}
@@ -587,8 +584,10 @@ function IncidentReport({ data }) {
                                   }}
                                 >
                                   {key === "sImage" ? "Images" :
-                                    key === "fileUrl" ? "OpenPdf" :
-                                      key === "fileUrl1" ? "Closed Pdf" :
+                                    key === "fileUrl" ? "Print" :
+                                    key === "Injured_Person" ? "No.Injured" :
+                                    key === "CreatedBy" ? "InitiatedBy" :
+                                    
                                         key}
                                 </TableCell>
                               ))}
@@ -611,8 +610,8 @@ function IncidentReport({ data }) {
                               >
                                
                                {Object.keys(row)
-                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"&& key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes"  ) // Exclude sPath from the keys
-                                    .map((key, idx) => (
+                              .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"  && key !== "Action"  && key !== "Action_Des"   && key !== "Des_Damage" && key !== "Des_incident" && key !== "Details_Persons" && key !== "ImmediateCauses" && key !== "Others"  && key !== "Potential_Rate"    && key !== "Severity_Rate"   && key !== "UnderlyingCauses"   ) // Exclude sPath from the keys
+                              .map((key, idx) => (
                                       <TableCell
                                         sx={{
                                           padding: "4px",
@@ -644,11 +643,7 @@ function IncidentReport({ data }) {
                                           <Button onClick={() => window.open(row[key], "_blank")}>
                                             <PictureAsPdfIcon />
                                           </Button>
-                                        ) : key === "fileUrl1" ? (
-                                          <Button onClick={() => window.open(row[key], "_blank")}>
-                                            <PictureAsPdfIcon />
-                                          </Button>
-                                        ) : (
+                                        )  : (
                                           row[key]
                                         )}
                                       </TableCell>

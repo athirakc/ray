@@ -217,9 +217,19 @@ function StopCardReport({ data }) {
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedDate = `${year}-${month}-${day}`;
-    setFromDate(formattedDate);
-    setTodate(formattedDate);
+    const formattedCurrentDate = `${year}-${month}-${day}`;
+    
+    const tenDaysAgoDate = new Date();
+    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+    
+    setFromDate(formattedTenDaysAgoDate);
+    setTodate(formattedCurrentDate);
+     
+
 
   }, [])
 
@@ -299,14 +309,14 @@ function StopCardReport({ data }) {
               direction={{ xs: "column", sm: "row" }}
               spacing={1}
               padding={1}
-              justifyContent="flex-end"
+              justifyContent="space-between"
             >
               <Box>
                 <Typography
                   style={{
                     color: `${buttonColors}`,
                     margin: 3,
-                    marginRight: 800
+                    marginRight: 1200
                   }}
                   sx={{
                     fontSize: {

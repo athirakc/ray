@@ -215,9 +215,17 @@ function LiftingGear({ data, name }) {
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedDate = `${year}-${month}-${day}`;
-    setFromDate(formattedDate);
-    setTodate(formattedDate);
+    const formattedCurrentDate = `${year}-${month}-${day}`;
+    
+    const tenDaysAgoDate = new Date();
+    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+    
+    setFromDate(formattedTenDaysAgoDate);
+    setTodate(formattedCurrentDate);
   }, [])
 
   const hndlPrjctChange = async (obj) => {
@@ -284,20 +292,18 @@ function LiftingGear({ data, name }) {
               zIndex: 1,
             }}
           >
-            <Box>
-
-              <Stack
+            <Stack
                 direction={{ xs: "column", sm: "row" }}
                 spacing={1}
                 padding={1}
-                justifyContent="flex-end"
-              >
-                <Box>
+                justifyContent="space-between"
+                >
+                <Box >
                   <Typography
                     style={{
                       color: `${buttonColors}`,
                       margin: 3,
-                      marginRight: 800
+                      // marginRight: 1200
                     }}
                     sx={{
                       fontSize: {
@@ -311,6 +317,7 @@ function LiftingGear({ data, name }) {
                     {details.sScreen}
                   </Typography>
                 </Box>
+                <Box sx={{ display: 'flex', gap: '9px' }}>
                 <Button
                   variant="contained"
                   startIcon={<PrintIcon />}
@@ -337,8 +344,10 @@ function LiftingGear({ data, name }) {
                 >
                   Close
                 </Button>
+
+                </Box>
+                
               </Stack>
-            </Box>
 
 
 
@@ -498,7 +507,7 @@ function LiftingGear({ data, name }) {
                           {ProjectsList && ProjectsList.length > 0 && (
                             <TableRow>
                               {Object.keys(ProjectsList[0])
-                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"  && key !== "DetailsOfLG"   && key !== "SlNoOfLG") // Exclude sPath from the keys
                                 .map((key) => (
                                   <TableCell
                                     key={key}
@@ -515,6 +524,8 @@ function LiftingGear({ data, name }) {
                                   >
                                     {key === "sImage" ? "Images" :
                                       key === "fileUrl" ? "Print" :
+                                      key === "CreatedBy" ? "InitiatedBy" :
+
                                           key}
                                   </TableCell>
                                 ))}
@@ -537,8 +548,8 @@ function LiftingGear({ data, name }) {
                                 >
 
                                   {Object.keys(row)
-                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                                    .map((key, idx) => (
+                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId"  && key !== "DetailsOfLG"   && key !== "SlNoOfLG") // Exclude sPath from the keys
+                                .map((key, idx) => (
                                       <TableCell
                                         sx={{
                                           padding: "4px",
