@@ -39,6 +39,7 @@ import Swal from "sweetalert2";
 import {
   AttendanceSummary,
   AttendanceSummary_Web,
+  DailyProjectReport,
   DeleteAttendance,
   getSupervisor_attendance,
 } from "../../../api/apiHelper";
@@ -46,8 +47,9 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
 
-
 import Header from "../../../components/Header/Header";
+import EnhancedTableLog from "../Tables/AttendanceReportTable";
+import { exportToExcel } from "../ExportToExcel";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -61,7 +63,8 @@ function DailyProjectWiseReport() {
   const getInitialFormData = () => {
     const initialToDate = new Date();
     const initialFromDate = new Date();
-    initialFromDate.setDate(initialToDate.getDate() - 30);
+    // initialFromDate.setDate(initialToDate.getDate() - 30);
+    initialFromDate.setDate(1);
 
     return {
       FromDate: initialFromDate.toISOString().split("T")[0],
@@ -89,155 +92,77 @@ function DailyProjectWiseReport() {
   const [anchorElDelete, setAnchorElDelete] = useState(null);
   const [editOpen, seteditOpen] = useState(false);
   const [mode, setMode] = useState("new");
-  
+  const [excelData, setexcelData] = useState([])
 
   const iUser = Number(localStorage.getItem("userId"));
   const location = useLocation();
   const pageTitle = location.state?.attendanceReport;
-  console.log(pageTitle);
-  const prevPageTitleRef = useRef(pageTitle?.iScreenId);
   
+  const prevPageTitleRef = useRef(pageTitle?.iScreenId);
+
+  const columnOrder = [
+    { id: 'Date', label: 'Date' },
+    { id: 'Project', label: 'Project' },
+    { id: 'Employee', label: 'Employee' },
+    { id: 'EmployeeCode', label: 'Employee Code' },
+    { id: 'CheckIn', label: 'Check IN' },
+    { id: 'CheckOut', label: 'Check OUT' },
+    { id: 'Hours', label: 'Hours' },
+    
+  ];
+  const excelHeaders = [
+    'Date', 'Project', 'Employee', 'EmployeeCode', 'CheckIn', 'CheckOut', 'Hours'
+  ];
+
   const navigate = useNavigate();
 
-  const handleDeleteClick = (event) => {
-    const iIds = selectedDatas.map((row) => [
-      row.iAttendance_In,
-      row.iAttendance_Out,
-    ]);
-    setselectediIds(iIds);
-    if (iIds.length === 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "Select Row To Delete",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    } else {
-      setAnchorElDelete(event.currentTarget);
-    }
-  };
-  const handleDeleteClose = () => {
-    setAnchorElDelete(null);
-  };
-  const handleSelectedRowsChange = (selectedRowsData) => {
-    setselectedDatas(selectedRowsData);
-  };
-  const handleEdit = () => {
-    const iIds = selectedDatas.map((row) => [
-      row.iAttendance_In,
-      row.iAttendance_Out,
-    ]);
-    setselectediIds(iIds);
-    if (iIds.length === 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "Select Row To Edit",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    } else {
-      if (pageTitle.iScreenId !== 12) {
-        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-      } else {
-        setMode("edit");
-      }
-      setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
-    }
-  };
-  const handleRowDoubleClick = (row) => {
-    if (row === null) {
-    } else {
-      setselectedDatas(row);
-      if (pageTitle.iScreenId !== 12) {
-        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-      } else {
-        setMode("edit");
-      }
-      setnewOpen(true);
-    }
-  };
   const resetChangesTrigger = () => {
     setchangesTriggered(false);
   };
-  const handleDelete = async () => {
-    const stringWithComma = selectediIds.join(",");
-
-    const formDataDelete = {
-      iId: `${stringWithComma}`,
-      iUser: iUser,
-    };
-
-    try {
-      // Logic to delete selected rows
-      // This might involve calling an API or updating your data source
-
-      const response = await DeleteAttendance(formDataDelete);
-
-      setselectedDatas([]);
-      setselectediIds([]);
-      setchangesTriggered(true);
-      setAnchorElDelete(null);
-    } catch (error) {
-      console.log(error);
-      setchangesTriggered(true);
-      setAnchorElDelete(null);
-    }
-  };
 
   const handleDateChange = (field, value) => {
+    const selectedDate = new Date(value);
 
-  const selectedDate = new Date(value);
- 
-  if (field === 'FromDate') {
-    const toDate = new Date(selectedDate);
+    if (field === "FromDate") {
+      const toDate = new Date(selectedDate);
 
-    // Check if the selected FromDate is the first day of the month
-    if (selectedDate.getDate() === 1) {
-      toDate.setMonth(toDate.getMonth() + 1); // Move to the next month
-      toDate.setDate(0); // Set the date to the last day of the previous month (0 wraps around)
+      // Check if the selected FromDate is the first day of the month
+      if (selectedDate.getDate() === 1) {
+        toDate.setMonth(toDate.getMonth() + 1); // Move to the next month
+        toDate.setDate(0); // Set the date to the last day of the previous month (0 wraps around)
+      } else {
+        toDate.setDate(toDate.getDate() + 30); // Otherwise, add 30 days to the selected FromDate
+      }
+
+      // Update formData with the new FromDate and calculated ToDate
+      setFormData({
+        ...formData,
+        FromDate: selectedDate.toISOString().split("T")[0],
+        ToDate: toDate.toISOString().split("T")[0],
+      });
     } else {
-      toDate.setDate(toDate.getDate() + 30); // Otherwise, add 30 days to the selected FromDate
+      // For other fields, simply update the formData
+      setFormData({
+        ...formData,
+        [field]: value,
+      });
     }
-
-    // Update formData with the new FromDate and calculated ToDate
-    setFormData({
-      ...formData,
-      FromDate: selectedDate.toISOString().split("T")[0],
-      ToDate: toDate.toISOString().split("T")[0],
-    });
-  } else {
-  
-    // For other fields, simply update the formData
-    setFormData({
-      ...formData,
-      [field]: value,
-    });
-  }
-  }; 
+  };
   const handleClose = () => {
     setOpen(false);
   };
   const handleOpen = () => {
     setOpen(true);
   };
-  const handleNewClick = () => {
-    setMode("new");
-    setnewOpen(true);
-  };
-  const handleNewClose = () => {
-    setnewOpen(false);
-    seteditOpen(false);
-    setchangesTriggered(true);
-  };
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
-      setFormData(resetFormData);
-      
-      setchangesTriggered(true)
-      // As we want to fetch data only when pageTitle changes,
-      // we call the fetchData function directly in this effect.
-      fetchData(resetFormData);
+    setFormData(resetFormData);
+
+    setchangesTriggered(true);
+    // As we want to fetch data only when pageTitle changes,
+    // we call the fetchData function directly in this effect.
+    fetchData(resetFormData);
   };
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
@@ -257,70 +182,69 @@ function DailyProjectWiseReport() {
   };
 
   const handleSearch = async () => {
+   
     const fromDate = new Date(formData.FromDate);
-  const toDate = new Date(formData.ToDate);
-  const timeDiff = toDate.getTime() - fromDate.getTime();
-  const dayDiff = timeDiff / (1000 * 3600 * 24);
+    const toDate = new Date(formData.ToDate);
+    const timeDiff = toDate.getTime() - fromDate.getTime();
+    const dayDiff = timeDiff / (1000 * 3600 * 24);
 
-  if (!formData.FromDate|| !formData.ToDate) {
-    Swal.fire({
-      title: "Error!",
-      text: "Please Enter From Date & To Date",
-      icon: "error",
-      confirmButtonText: "OK",
-    });
-    return; // Stop execution if the date range is invalid
-  }
-  // Check if ToDate is before FromDate
-  if (dayDiff < 0) {
-    Swal.fire({
-      title: "Error!",
-      text: "To Date should be greater than or equal to From Date",
-      icon: "error",
-      confirmButtonText: "OK",
-    });
-    return; // Stop execution if the date range is invalid
-  }
+    if (!formData.FromDate || !formData.ToDate) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please Enter From Date & To Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+    // Check if ToDate is before FromDate
+    if (dayDiff < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "To Date should be greater than or equal to From Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
 
-  // Check if the date range exceeds 31 days
-  if (dayDiff > 30) {
-    Swal.fire({
-      title: "Error!",
-      text: "The date range should not exceed 31 days",
-      icon: "error",
-      confirmButtonText: "OK",
-    });
-    return; // Stop execution if the date range is invalid
-  }
+    // Check if the date range exceeds 31 days
+    // if (dayDiff > 30) {
+    //   Swal.fire({
+    //     title: "Error!",
+    //     text: "The date range should not exceed 31 days",
+    //     icon: "error",
+    //     confirmButtonText: "OK",
+    //   });
+    //   return; // Stop execution if the date range is invalid
+    // }
     try {
       handleOpen();
       const FromDate = formData.FromDate;
       const ToDate = formData.ToDate;
       const iEmployee = formData.iEmployee;
       const iProject = formData.iProject;
-      if(pageTitle.iScreenId !== 11){
-        const response = await AttendanceSummary_Web({
-          displayLength,
-          displayStart,
-          FromDate,
-          ToDate,
-          iEmployee,
-          iProject,
-          searchKey,
-        });
-        const updatedData = response.map(({ ...rest }) => rest);
-       
-        // Set the state with the updated data
-        setdataLog(updatedData);
-      }
-     
-      
+
+      const response = await DailyProjectReport({
+        displayLength,
+        displayStart,
+        FromDate,
+        ToDate,
+        iEmployee,
+        iProject,
+        searchKey,
+      });
+      const resultTable = JSON.parse(response.ResultData).Table;
+      const updatedData = resultTable.map(({ ...rest }) => rest);
+
+      setdataLog(updatedData);
+
       setchangesTriggered(true);
-      handleClose()
+      handleClose();
     } catch (error) {
       console.log(error);
       setchangesTriggered(true);
-      handleClose()
+      handleClose();
     }
   };
 
@@ -330,28 +254,24 @@ function DailyProjectWiseReport() {
     }
   }, [pageTitle, navigate]);
 
-  
   useEffect(() => {
-   
     // Check if pageTitle has changed
     if (pageTitle && prevPageTitleRef.current !== pageTitle) {
-      
       prevPageTitleRef.current = pageTitle; // Update the ref to the current title
-  
+
       // Reset formData
       const resetFormData = getInitialFormData();
       setFormData(resetFormData);
-      setdisplayLength(10)
-      setdisplayStart(0)
-      setsearchKey("")
-      setchangesTriggered(true)
-  
+      setdisplayLength(10);
+      setdisplayStart(0);
+      setsearchKey("");
+      setchangesTriggered(true);
+
       // As we want to fetch data only when pageTitle changes,
       // we call the fetchData function directly in this effect.
       fetchData(resetFormData);
     }
   }, [pageTitle]);
-
 
   const fetchData = async (formDataToUse) => {
     
@@ -361,33 +281,22 @@ function DailyProjectWiseReport() {
       const ToDate = formDataToUse.ToDate;
       const iEmployee = formDataToUse.iEmployee;
       const iProject = formDataToUse.iProject;
-  
-      const response = pageTitle.iScreenId !== 11
-        ? await AttendanceSummary_Web({
-            displayLength,
-            displayStart,
-            FromDate,
-            ToDate,
-            iEmployee,
-            iProject,
-            searchKey,
-          })
-        : await AttendanceSummary({
-            displayLength,
-            displayStart,
-            FromDate,
-            ToDate,
-            iEmployee,
-            iProject,
-            searchKey,
-          });
-  
-      const updatedData = response.map(({ ...rest }) => rest);
-      if (pageTitle.iScreenId !== 11) {
-        setdata(updatedData);
-      } else {
-        setdataLog(updatedData);
-      }
+
+      const response = await DailyProjectReport({
+        displayLength,
+        displayStart,
+        FromDate,
+        ToDate,
+        iEmployee,
+        iProject,
+        searchKey,
+      });
+
+      const resultTable = JSON.parse(response.ResultData).Table;
+      const updatedData = resultTable.map(({ ...rest }) => rest);
+     
+      // Set the state with the updated data
+      setdataLog(updatedData);
       // handleClose(); // Hide loader
     } catch (error) {
       console.error(error);
@@ -395,142 +304,22 @@ function DailyProjectWiseReport() {
     }
   };
 
-  useEffect(() => {
-    if (prevPageTitleRef.current === pageTitle) {
-    
-      // Only fetch data if pageTitle hasn't changed, implying searchKey triggered the update
-      fetchData(formData);
+
+  
+  const handleExcelExport = async () => {
+    try {
+      const report_name = "DailyAttendanceReportProjectWise"
+      handleOpen(); // Assuming you use this state to show some loading indicator
+      await exportToExcel({ReportName:report_name,filteredRows:excelData, formData:formData,headers:excelHeaders});
+    } catch (error) {
+      console.error("Error exporting to Excel:", error);
+      // Handle error scenario, maybe show a message to the user
+    } finally {
+      handleClose(); // Hide loading indicator
     }
-  }, [displayLength,
-      displayStart,
-      sortCol,
-      sortDir,
-      searchKey,
-      newOpen,
-      anchorElDelete,
-      editOpen]);
+  };
 
-  // //get summary attendance Log
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     handleOpen();
-  //     try {
-  //       const config = {
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       };
-
-  //       const FromDate = formData.FromDate;
-  //       const ToDate = formData.ToDate;
-  //       const iEmployee = formData.iEmployee;
-  //       const iProject = formData.iProject;
-  //       const response = await AttendanceSummary({
-  //         displayLength,
-  //         displayStart,
-  //         FromDate,
-  //         ToDate,
-  //         iEmployee,
-  //         iProject,
-  //         searchKey,
-  //       });
-        
-  //       const updatedData = response.map(({ ...rest }) => rest);
-
-  //       // Set the state with the updated data
-  //       setdataLog(updatedData);
-  //       handleClose();
-  //     } catch (error) {
-  //       console.log(error);
-  //       handleClose();
-  //     }
-  //   };
-
-  //   if(pageTitle?.iScreenId === 11){
-  //     fetchData();
-  //   }
-    
-  // }, [
-  //   displayLength,
-  //   displayStart,
-  //   sortCol,
-  //   sortDir,
-  //   searchKey,
-  //   newOpen,
-  //   anchorElDelete,
-  //   editOpen,
-  //   pageTitle
-  // ]);
-  // //get summary attendance manager && ... project
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     handleOpen();
-  //     try {
-  //       const config = {
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       };
-
-  //       const FromDate = formData.FromDate;
-  //       const ToDate = formData.ToDate;
-  //       const iEmployee = formData.iEmployee;
-  //       const iProject = formData.iProject;
-  //       const response = await AttendanceSummary_Web({
-  //         displayLength,
-  //         displayStart,
-  //         FromDate,
-  //         ToDate,
-  //         iEmployee,
-  //         iProject,
-  //         searchKey,
-  //       });
-       
-  //       const updatedData = response.map(({ ...rest }) => rest);
-
-  //       // Set the state with the updated data
-  //       setdata(updatedData);
-  //       handleClose();
-  //     } catch (error) {
-  //       console.log(error);
-  //       handleClose();
-  //     }
-  //   };
-
-  //   if(pageTitle?.iScreenId !== 11){
-  //     fetchData();
-  //   }
-    
-  // }, [
-  //   displayLength,
-  //   displayStart,
-  //   sortCol,
-  //   sortDir,
-  //   searchKey,
-  //   newOpen,
-  //   anchorElDelete,
-  //   editOpen,
-  //   pageTitle
-  // ]);
-
-
-  
-  
- 
-
-  // useEffect(() => {
-
-  //   if(selectedDatas.length !==0){
-  //     const iIds = selectedDatas.map(row => [row.iAttendance_In, row.iAttendance_Out]);
-
-  //     setselectediIds(iIds);
-  //   }
-
-  // }, [selectedDatas]);
-  
-
-  return (
-    pageTitle ? (
+  return pageTitle ? (
     <>
       <Header />
       <Box
@@ -570,55 +359,24 @@ function DailyProjectWiseReport() {
                 variant="h6"
                 component="h2"
               >
-                {pageTitle.sScreen}
+                Daily Attendance Project Wise
               </Typography>
             </Box>
             <Box>
-              {pageTitle.iScreenId === 12 && (
-                <Button
-                  onClick={handleNewClick}
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  style={buttonStyle}
-                  sx={{
-                    ...buttonStyle,
-                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                  }}
-                >
-                  New
-                </Button>
-              )}
-              {pageTitle.iScreenId !== 11 && (
-                <Button
-                  onClick={handleEdit}
-                  variant="contained"
-                  startIcon={<EditIcon />}
-                  style={buttonStyle}
-                  sx={{
-                    ...buttonStyle,
-                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                  }}
-                >
-                  Edit
-                </Button>
-              )}
-              {pageTitle.iScreenId === 12 && (
-                <Button
-                  onClick={handleDeleteClick}
-                  variant="contained"
-                  startIcon={<DeleteIcon />}
-                  style={buttonStyle}
-                  sx={{
-                    ...buttonStyle,
-                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                  }}
-                >
-                  Delete
-                </Button>
-              )}
+              <Button
+                onClick={handleExcelExport}
+                variant="contained"
+                startIcon={<PrintIcon />}
+                style={buttonStyle}
+                sx={{
+                  ...buttonStyle,
+                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                }}
+              >
+                Excel
+              </Button>
+
               <Button
                 onClick={() => navigate("/home")}
                 variant="contained"
@@ -673,7 +431,6 @@ function DailyProjectWiseReport() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
-                      
                     />
                   </div>
                 </MDBCol>
@@ -757,7 +514,8 @@ function DailyProjectWiseReport() {
             </MDBCardBody>
           </MDBCard>
 
-          {pageTitle.iScreenId !== 11 && (
+         
+
           <MDBCard
             style={{
               boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
@@ -766,32 +524,7 @@ function DailyProjectWiseReport() {
             }}
           >
             <Loader open={open} handleClose={handleClose} />
-            {/* <EnhancedTable
-              key={pageTitle.iScreenId}
-              rows={data}
-              //onExportData={handleExportData}
-              onDisplayLengthChange={handleDisplayLengthChange}
-              onDisplayStartChange={handleDisplayStartChange}
-              onSortChange={handleSortChange}
-              onSearchKeyChange={handleSearchKeyChange}
-              pageTitle={pageTitle.iScreenId}
-              changesTriggered={changesTriggered}
-              setchangesTriggered={resetChangesTrigger}
-              onSelectedRowsChange={handleSelectedRowsChange}
-              onRowDoubleClick={handleRowDoubleClick}
-            /> */}
-          </MDBCard>
-          )}
-          {pageTitle.iScreenId === 11 && (
-          <MDBCard
-            style={{
-              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
-              zIndex: 1,
-              marginTop: 20,
-            }}
-          >
-            <Loader open={open} handleClose={handleClose} />
-            {/* <EnhancedTableLog
+            <EnhancedTableLog
               key={pageTitle.iScreenId}
               rows={dataLog}
               //onExportData={handleExportData}
@@ -802,58 +535,14 @@ function DailyProjectWiseReport() {
               pageTitle={pageTitle.iScreenId}
               changesTriggered={changesTriggered}
               setchangesTriggered={resetChangesTrigger}
-              
-              
-            /> */}
+              setexcelData={setexcelData}
+              columnOrder={columnOrder}
+            />
           </MDBCard>
-          )}
         </Box>
-       
-        <Popover
-          open={Boolean(anchorElDelete)}
-          anchorEl={anchorElDelete}
-          onClose={handleDeleteClose}
-          anchorOrigin={{
-            vertical: "bottom",
-            horizontal: "center",
-          }}
-          transformOrigin={{
-            vertical: "top",
-            horizontal: "center",
-          }}
-        >
-          <DialogContent>
-            <DialogContentText>
-              Are you sure you want to delete {selectediIds.length} row ?
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleDelete}
-              style={{
-                textTransform: "none",
-                backgroundColor: secondaryColorTheme,
-                color: "white",
-              }}
-            >
-              Delete
-            </Button>
-            <Button
-              onClick={handleDeleteClose}
-              style={{
-                textTransform: "none",
-                backgroundColor: secondaryColorTheme,
-                color: "white",
-              }}
-            >
-              Cancel
-            </Button>
-          </DialogActions>
-        </Popover>
       </Box>
     </>
-     ) : null
-  );
+  ) : null;
 }
 
 export default DailyProjectWiseReport;

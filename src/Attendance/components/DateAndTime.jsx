@@ -112,7 +112,7 @@ export default function BasicDateTimePicker({
             value={initialDateTime}
             onChange={handleDateTimeChange}
             ampm={false}
-            format="DD/MM/YYYY HH:mm:ss"
+            format="DD-MM-YYYY HH:mm:ss"
             timeSteps={{ hours: 1, minutes: 1, seconds: 1 }}
             disableFuture
           />

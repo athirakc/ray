@@ -459,15 +459,19 @@ export default function AttendanceNew({
       });
     } else if (mode1 === "editProject" && formDataEdit) {
       const editData = Array.isArray(formDataEdit)
-        ? formDataEdit[0]
+        ? formDataEdit
         : formDataEdit;
 
       if (typeof editData !== "object" || editData === null) {
         console.error("editData is not an object:", editData);
         return;
       }
-      const updatediId = [editData.iAttendance_In, editData.iAttendance_Out];
-      const stringWithComma = updatediId.join(",");
+      const iIds = editData.map((row) => [
+        row.iAttendance_In,
+        row.iAttendance_Out,
+      ]);
+      //const updatediId = [editData.iAttendance_In, editData.iAttendance_Out];
+      const stringWithComma = iIds.join(",");
 
       setFormData({
         // Spread to fill in any missing fields with defaults
@@ -663,15 +667,15 @@ export default function AttendanceNew({
                 {mode1 === "editProject" && (
                   <div className="attendanceNewContainer">
                     <MDBCol>
-                      <AutoComplete2
-                        formData={formData}
-                        setFormData={setFormData}
-                        autoId={`projects`}
-                        label={"Projects"}
-                        apiKey={"GetProject?iStatus=1"}
-                        formDataName={"sProject"}
-                        formDataiId={"iProject"}
-                      />
+                    <AutoComplete2
+                       formData={formData}
+                       setFormData={setFormData}
+                       autoId={`projects`}
+                       label={"Projects"}
+                       apiKey={`GetProject_User?iUser=${iUser}`}
+                       formDataName={"sProj"}
+                       formDataiId={"iProject"}
+                     />
                     </MDBCol>
                   </div>
                 )}
