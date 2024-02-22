@@ -67,6 +67,11 @@ function IncidentReport({ data }) {
 
   const location = useLocation();
   const details = location.state;
+  const PageName= details.sName
+
+ console.log(details,"details----------------------------------------------");
+
+ console.log(PageName,"pageName----------------------------------------------");
   const navigate = useNavigate()
   useEffect(() => {
     if (ProjectsList && ProjectsList.length > 0) {

@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 
- const exportToExcel = async (filteredData, pageName, excludedKeys) => {
+ const exportToExcel = async (filteredData, excludedKeys,pageName ) => {
     console.log(filteredData);
     console.log(pageName);
     console.log(excludedKeys);

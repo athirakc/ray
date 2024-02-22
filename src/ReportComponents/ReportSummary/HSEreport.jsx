@@ -15,7 +15,9 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import exportToExcel from './ExportTOexcel'
 import BrokenImageIcon from '@mui/icons-material/BrokenImage';
 import TablePagination from '@mui/material/TablePagination';
+import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
 
 import {
   Autocomplete,
@@ -73,19 +75,21 @@ function HSEreport({ data, name }) {
   const [Action, setAction] = useState(0)
   const [visibleData, setVisibleData] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filteredRows, setFilteredRows] = React.useState([]);
 
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
 
-
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const location = useLocation();
   const details = location.state;
   const navigates = useNavigate()
+  const PageName = details.sName
+
 
 
   const handleDisplayLengthChange = (newDisplayLength) => {
@@ -94,6 +98,7 @@ function HSEreport({ data, name }) {
   const handleDisplayStartChange = (newDisplayStart) => {
     setdisplayStart(newDisplayStart);
   };
+
   useEffect(() => {
     if (ProjectsList && ProjectsList.length > 0) {
       // Filter out unnecessary keys and set visible data and headers
@@ -162,6 +167,37 @@ function HSEreport({ data, name }) {
     { iId: 3, sName: "High" },
   ];
 
+  const getInitialFormData = () => {
+    const currentDate = new Date();
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+    const day = String(currentDate.getDate()).padStart(2, "0");
+    const formattedCurrentDate = `${year}-${month}-${day}`;
+
+    const tenDaysAgoDate = new Date();
+    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+
+    setFromDate(formattedTenDaysAgoDate);
+    setTodate(formattedCurrentDate);
+
+
+    return {
+      DisplayLength: 0,
+      DisplayStart: 0,
+      FromDate: formattedTenDaysAgoDate,
+      ToDate: formattedCurrentDate,
+      iProject: 0,
+      initiatedBy: 0,
+      iActionBy: 0,
+      iRisklevel: 0,
+      istatus: 0,
+      Search: ""
+    }
+  };
 
   useEffect(() => {
 
@@ -229,48 +265,30 @@ function HSEreport({ data, name }) {
   }, [])
 
   useEffect(() => {
+    const resetFormData = getInitialFormData();
 
-    const currentDate = new Date();
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
-    const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedCurrentDate = `${year}-${month}-${day}`;
-
-    const tenDaysAgoDate = new Date();
-    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
-    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
-    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
-    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
-    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
-
-    setFromDate(formattedTenDaysAgoDate);
-    setTodate(formattedCurrentDate);
-
-
-
-    const initialData = {
-      DisplayLength: 0,
-      DisplayStart: 0,
-      FromDate: formattedTenDaysAgoDate,
-      ToDate: formattedCurrentDate,
-      iProject: 0,
-      initiatedBy: 0,
-      iActionBy: 0,
-      iRisklevel: 0,
-      istatus: 0,
-      Search: ""
-    }
-    fetchData(initialData)
+    fetchData(resetFormData)
 
   }, [])
+
+  const handleClear = () => {
+    const resetFormData = getInitialFormData();
+    fetchData(resetFormData)
+    //   setFormData(resetFormData);
+
+    //   setchangesTriggered(true)
+    //   // As we want to fetch data only when pageTitle changes,
+    //   // we call the fetchData function directly in this effect.
+    //   fetchData(resetFormData);
+  };
 
   const fetchData = async (initialData) => {
 
     handleOpen()
     try {
       const res = await HSEReport({
-        DisplayLength: 0,
-        DisplayStart: 0,
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
         FromDate: initialData.FromDate,
         ToDate: initialData.ToDate,
         iProject: initialData.iProject,
@@ -390,7 +408,7 @@ function HSEreport({ data, name }) {
     setSupervisor(obj)
   }
 
-  const handleChangePage = (event, newPage) => {
+  const handleChangePage = (newPage) => {
     setPage(newPage);
     handleDisplayStartChange(newPage * rowsPerPage)
   };
@@ -463,7 +481,8 @@ function HSEreport({ data, name }) {
       iTransId: iTransId,
       iFormtype: 1,
     });
-    window.open(crystalRes, "_blank")
+    console.log(crystalRes.ResultData, "crystalRes opwn");
+    window.open(crystalRes.ResultData, "_blank")
   }
 
   const handleClosedpdf = async (iTransDtId) => {
@@ -472,7 +491,9 @@ function HSEreport({ data, name }) {
         iTransId: iTransDtId,
         iFormtype: 3,
       });
-      window.open(crystalRes, "_blank")
+      console.log(crystalRes, "crystalRes Closeeee");
+
+      window.open(crystalRes.ResultData, "_blank")
     }
 
   }
@@ -632,28 +653,37 @@ function HSEreport({ data, name }) {
                       </div>
                     </MDBCol>
                     <MDBCol lg="3" md="4" sm="6" xs="12">
-                    <Autocomplete
-  id="risk-level-autocomplete"
-  options={suggestionRistLevel}
-  getOptionLabel={(option) => option.sName}
-  value={suggestionRistLevel.find((option) => option.iId === riskLevel) || null}
-  onChange={(event, newValue) => {
-    setRiskLevel(newValue ? newValue.iId : null);
-  }}
-  renderInput={(params) => (
-    <TextField
-      {...params}
-      label="Risk Level"
-      InputProps={{
-        ...params.InputProps,
-        style: {
-          height: "38px", // Adjust the height here as per your requirement
-          ...params.InputProps.style,
-        },
-      }}
-    />
-  )}
-/>
+                      <Autocomplete
+                        id="risk-level-autocomplete"
+                        options={suggestionRistLevel}
+                        getOptionLabel={(option) => option.sName}
+                        value={suggestionRistLevel.find((option) => option.iId === riskLevel) || null}
+                        onChange={(event, newValue) => {
+                          setRiskLevel(newValue ? newValue.iId : null);
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Risk Level"
+                            InputProps={{
+                              ...params.InputProps,
+                              style: {
+                                height: "38px", // Adjust the height here as per your requirement
+                                ...params.InputProps.style,
+                              },
+                            }}
+                            InputLabelProps={{
+                              sx: {
+                                fontSize: '15px', // Adjust the font size as needed
+                                height: '14px', // Adjust the height to match the input height
+                                display: 'flex',
+                                alignItems: 'center',
+                              },
+                            }}
+                          />
+
+                        )}
+                      />
 
                     </MDBCol>
 
@@ -670,9 +700,12 @@ function HSEreport({ data, name }) {
                       </div>
                     </MDBCol>
                     <MDBCol lg="12" md="12" sm="12" xs="12">
+
                       <div
                         className="mb-1"
-                        style={{ display: "flex", justifyContent: "flex-end" }}
+                        style={{ display: "flex", justifyContent: "flex-end" ,
+                        gap: "9px", // Add gap between buttons
+                      }}
                       >
                         <Button type="submit"
                           className="btn btn-primary"
@@ -691,6 +724,28 @@ function HSEreport({ data, name }) {
                             }, // Adjust padding based on screen size
                           }}
                         >Submit</Button>
+
+                        <Button
+                          onClick={handleClear}
+                          variant="contained"
+                          startIcon={<ClearAllIcon />}
+                          style={buttonStyle}
+                          sx={{
+                            ...buttonStyle,
+                            fontSize: {
+                              xs: "0.60rem",
+                              sm: "0.75rem",
+                              md: "0.875rem",
+                            }, // Adjust font size based on screen size
+                            padding: {
+                              xs: "1px 2px",
+                              sm: "3px 6px",
+                              md: "6px 12px",
+                            }, // Adjust padding based on screen size
+                          }}
+                        >
+                          Clear
+                        </Button>
                       </div>
                     </MDBCol>
 
@@ -777,7 +832,6 @@ function HSEreport({ data, name }) {
                         stickyHeader
                         sx={{ minWidth: 750 }}
                         aria-labelledby="tableTitle"
-                      // size={dense ? "small" : "medium"}
                       >
                         <TableHead>
                           {ProjectsList && ProjectsList.length > 0 && (
@@ -788,7 +842,6 @@ function HSEreport({ data, name }) {
                                   <TableCell
                                     key={key}
                                     align={"left"}
-                                    //sortDirection={orderBy === headCell.id ? order : false}
                                     sx={{
                                       padding: "4px",
                                       border: " 1px solid #ddd",
@@ -814,6 +867,7 @@ function HSEreport({ data, name }) {
 
                         <TableBody>
                           {filteredRows && filteredRows.length > 0 && filteredRows
+                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                             .map((row, index) => {
                               return (
                                 <TableRow
@@ -830,7 +884,7 @@ function HSEreport({ data, name }) {
                                     .map((key, idx) => (
                                       <TableCell
                                         sx={{
-                                          padding: "4px",
+                                          padding: "0px",
                                           border: " 1px solid #ddd",
                                           minWidth: "100px",
                                           whiteSpace: "nowrap",
@@ -843,10 +897,10 @@ function HSEreport({ data, name }) {
                                           whiteSpace: "nowrap",
                                           overflow: "hidden",
                                           textOverflow: "ellipsis",
-                                          borderBottom: "1px solid #ddd",
+                                          borderBottom: "0px solid #ddd",
                                           borderLeft: "1px solid #ddd",
                                           borderRight: "1px solid #ddd",
-                                          fontSize: "12px",
+                                          fontSize: "14px",
                                           // textAlign: shouldAlignRight ? "right" : "left",
                                         }}
                                         key={idx}
@@ -886,7 +940,7 @@ function HSEreport({ data, name }) {
                     <TablePagination
                       rowsPerPageOptions={[5, 10, 25]}
                       component="div"
-                      count={visibleData.length > 0}
+                      count={visibleData.length}
                       rowsPerPage={rowsPerPage}
                       page={page}
                       onPageChange={handleChangePage}
@@ -963,6 +1017,7 @@ const TablePaginationActions = (props) => {
   const handlePageButtonClick = (newPage) => {
     onPageChange(newPage);
   };
+
   return (
     <div style={{ flexShrink: 0, marginLeft: 20 }}>
       {page > 0 && (
@@ -1004,5 +1059,4 @@ const TablePaginationActions = (props) => {
     </div>
   );
 };
-
 export default HSEreport
