@@ -41,6 +41,7 @@ import PPEDetails from "../DetailPage/PPE/PPEDetails";
 import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
 import exportToExcel from "../../ReportComponents/ReportSummary/ExportTOexcel";
+import { MDBFooter } from "mdb-react-ui-kit";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -79,6 +80,8 @@ function EnhancedTableHead(props) {
     rowCount,
     onRequestSort,
     rows,
+    setDisplay,
+    display
   } = props;
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
@@ -93,7 +96,7 @@ function EnhancedTableHead(props) {
         zIndex: "5",
       }}
     >
-      <TableRow>
+      <TableRow >
         <TableCell
           sx={{
             padding: "4px",
@@ -112,10 +115,20 @@ function EnhancedTableHead(props) {
           />
         </TableCell>
         {rows.map((header, index) => {
-          if (header !== "iTransId" && header !== "sNarration") {
+          if (
+            header !== "iTransId" &&
+            header !== "sNarration" &&
+            header !== "sProjectDes" &&
+            header !== "sClient" &&
+            header !== "Time" &&
+            header !== "iType" &&
+            header !== "iUser" &&
+            header !== "Status" &&
+            header !== "sStatus"
+          ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
-              <TableCell
+              <TableCell onClick={()=>setDisplay(!display)}
                 sx={{ border: "1px solid #ddd" }}
                 key={index + header}
                 align="left" // Set the alignment to left
@@ -128,7 +141,9 @@ function EnhancedTableHead(props) {
                   direction={orderBy === header ? order : "asc"}
                   onClick={createSortHandler(header)}
                 >
-                  {header === "sDocNo" || header === "sLocation" ? header?.slice(1) : header}
+                  {header === "sDocNo" || header === "sLocation"
+                    ? header?.slice(1)
+                    : header}
                   {orderBy === header ? (
                     <Box component="span" sx={visuallyHidden}>
                       {order === "desc"
@@ -194,7 +209,7 @@ export default function SummaryPage() {
   const iUser = Number(localStorage.getItem("userId"));
   const location = useLocation();
   const details = location.state;
-  const direction = useNavigate()
+  const direction = useNavigate();
   const [order, setOrder] = React.useState("asc");
   const [orderBy, setOrderBy] = React.useState(0);
   const [selected, setSelected] = React.useState([]);
@@ -203,7 +218,7 @@ export default function SummaryPage() {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [rowsPerPage, setRowsPerPage] = React.useState(15);
   const [data, setData] = React.useState([]);
-  const [sortDir, setSortDir] = React.useState("asc");
+  const [display, setDisplay] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [navigate, setNavigate] = React.useState(false);
 
@@ -253,7 +268,7 @@ export default function SummaryPage() {
   React.useEffect(() => {
     fetchData(); // Initial data fetch
     setSearchQuery("");
-    setPage(0)
+    setPage(0);
   }, [details]);
 
   const handleRequestSort = (event, property) => {
@@ -394,11 +409,11 @@ export default function SummaryPage() {
     fetchData();
   };
 
-  const handleExcel = ()=>{
-    const Id =["iTransId"]
+  const handleExcel = () => {
+    const Id = ["iTransId"];
     exportToExcel(data, details?.sName, Id);
-  }
-  console.log(details);
+  };
+
   return (
     <>
       <Header />
@@ -442,7 +457,7 @@ export default function SummaryPage() {
                   variant="contained"
                   disabled={selected.length !== 1}
                   startIcon={<EditIcon />}
-                  style={selected.length === 1? buttonStyle : buttonStyle2}
+                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
                 >
                   Edit
                 </Button>
@@ -451,12 +466,12 @@ export default function SummaryPage() {
                   variant="contained"
                   disabled={selected.length !== 1}
                   startIcon={<DeleteIcon />}
-                  style={selected.length === 1? buttonStyle : buttonStyle2}
+                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
                 >
                   Delete
                 </Button>
-                <Button 
-                onClick={handleExcel}
+                <Button
+                  onClick={handleExcel}
                   variant="contained"
                   startIcon={<PrintIcon />}
                   style={buttonStyle}
@@ -464,7 +479,7 @@ export default function SummaryPage() {
                   Print
                 </Button>
                 <Button
-                onClick={()=>direction("/home")}
+                  onClick={() => direction("/home")}
                   variant="contained"
                   startIcon={<CloseIcon />}
                   style={buttonStyle}
@@ -511,6 +526,8 @@ export default function SummaryPage() {
                         onRequestSort={handleRequestSort}
                         rowCount={data.length}
                         rows={Object.keys(data[0])}
+                        setDisplay={setDisplay}
+                        display={display}
                       />
 
                       <TableBody>
@@ -555,25 +572,55 @@ export default function SummaryPage() {
                               {Object.keys(data[0]).map((column, index) => {
                                 if (
                                   column !== "iTransId" &&
-                                  column !== "sNarration"
+                                  column !== "sNarration" &&
+                                  column !== "sProjectDes" &&
+                                  column !== "sClient" &&
+                                  column !== "Time" &&
+                                  column !== "iType" &&
+                                  column !== "iUser" &&
+                                  column!== "Status" &&
+                                  column !== "sStatus"
                                 ) {
                                   return (
                                     <>
-                                      <TableCell
-                                        sx={{
-                                          padding: "4px",
-                                          border: "1px solid #ddd",
-                                          whiteSpace: "nowrap",
-                                        }}
-                                        key={row[column]}
-                                        component="th"
-                                        id={labelId}
-                                        scope="row"
-                                        padding="normal"
-                                        align="left"
-                                      >
-                                        {row[column]}
-                                      </TableCell>
+                                    {display? (
+                                       <TableCell
+                                       sx={{
+                                        padding: "4px",
+                                        border: "1px solid #ddd",
+                                        whiteSpace: "nowrap",
+                                        width: "calc(100% / 4)",
+                                       }}
+                                       key={row[column]}
+                                       component="th"
+                                       id={labelId}
+                                       scope="row"
+                                       padding="normal"
+                                       align="left"
+                                     >
+                                       {row[column]}
+                                     </TableCell>
+                                    ): (<TableCell
+                                      sx={{
+                                        padding: "4px",
+                                        border: "1px solid #ddd",
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        width: "calc(100% / 4)",
+                                        minWidth: "100px",
+                                        maxWidth: 150,
+                                      }}
+                                      key={row[column]}
+                                      component="th"
+                                      id={labelId}
+                                      scope="row"
+                                      padding="normal"
+                                      align="left"
+                                    >
+                                      {row[column]}
+                                    </TableCell>)}
+                                      
                                     </>
                                   );
                                 }
@@ -687,6 +734,7 @@ export default function SummaryPage() {
         </Box>
         <Loader open={open} handleClose={handleClose} />
       </Box>
+      
     </>
   );
 }

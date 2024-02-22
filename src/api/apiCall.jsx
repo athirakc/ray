@@ -278,5 +278,16 @@ export const getLogin = async (payload) => {
     }
   };
 
+  export const crystalPrint = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}CrystalPrint`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('CrystalPrint',error);
+    }
+  };
+
 
   

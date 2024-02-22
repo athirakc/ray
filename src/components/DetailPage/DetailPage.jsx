@@ -34,6 +34,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import { buttonColors, secondaryColorTheme } from "../../config";
 import {
   PostHSE,
+  crystalPrint,
   deleteSummary,
   getDetails,
   getPrev_NextDocNo,
@@ -55,6 +56,15 @@ const buttonStyle = {
   backgroundColor: `${buttonColors}`, // Set background color
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   margin: 3,
+  fontSize: "12px",
+  padding: "6px 10px",
+};
+
+const buttonStyle2 = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: ` ${buttonColors}`, // Set text color
+  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   fontSize: "12px",
   padding: "6px 10px",
 };
@@ -181,7 +191,7 @@ export default function DetailPage({ id, action, apiName }) {
 
       return updatedObj;
     });
-  
+
     const updatedData = {
       DocDate: date,
       Project: project?.iId,
@@ -192,7 +202,7 @@ export default function DetailPage({ id, action, apiName }) {
       Signature: "",
       Body: updatedChildData,
     };
-  console.log(updatedData);
+    console.log(updatedData);
     // Create FormData
     const formData = new FormData();
 
@@ -324,6 +334,15 @@ export default function DetailPage({ id, action, apiName }) {
     }
   };
 
+  const handlePrint = async (id) => {
+    const response = await crystalPrint({ iTransId: id, iFormtype: 1 });
+    handleOpen()
+    if (response.Status === "Success") {
+      window.open(response?.ResultData, "_blank");
+    }
+    handleClose()
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -364,10 +383,11 @@ export default function DetailPage({ id, action, apiName }) {
               Save
             </Button>
             <Button
+              disabled={transId === 0}
               onClick={handleDelete}
               variant="contained"
               startIcon={<DeleteIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Delete
             </Button>
@@ -380,6 +400,7 @@ export default function DetailPage({ id, action, apiName }) {
               Prev
             </Button>
             <Button
+              disabled={transId === 0}
               onClick={() => handlePages(2, transId)}
               variant="contained"
               startIcon={<ArrowCircleRightIcon />}
@@ -388,9 +409,10 @@ export default function DetailPage({ id, action, apiName }) {
               Next
             </Button>
             <Button
+              onClick={() => handlePrint(transId)}
               variant="contained"
               startIcon={<PrintIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Print
             </Button>
@@ -416,7 +438,7 @@ export default function DetailPage({ id, action, apiName }) {
                   expandIcon={<ExpandMoreIcon />}
                 >
                   <MDBCol lg="3" md="4" sm="6" xs="12">
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <div style={{ display: "flex", alignItems: "center" }}>
                       <MDBInput
                         required
                         id={`form3Example`}
@@ -428,22 +450,28 @@ export default function DetailPage({ id, action, apiName }) {
                         labelStyle={{
                           fontSize: "15px",
                         }}
-                        readOnly 
-                        style={{ cursor: 'text', color: 'inherit', backgroundColor: 'transparent', border: 'none', borderBottom: '1px solid #ced4da' }}
+                        readOnly
+                        style={{
+                          cursor: "text",
+                          color: "inherit",
+                          backgroundColor: "transparent",
+                          border: "none",
+                          borderBottom: "1px solid #ced4da",
+                        }}
                       />
-                          {sign ? (
-                            <IconButton
-                              onClick={handleImageClick}
-                              aria-label="signature"
-                            >
-                              <NoteAltIcon
-                                style={{
-                                  textTransform: "none",
-                                  color: `${secondaryColorTheme}`,
-                                }}
-                              />
-                            </IconButton>
-                          ) : null}
+                      {sign ? (
+                        <IconButton
+                          onClick={handleImageClick}
+                          aria-label="signature"
+                        >
+                          <NoteAltIcon
+                            style={{
+                              textTransform: "none",
+                              color: `${secondaryColorTheme}`,
+                            }}
+                          />
+                        </IconButton>
+                      ) : null}
                     </div>
                   </MDBCol>
                 </AccordionSummary>
@@ -510,7 +538,6 @@ export default function DetailPage({ id, action, apiName }) {
                           />
                         </div>
                       </MDBCol>
-                     
                     </MDBRow>
                   </MDBCardBody>
                 </AccordionDetails>

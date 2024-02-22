@@ -274,7 +274,6 @@ export default function TBTDetails({ id, action, apiName }) {
       return {
         Emp: obj.iEmp,
         EmpName: obj.sEmpName,
-        Company: obj.sCompany,
         Designation: obj.sDesignation,
         Signature : obj.sSignature,
         Company : obj.iCompany,

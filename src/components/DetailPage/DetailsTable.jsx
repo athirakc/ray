@@ -147,7 +147,24 @@ export default function DetailsTable({ data, handleChildData }) {
 
   const fetchData = async () => {
     if (Array.isArray(data) && data.length > 0) {
-      setTableData(data);
+      const formattedData = [...data].map(item => {
+        // Split the original date string by "-"
+        const dateComponents = item.TargetDate.split("-");
+      
+        // Create a new Date object with the components (year, month - 1, day)
+        const formattedDateObject = new Date(
+          parseInt(dateComponents[2]),  // year
+          parseInt(dateComponents[1]) - 1,  // month (subtract 1 as months are zero-based)
+          parseInt(dateComponents[0])   // day
+        );
+      
+        // Format the date as "yyyy-mm-dd"
+        const formattedDate = formattedDateObject.toISOString().split('T')[0];
+      
+        // Return the updated object with the formatted date
+        return { ...item, TargetDate: formattedDate };
+      });
+      setTableData(formattedData);
     } else {
       setTableData([]);
       setPopup([]);
@@ -237,8 +254,6 @@ export default function DetailsTable({ data, handleChildData }) {
           sx={{
             width: "auto",
             marginTop: 3,
-      
-
             zIndex: 1,
             backgroundColor: "#ffff",
             borderRadius: 2,

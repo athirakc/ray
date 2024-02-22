@@ -117,11 +117,9 @@ export default function Modal({
       setActionBy({ sName: data?.sActionBy, iId: data?.iActionBy });
       setEmployeeCode(data?.sActionBy_Code);
       setActionReq(data?.sActionReq);
-      if (data?.iTransId === 0) {
-        setDate(data?.TargetDate);
-      } else {
-        setDate(formatDate(data?.TargetDate));
-      }
+
+      setDate(data?.TargetDate);
+
       if (data?.imageFiles?.length) {
         setSelectedFiles(data?.imageFiles);
       }
@@ -196,7 +194,6 @@ export default function Modal({
       if (!riskLevel) emptyFields.push("Risk Level");
       if (!actionReq) emptyFields.push("Action Required");
       if (!actionBy) emptyFields.push("Action By");
-      if (!EmployeeCode) emptyFields.push("Employee Code");
       if (!date) emptyFields.push("Target Date");
 
       if (emptyFields.length > 0) {
@@ -249,7 +246,7 @@ export default function Modal({
         iRiskLevel: riskLevel?.iId,
         iActionBy: actionBy?.iId,
         sActionReq: actionReq,
-        TargetDate: formattedDate,
+        TargetDate: date,
         sPath: pathUrl,
         sActionBy_Code: EmployeeCode,
         sActionBy: actionBy?.sName,
@@ -570,8 +567,8 @@ export default function Modal({
                           borderRadius: 10,
                           height: "50px",
                           width: "70px",
-                          cursor: "pointer",
-                          marginRight: 2,
+                          paddingLeft: "0.2rem",
+                          marginLeft: 10,
                         }}
                       >
                         <Button component="label">

@@ -13,6 +13,9 @@ import {
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Autocomplete,
   Box,
   Button,
@@ -25,6 +28,7 @@ import {
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
@@ -541,10 +545,13 @@ export default function LGICDetails({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
+          <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+                <AccordionSummary
+                  sx={{ paddingBottom: 0, marginLeft: 1 }}
+                  expandIcon={<ExpandMoreIcon />}
+                >
+                   <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div>
                   <MDBInput
                     required
                     id={`form3Example`}
@@ -559,6 +566,24 @@ export default function LGICDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
+              {sign ? (
+                    <IconButton
+                      onClick={handleImageClickSign}
+                      aria-label="signature"
+                    >
+                      <NoteAltIcon
+                  style={{
+                    textTransform: "none",
+                    color: `${secondaryColorTheme}`,
+                  }}
+                />
+                    </IconButton>
+                  ) : null}
+                </AccordionSummary>
+                <AccordionDetails style={{ padding: 0, margin: 0 }}>
+          <MDBCardBody style={{ paddingBottom: 0 }}>
+            <MDBRow>
+             
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
                   <AutoComplete
@@ -814,25 +839,11 @@ export default function LGICDetails({ id, action, apiName }) {
                   </div>
                 </div>
               </MDBCol>
-              <MDBCol lg="1" md="4" sm="6" xs="12">
-                <div>
-                  {sign ? (
-                    <IconButton
-                      onClick={handleImageClickSign}
-                      aria-label="signature"
-                    >
-                      <NoteAltIcon
-                  style={{
-                    textTransform: "none",
-                    color: `${secondaryColorTheme}`,
-                  }}
-                />
-                    </IconButton>
-                  ) : null}
-                </div>
-              </MDBCol>
+             
             </MDBRow>
           </MDBCardBody>
+          </AccordionDetails>
+              </Accordion>
         </MDBCard>
         <LGICTable data={body} handleChildData={handleChildData} />
         <LGICTable2 data={body2} handleChildData={handleChildData} />
