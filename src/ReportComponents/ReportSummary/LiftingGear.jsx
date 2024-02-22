@@ -62,14 +62,17 @@ function LiftingGear({ data, name }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [PageName, setPageName] = React.useState(name);
   const [filteredRows, setFilteredRows] = React.useState([]);
 
   const location = useLocation();
   const details = location.state;
 
 
+  const PageName= details.sName
 
+  console.log(details,"details----------------------------------------------");
+ 
+  console.log(PageName,"pageName----------------------------------------------");
 
   const navigates = useNavigate()
 
