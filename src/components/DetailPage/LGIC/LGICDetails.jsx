@@ -40,6 +40,7 @@ import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
   PostHSE,
+  crystalPrint,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -67,6 +68,16 @@ const buttonStyle = {
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   margin: 3,
   fontSize: "12px",
+  padding: "6px 10px",
+};
+
+const buttonStyle2 = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: ` ${buttonColors}`, // Set text color
+  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  fontSize: "12px",
+  margin: 3,
   padding: "6px 10px",
 };
 
@@ -462,6 +473,15 @@ export default function LGICDetails({ id, action, apiName }) {
     setIsImageModalOpenSign(false);
   };
 
+  const handlePrint = async (id) => {
+    handleOpen()
+    const response = await crystalPrint({ iTransId: id, iFormtype: 5 });
+    if (response.Status === "Success") {
+      window.open(response?.ResultData, "_blank");
+    }
+    handleClose()
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -501,10 +521,11 @@ export default function LGICDetails({ id, action, apiName }) {
               Save
             </Button>
             <Button
+                 disabled={transId === 0}
               onClick={handleDelete}
               variant="contained"
               startIcon={<DeleteIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Delete
             </Button>
@@ -525,9 +546,11 @@ export default function LGICDetails({ id, action, apiName }) {
               Next
             </Button>
             <Button
+                 disabled={transId === 0}
+                 onClick={() => handlePrint(transId)}
               variant="contained"
               startIcon={<PrintIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Print
             </Button>
@@ -845,8 +868,8 @@ export default function LGICDetails({ id, action, apiName }) {
           </AccordionDetails>
               </Accordion>
         </MDBCard>
-        <LGICTable data={body} handleChildData={handleChildData} />
-        <LGICTable2 data={body2} handleChildData={handleChildData} />
+        <LGICTable data={body} handleChildData={handleChildData} name="Equipment" />
+        <LGICTable2 data={body2} handleChildData={handleChildData} name="Personnel" />
         <Loader open={open} handleClose={handleClose} />
       </form>
       <ImageModal

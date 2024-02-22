@@ -74,7 +74,10 @@ function EnhancedTableHead(props) {
             header !== "iId"   && 
             header !== "sImage" &&
             header !== "sPath" &&
-            header!== "iSiNo"
+            header !== "iSiNo" &&
+            header !== "ImagePath" &&
+            header !== "iDiscussed" &&
+            header !== "sAction_Taken"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -100,7 +103,7 @@ EnhancedTableHead.propTypes = {
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function LGICTable2({ data, handleChildData }) {
+export default function LGICTable2({ data, handleChildData, name }) {
   const iUser = localStorage.getItem("userId");
   const location = useLocation();
   const details = location.state;
@@ -255,6 +258,7 @@ export default function LGICTable2({ data, handleChildData }) {
       },
     });
   };
+  
 
   return (
     <>
@@ -262,16 +266,16 @@ export default function LGICTable2({ data, handleChildData }) {
       <Box
           sx={{
             width: "auto",
+            
             marginTop: 3,
             zIndex: 1,
             backgroundColor: "#ffff",
             borderRadius: 2,
             boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-            marginBottom: 3,
           }}
         >
           {tableData && tableData.length > 0 ? (
-             <Accordion defaultExpanded >
+             <Accordion defaultExpanded  sx={{ marginBottom: 3,}}>
              <AccordionSummary
                sx={{ paddingBottom: 0, margin: 0 }}
                expandIcon={<ExpandMoreIcon />}
@@ -288,7 +292,7 @@ export default function LGICTable2({ data, handleChildData }) {
                   component="h6"
                   style={{ fontSize: "16px" }}
                 >
-                 Personnel
+                 {name}
                 </Typography>
               </MDBCardHeader>
              </AccordionSummary>
@@ -341,7 +345,10 @@ export default function LGICTable2({ data, handleChildData }) {
                               column !== "iId"  && 
                               column !== "sImage" &&
                               column!== "sPath" &&
-                              column !== "iSiNo"
+                              column !== "iSiNo" &&
+                              column !== "ImagePath" &&
+                              column !== "iDiscussed" &&
+                              column !== "sAction_Taken"
                             ) {
                               return (
                                 <>

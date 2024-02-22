@@ -36,6 +36,7 @@ import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
   PostHSE,
+  crystalPrint,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -444,6 +445,15 @@ export default function QHSEDetails({ id, action, apiName }) {
     setIsImageModalOpenSign(false);
   };
 
+  const handlePrint = async (id) => {
+    handleOpen()
+    const response = await crystalPrint({ iTransId: id, iFormtype: 6 });
+    if (response.Status === "Success") {
+      window.open(response?.ResultData, "_blank");
+    }
+    handleClose()
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -483,10 +493,11 @@ export default function QHSEDetails({ id, action, apiName }) {
               Save
             </Button>
             <Button
+                 disabled={transId === 0}
               onClick={handleDelete}
               variant="contained"
               startIcon={<DeleteIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Delete
             </Button>
@@ -507,9 +518,11 @@ export default function QHSEDetails({ id, action, apiName }) {
               Next
             </Button>
             <Button
+                 disabled={transId === 0}
+                 onClick={() => handlePrint(transId)}
               variant="contained"
               startIcon={<PrintIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Print
             </Button>
@@ -782,8 +795,8 @@ export default function QHSEDetails({ id, action, apiName }) {
             </MDBRow>
           </MDBCardBody>
         </MDBCard>
-        <LGICTable data={body} handleChildData={handleChildData} />
-        <LGICTable2 data={body2} handleChildData={handleChildData} />
+        <LGICTable data={body} handleChildData={handleChildData} name="Quality" />
+        <LGICTable2 data={body2} handleChildData={handleChildData} name="HSE" />
         <Loader open={open} handleClose={handleClose} />
       </form>
       <ImageModal

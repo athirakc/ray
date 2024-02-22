@@ -779,7 +779,7 @@ export default function PPEDetails({ id, action, apiName }) {
             </MDBRow>
           </MDBCardBody>
         </MDBCard>
-        <LGICTable data={body} handleChildData={handleChildData} />
+        <LGICTable data={body} handleChildData={handleChildData} name="" />
        
         <Loader open={open} handleClose={handleClose} />
       </form>

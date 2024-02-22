@@ -78,7 +78,8 @@ function EnhancedTableHead(props) {
             header !== "sPath" &&
             header!== "iSiNo" &&
             header !== "ImagePath" &&
-            header !== "iDiscussed"
+            header !== "iDiscussed" &&
+            header !== "sAction_Taken"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -104,7 +105,7 @@ EnhancedTableHead.propTypes = {
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function LGICTable({ data, handleChildData }) {
+export default function LGICTable({ data, handleChildData, name }) {
   const iUser = localStorage.getItem("userId");
   const location = useLocation();
   const details = location.state;
@@ -320,7 +321,7 @@ export default function LGICTable({ data, handleChildData }) {
                    component="h6"
                    style={{ fontSize: "16px" }}
                  >
-                  Equipment
+                  {name}
                  </Typography>
                </MDBCardHeader>
               </AccordionSummary>
@@ -375,7 +376,8 @@ export default function LGICTable({ data, handleChildData }) {
                               column!== "sPath" &&
                               column !== "iSiNo" &&
                               column !== "ImagePath" &&
-                              column !== "iDiscussed"
+                              column !== "iDiscussed" &&
+                              column !== "sAction_Taken"
                             ) {
                               return (
                                 <>

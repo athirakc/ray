@@ -13,6 +13,9 @@ import {
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Autocomplete,
   Box,
   Button,
@@ -23,6 +26,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import EditIcon from "@mui/icons-material/Edit";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -36,6 +40,7 @@ import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
   PostHSE,
+  crystalPrint,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -59,6 +64,16 @@ const buttonStyle = {
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   margin: 3,
   fontSize: "12px",
+  padding: "6px 10px",
+};
+
+const buttonStyle2 = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: ` ${buttonColors}`, // Set text color
+  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  fontSize: "12px",
+  margin: 3,
   padding: "6px 10px",
 };
 
@@ -202,15 +217,15 @@ export default function StopCardDetails({ id, action, apiName }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if(testUser === iUser){
+    if (testUser === iUser) {
       let fileNames = "";
       let pathUrl = "";
-  
+
       if (selectedImage && selectedImage.length) {
         fileNames = selectedImage
           .map((url) => url.substring(url.lastIndexOf("/") + 1))
           .join(";");
-  
+
         const baseUrl = new URL(selectedImage[0]);
         baseUrl.pathname = baseUrl.pathname.substring(
           0,
@@ -222,7 +237,9 @@ export default function StopCardDetails({ id, action, apiName }) {
       const filenamesString = filenames?.join(";");
       const newFileName =
         fileNames +
-        (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
+        (fileNames && filenamesString
+          ? ";" + filenamesString
+          : filenamesString);
       const updatedData = {
         iTransId: transId,
         Project: project?.iId,
@@ -238,15 +255,15 @@ export default function StopCardDetails({ id, action, apiName }) {
         DocDate: "2024-02-15",
       };
       const formData = new FormData();
-  
+
       formData.append("data", JSON.stringify(updatedData));
-  
+
       if (selectedFiles && selectedFiles.length) {
         selectedFiles.forEach((file, index) => {
           formData.append(`imageFiles[${index}]`, file);
         });
       }
-  
+
       try {
         Swal.fire({
           title: "Are you sure?",
@@ -281,7 +298,7 @@ export default function StopCardDetails({ id, action, apiName }) {
       } catch (error) {
         console.error("Error posting data:", error);
       }
-    }else{
+    } else {
       Swal.fire({
         icon: "error",
         title: "Failure",
@@ -289,7 +306,6 @@ export default function StopCardDetails({ id, action, apiName }) {
         confirmButtonColor: "#3085d6",
       });
     }
-  
   };
 
   const handleRemoveImage1 = (index) => {
@@ -456,10 +472,11 @@ export default function StopCardDetails({ id, action, apiName }) {
               Save
             </Button>
             <Button
+              disabled={transId === 0}
               onClick={handleDelete}
               variant="contained"
               startIcon={<DeleteIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Delete
             </Button>
@@ -479,13 +496,7 @@ export default function StopCardDetails({ id, action, apiName }) {
             >
               Next
             </Button>
-            <Button
-              variant="contained"
-              startIcon={<PrintIcon />}
-              style={buttonStyle}
-            >
-              Print
-            </Button>
+
             <Button
               onClick={action}
               variant="contained"
@@ -500,10 +511,13 @@ export default function StopCardDetails({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
+          <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+            <AccordionSummary
+              sx={{ paddingBottom: 0, marginLeft: 1 }}
+              expandIcon={<ExpandMoreIcon />}
+            >
               <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
+                <div>
                   <MDBInput
                     required
                     id={`form3Example`}
@@ -518,310 +532,316 @@ export default function StopCardDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <Autocomplete
-                    id={`size-small-filled-assetType`}
-                    size="small"
-                    value={type || ""}
-                    onChange={(event, newValue) => {
-                      setType(newValue);
-                    }}
-                    options={suggestionType.map((data) => ({
-                      sName: data?.sName,
-                      iId: data?.iId,
-                    }))}
-                    filterOptions={(options, { inputValue }) => {
-                      return options.filter((option) =>
-                        option.sName
-                          .toLowerCase()
-                          .includes(inputValue.toLowerCase())
-                      );
-                    }}
-                    autoHighlight
-                    getOptionLabel={(option) =>
-                      option && option.sName ? option.sName : ""
-                    }
-                    renderOption={(props, option) => (
-                      <li {...props}>
-                        <div
-                          className=""
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            width: "100%",
-                          }}
-                        >
-                          <Typography
-                            style={{
-                              marginRight: "auto",
-                              fontSize: "12px",
-                              fontWeight: "normal",
-                            }}
-                          >
-                            {option.sName}
-                          </Typography>
-                        </div>
-                      </li>
-                    )}
-                    renderInput={(params) => (
-                      <TextField
-                      readonly={iUser !== testUser}
-                        required
-                        label="Type"
-                        {...params}
-                        inputProps={{
-                          ...params.inputProps,
-                          autoComplete: "new-password",
-                          style: {
-                            borderWidth: "1px",
-                            borderColor: "#ddd",
-                            borderRadius: "10px",
-                            fontSize: "15px",
-                            height: "20px",
-                            paddingLeft: "6px",
-                          },
+            </AccordionSummary>
+            <AccordionDetails style={{ padding: 0, margin: 0 }}>
+              <MDBCardBody style={{ paddingBottom: 0 }}>
+                <MDBRow>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <Autocomplete
+                        id={`size-small-filled-assetType`}
+                        size="small"
+                        value={type || ""}
+                        onChange={(event, newValue) => {
+                          setType(newValue);
                         }}
+                        options={suggestionType.map((data) => ({
+                          sName: data?.sName,
+                          iId: data?.iId,
+                        }))}
+                        filterOptions={(options, { inputValue }) => {
+                          return options.filter((option) =>
+                            option.sName
+                              .toLowerCase()
+                              .includes(inputValue.toLowerCase())
+                          );
+                        }}
+                        autoHighlight
+                        getOptionLabel={(option) =>
+                          option && option.sName ? option.sName : ""
+                        }
+                        renderOption={(props, option) => (
+                          <li {...props}>
+                            <div
+                              className=""
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                width: "100%",
+                              }}
+                            >
+                              <Typography
+                                style={{
+                                  marginRight: "auto",
+                                  fontSize: "12px",
+                                  fontWeight: "normal",
+                                }}
+                              >
+                                {option.sName}
+                              </Typography>
+                            </div>
+                          </li>
+                        )}
+                        renderInput={(params) => (
+                          <TextField
+                            readonly={iUser !== testUser}
+                            required
+                            label="Type"
+                            {...params}
+                            inputProps={{
+                              ...params.inputProps,
+                              autoComplete: "new-password",
+                              style: {
+                                borderWidth: "1px",
+                                borderColor: "#ddd",
+                                borderRadius: "10px",
+                                fontSize: "15px",
+                                height: "20px",
+                                paddingLeft: "6px",
+                              },
+                            }}
+                          />
+                        )}
+                        style={{ width: `auto` }}
                       />
-                    )}
-                    style={{ width: `auto` }}
-                  />
-                </div>
-              </MDBCol>
+                    </div>
+                  </MDBCol>
 
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete
-                    apiName={getProject}
-                    value={project}
-                    onChangeName={setProject}
-                    onChangeDes={setProjectDes}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Project Code"
-                    value={projectCode}
-                    onChange={(e) => setProjectCode(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Activity"
-                    value={activity}
-                    onChange={(e) => setActivity(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete2
-                    required
-                    id="form6Example4"
-                    value={observer}
-                    setValue={setObserver}
-                    apiName={getEmployee}
-                    setValue2={setEmployeeCode}
-                    field="Observer"
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Employee Code"
-                    value={employeeCode}
-                    onChange={(e) => setEmployeeCode(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Observation"
-                    size="small"
-                    rows={2}
-                    onChange={(e) => setObservation(e.target.value)}
-                    value={observation}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    label="Corrective Action"
-                    size="small"
-                    rows={2}
-                    onChange={(e) => setCorrective(e.target.value)}
-                    value={corrective}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <>
-                {selectedImage.map((file, index) => (
-                  <HtmlTooltip
-                    key={index}
-                    title={
-                      <React.Fragment>
-                        <Tooltip title="Remove">
-                          <IconButton
-                            onClick={() => handleRemoveImage2(index)}
-                            size="small"
-                            style={{
-                              color: `${buttonColors}`,
-                              backgroundColor: `${secondaryColorTheme}`,
-                              marginRight: 2,
-                            }}
-                          >
-                            <DeleteIcon style={{ fontSize: "16px" }} />
-                          </IconButton>
-                        </Tooltip>
-                      </React.Fragment>
-                    }
-                  >
-                    <MDBCol xl="1" lg="3" md="3" sm="6" xs="12">
-                      <img
-                        onClick={() => handleImageClick(index, 2)}
-                        key={index}
-                        src={file}
-                        alt={`uploaded-${index}`}
-                        style={{
-                          height: "70px",
-                          width: "70px",
-                          cursor: "pointer",
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete
+                        apiName={getProject}
+                        value={project}
+                        onChangeName={setProject}
+                        onChangeDes={setProjectDes}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Project Code"
+                        value={projectCode}
+                        onChange={(e) => setProjectCode(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
                         }}
                       />
-                    </MDBCol>
-                  </HtmlTooltip>
-                ))}
-                {selectedFiles.map((file, index) => (
-                  <HtmlTooltip
-                    key={index}
-                    title={
-                      <React.Fragment>
-                        <Tooltip title="Remove">
-                          <IconButton
-                            onClick={() => handleRemoveImage1(index)}
-                            size="small"
-                            style={{
-                              color: `${buttonColors}`,
-                              backgroundColor: `${secondaryColorTheme}`,
-                              marginRight: 2,
-                            }}
-                          >
-                            <DeleteIcon style={{ fontSize: "16px" }} />
-                          </IconButton>
-                        </Tooltip>
-                      </React.Fragment>
-                    }
-                  >
-                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                      <img
-                        key={index}
-                        onClick={() => handleImageClick(index, 1)}
-                        src={URL.createObjectURL(file)}
-                        alt={`uploaded-${index}`}
-                        style={{
-                          height: "70px",
-                          width: "70px",
-                          cursor: "pointer",
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Location"
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
                         }}
                       />
-                    </MDBCol>
-                  </HtmlTooltip>
-                ))}
-              </>
-              <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                <div className="mb-3">
-                  <div
-                    className="file-upload-container"
-                    style={{
-                      textAlign: "center",
-                      border: "3px dashed rgb(210, 227, 244)",
-                      padding: "0.2rem",
-                      position: "relative",
-                      cursor: "pointer",
-                      borderRadius: 10,
-                      height: "70px",
-                      width: "70px",
-                    }}
-                  >
-                    <Button component="label">
-                      <div>
-                        <AddAPhotoIcon style={{ color: "#adacac" }} />
-                        <h3
-                          style={{
-                            fontSize: "0.6rem",
-                            color: "#adacac",
-                          }}
-                        >
-                          Upload Image
-                        </h3>
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Activity"
+                        value={activity}
+                        onChange={(e) => setActivity(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete2
+                        required
+                        id="form6Example4"
+                        value={observer}
+                        setValue={setObserver}
+                        apiName={getEmployee}
+                        setValue2={setEmployeeCode}
+                        field="Observer"
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Employee Code"
+                        value={employeeCode}
+                        onChange={(e) => setEmployeeCode(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBTextArea
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        label="Observation"
+                        size="small"
+                        rows={2}
+                        onChange={(e) => setObservation(e.target.value)}
+                        value={observation}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBTextArea
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        label="Corrective Action"
+                        size="small"
+                        rows={2}
+                        onChange={(e) => setCorrective(e.target.value)}
+                        value={corrective}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <>
+                    {selectedImage.map((file, index) => (
+                      <HtmlTooltip
+                        key={index}
+                        title={
+                          <React.Fragment>
+                            <Tooltip title="Remove">
+                              <IconButton
+                                onClick={() => handleRemoveImage2(index)}
+                                size="small"
+                                style={{
+                                  color: `${buttonColors}`,
+                                  backgroundColor: `${secondaryColorTheme}`,
+                                  marginRight: 2,
+                                }}
+                              >
+                                <DeleteIcon style={{ fontSize: "16px" }} />
+                              </IconButton>
+                            </Tooltip>
+                          </React.Fragment>
+                        }
+                      >
+                        <MDBCol xl="1" lg="3" md="3" sm="6" xs="12">
+                          <img
+                            onClick={() => handleImageClick(index, 2)}
+                            key={index}
+                            src={file}
+                            alt={`uploaded-${index}`}
+                            style={{
+                              height: "70px",
+                              width: "70px",
+                              cursor: "pointer",
+                            }}
+                          />
+                        </MDBCol>
+                      </HtmlTooltip>
+                    ))}
+                    {selectedFiles.map((file, index) => (
+                      <HtmlTooltip
+                        key={index}
+                        title={
+                          <React.Fragment>
+                            <Tooltip title="Remove">
+                              <IconButton
+                                onClick={() => handleRemoveImage1(index)}
+                                size="small"
+                                style={{
+                                  color: `${buttonColors}`,
+                                  backgroundColor: `${secondaryColorTheme}`,
+                                  marginRight: 2,
+                                }}
+                              >
+                                <DeleteIcon style={{ fontSize: "16px" }} />
+                              </IconButton>
+                            </Tooltip>
+                          </React.Fragment>
+                        }
+                      >
+                        <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                          <img
+                            key={index}
+                            onClick={() => handleImageClick(index, 1)}
+                            src={URL.createObjectURL(file)}
+                            alt={`uploaded-${index}`}
+                            style={{
+                              height: "70px",
+                              width: "70px",
+                              cursor: "pointer",
+                            }}
+                          />
+                        </MDBCol>
+                      </HtmlTooltip>
+                    ))}
+                  </>
+                  <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                    <div className="mb-3">
+                      <div
+                        className="file-upload-container"
+                        style={{
+                          textAlign: "center",
+                          border: "3px dashed rgb(210, 227, 244)",
+                          padding: "0.2rem",
+                          position: "relative",
+                          cursor: "pointer",
+                          borderRadius: 10,
+                          height: "70px",
+                          width: "70px",
+                        }}
+                      >
+                        <Button component="label">
+                          <div>
+                            <AddAPhotoIcon style={{ color: "#adacac" }} />
+                            <h3
+                              style={{
+                                fontSize: "0.6rem",
+                                color: "#adacac",
+                              }}
+                            >
+                              Upload Image
+                            </h3>
+                          </div>
+                          <VisuallyHiddenInput
+                            type="file"
+                            multiple
+                            onChange={(e) => handleFileChange(e)}
+                          />
+                        </Button>
                       </div>
-                      <VisuallyHiddenInput
-                        type="file"
-                        multiple
-                        onChange={(e) => handleFileChange(e)}
-                      />
-                    </Button>
-                  </div>
-                </div>
-              </MDBCol>
-            </MDBRow>
-          </MDBCardBody>
+                    </div>
+                  </MDBCol>
+                </MDBRow>
+              </MDBCardBody>
+            </AccordionDetails>
+          </Accordion>
         </MDBCard>
 
         <Loader open={open} handleClose={handleClose} />

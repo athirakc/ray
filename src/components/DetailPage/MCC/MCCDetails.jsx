@@ -57,6 +57,7 @@ import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
 import LGICTable from "../LGIC/LGICTable";
 import LGICTable2 from "../LGIC/LGICTable2";
+import MCCTable from "./MCCTable";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -859,9 +860,9 @@ export default function MCCDetails({ id, action, apiName }) {
             </MDBRow>
           </MDBCardBody>
         </MDBCard>
-        <LGICTable data={body} handleChildData={handleChildData} />
+        <MCCTable data={body} handleChildData={handleChildData} name="" />
 
-        <Loader open={open} handleClose={handleClose} />
+        <Loader open={open} handleClose={handleClose} name="" />
       </form>
       <ImageModal
         isOpen={isImageModalOpen}

@@ -66,6 +66,7 @@ const buttonStyle2 = {
   backgroundColor: `${secondaryColorTheme}`, // Set background color
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   fontSize: "12px",
+  margin: 3,
   padding: "6px 10px",
 };
 
@@ -400,7 +401,7 @@ export default function DetailPage({ id, action, apiName }) {
               Prev
             </Button>
             <Button
-              disabled={transId === 0}
+            
               onClick={() => handlePages(2, transId)}
               variant="contained"
               startIcon={<ArrowCircleRightIcon />}
@@ -409,6 +410,7 @@ export default function DetailPage({ id, action, apiName }) {
               Next
             </Button>
             <Button
+              disabled={transId === 0}
               onClick={() => handlePrint(transId)}
               variant="contained"
               startIcon={<PrintIcon />}
