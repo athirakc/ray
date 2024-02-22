@@ -71,10 +71,10 @@ function EnhancedTableHead(props) {
           }}
           component="th"
           scope="row"
-          padding="normal"
+          padding="normal"  
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Action</TableSortLabel>
+          <TableSortLabel sx={{ color: "#fff" }}>Conditions</TableSortLabel>
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -209,7 +209,7 @@ export default function DetailsTable({ data, handleChildData }) {
   const handleDeleteRow = (e, index) => {
     Swal.fire({
       title: "Are you sure?",
-      text: "You won't to delete this!",
+      text: "You want to delete this!",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",

@@ -301,6 +301,7 @@ export default function IncidentModal({
                         id="form6Example3"
                         label="Corrective and preventive actions"
                         rows={2}
+                        maxLength={1000}
                         onChange={(e) => setCorrective(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",

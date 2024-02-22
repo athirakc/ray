@@ -55,6 +55,7 @@ import AccordionActions from "@mui/material/AccordionActions";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
   clipPath: "inset(50%)",
@@ -103,6 +104,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [type, setType] = useState(0);
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
@@ -155,8 +158,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           if (myObject?.Header[0]?.imageFiles?.length) {
             setSelectedFiles(myObject?.Header[0]?.imageFiles);
-          }else{
-            setSelectedFiles([])
+          } else {
+            setSelectedFiles([]);
           }
           if (myObject?.Header[0]?.sImage) {
             const imageArray = myObject?.Header[0]?.sImage.split(";");
@@ -210,9 +213,27 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     }
   };
 
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
+    const emptyFields = [];
+    if (!childData.length) emptyFields.push("Add General Conditions");
 
+    if (emptyFields.length > 0) {
+      handleOpenAlert();
+      setMessage(` ${emptyFields.join(", ")}.`);
+      return;
+    }
     // Map and transform childData
     const updatedChildData = childData.map((obj) => ({
       iResponsible: obj.iResponsible,
@@ -281,7 +302,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     try {
       Swal.fire({
         title: "Are you sure?",
-        text: "You won't to Save this!",
+        text: "You want to Save this!",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
@@ -359,7 +380,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   const handleDelete = async () => {
     Swal.fire({
       title: "Are you sure?",
-      text: "You won't to delete this!",
+      text: "You want to delete this!",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
@@ -506,7 +527,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
             <div>
               <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
                 <AccordionSummary
-                  sx={{  paddingBottom: 0,marginLeft:1 }}
+                  sx={{ paddingBottom: 0, marginLeft: 1 }}
                   expandIcon={<ExpandMoreIcon />}
                 >
                   <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -562,6 +583,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="text"
                             label="Location of Incident"
+                            maxLength={80}
                             size="small"
                             onChange={(e) => setLocation(e.target.value)}
                             value={location}
@@ -658,6 +680,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             label="Description of Incident"
                             size="small"
                             rows={2}
+                            maxLength={500}
                             onChange={(e) => setDescriptionInc(e.target.value)}
                             value={descriptionInc}
                             labelStyle={{
@@ -674,6 +697,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             type="text"
                             size="small"
                             rows={2}
+                            maxLength={500}
                             label="Description of Damage"
                             value={descriptionDam}
                             onChange={(e) => setDescriptionDam(e.target.value)}
@@ -692,13 +716,23 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             size="small"
                             label="Number of person injured"
                             value={numberInjured}
-                            onChange={(e) => setNumberInjured(e.target.value)}
+                            onChange={(e) => {
+                              const inputValue = e.target.value;
+                              // Check if the input is a non-negative number (including zero)
+                              if (
+                                /^\d+$/.test(inputValue) ||
+                                inputValue === ""
+                              ) {
+                                setNumberInjured(inputValue);
+                              }
+                            }}
                             labelStyle={{
                               fontSize: "15px",
                             }}
                           />
                         </div>
                       </MDBCol>
+
                       <MDBCol lg="3" md="4" sm="6" xs="12">
                         <div className="mb-3">
                           <MDBTextArea
@@ -706,6 +740,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="text"
                             size="small"
+                            maxLength={500}
                             rows={2}
                             label="Names of injured people and details of injuries"
                             value={nameInjured}
@@ -742,6 +777,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="text"
                             label="Immediate Causes"
+                            maxLength={500}
                             size="small"
                             onChange={(e) => setImmediate(e.target.value)}
                             value={immediate}
@@ -758,6 +794,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             required
                             id={`form3Example`}
                             type="text"
+                            maxLength={500}
                             label="Underlying Causes"
                             size="small"
                             onChange={(e) => setUnderlying(e.target.value)}
@@ -768,7 +805,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                           />
                         </div>
                       </MDBCol>
-                     
+
                       <>
                         {selectedImage.map((file, index) => (
                           <HtmlTooltip
@@ -791,19 +828,19 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                               </React.Fragment>
                             }
                           >
-                             <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                            <img
-                              onClick={() => handleImageClick(index, 2)}
-                              key={index}
-                              src={file}
-                              alt={`uploaded-${index}`}
-                              style={{
-                                height: "50px",
-                                width: "70px",
-                                margin: 2,
-                                cursor: "pointer",
-                              }}
-                            />
+                            <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                              <img
+                                onClick={() => handleImageClick(index, 2)}
+                                key={index}
+                                src={file}
+                                alt={`uploaded-${index}`}
+                                style={{
+                                  height: "50px",
+                                  width: "70px",
+                                  margin: 2,
+                                  cursor: "pointer",
+                                }}
+                              />
                             </MDBCol>
                           </HtmlTooltip>
                         ))}
@@ -828,25 +865,24 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                               </React.Fragment>
                             }
                           >
-                             <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                            <img
-                              key={index}
-                              onClick={() => handleImageClick(index, 1)}
-                              src={URL.createObjectURL(file)}
-                              alt={`uploaded-${index}`}
-                              style={{
-                                height: "50px",
-                                width: "70px",
-                                cursor: "pointer",
-                                marginRight: 2,
-                              }}
-                            />
+                            <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                              <img
+                                key={index}
+                                onClick={() => handleImageClick(index, 1)}
+                                src={URL.createObjectURL(file)}
+                                alt={`uploaded-${index}`}
+                                style={{
+                                  height: "50px",
+                                  width: "70px",
+                                  cursor: "pointer",
+                                  marginRight: 2,
+                                }}
+                              />
                             </MDBCol>
                           </HtmlTooltip>
                         ))}
-                
-                    </>
-                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                      </>
+                      <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
                         <div className="mb-3">
                           <div
                             className="file-upload-container"
@@ -881,7 +917,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                         </div>
                       </MDBCol>
                     </MDBRow>
-                    
+
                     {/* <MDBRow className="m-4">
                       <Button
                         component="label"
@@ -917,6 +953,11 @@ export default function IncidentDetailPage({ id, action, apiName }) {
             : selectedImage[selectedImageIndex]
         }
         handleCloseImagePopup={handleCloseImagePopup}
+      />
+      <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
       />
     </>
   );

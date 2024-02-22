@@ -69,7 +69,7 @@ export default function Modal({
   const [message, setMessage] = useState("");
   const [type, setType] = useState(0);
   const { register, handleSubmit, reset } = useForm();
-
+  console.log(data);
   const handleImageClick = (index, types) => {
     ``;
     setType(types);
@@ -120,7 +120,7 @@ export default function Modal({
       if (data?.iTransId === 0) {
         setDate(data?.TargetDate);
       } else {
-        setDate(formatDate(data?.TargetDate, true));
+        setDate(formatDate(data?.TargetDate));
       }
       if (data?.imageFiles?.length) {
         setSelectedFiles(data?.imageFiles);
@@ -232,20 +232,24 @@ export default function Modal({
 
       let newDate;
 
-      if (transId === 0) {
-        newDate = date;
-      } else {
-        const [day, month, year] = date.split("-");
-        const outputDate = `${year}-${month}-${day}`;
-        newDate = outputDate;
-      }
+      const dateObject = new Date(date);
+
+      // Get the day, month, and year from the Date object
+      const day = dateObject.getDate();
+      const month = dateObject.getMonth() + 1; // Months are zero-based, so add 1
+      const year = dateObject.getFullYear();
+
+      // Format the date components with leading zeros if needed
+      const formattedDate = `${day < 10 ? "0" : ""}${day}-${
+        month < 10 ? "0" : ""
+      }${month}-${year}`;
 
       const saveData = {
         sObservation: observation,
         iRiskLevel: riskLevel?.iId,
         iActionBy: actionBy?.iId,
         sActionReq: actionReq,
-        TargetDate: newDate,
+        TargetDate: formattedDate,
         sPath: pathUrl,
         sActionBy_Code: EmployeeCode,
         sActionBy: actionBy?.sName,
@@ -353,6 +357,7 @@ export default function Modal({
                         required
                         value={observation}
                         id="form6Example1"
+                        maxLength={500}
                         label="Observations / Findings"
                         onChange={(e) => setObservation(e.target.value)}
                         labelStyle={{
@@ -434,6 +439,7 @@ export default function Modal({
                         required
                         value={actionReq}
                         id="form6Example3"
+                        maxLength={500}
                         label="Action Required"
                         onChange={(e) => setActionReq(e.target.value)}
                         labelStyle={{

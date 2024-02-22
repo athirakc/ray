@@ -283,7 +283,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   const handleDelete = async () => {
     Swal.fire({
       title: "Are you sure?",
-      text: "You won't to delete this!",
+      text: "You want to delete this!",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",

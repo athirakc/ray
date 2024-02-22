@@ -128,7 +128,7 @@ function EnhancedTableHead(props) {
                   direction={orderBy === header ? order : "asc"}
                   onClick={createSortHandler(header)}
                 >
-                  {header}
+                  {header === "sDocNo" || header === "sLocation" ? header?.slice(1) : header}
                   {orderBy === header ? (
                     <Box component="span" sx={visuallyHidden}>
                       {order === "desc"
@@ -211,6 +211,15 @@ export default function SummaryPage() {
     textTransform: "none", // Set text transform to none for normal case
     color: `${secondaryColorTheme}`, // Set text color
     backgroundColor: `${buttonColors}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
     fontSize: "12px",
     padding: "6px 10px",
@@ -335,7 +344,7 @@ export default function SummaryPage() {
     } else {
       Swal.fire({
         title: "Are you sure?",
-        text: "You won't to delete this!",
+        text: "You want to delete this!",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
@@ -433,7 +442,7 @@ export default function SummaryPage() {
                   variant="contained"
                   disabled={selected.length !== 1}
                   startIcon={<EditIcon />}
-                  style={buttonStyle}
+                  style={selected.length === 1? buttonStyle : buttonStyle2}
                 >
                   Edit
                 </Button>
@@ -442,7 +451,7 @@ export default function SummaryPage() {
                   variant="contained"
                   disabled={selected.length !== 1}
                   startIcon={<DeleteIcon />}
-                  style={buttonStyle}
+                  style={selected.length === 1? buttonStyle : buttonStyle2}
                 >
                   Delete
                 </Button>

@@ -299,7 +299,7 @@ export default function MCCDetails({ id, action, apiName }) {
     try {
       Swal.fire({
         title: "Are you sure?",
-        text: "You won't to Save this!",
+        text: "You want to Save this!",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
@@ -384,7 +384,7 @@ export default function MCCDetails({ id, action, apiName }) {
     console.log(sign);
     Swal.fire({
       title: "Are you sure?",
-      text: "You won't to delete this!",
+      text: "You want to delete this!",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",

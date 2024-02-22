@@ -296,7 +296,7 @@ export default function LGICDetails({ id, action, apiName }) {
       try {
         Swal.fire({
           title: "Are you sure?",
-          text: "You won't to Save this!",
+          text: "You want to Save this!",
           showCancelButton: true,
           confirmButtonColor: "#3085d6",
           cancelButtonColor: "#d33",
@@ -385,7 +385,7 @@ export default function LGICDetails({ id, action, apiName }) {
     console.log(sign);
     Swal.fire({
       title: "Are you sure?",
-      text: "You won't to delete this!",
+      text: "You want to delete this!",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
@@ -576,6 +576,7 @@ export default function LGICDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    maxLength={100}
                     label="Project Details"
                     value={projectDes}
                     onChange={(e) => setProjectDes(e.target.value)}
@@ -594,6 +595,7 @@ export default function LGICDetails({ id, action, apiName }) {
                     type="text"
                     size="small"
                     label="Location"
+                    maxLength={80}
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     labelStyle={{
@@ -626,12 +628,14 @@ export default function LGICDetails({ id, action, apiName }) {
                     type="text"
                     size="small"
                     label="Client"
+                    maxLength={80}
                     readOnly
                     value={client}
                     onChange={(e) => setClient(e.target.value)}
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    style={{ cursor: 'text', color: 'inherit', backgroundColor: 'transparent', border: 'none', borderBottom: '1px solid #ced4da' }}
                   />
                 </div>
               </MDBCol>
@@ -655,6 +659,7 @@ export default function LGICDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    maxLength={300}
                     label="Detail of Lifting Gear"
                     value={detailsLifting}
                     onChange={(e) => setDetailsLifting(e.target.value)}
@@ -671,6 +676,7 @@ export default function LGICDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    maxLength={100}
                     label="Sl.No of Lifting Gear"
                     value={slNo}
                     onChange={(e) => setSlNo(e.target.value)}
@@ -687,6 +693,7 @@ export default function LGICDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    maxLength={500}
                     rows={2}
                     label="General Comments"
                     value={general}

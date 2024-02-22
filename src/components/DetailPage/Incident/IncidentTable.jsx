@@ -75,7 +75,10 @@ function EnhancedTableHead(props) {
         {rows.map((header, index) => {
           if (
             header !== "iTransId" &&
-            header !== "iTransDtId" 
+            header !== "iTransDtId" && 
+            header !== "iResponsible" &&
+            header !== "iAction" &&
+            header !== "sExtra_Details"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -193,7 +196,7 @@ export default function IncidentTable({ data, handleChildData }) {
   const handleDeleteRow = (e, index) => {
     Swal.fire({
       title: "Are you sure?",
-      text: "You won't to delete this!",
+      text: "You want to delete this!",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
@@ -352,7 +355,10 @@ export default function IncidentTable({ data, handleChildData }) {
                           {Object.keys(tableData[0]).map((column, index) => {
                             if (
                               column !== "iTransId" &&
-                              column !== "iTransDtId" 
+                              column !== "iTransDtId" && 
+                              column !== "iResponsible" &&
+                              column  !== "iAction" &&
+                              column !== "sExtra_Details"
                             ) {
                               return (
                                 <>
