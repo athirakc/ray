@@ -13,6 +13,9 @@ import {
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Autocomplete,
   Box,
   Button,
@@ -26,6 +29,7 @@ import {
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
@@ -36,6 +40,7 @@ import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
   PostHSE,
+  crystalPrint,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -60,6 +65,7 @@ import TBTTable2 from "./TBTTable2";
 import TBTTable3 from "./TBTTable3";
 import TBTTable4 from "./TBTTable4";
 import TBTTable5 from "./TBTTable5";
+import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -68,6 +74,16 @@ const buttonStyle = {
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   margin: 3,
   fontSize: "12px",
+  padding: "6px 10px",
+};
+
+const buttonStyle2 = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: ` ${buttonColors}`, // Set text color
+  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  fontSize: "12px",
+  margin: 3,
   padding: "6px 10px",
 };
 
@@ -120,6 +136,8 @@ export default function TBTDetails({ id, action, apiName }) {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [selectedImage, setSelectedImage] = useState([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
@@ -148,6 +166,18 @@ export default function TBTDetails({ id, action, apiName }) {
   const handleOpen = () => {
     setOpen(true);
   };
+
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -260,6 +290,12 @@ export default function TBTDetails({ id, action, apiName }) {
         };
       }
     );
+    const hasComplianceZero = Details.some(item => item.Discussed === "");
+    if (hasComplianceZero) {
+      handleOpenAlert();
+      setMessage(` Fill Compliance Fully`);
+      return;
+    }
 
     const HCS = childData4.map((obj, index) => {
       return {
@@ -269,18 +305,29 @@ export default function TBTDetails({ id, action, apiName }) {
         Responsibilities: obj.sResponsibilities,
       };
     });
-  
+
+    if (childData4.length === 0) {
+      handleOpenAlert();
+      setMessage(`Add Hazard Control Sheet`);
+      return;
+    }
+
+    if (childData5.length === 0) {
+      handleOpenAlert();
+      setMessage(`Add Attendance Sheet`);
+      return;
+    }
     const Attendance = childData5.map((obj, index) => {
       return {
         Emp: obj.iEmp,
         EmpName: obj.sEmpName,
         Designation: obj.sDesignation,
-        Signature : obj.sSignature,
-        Company : obj.iCompany,
-        SlNo:index+1
+        Signature: obj.sSignature,
+        Company: obj.iCompany,
+        SlNo: index + 1,
       };
     });
- 
+
     let fileSign;
     if (sign) {
       const urlObject = new URL(sign);
@@ -295,22 +342,22 @@ export default function TBTDetails({ id, action, apiName }) {
       Project: project?.iId,
       Location: location,
       Supervisor: supervisor?.iId,
-      No_Manpower:manPower,
+      No_Manpower: manPower,
       User: iUser,
-      JobType:jobType,
-      JobDescription:jobDes,
-      Tools_Equipment:tqUsed,
-      StartTime:jobStart,
-      EndTime:jobEnd,
-      ConductedBy:contacted.iId,
-      Signature:fileSign,
+      JobType: jobType,
+      JobDescription: jobDes,
+      Tools_Equipment: tqUsed,
+      StartTime: jobStart,
+      EndTime: jobEnd,
+      ConductedBy: contacted.iId,
+      Signature: fileSign,
       Details,
       HCS,
-      Attendance
+      Attendance,
     };
     console.log(updatedData);
     const formData = new FormData();
-  
+
     formData.append("data", JSON.stringify(updatedData));
 
     try {
@@ -396,6 +443,12 @@ export default function TBTDetails({ id, action, apiName }) {
     setSign("");
     setClient("");
     setTime(currentTime);
+    setManPower("")
+    setJobType("")
+    setJobDes("")
+    setTqUsed("")
+    setJobStart("00:00")
+    setJobEnd("00:00")
   };
 
   const handleChildData = (data, type) => {
@@ -488,6 +541,18 @@ export default function TBTDetails({ id, action, apiName }) {
     setIsImageModalOpenSign(false);
   };
 
+  const handlePrint = async (id) => {
+    handleOpen();
+    const response = await crystalPrint({ iTransId: id, iFormtype: 9 });
+    if (response?.Status === "Success") {
+      window.open(response?.ResultData, "_blank");
+    }else{
+      handleOpenAlert()
+      setMessage("Can't Reach")
+    }
+    handleClose();
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -527,10 +592,11 @@ export default function TBTDetails({ id, action, apiName }) {
               Save
             </Button>
             <Button
+              disabled={transId === 0}
               onClick={handleDelete}
               variant="contained"
               startIcon={<DeleteIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Delete
             </Button>
@@ -551,9 +617,11 @@ export default function TBTDetails({ id, action, apiName }) {
               Next
             </Button>
             <Button
+              disabled={transId === 0}
+              onClick={() => handlePrint(transId)}
               variant="contained"
               startIcon={<PrintIcon />}
-              style={buttonStyle}
+              style={transId !== 0 ? buttonStyle : buttonStyle2}
             >
               Print
             </Button>
@@ -571,10 +639,13 @@ export default function TBTDetails({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
+           <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+                <AccordionSummary
+                  sx={{ paddingBottom: 0, marginLeft: 1 }}
+                  expandIcon={<ExpandMoreIcon />}
+                >
+                   <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div >
                   <MDBInput
                     required
                     id={`form3Example`}
@@ -589,6 +660,24 @@ export default function TBTDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
+              {sign ? (
+                    <IconButton
+                      onClick={handleImageClickSign}
+                      aria-label="signature"
+                    >
+                      <NoteAltIcon
+                        style={{
+                          textTransform: "none",
+                          color: `${secondaryColorTheme}`,
+                        }}
+                      />
+                    </IconButton>
+                  ) : null}
+                </AccordionSummary>
+                <AccordionDetails style={{ padding: 0, margin: 0 }}>
+          <MDBCardBody style={{ paddingBottom: 0 }}>
+            <MDBRow>
+             
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
                   <AutoComplete
@@ -630,6 +719,7 @@ export default function TBTDetails({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    style={{ cursor: 'text', color: 'inherit', backgroundColor: 'transparent', border: 'none', borderBottom: '1px solid #ced4da' }}
                   />
                 </div>
               </MDBCol>
@@ -689,7 +779,16 @@ export default function TBTDetails({ id, action, apiName }) {
                     size="small"
                     label="No.of manpower"
                     value={manPower}
-                    onChange={(e) => setManPower(e.target.value)}
+                    onChange={(e) => {
+                      const inputValue = e.target.value;
+                      // Check if the input is a non-negative number (including zero)
+                      if (
+                        /^\d+$/.test(inputValue) ||
+                        inputValue === ""
+                      ) {
+                        setManPower(inputValue);
+                      }
+                    }}
                     labelStyle={{
                       fontSize: "15px",
                     }}
@@ -773,6 +872,7 @@ export default function TBTDetails({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+              
                   />
                 </div>
               </MDBCol>
@@ -791,25 +891,11 @@ export default function TBTDetails({ id, action, apiName }) {
               </MDBCol>
               <></>
 
-              <MDBCol lg="1" md="4" sm="6" xs="12">
-                <div>
-                  {sign ? (
-                    <IconButton
-                      onClick={handleImageClickSign}
-                      aria-label="signature"
-                    >
-                      <NoteAltIcon
-                        style={{
-                          textTransform: "none",
-                          color: `${secondaryColorTheme}`,
-                        }}
-                      />
-                    </IconButton>
-                  ) : null}
-                </div>
-              </MDBCol>
+             
             </MDBRow>
           </MDBCardBody>
+          </AccordionDetails>
+              </Accordion>
         </MDBCard>
         <TBTTable1 data={body} handleChildData={handleChildData} />
         <TBTTable2 data={body2} handleChildData={handleChildData} />
@@ -823,6 +909,11 @@ export default function TBTDetails({ id, action, apiName }) {
         isOpen={isImageModalOpenSign}
         imageUrl={sign}
         handleCloseImagePopup={handleCloseImagePopupSign}
+      />
+        <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
       />
     </>
   );

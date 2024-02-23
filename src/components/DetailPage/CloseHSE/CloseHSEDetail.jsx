@@ -144,8 +144,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
           { TransId: transId, UserId: iUser },
           "ReactCloseHSE"
         );
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           setProject(myObject?.Table1[0]?.sProject);
           setProjectDes(myObject?.Table1[0]?.sProjectDes);
           setLocation(myObject?.Table1[0]?.sLocation);
@@ -229,8 +229,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
       Images: newFileName,
     };
     const formData = new FormData();
-    
-    formData.append('4', 4);
+
+    formData.append("4", 4);
 
     if (selectedFiles && selectedFiles.length) {
       selectedFiles.forEach((file, index) => {
@@ -239,11 +239,12 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     }
 
     try {
-      // Make the API call with FormData
+      handleOpen();
       const response = await postCloseHSE(updatedData);
-      const response2 = await fileUpload(formData)
-      console.log(response2 , response);
-      if (response.Status === "Success" && response2.Status === "Success" ) {
+      const response2 = await fileUpload(formData);
+      handleClose();
+      console.log(response2, response);
+      if (response?.Status === "Success" && response2?.Status === "Success") {
         handleClear();
       } else {
         Swal.fire({
@@ -259,7 +260,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
- 
     setProject();
     setProjectDes("");
     setLocation("");
@@ -268,12 +268,12 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     setLogs("");
     setTransDtId(0);
     setHSETransDtId(0);
-  
-      setSelectedImage([]);
-      setSelectedFiles([])
-  
+
+    setSelectedImage([]);
+    setSelectedFiles([]);
+
     setTransId(0);
-    action()
+    action();
   };
 
   const handleChildData = (data) => {
@@ -290,6 +290,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
+        handleOpen()
         const response = await deleteSummary(
           {
             iTransId: transId,
@@ -297,6 +298,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
           },
           details?.sName
         );
+        handleClose()
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -320,13 +322,15 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
+    handleOpen()
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 4 });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
+    handleClose()
   };
 
   const handleFileChange = (e) => {

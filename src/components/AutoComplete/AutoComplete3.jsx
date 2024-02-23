@@ -43,8 +43,8 @@ export default function AutoComplete3({ label, value, onChangeName }) {
 
   const fetchData = async () => {
     const response = await getCompany();
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setSuggestion(myObject);
     } else {
       setSuggestion([]);

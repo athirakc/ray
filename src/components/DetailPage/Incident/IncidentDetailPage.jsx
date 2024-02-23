@@ -6,14 +6,9 @@ import {
   MDBCard,
   MDBCardBody,
   MDBCardHeader,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBCheckbox,
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
-  Autocomplete,
   Box,
   Button,
   IconButton,
@@ -23,20 +18,15 @@ import {
   styled,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
-import EditIcon from "@mui/icons-material/Edit";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import DeleteIcon from "@mui/icons-material/Delete";
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
-import NoteAltIcon from "@mui/icons-material/NoteAlt";
-import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
-  PostHSE,
   crystalPrint,
   deleteSummary,
   getDetails,
@@ -52,11 +42,11 @@ import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import ImageModal from "../ImageViewer";
 import Accordion from "@mui/material/Accordion";
-import AccordionActions from "@mui/material/AccordionActions";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
+
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
   clipPath: "inset(50%)",
@@ -143,8 +133,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
       handleOpen();
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           setBody(myObject.Body);
           setProject(
             {
@@ -320,7 +310,9 @@ export default function IncidentDetailPage({ id, action, apiName }) {
         confirmButtonText: "Yes",
       }).then(async (result) => {
         if (result.value) {
+          handleOpen();
           const response = await postIncident(formData);
+          handleClose();
           if (response?.Status === "Success") {
             Swal.fire({
               title: "Saved",
@@ -347,13 +339,14 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
+    handleOpen();
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
       iForm: 2,
     });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setDocNo(myObject[0].sDocNo);
     }
     const currentDate = new Date();
@@ -382,6 +375,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
     setTransId(0);
     setSelectedImage([]);
     setSelectedFiles([]);
+    handleClose();
   };
 
   const handleChildData = (data) => {
@@ -398,6 +392,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
+        handleOpen();
         const response = await deleteSummary(
           {
             iTransId: transId,
@@ -405,6 +400,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
           },
           details?.sName
         );
+        handleClose();
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -428,13 +424,15 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
+    handleOpen();
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 2 });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
+    handleClose();
   };
 
   const handleRemoveImage1 = (index) => {
@@ -451,12 +449,15 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   };
 
   const handlePrint = async (id) => {
-    handleOpen()
+    handleOpen();
     const response = await crystalPrint({ iTransId: id, iFormtype: 2 });
-    if (response.Status === "Success") {
+    handleClose();
+    if (response?.Status === "Success") {
       window.open(response?.ResultData, "_blank");
+    } else {
+      handleOpenAlert();
+      setMessage("Can't Reach");
     }
-    handleClose()
   };
 
   return (

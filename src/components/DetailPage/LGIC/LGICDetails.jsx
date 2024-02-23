@@ -5,29 +5,21 @@ import {
   MDBRow,
   MDBCard,
   MDBCardBody,
-  MDBCardHeader,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBCheckbox,
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Autocomplete,
   Box,
   Button,
   IconButton,
   Stack,
-  TextField,
   Tooltip,
   Typography,
   styled,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
-import EditIcon from "@mui/icons-material/Edit";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
@@ -35,11 +27,9 @@ import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import NoteAltIcon from "@mui/icons-material/NoteAlt";
-import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
-  PostHSE,
   crystalPrint,
   deleteSummary,
   getDetails,
@@ -51,7 +41,6 @@ import {
   projectDetails,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
-import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
@@ -60,6 +49,7 @@ import LGICTable from "./LGICTable";
 import LGICTable2 from "./LGICTable2";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
+import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -119,6 +109,8 @@ export default function LGICDetails({ id, action, apiName }) {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [selectedImage, setSelectedImage] = useState([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
@@ -153,9 +145,8 @@ export default function LGICDetails({ id, action, apiName }) {
       handleOpen();
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           setBody(myObject?.Body?.filter((item) => item.iType === 1));
           setBody2(myObject?.Body?.filter((item) => item.iType === 2));
           setDocNo(myObject?.Header[0]?.sDocNo || "");
@@ -202,9 +193,11 @@ export default function LGICDetails({ id, action, apiName }) {
   useEffect(() => {
     const fetchData = async () => {
       if (project?.iId) {
+        handleOpen();
         const response = await projectDetails({ iId: project?.iId });
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        handleClose();
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           setClient(myObject?.Table[0]?.sClient);
         }
       } else {
@@ -214,13 +207,6 @@ export default function LGICDetails({ id, action, apiName }) {
     };
     fetchData();
   }, [project]);
-
-  function convertTo24HourFormat(time12Hour) {
-    const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
-    const options = { hour: "numeric", minute: "numeric", hour12: false };
-    const time24Hour = date.toLocaleTimeString("en-US", options);
-    return time24Hour;
-  }
 
   const formatDate = (inputDate) => {
     if (!inputDate) return ""; // handle empty date
@@ -234,6 +220,17 @@ export default function LGICDetails({ id, action, apiName }) {
       console.error(`Invalid date format: ${inputDate}`);
       return "";
     }
+  };
+
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
   };
 
   const handleSave = async (e) => {
@@ -250,6 +247,14 @@ export default function LGICDetails({ id, action, apiName }) {
         };
       }
     );
+    const hasComplianceZero = updatedChildData.some(
+      (item) => item.Compliance === 0
+    );
+    if (hasComplianceZero) {
+      handleOpenAlert();
+      setMessage(` Fill Compliance Fully`);
+      return;
+    }
 
     let fileNames = "";
     let pathUrl = "";
@@ -272,13 +277,13 @@ export default function LGICDetails({ id, action, apiName }) {
     const newFileName =
       fileNames +
       (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
-      let fileSign
-      if(sign){
-        const urlObject = new URL(sign);
-        fileSign = urlObject.pathname.split('/').pop();
-      }else{
-        fileSign=''
-      }
+    let fileSign;
+    if (sign) {
+      const urlObject = new URL(sign);
+      fileSign = urlObject.pathname.split("/").pop();
+    } else {
+      fileSign = "";
+    }
     // // Create updatedData object
     const updatedData = {
       iTransId: transId,
@@ -296,74 +301,74 @@ export default function LGICDetails({ id, action, apiName }) {
       Signature: fileSign,
       Body: updatedChildData,
     };
-    console.log(updatedData);
     // // Create FormData
     const formData = new FormData();
-  
-      formData.append("data", JSON.stringify(updatedData));
-  
-      if (selectedFiles && selectedFiles.length) {
-        selectedFiles.forEach((file, index) => {
-          formData.append(`imageFiles[${index}]`, file);
-        });
-      }
 
-      try {
-        Swal.fire({
-          title: "Are you sure?",
-          text: "You want to Save this!",
-          showCancelButton: true,
-          confirmButtonColor: "#3085d6",
-          cancelButtonColor: "#d33",
-          confirmButtonText: "Yes",
-        }).then(async (result) => {
-          if (result.value) {
-            const response = await postLGIC(formData);
-            console.log(response);
-            if (response?.Status === "Success") {
-              Swal.fire({
-                title: "Saved",
-                text: "Your file has been Saved!",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                handleClear();
-              });
-            } else {
-              Swal.fire({
-                icon: "error",
-                title: `${response?.Status}`,
-                text: `${response?.MessageDescription}`,
-                confirmButtonColor: "#3085d6",
-              });
-            }
+    formData.append("data", JSON.stringify(updatedData));
+
+    if (selectedFiles && selectedFiles.length) {
+      selectedFiles.forEach((file, index) => {
+        formData.append(`imageFiles[${index}]`, file);
+      });
+    }
+
+    try {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You want to Save this!",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes",
+      }).then(async (result) => {
+        if (result.value) {
+          handleOpen();
+          const response = await postLGIC(formData);
+          handleClose();
+          if (response?.Status === "Success") {
+            Swal.fire({
+              title: "Saved",
+              text: "Your file has been Saved!",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(() => {
+              handleClear();
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: `${response?.Status}`,
+              text: `${response?.MessageDescription}`,
+              confirmButtonColor: "#3085d6",
+            });
           }
-        });
-      } catch (error) {
-        console.error("Error posting data:", error);
-      }
+        }
+      });
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
   };
 
   const handleClear = async () => {
+    handleOpen()
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
       iForm: 5,
     });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setDocNo(myObject[0].sDocNo);
     }
-    const response2 = await getFormData({FormId:5,iType:1})
-    if (response2.Status === "Success") {
-      const myObject = JSON.parse(response2.ResultData);
-      console.log(myObject);
+    const response2 = await getFormData({ FormId: 5, iType: 1 });
+    if (response2?.Status === "Success") {
+      const myObject = JSON.parse(response2?.ResultData);
       setBody(myObject);
     }
-    const response3 = await getFormData({FormId:5,iType:2})
-    if (response3.Status === "Success") {
-      const myObject = JSON.parse(response3.ResultData);
+    const response3 = await getFormData({ FormId: 5, iType: 2 });
+    if (response3?.Status === "Success") {
+      const myObject = JSON.parse(response3?.ResultData);
       setBody2(myObject);
     }
     const currentDate = new Date();
@@ -386,6 +391,7 @@ export default function LGICDetails({ id, action, apiName }) {
     setSelectedFiles([]);
     setSelectedImage([]);
     setSign("");
+    handleClose()
   };
 
   const handleChildData = (data, type) => {
@@ -397,7 +403,6 @@ export default function LGICDetails({ id, action, apiName }) {
   };
 
   const handleDelete = async () => {
-    console.log(sign);
     Swal.fire({
       title: "Are you sure?",
       text: "You want to delete this!",
@@ -407,6 +412,7 @@ export default function LGICDetails({ id, action, apiName }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
+        handleOpen()
         const response = await deleteSummary(
           {
             iTransId: transId,
@@ -414,6 +420,7 @@ export default function LGICDetails({ id, action, apiName }) {
           },
           details?.sName
         );
+        handleClose()
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -437,13 +444,15 @@ export default function LGICDetails({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
+    handleOpen()
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 5 });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
+    handleClose()
   };
 
   const handleFileChange = (e) => {
@@ -474,12 +483,15 @@ export default function LGICDetails({ id, action, apiName }) {
   };
 
   const handlePrint = async (id) => {
-    handleOpen()
+    handleOpen();
     const response = await crystalPrint({ iTransId: id, iFormtype: 5 });
-    if (response.Status === "Success") {
+    handleClose();
+    if (response?.Status === "Success") {
       window.open(response?.ResultData, "_blank");
+    } else {
+      handleOpenAlert();
+      setMessage("Can't Reach");
     }
-    handleClose()
   };
 
   return (
@@ -521,7 +533,7 @@ export default function LGICDetails({ id, action, apiName }) {
               Save
             </Button>
             <Button
-                 disabled={transId === 0}
+              disabled={transId === 0}
               onClick={handleDelete}
               variant="contained"
               startIcon={<DeleteIcon />}
@@ -546,8 +558,8 @@ export default function LGICDetails({ id, action, apiName }) {
               Next
             </Button>
             <Button
-                 disabled={transId === 0}
-                 onClick={() => handlePrint(transId)}
+              disabled={transId === 0}
+              onClick={() => handlePrint(transId)}
               variant="contained"
               startIcon={<PrintIcon />}
               style={transId !== 0 ? buttonStyle : buttonStyle2}
@@ -569,11 +581,11 @@ export default function LGICDetails({ id, action, apiName }) {
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
           <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
-                <AccordionSummary
-                  sx={{ paddingBottom: 0, marginLeft: 1 }}
-                  expandIcon={<ExpandMoreIcon />}
-                >
-                   <MDBCol lg="3" md="4" sm="6" xs="12">
+            <AccordionSummary
+              sx={{ paddingBottom: 0, marginLeft: 1 }}
+              expandIcon={<ExpandMoreIcon />}
+            >
+              <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div>
                   <MDBInput
                     required
@@ -590,286 +602,298 @@ export default function LGICDetails({ id, action, apiName }) {
                 </div>
               </MDBCol>
               {sign ? (
-                    <IconButton
-                      onClick={handleImageClickSign}
-                      aria-label="signature"
-                    >
-                      <NoteAltIcon
-                  style={{
-                    textTransform: "none",
-                    color: `${secondaryColorTheme}`,
-                  }}
-                />
-                    </IconButton>
-                  ) : null}
-                </AccordionSummary>
-                <AccordionDetails style={{ padding: 0, margin: 0 }}>
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-             
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete
-                    apiName={getProject}
-                    value={project}
-                    onChangeName={setProject}
-                    onChangeDes={setProjectDes}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    maxLength={100}
-                    label="Project Details"
-                    value={projectDes}
-                    onChange={(e) => setProjectDes(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Location"
-                    maxLength={80}
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="date"
-                    size="small"
-                    label="Date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Client"
-                    maxLength={80}
-                    readOnly
-                    value={client}
-                    onChange={(e) => setClient(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                    style={{ cursor: 'text', color: 'inherit', backgroundColor: 'transparent', border: 'none', borderBottom: '1px solid #ced4da' }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete2
-                    required
-                    id="form6Example4"
-                    value={incharge}
-                    setValue={setInCharge}
-                    apiName={getEmployee}
-                    setValue2={setDemo}
-                    field="Site Incharge"
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    maxLength={300}
-                    label="Detail of Lifting Gear"
-                    value={detailsLifting}
-                    onChange={(e) => setDetailsLifting(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    maxLength={100}
-                    label="Sl.No of Lifting Gear"
-                    value={slNo}
-                    onChange={(e) => setSlNo(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBTextArea
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    maxLength={500}
-                    rows={2}
-                    label="General Comments"
-                    value={general}
-                    onChange={(e) => setGeneral(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <>
-                {selectedImage.map((file, index) => (
-                  <HtmlTooltip
-                    key={index}
-                    title={
-                      <React.Fragment>
-                        <Tooltip title="Remove">
-                          <IconButton
-                            onClick={() => handleRemoveImage2(index)}
-                            size="small"
-                            style={{
-                              color: `${buttonColors}`,
-                              backgroundColor: `${secondaryColorTheme}`,
-                              marginRight: 2,
-                            }}
-                          >
-                            <DeleteIcon style={{ fontSize: "16px" }} />
-                          </IconButton>
-                        </Tooltip>
-                      </React.Fragment>
-                    }
-                  >
-                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                      <img
-                        onClick={() => handleImageClick(index, 2)}
-                        key={index}
-                        src={file}
-                        alt={`uploaded-${index}`}
-                        style={{
-                          height: "50px",
-                          width: "70px",
-                          margin: 2,
-                          cursor: "pointer",
-                        }}
-                      />
-                    </MDBCol>
-                  </HtmlTooltip>
-                ))}
-                {selectedFiles.map((file, index) => (
-                  <HtmlTooltip
-                    key={index}
-                    title={
-                      <React.Fragment>
-                        <Tooltip title="Remove">
-                          <IconButton
-                            onClick={() => handleRemoveImage1(index)}
-                            size="small"
-                            style={{
-                              color: `${buttonColors}`,
-                              backgroundColor: `${secondaryColorTheme}`,
-                              marginRight: 2,
-                            }}
-                          >
-                            <DeleteIcon style={{ fontSize: "16px" }} />
-                          </IconButton>
-                        </Tooltip>
-                      </React.Fragment>
-                    }
-                  >
-                    <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                      <img
-                        key={index}
-                        onClick={() => handleImageClick(index, 1)}
-                        src={URL.createObjectURL(file)}
-                        alt={`uploaded-${index}`}
-                        style={{
-                          height: "50px",
-                          width: "70px",
-                          cursor: "pointer",
-                          marginRight: 2,
-                        }}
-                      />
-                    </MDBCol>
-                  </HtmlTooltip>
-                ))}
-              </>
-              <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                <div className="mb-3">
-                  <div
-                    className="file-upload-container"
+                <IconButton
+                  onClick={handleImageClickSign}
+                  aria-label="signature"
+                >
+                  <NoteAltIcon
                     style={{
-                      textAlign: "center",
-                      border: "3px dashed rgb(210, 227, 244)",
-                      padding: "0.2rem",
-                      position: "relative",
-                      cursor: "pointer",
-                      borderRadius: 10,
+                      textTransform: "none",
+                      color: `${secondaryColorTheme}`,
                     }}
-                  >
-                    <Button component="label">
-                      <div>
-                        <AddAPhotoIcon style={{ color: "#adacac" }} />
-                        <h3
-                          style={{
-                            fontSize: "0.6rem",
-                            color: "#adacac",
-                          }}
-                        >
-                          Upload Image
-                        </h3>
-                      </div>
-                      <VisuallyHiddenInput
-                        type="file"
-                        multiple
-                        onChange={(e) => handleFileChange(e)}
+                  />
+                </IconButton>
+              ) : null}
+            </AccordionSummary>
+            <AccordionDetails style={{ padding: 0, margin: 0 }}>
+              <MDBCardBody style={{ paddingBottom: 0 }}>
+                <MDBRow>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete
+                        apiName={getProject}
+                        value={project}
+                        onChangeName={setProject}
+                        onChangeDes={setProjectDes}
                       />
-                    </Button>
-                  </div>
-                </div>
-              </MDBCol>
-             
-            </MDBRow>
-          </MDBCardBody>
-          </AccordionDetails>
-              </Accordion>
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        maxLength={100}
+                        label="Project Details"
+                        value={projectDes}
+                        onChange={(e) => setProjectDes(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Location"
+                        maxLength={80}
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="date"
+                        size="small"
+                        label="Date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Client"
+                        maxLength={80}
+                        readOnly
+                        value={client}
+                        onChange={(e) => setClient(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                        style={{
+                          cursor: "text",
+                          color: "inherit",
+                          backgroundColor: "transparent",
+                          border: "none",
+                          borderBottom: "1px solid #ced4da",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete2
+                        required
+                        id="form6Example4"
+                        value={incharge}
+                        setValue={setInCharge}
+                        apiName={getEmployee}
+                        setValue2={setDemo}
+                        field="Site Incharge"
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        maxLength={300}
+                        label="Detail of Lifting Gear"
+                        value={detailsLifting}
+                        onChange={(e) => setDetailsLifting(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        maxLength={100}
+                        label="Sl.No of Lifting Gear"
+                        value={slNo}
+                        onChange={(e) => setSlNo(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBTextArea
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        maxLength={500}
+                        rows={2}
+                        label="General Comments"
+                        value={general}
+                        onChange={(e) => setGeneral(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <>
+                    {selectedImage.map((file, index) => (
+                      <HtmlTooltip
+                        key={index}
+                        title={
+                          <React.Fragment>
+                            <Tooltip title="Remove">
+                              <IconButton
+                                onClick={() => handleRemoveImage2(index)}
+                                size="small"
+                                style={{
+                                  color: `${buttonColors}`,
+                                  backgroundColor: `${secondaryColorTheme}`,
+                                  marginRight: 2,
+                                }}
+                              >
+                                <DeleteIcon style={{ fontSize: "16px" }} />
+                              </IconButton>
+                            </Tooltip>
+                          </React.Fragment>
+                        }
+                      >
+                        <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                          <img
+                            onClick={() => handleImageClick(index, 2)}
+                            key={index}
+                            src={file}
+                            alt={`uploaded-${index}`}
+                            style={{
+                              height: "50px",
+                              width: "70px",
+                              margin: 2,
+                              cursor: "pointer",
+                            }}
+                          />
+                        </MDBCol>
+                      </HtmlTooltip>
+                    ))}
+                    {selectedFiles.map((file, index) => (
+                      <HtmlTooltip
+                        key={index}
+                        title={
+                          <React.Fragment>
+                            <Tooltip title="Remove">
+                              <IconButton
+                                onClick={() => handleRemoveImage1(index)}
+                                size="small"
+                                style={{
+                                  color: `${buttonColors}`,
+                                  backgroundColor: `${secondaryColorTheme}`,
+                                  marginRight: 2,
+                                }}
+                              >
+                                <DeleteIcon style={{ fontSize: "16px" }} />
+                              </IconButton>
+                            </Tooltip>
+                          </React.Fragment>
+                        }
+                      >
+                        <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                          <img
+                            key={index}
+                            onClick={() => handleImageClick(index, 1)}
+                            src={URL.createObjectURL(file)}
+                            alt={`uploaded-${index}`}
+                            style={{
+                              height: "50px",
+                              width: "70px",
+                              cursor: "pointer",
+                              marginRight: 2,
+                            }}
+                          />
+                        </MDBCol>
+                      </HtmlTooltip>
+                    ))}
+                  </>
+                  <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
+                    <div className="mb-3">
+                      <div
+                        className="file-upload-container"
+                        style={{
+                          textAlign: "center",
+                          border: "3px dashed rgb(210, 227, 244)",
+                          padding: "0.2rem",
+                          position: "relative",
+                          cursor: "pointer",
+                          borderRadius: 10,
+                        }}
+                      >
+                        <Button component="label">
+                          <div>
+                            <AddAPhotoIcon style={{ color: "#adacac" }} />
+                            <h3
+                              style={{
+                                fontSize: "0.6rem",
+                                color: "#adacac",
+                              }}
+                            >
+                              Upload Image
+                            </h3>
+                          </div>
+                          <VisuallyHiddenInput
+                            type="file"
+                            multiple
+                            onChange={(e) => handleFileChange(e)}
+                          />
+                        </Button>
+                      </div>
+                    </div>
+                  </MDBCol>
+                </MDBRow>
+              </MDBCardBody>
+            </AccordionDetails>
+          </Accordion>
         </MDBCard>
-        <LGICTable data={body} handleChildData={handleChildData} name="Equipment" />
-        <LGICTable2 data={body2} handleChildData={handleChildData} name="Personnel" />
+        <LGICTable
+          data={body}
+          handleChildData={handleChildData}
+          name="Equipment"
+        />
+        <LGICTable2
+          data={body2}
+          handleChildData={handleChildData}
+          name="Personnel"
+        />
         <Loader open={open} handleClose={handleClose} />
       </form>
       <ImageModal
@@ -885,6 +909,11 @@ export default function LGICDetails({ id, action, apiName }) {
         isOpen={isImageModalOpenSign}
         imageUrl={sign}
         handleCloseImagePopup={handleCloseImagePopupSign}
+      />
+      <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
       />
     </>
   );

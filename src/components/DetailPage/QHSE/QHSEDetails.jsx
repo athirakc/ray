@@ -13,6 +13,9 @@ import {
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Autocomplete,
   Box,
   Button,
@@ -55,8 +58,10 @@ import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import LGICTable from "../LGIC/LGICTable";
 import LGICTable2 from "../LGIC/LGICTable2";
+import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -65,6 +70,16 @@ const buttonStyle = {
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   margin: 3,
   fontSize: "12px",
+  padding: "6px 10px",
+};
+
+const buttonStyle2 = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: ` ${buttonColors}`, // Set text color
+  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  fontSize: "12px",
+  margin: 3,
   padding: "6px 10px",
 };
 
@@ -104,6 +119,8 @@ export default function QHSEDetails({ id, action, apiName }) {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [selectedImage, setSelectedImage] = useState([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
@@ -213,6 +230,17 @@ export default function QHSEDetails({ id, action, apiName }) {
     }
   };
 
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
 
@@ -227,7 +255,12 @@ export default function QHSEDetails({ id, action, apiName }) {
         };
       }
     );
-
+    const hasComplianceZero = updatedChildData.some(item => item.Compliance === 0);
+    if (hasComplianceZero) {
+      handleOpenAlert();
+      setMessage(` Fill Compliance Fully`);
+      return;
+    }
     let fileNames = "";
     let pathUrl = "";
 
@@ -450,7 +483,11 @@ export default function QHSEDetails({ id, action, apiName }) {
     const response = await crystalPrint({ iTransId: id, iFormtype: 6 });
     if (response.Status === "Success") {
       window.open(response?.ResultData, "_blank");
+    }else{
+      handleOpenAlert()
+      setMessage("Can't Reach")
     }
+    ha
     handleClose()
   };
 
@@ -540,10 +577,13 @@ export default function QHSEDetails({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
+            <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+                <AccordionSummary
+                  sx={{ paddingBottom: 0, marginLeft: 1 }}
+                  expandIcon={<ExpandMoreIcon />}
+                >
+                   <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div >
                   <MDBInput
                     required
                     id={`form3Example`}
@@ -558,6 +598,24 @@ export default function QHSEDetails({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
+              {sign ? (
+                    <IconButton
+                      onClick={handleImageClickSign}
+                      aria-label="signature"
+                    >
+                      <NoteAltIcon
+                  style={{
+                    textTransform: "none",
+                    color: `${secondaryColorTheme}`,
+                  }}
+                />
+                    </IconButton>
+                  ) : null}
+                </AccordionSummary>
+                <AccordionDetails style={{ padding: 0, margin: 0 }}>
+          <MDBCardBody style={{ paddingBottom: 0 }}>
+            <MDBRow>
+             
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
                   <AutoComplete
@@ -775,25 +833,11 @@ export default function QHSEDetails({ id, action, apiName }) {
                   </div>
                 </div>
               </MDBCol>
-              <MDBCol lg="1" md="4" sm="6" xs="12">
-                <div>
-                  {sign ? (
-                    <IconButton
-                      onClick={handleImageClickSign}
-                      aria-label="signature"
-                    >
-                      <NoteAltIcon
-                  style={{
-                    textTransform: "none",
-                    color: `${secondaryColorTheme}`,
-                  }}
-                />
-                    </IconButton>
-                  ) : null}
-                </div>
-              </MDBCol>
+             
             </MDBRow>
           </MDBCardBody>
+          </AccordionDetails>
+              </Accordion>
         </MDBCard>
         <LGICTable data={body} handleChildData={handleChildData} name="Quality" />
         <LGICTable2 data={body2} handleChildData={handleChildData} name="HSE" />
@@ -812,6 +856,11 @@ export default function QHSEDetails({ id, action, apiName }) {
         isOpen={isImageModalOpenSign}
         imageUrl={sign}
         handleCloseImagePopup={handleCloseImagePopupSign}
+      />
+        <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
       />
     </>
   );

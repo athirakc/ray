@@ -340,7 +340,11 @@ export default function DetailPage({ id, action, apiName }) {
     handleOpen()
     if (response.Status === "Success") {
       window.open(response?.ResultData, "_blank");
+    }else{
+      handleOpenAlert()
+      setMessage("Can't Reach")
     }
+    ha
     handleClose()
   };
 

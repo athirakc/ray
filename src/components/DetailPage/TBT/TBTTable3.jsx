@@ -25,10 +25,11 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SettingsIcon from "@mui/icons-material/Settings";
 import AddIcon from "@mui/icons-material/Add";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import { visuallyHidden } from "@mui/utils";
-import { Avatar, Button, ButtonGroup, TextField } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Avatar, Button, ButtonGroup, TextField } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import Stack from "@mui/material/Stack";
 import { useLocation } from "react-router-dom";
@@ -36,6 +37,7 @@ import Swal from "sweetalert2";
 import PhotoIcon from "@mui/icons-material/Photo";
 import Loader from "../../Loader/Loader";
 import { buttonColors, secondaryColorTheme } from "../../../config";
+import { MDBCardHeader } from "mdb-react-ui-kit";
 
 const radioButtonStyle = {
   "& .MuiSvgIcon-root": {
@@ -89,7 +91,7 @@ function EnhancedTableHead(props) {
                 padding="normal"
                 scope="row"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+                <TableSortLabel sx={{ color: "#fff" }}>{header === "iDiscussed" ? "Compliance" : header?.slice(1)}</TableSortLabel>
               </TableCell>
             );
           }
@@ -292,17 +294,39 @@ export default function TBTTable3({ data, handleChildData }) {
   return (
     <>
       <>
-        <Box
+      <Box
           sx={{
             width: "auto",
             marginTop: 3,
-            padding: 3,
+            zIndex: 1,
             backgroundColor: "#ffff",
             borderRadius: 2,
             boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
           }}
         >
           {tableData && tableData.length > 0 ? (
+            <Accordion defaultExpanded >
+            <AccordionSummary
+              sx={{ paddingBottom: 0, marginLeft: 2 }}
+              expandIcon={<ExpandMoreIcon />}
+            >
+              <MDBCardHeader
+               style={{
+                 display: "flex",
+                 justifyContent: "flex-start",
+                 paddingBottom: 0,
+               }}
+             >
+               <Typography
+                 variant="h6"
+                 component="h6"
+                 style={{ fontSize: "16px" }}
+               >
+                Hazards Warning Signs
+               </Typography>
+             </MDBCardHeader>
+            </AccordionSummary>
+              <AccordionDetails style={{ padding: 0, margin: 0 }} >
             <Paper
               sx={{
                 width: "100%",
@@ -457,6 +481,8 @@ export default function TBTTable3({ data, handleChildData }) {
                 </Table>
               </TableContainer>
             </Paper>
+            </AccordionDetails>
+              </Accordion>
           ) : null}
         </Box>
       </>

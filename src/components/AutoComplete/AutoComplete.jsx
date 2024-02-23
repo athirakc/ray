@@ -32,8 +32,8 @@ export default function AutoComplete({
       handleOpen();
       if (value && value.iId) {
         const response = await getProjectDescription({ iProject: value?.iId });
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           onChangeDes(myObject[0]?.sDescription);
         }
       }

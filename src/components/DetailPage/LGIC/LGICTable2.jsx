@@ -88,7 +88,7 @@ function EnhancedTableHead(props) {
                 padding="normal"
                 scope="row"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+                <TableSortLabel sx={{ color: "#fff" }}>{header?.slice(1)}</TableSortLabel>
               </TableCell>
             );
           }
@@ -421,7 +421,22 @@ export default function LGICTable2({ data, handleChildData, name }) {
                                     >
                                       {row[column]}
                                     </TableCell>
-                                  ) : (
+                                  ) : column === "sDescription" ? (
+                                    <TableCell
+                                    sx={{
+                                      border: "1px solid #ddd",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                    key={row[column]}
+                                    component="th"
+                                    id={labelId}
+                                    scope="row"
+                                    padding="normal"
+                                    align="left"
+                                  >
+                                    {row[column]}
+                                  </TableCell>
+                                  ) :(
                                     <TableCell
                                       sx={{
                                         border: "1px solid #ddd",

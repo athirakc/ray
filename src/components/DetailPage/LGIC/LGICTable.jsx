@@ -90,7 +90,7 @@ function EnhancedTableHead(props) {
                 padding="normal"
                 scope="row"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+                <TableSortLabel sx={{ color: "#fff" }}>{header?.slice(1)}</TableSortLabel>
               </TableCell>
             );
           }
@@ -158,22 +158,6 @@ export default function LGICTable({ data, handleChildData, name }) {
     fetchData();
   }, [data]);
 
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleEdit = async (e, row, index) => {
-    setPopup(row);
-    setIsModalOpen(true);
-    setRowIndex(index);
-  };
-
-  const handleNewPage = () => {
-    setRowIndex(-1);
-    setIsNewPage(true);
-    setIsModalOpen(true);
-  };
-
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setIsNewPage(false); // Reset the isNewPage state
@@ -190,41 +174,6 @@ export default function LGICTable({ data, handleChildData, name }) {
       border: "1px solid #dadde9",
     },
   }));
-
-  const handleRowData = (receive, index) => {
-    if (index >= 0) {
-      const update = [...tableData];
-      update[index] = receive;
-      setTableData(update);
-    } else {
-      setTableData((prevTableData) => [...prevTableData, receive]);
-    }
-    handleCloseModal();
-  };
-
-  const handleDeleteRow = (e, index) => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You want to delete this!",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes",
-    }).then(async (result) => {
-      if (result.value) {
-        const newDoc = [...tableData];
-        newDoc.splice(index, 1);
-        setTableData([...newDoc]);
-        Swal.fire({
-          title: "Deleted",
-          text: "Your file has been deleted!",
-          icon: "success",
-          showConfirmButton: false,
-          timer: 1500,
-        });
-      }
-    });
-  };
 
   const handleChange = (row, type) => {
     let update = [...tableData];
@@ -253,35 +202,6 @@ export default function LGICTable({ data, handleChildData, name }) {
         Swal.fire({
           title: `Added`,
           text: `Remark Added.`,
-          icon: "success",
-          showConfirmButton: false,
-          timer: 1500,
-        });
-      },
-    });
-  };
-
-  const handleActionTaken = async (index) => {
-    Swal.fire({
-      title: "Enter Action to be Taken",
-      input: "text",
-      inputAttributes: {
-        autocapitalize: "off",
-        maxlength: 200,
-      },
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      showCancelButton: true,
-      confirmButtonText: `Add`,
-      showLoaderOnConfirm: true,
-      preConfirm: async (login) => {
-        let update = [...tableData];
-        update[index].sAction_Taken = login;
-        setTableData([...update]);
-
-        Swal.fire({
-          title: `Added`,
-          text: `Action to be Taken Added.`,
           icon: "success",
           showConfirmButton: false,
           timer: 1500,
@@ -449,22 +369,21 @@ export default function LGICTable({ data, handleChildData, name }) {
                                     >
                                       {row[column]}
                                     </TableCell>
-                                  ): column === "sAction_Taken" ? (
+                                  ): column === "sDescription" ? (
                                     <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                      key={row[column]}
-                                      onClick={() => handleActionTaken(index1)}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="normal"
-                                      align="center"
-                                    >
-                                      {row[column]}
-                                    </TableCell>
+                                    sx={{
+                                      border: "1px solid #ddd",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                    key={row[column]}
+                                    component="th"
+                                    id={labelId}
+                                    scope="row"
+                                    padding="normal"
+                                    align="left"
+                                  >
+                                    {row[column]}
+                                  </TableCell>
                                   ) : (
                                     <TableCell
                                       sx={{

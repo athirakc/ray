@@ -42,6 +42,7 @@ import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
 import exportToExcel from "../../ReportComponents/ReportSummary/ExportTOexcel";
 import { MDBFooter } from "mdb-react-ui-kit";
+import Footer from "../DetailPage/Footer/Footer";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -431,6 +432,7 @@ export default function SummaryPage() {
             paddingLeft: 2,
             paddingRight: 2,
             zIndex: 1,
+            minHeight:"590px"
           }}
         >
           {!navigate ? (
@@ -733,6 +735,7 @@ export default function SummaryPage() {
           )}
         </Box>
         <Loader open={open} handleClose={handleClose} />
+        <Footer />
       </Box>
       
     </>

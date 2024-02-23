@@ -5,21 +5,20 @@ import { colourTheme, secondaryColorTheme } from '../../config'
 
 export default function Loader({open,handleClose}) {
   return (
-    <Backdrop
-    sx={{
-      color: "#fff",
-      zIndex:5, // Set a high value for maximum z-index
-      
-    }}
-    open={open}
-    onClick={handleClose}
-  >
+      <Backdrop
+      sx={{
+        color: "#fff",
+        zIndex: 1500, // Set a higher value for maximum z-index
+      }}
+      open={open}
+      onClick={handleClose}
+    >
     <Hourglass
         visible={true}
         height="80"
         width="80"
         ariaLabel="hourglass-loading"
-        wrapperStyle={{}}
+        wrapperStyle={{zIndex: 1500}}
         wrapperClass=""
         colors={[`${colourTheme}`, `${secondaryColorTheme}`]}
     />

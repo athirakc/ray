@@ -6,6 +6,7 @@ import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
@@ -24,7 +25,15 @@ import NoteAltIcon from "@mui/icons-material/NoteAlt";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import { visuallyHidden } from "@mui/utils";
-import { Avatar, Button, ButtonGroup, TextField } from "@mui/material";
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Avatar,
+  Button,
+  ButtonGroup,
+  TextField,
+} from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import Stack from "@mui/material/Stack";
 import { useLocation } from "react-router-dom";
@@ -36,6 +45,7 @@ import Loader from "../../Loader/Loader";
 import TBTTable4Modal from "./TBTTable4Modal";
 import ImageModal from "../ImageViewer";
 import TBTTable5Modal from "./TBTTable5Modal";
+import { MDBCardHeader } from "mdb-react-ui-kit";
 
 function EnhancedTableHead(props) {
   const {
@@ -59,7 +69,7 @@ function EnhancedTableHead(props) {
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
           }}
-          align="left" // Set the alignment to left
+          align="center" // Set the alignment to left
         >
           <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
         </TableCell>
@@ -93,7 +103,7 @@ function EnhancedTableHead(props) {
                 align="center" // Set the alignment to left
                 padding="normal"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+                <TableSortLabel sx={{ color: "#fff" }}>{header?.slice(1)}</TableSortLabel>
               </TableCell>
             );
           }
@@ -197,7 +207,7 @@ export default function TBTTable5({ data, handleChildData }) {
   };
 
   React.useEffect(() => {
-    handleChildData(tableData,5);
+    handleChildData(tableData, 5);
   }, [tableData]);
 
   const handleDeleteRow = (e, index) => {
@@ -241,8 +251,6 @@ export default function TBTTable5({ data, handleChildData }) {
           sx={{
             width: "auto",
             marginTop: 3,
-            padding: 3,
-
             zIndex: 1,
             backgroundColor: "#ffff",
             borderRadius: 2,
@@ -250,212 +258,258 @@ export default function TBTTable5({ data, handleChildData }) {
           }}
         >
           {tableData && tableData.length > 0 ? (
-            <Paper
-              sx={{
-                width: "100%",
-              }}
-            >
-              <TableContainer
-                style={{
-                  display: "block",
-                  maxHeight: "calc(100vh - 400px)",
-                  overflowY: "auto",
-                  scrollbarWidth: "thin",
-                  scrollbarColor: "#888 #f5f5f5",
-                  scrollbarTrackColor: "#f5f5f5",
-                }}
+            <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+              <AccordionSummary
+                sx={{ paddingBottom: 0, marginLeft: 1 }}
+                expandIcon={<ExpandMoreIcon />}
               >
-                <Table
-                  sx={{ minWidth: 750 }}
-                  aria-labelledby="tableTitle"
-                  size={dense ? "small" : "medium"}
+                <MDBCardHeader
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-start",
+                    paddingBottom: 0,
+                  }}
                 >
-                  <EnhancedTableHead
-                    rowCount={tableData.length}
-                    rows={Object.keys(tableData[0])}
-                  />
+                  <Typography
+                    variant="h6"
+                    component="h6"
+                    style={{ fontSize: "16px" }}
+                  >
+                    Attendance Sheet
+                  </Typography>
+                </MDBCardHeader>
+              </AccordionSummary>
+              <AccordionDetails style={{ padding: 0, margin: 0 }}>
+                <Paper
+                  sx={{
+                    width: "100%",
+                  }}
+                >
+                  <TableContainer
+                    style={{
+                      display: "block",
+                      maxHeight: "calc(100vh - 400px)",
+                      overflowY: "auto",
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#888 #f5f5f5",
+                      scrollbarTrackColor: "#f5f5f5",
+                    }}
+                  >
+                    <Table
+                      sx={{ minWidth: 750 }}
+                      aria-labelledby="tableTitle"
+                      size={dense ? "small" : "medium"}
+                    >
+                      <EnhancedTableHead
+                        rowCount={tableData.length}
+                        rows={Object.keys(tableData[0])}
+                      />
 
-                  <TableBody>
-                    {tableData.map((row, index) => {
-                      const labelId = `enhanced-table-checkbox-${index}`;
+                      <TableBody>
+                        {tableData.map((row, index) => {
+                          const labelId = `enhanced-table-checkbox-${index}`;
 
-                      return (
-                        <TableRow
-                          hover
-                          className={`table-row `}
-                          role="checkbox"
-                          tabIndex={-1}
-                          key={row.iTransDtId}
-                          sx={{ cursor: "pointer" }}
-                        >
-                          <TableCell
-                            sx={{
-                              border: "1px solid #ddd",
-                              whiteSpace: "nowrap",
-                            }}
-                            align="center"
-                          >
-                            {index + 1}
-                          </TableCell>
-                          <TableCell
-                            sx={{
-                              border: "1px solid #ddd",
-                              whiteSpace: "nowrap",
-                              display: "flex",
-                              justifyContent: "center",
-                            }}
-                            align="center"
-                          >
-                            <HtmlTooltip
-                              title={
-                                <React.Fragment>
-                                  <Tooltip title="Add row">
-                                    <IconButton
-                                      onClick={handleNewPage}
-                                      size="small"
-                                      style={{
-                                        color: `${buttonColors}`, // Set text color
-                                        backgroundColor: ` ${secondaryColorTheme}`,
-                                        marginRight: 2,
-                                      }}
-                                    >
-                                      <AddIcon style={{ fontSize: "16px" }} />
-                                    </IconButton>
-                                  </Tooltip>
-                                  <Tooltip title="Edit row">
-                                    <IconButton
-                                      onClick={(e) => handleEdit(e, row, index)}
-                                      size="small"
-                                      style={{
-                                        color: `${buttonColors}`, // Set text color
-                                        backgroundColor: ` ${secondaryColorTheme}`,
-                                        marginRight: 2,
-                                      }}
-                                    >
-                                      <EditIcon style={{ fontSize: "16px" }} />
-                                    </IconButton>
-                                  </Tooltip>
-                                  <Tooltip title="Delete row">
-                                    <IconButton
-                                      onClick={(e) => handleDeleteRow(e, index)}
-                                      size="small"
-                                      style={{
-                                        color: `${buttonColors}`, // Set text color
-                                        backgroundColor: ` ${secondaryColorTheme}`,
-                                        marginRight: 2,
-                                      }}
-                                    >
-                                      <DeleteIcon
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    </IconButton>
-                                  </Tooltip>
-                                </React.Fragment>
-                              }
+                          return (
+                            <TableRow
+                              hover
+                              className={`table-row `}
+                              role="checkbox"
+                              tabIndex={-1}
+                              key={row.iTransDtId}
+                              sx={{ cursor: "pointer" }}
                             >
-                              <Avatar
+                              <TableCell
                                 sx={{
-                                  bgcolor: ` ${secondaryColorTheme}`,
-                                  width: 25,
-                                  height: 25,
+                                  border: "1px solid #ddd",
+                                  whiteSpace: "nowrap",
                                 }}
+                                align="center"
                               >
-                                <SettingsIcon
-                                  style={{
-                                    color: `${buttonColors}`,
-                                    fontSize: 16,
-                                  }}
-                                />
-                              </Avatar>
-                            </HtmlTooltip>
-                          </TableCell>
-                          {Object.keys(tableData[0]).map((column, index) => {
-                            if (
-                              column !== "iTransId" &&
-                              column !== "iTransDtId" &&
-                              column !== "SignaturePath" &&
-                              column !== "iSLNo" &&
-                              column !== "iEmp" &&
-                              column !== "iCompany" &&
-                              column !== "sEmpName_Na"
-                            ) {
-                              return (
-                                <>
-                                  {column === "sSignature" ? (
-                                    <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                      key={row[column]}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="none"
-                                      align="center"
-                                    >
-                                      {row[column] ? (
+                                {index + 1}
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  border: "1px solid #ddd",
+                                  whiteSpace: "nowrap",
+                                  display: "flex",
+                                  justifyContent: "center",
+                                }}
+                                align="center"
+                              >
+                                <HtmlTooltip
+                                  title={
+                                    <React.Fragment>
+                                      <Tooltip title="Add row">
                                         <IconButton
-                                          onClick={() =>
-                                            handleImageClickSign(
-                                              row["SignaturePath"] + row[column]
-                                            )
-                                          }
-                                          aria-label="signature"
+                                          onClick={handleNewPage}
+                                          size="small"
+                                          style={{
+                                            color: `${buttonColors}`, // Set text color
+                                            backgroundColor: ` ${secondaryColorTheme}`,
+                                            marginRight: 2,
+                                          }}
                                         >
-                                          <NoteAltIcon
-                                            style={{
-                                              textTransform: "none",
-                                              color: `${secondaryColorTheme}`,
-                                            }}
+                                          <AddIcon
+                                            style={{ fontSize: "16px" }}
                                           />
                                         </IconButton>
-                                      ) : null}
-                                    </TableCell>
-                                  ) : (
-                                    <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
+                                      </Tooltip>
+                                      <Tooltip title="Edit row">
+                                        <IconButton
+                                          onClick={(e) =>
+                                            handleEdit(e, row, index)
+                                          }
+                                          size="small"
+                                          style={{
+                                            color: `${buttonColors}`, // Set text color
+                                            backgroundColor: ` ${secondaryColorTheme}`,
+                                            marginRight: 2,
+                                          }}
+                                        >
+                                          <EditIcon
+                                            style={{ fontSize: "16px" }}
+                                          />
+                                        </IconButton>
+                                      </Tooltip>
+                                      <Tooltip title="Delete row">
+                                        <IconButton
+                                          onClick={(e) =>
+                                            handleDeleteRow(e, index)
+                                          }
+                                          size="small"
+                                          style={{
+                                            color: `${buttonColors}`, // Set text color
+                                            backgroundColor: ` ${secondaryColorTheme}`,
+                                            marginRight: 2,
+                                          }}
+                                        >
+                                          <DeleteIcon
+                                            style={{ fontSize: "16px" }}
+                                          />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </React.Fragment>
+                                  }
+                                >
+                                  <Avatar
+                                    sx={{
+                                      bgcolor: ` ${secondaryColorTheme}`,
+                                      width: 25,
+                                      height: 25,
+                                    }}
+                                  >
+                                    <SettingsIcon
+                                      style={{
+                                        color: `${buttonColors}`,
+                                        fontSize: 16,
                                       }}
-                                      key={row[column]}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="normal"
-                                      align="center"
-                                    >
-                                      {row[column]}
-                                    </TableCell>
-                                  )}
-                                </>
-                              );
-                            }
-                          })}
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Paper>
+                                    />
+                                  </Avatar>
+                                </HtmlTooltip>
+                              </TableCell>
+                              {Object.keys(tableData[0]).map(
+                                (column, index) => {
+                                  if (
+                                    column !== "iTransId" &&
+                                    column !== "iTransDtId" &&
+                                    column !== "SignaturePath" &&
+                                    column !== "iSLNo" &&
+                                    column !== "iEmp" &&
+                                    column !== "iCompany" &&
+                                    column !== "sEmpName_Na"
+                                  ) {
+                                    return (
+                                      <>
+                                        {column === "sSignature" ? (
+                                          <TableCell
+                                            sx={{
+                                              border: "1px solid #ddd",
+                                              whiteSpace: "nowrap",
+                                            }}
+                                            key={row[column]}
+                                            component="th"
+                                            id={labelId}
+                                            scope="row"
+                                            padding="none"
+                                            align="center"
+                                          >
+                                            {row[column] ? (
+                                              <IconButton
+                                                onClick={() =>
+                                                  handleImageClickSign(
+                                                    row["SignaturePath"] +
+                                                      row[column]
+                                                  )
+                                                }
+                                                aria-label="signature"
+                                              >
+                                                <NoteAltIcon
+                                                  style={{
+                                                    textTransform: "none",
+                                                    color: `${secondaryColorTheme}`,
+                                                  }}
+                                                />
+                                              </IconButton>
+                                            ) : null}
+                                          </TableCell>
+                                        ) : (
+                                          <TableCell
+                                            sx={{
+                                              border: "1px solid #ddd",
+                                              whiteSpace: "nowrap",
+                                            }}
+                                            key={row[column]}
+                                            component="th"
+                                            id={labelId}
+                                            scope="row"
+                                            padding="normal"
+                                            align="center"
+                                          >
+                                            {row[column]}
+                                          </TableCell>
+                                        )}
+                                      </>
+                                    );
+                                  }
+                                }
+                              )}
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Paper>
+              </AccordionDetails>
+            </Accordion>
           ) : (
             <>
-              <Stack
-                direction="row"
-                spacing={1}
-                padding={1}
-                justifyContent="flex-center"
+              <div
+                className="file-upload-container"
+                onClick={handleOpenModal}
+                style={{
+                  textAlign: "center",
+                  border: "3px dashed rgb(210, 227, 244)",
+                  padding: "0.2rem",
+                  position: "relative",
+                  cursor: "pointer",
+                  borderRadius: 10,
+                }}
               >
-                <Button
-                  onClick={handleOpenModal}
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  style={buttonStyle}
-                >
-                  Add
+                <Button component="label">
+                  <div>
+                    <AddIcon style={{ color: "#4f4f4f" }} />
+                    <h3
+                      style={{
+                        fontSize: "0.6rem",
+                        color: "#4f4f4f",
+                      }}
+                    >
+                      Add Attendance Sheet
+                    </h3>
+                  </div>
                 </Button>
-              </Stack>
+              </div>
             </>
           )}
         </Box>
