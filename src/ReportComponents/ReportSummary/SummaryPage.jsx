@@ -1,7 +1,7 @@
 import React from 'react'
 import { useLocation } from 'react-router-dom';
 import IncidentReport from './IncidentReport';
-import HSEreport from './HSEreport';
+import HSEreport2 from './HSEreport2';
 import StopCardReport from './StopCardReport';
 import LiftingGear from './LiftingGear';
 import QHSE from './QHSE';
@@ -18,7 +18,7 @@ function SummaryPage() {
         {details && (
           details.iScreenId === 20 ? <IncidentReport /> :
             details.iScreenId === 21 ? <StopCardReport /> :
-              details.iScreenId === 18 ? <HSEreport name={details.sScreen} /> :
+              details.iScreenId === 18 ? <HSEreport2  /> :
               details.iScreenId === 43 ? <LiftingGear /> :
               details.iScreenId === 44 ? <QHSE /> :
               details.iScreenId === 45 ? <PPE /> :

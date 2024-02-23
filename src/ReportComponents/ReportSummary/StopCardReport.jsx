@@ -12,13 +12,22 @@ import AutoComplete2 from "../AutoComplete/AutoCmpltInitiateBy";
 import ImageIcon from '@mui/icons-material/Image';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import exportToExcel from './ExportTOexcel'
-
+import BrokenImageIcon from '@mui/icons-material/BrokenImage';
 import TablePagination from '@mui/material/TablePagination';
-
+import FirstPageIcon from "@mui/icons-material/FirstPage";
+import LastPageIcon from "@mui/icons-material/LastPage";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
 import {
   Autocomplete,
 } from "@mui/material";
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  IconButton,
 
+} from "@mui/material";
 
 import {
   MDBInput,
@@ -40,6 +49,7 @@ import { CrystalPrint, GetProject, GetUser, StopcardReactReport } from '../../ap
 import ImageModal from './ImgViewModals';
 import Loader from '../../components/Loader/Loader';
 import { useLocation, useNavigate } from 'react-router-dom';
+
 function StopCardReport({ data }) {
   const [ProjectsList, setProjectLists] = useState([])
   const [FromDate, setFromDate] = useState("")
@@ -58,18 +68,27 @@ function StopCardReport({ data }) {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filteredRows, setFilteredRows] = React.useState([]);
-
+  const [displayLength, setdisplayLength] = useState(10);
+  const [displayStart, setdisplayStart] = useState(0);
   const location = useLocation();
   const details = location.state;
   const navigate = useNavigate()
+  const PageName = details.sName
+
+
+  const handleDisplayLengthChange = (newDisplayLength) => {
+    setdisplayLength(newDisplayLength);
+  };
+  const handleDisplayStartChange = (newDisplayStart) => {
+    setdisplayStart(newDisplayStart);
+  };
 
   useEffect(() => {
     if (ProjectsList && ProjectsList.length > 0) {
-      // Filter out unnecessary keys and set visible data and headers
       const filteredData = ProjectsList.map(row =>
         Object.fromEntries(
           Object.entries(row).filter(([key]) =>
-            !["totalRows", "sPath", "iTransId", "iTransDtId"].includes(key)
+            !["totalRows"].includes(key)
           )
         )
       );
@@ -77,15 +96,16 @@ function StopCardReport({ data }) {
       // Set visible headers
       setVisibleHeaders(
         Object.keys(ProjectsList[0])
-          .filter(key => !["totalRows", "sPath", "iTransId", "iTransDtId"].includes(key))
+          .filter(key => !["totalRows"].includes(key))
       );
     }
   }, [ProjectsList]);
 
   const handleExportToExcel = () => {
-    if (visibleData.length>0) {
-      exportToExcel(visibleData, visibleHeaders); // Pass your filtered/visibleRows data here
-    }  };
+    if (visibleData.length > 0) {
+      exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    }
+  };
 
 
   const handleClose = () => {
@@ -96,15 +116,12 @@ function StopCardReport({ data }) {
   };
 
   const handleOpenImages = (images) => {
-
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
       const imageArray = images.sImages.split(";");
-
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
-
       setOpenModal(true);
     }
   };
@@ -126,54 +143,7 @@ function StopCardReport({ data }) {
     { iId: 2, sName: "NearMiss" },
   ];
 
-  const handleSave = async (e) => {
-    // console.log(riskLevel.iId,"riskLevel");
-
-    e.preventDefault();
-    handleOpen()
-    try {
-      const res = await StopcardReactReport({
-        DisplayLength: 0,
-        DisplayStart: 0,
-        FromDate: FromDate,
-        ToDate: TODate,
-        iProject: iProjects,
-        iType: riskLevel,
-        initiatedBy: intiate,
-        Search: ""
-      });
-      const res1 = await Promise.all(res.map(async (item) => {
-        let fileUrl;
-        let fileUrl1
-        if (item?.iTransId) {
-          const crystalRes = await CrystalPrint({
-            iTransId: item.iTransId,
-            iFormtype: 1,
-          });
-          fileUrl = crystalRes?.ResultData;
-        }
-
-        if (item?.iTransDtId) {
-          const crystalRes = await CrystalPrint({
-            iTransId: item.iTransDtId,
-            iFormtype: 3,
-          });
-          fileUrl1 = crystalRes?.ResultData;
-        }
-
-        return {
-          ...item,
-          fileUrl,
-          fileUrl1
-        };
-      }));
-      setProjectLists(res1);
-      handleClose()
-    } catch (error) {
-      console.log(error);
-      handleClose()
-    }
-  };
+  //API DATA CALLING USEEFECT----------------------------------------------
   useEffect(() => {
     const getProjects = async () => {
       try {
@@ -181,10 +151,8 @@ function StopCardReport({ data }) {
           iStatus: 1,
           sSearch: ""
         })
-
         const data = JSON.parse(res?.ResultData)
         setProject(data.sName)
-
       } catch (error) {
         console.log(error);
       }
@@ -205,50 +173,128 @@ function StopCardReport({ data }) {
     GetUsers()
 
 
-
     if (data && Object.keys(data).length > 0) {
       const result = suggestionRistLevel.find(
         (item) => item.iId === data?.iRiskLevel
       );
-      setRiskLevel(result)
+      setRiskLevel(result);
     }
 
+  }, [data])
+
+  const getInitialFormData = () => {
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
     const formattedCurrentDate = `${year}-${month}-${day}`;
-    
+
     const tenDaysAgoDate = new Date();
     tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
     const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
     const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
     const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
     const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
-    
+
     setFromDate(formattedTenDaysAgoDate);
     setTodate(formattedCurrentDate);
-     
 
 
+    return {
+      DisplayLength: 0,
+      DisplayStart: 0,
+      FromDate: formattedTenDaysAgoDate,
+      ToDate: formattedCurrentDate,
+      iProject: 0,
+      iType: 0,
+      initiatedBy: 0,
+      istatus: 0,
+      Search: ""
+    }
+  };
+
+  useEffect(() => {
+    const resetFormData = getInitialFormData();
+    fetchData(resetFormData)
   }, [])
 
+  const handleClear = () => {
+    const resetFormData = getInitialFormData();
+    fetchData(resetFormData)
+    setProject('')
+    setEmployee('')
+    setSupervisor('')
+    setRiskLevel(0)
+  };
+
+  // initialData SETTING FUNCTION-------------------------------------------
+  const fetchData = async (initialData) => {
+    handleOpen()
+    try {
+      const res = await StopcardReactReport({
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
+        FromDate: initialData.FromDate,
+        ToDate: initialData.ToDate,
+        iProject: initialData.iProject,
+        iType: initialData.iRisklevel,
+        initiatedBy: initialData.initiatedBy,
+        Search: ""
+      });
+      setProjectLists(res);
+      handleClose()
+    } catch (error) {
+      console.log(error);
+      handleClose()
+    }
+  }
+
+  //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
+  const handleSave = async (e) => {
+    e.preventDefault();
+    handleOpen()
+    try {
+      const res = await StopcardReactReport({
+        DisplayLength: 0,
+        DisplayStart: 0,
+        FromDate: FromDate,
+        ToDate: TODate,
+        iProject: iProjects,
+        iType: riskLevel,
+        initiatedBy: intiate,
+        Search: ""
+      });
+      setProjectLists(res);
+      handleClose()
+    } catch (error) {
+      console.log(error);
+      handleClose()
+    }
+  };
+  //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
     setIproject(obj.iId)
+    setProject(obj)
   }
   const handleInitiate = async (obj) => {
     setinitiate(obj.iId)
+    setEmployee(obj)
   }
 
-
-  const handleChangePage = (event, newPage) => {
+  //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
+  const handleChangePage = (newPage) => {
     setPage(newPage);
+    handleDisplayStartChange(newPage * rowsPerPage)
   };
 
   const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
+    const newRowsPerPage = parseInt(event.target.value, 10);
+    setRowsPerPage(newRowsPerPage);
     setPage(0);
+    handleDisplayStartChange(0);
+    handleDisplayLengthChange(parseInt(event.target.value, 10));
   };
+  //SEARCH FUNCTIONSS---------------------------------------------------------------------
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
@@ -275,14 +321,28 @@ function StopCardReport({ data }) {
     navigate("/home");
   }
 
+  //PDF FUNCTIONSS------------------------------------------------------------------
+  const handleopenpdf = async (iTransId) => {
+    const crystalRes = await CrystalPrint({
+      iTransId: iTransId,
+      iFormtype: 1,
+    });
+    window.open(crystalRes.ResultData, "_blank")
+  }
+
+  const handleClosedpdf = async (iTransDtId) => {
+    if (iTransDtId) {
+      const crystalRes = await CrystalPrint({
+        iTransId: iTransDtId,
+        iFormtype: 3,
+      });
+
+      window.open(crystalRes.ResultData, "_blank")
+    }
+
+  }
 
 
-  const isTextOverflow = (text, maxWidth) => {
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    context.font = "12px Arial"; // Set the same font styles as your TableCell
-    return context.measureText(text).width > maxWidth;
-  };
   return (
     <div>
       <Header />
@@ -303,33 +363,31 @@ function StopCardReport({ data }) {
             zIndex: 1,
           }}
         >
-          <Box>
-
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={1}
-              padding={1}
-              justifyContent="space-between"
-            >
-              <Box>
-                <Typography
-                  style={{
-                    color: `${buttonColors}`,
-                    margin: 3,
-                    marginRight: 1200
-                  }}
-                  sx={{
-                    fontSize: {
-                      xs: "0.875rem", // smaller font size on extra-small devices
-                      sm: "1.25rem", // default h6 font size on small devices and above
-                    },
-                  }}
-                  variant="h6"
-                  component="h2"
-                >
-                  {details.sScreen}
-                </Typography>
-              </Box>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1}
+            padding={1}
+            justifyContent="space-between"
+          >
+            <Box >
+              <Typography
+                style={{
+                  color: `${buttonColors}`,
+                  margin: 3,
+                }}
+                sx={{
+                  fontSize: {
+                    xs: "0.875rem", // smaller font size on extra-small devices
+                    sm: "1.25rem", // default h6 font size on small devices and above
+                  },
+                }}
+                variant="h6"
+                component="h2"
+              >
+                {details.sScreen}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', gap: '9px' }}>
               <Button
                 variant="contained"
                 startIcon={<PrintIcon />}
@@ -356,13 +414,13 @@ function StopCardReport({ data }) {
               >
                 Close
               </Button>
-            </Stack>
-          </Box>
+            </Box>
+          </Stack>
 
 
 
           <form onSubmit={handleSave}>
-          
+
             <MDBCard
               className="text-center "
               style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
@@ -428,108 +486,98 @@ function StopCardReport({ data }) {
 
                   <MDBCol lg="3" md="4" sm="6" xs="12">
                     <Autocomplete
-                      id={`size-small-filled-assetType`}
-                      size="small"
-                      value={riskLevel || 0}
+                      id="risk-level-autocomplete"
+                      options={suggestionRistLevel}
+                      getOptionLabel={(option) => option.sName}
+                      value={suggestionRistLevel.find((option) => option.iId === riskLevel) || null}
                       onChange={(event, newValue) => {
-                        setRiskLevel(newValue.iId);
+                        setRiskLevel(newValue ? newValue.iId : null);
                       }}
-                      options={suggestionRistLevel.map((data) => ({
-                        sName: data?.sName,
-                        iId: data?.iId,
-                      }))}
-                      filterOptions={(options, { inputValue }) => {
-                        return options.filter((option) =>
-                          option.sName
-                            .toLowerCase()
-                            .includes(inputValue.toLowerCase())
-                        );
-                      }}
-                      autoHighlight
-                      getOptionLabel={(option) =>
-                        option && option.sName ? option.sName : ""
-                      }
-                      renderOption={(props, option) => (
-                        <li {...props}>
-                          <div
-                            className=""
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              width: "100%",
-                            }}
-                          >
-                            <Typography
-                              style={{
-                                marginRight: "auto",
-                                fontSize: "12px",
-                                fontWeight: "normal",
-                              }}
-                            >
-                              {option.sName}
-                            </Typography>
-                          </div>
-                        </li>
-                      )}
                       renderInput={(params) => (
                         <TextField
-                          label="Type"
                           {...params}
-                          inputProps={{
-                            ...params.inputProps,
-                            autoComplete: "new-password",
+                          label="Type"
+                          InputProps={{
+                            ...params.InputProps,
                             style: {
-                              borderWidth: "1px",
-                              borderColor: "#ddd",
-                              borderRadius: "10px",
-                              fontSize: "15px",
-                              height: "20px",
-                              paddingLeft: "6px",
+                              height: "38px", // Adjust the height here as per your requirement
+                              paddingTop: "0px", // Adjust padding top to center vertically
+                              paddingBottom: "12px", // Adjust padding bottom to center vertically
+                              ...params.InputProps.style,
+                            },
+                          }}
+                          InputLabelProps={{
+                            sx: {
+                              fontSize: '15px', // Adjust the font size as needed
+                              height: '14px', // Adjust the height to match the input height
+                              display: 'flex',
+                              alignItems: 'center',
                             },
                           }}
                         />
+
                       )}
-                      style={{ width: `auto` }}
                     />
                   </MDBCol>
 
 
                   <MDBCol lg="12" md="12" sm="12" xs="12">
-                      <div
-                        className="mb-1"
-                        style={{ display: "flex", justifyContent: "flex-end" }}
-                      >
-                        <Button type="submit"
-                          className="btn btn-primary"
-                          style={buttonStyle}
-                          sx={{
-                            ...buttonStyle,
-                            fontSize: {
-                              xs: "0.60rem",
-                              sm: "0.75rem",
-                              md: "0.875rem",
-                            }, // Adjust font size based on screen size
-                            padding: {
-                              xs: "1px 2px",
-                              sm: "3px 6px",
-                              md: "6px 12px",
-                            }, // Adjust padding based on screen size
-                          }}
-                        >Submit</Button>
-                      </div>
-                    </MDBCol>
-                </MDBRow>
 
+                    <div
+                      className="mb-1"
+                      style={{
+                        display: "flex", justifyContent: "flex-end",
+                        gap: "9px", // Add gap between buttons
+                      }}
+                    >
+                      <Button type="submit"
+                        className="btn btn-primary"
+                        style={buttonStyle}
+                        sx={{
+                          ...buttonStyle,
+                          fontSize: {
+                            xs: "0.60rem",
+                            sm: "0.75rem",
+                            md: "0.875rem",
+                          }, // Adjust font size based on screen size
+                          padding: {
+                            xs: "1px 2px",
+                            sm: "3px 6px",
+                            md: "6px 12px",
+                          }, // Adjust padding based on screen size
+                        }}
+                      >Submit</Button>
+
+                      <Button
+                        onClick={handleClear}
+                        variant="contained"
+                        startIcon={<ClearAllIcon />}
+                        style={buttonStyle}
+                        sx={{
+                          ...buttonStyle,
+                          fontSize: {
+                            xs: "0.60rem",
+                            sm: "0.75rem",
+                            md: "0.875rem",
+                          }, // Adjust font size based on screen size
+                          padding: {
+                            xs: "1px 2px",
+                            sm: "3px 6px",
+                            md: "6px 12px",
+                          }, // Adjust padding based on screen size
+                        }}
+                      >
+                        Clear
+                      </Button>
+                    </div>
+                  </MDBCol>
+                </MDBRow>
               </MDBCardBody>
             </MDBCard>
-
             <Loader open={open} handleClose={handleClose} />
-
           </form>
-
-
-
         </Box>
+
         <Box>
 
           <MDBCard
@@ -541,59 +589,73 @@ function StopCardReport({ data }) {
           >
             {visibleData.length > 0 && (
               <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "row",
+                    width: "100%",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <FormControl sx={{ m: 1 }}>
+                    <InputLabel htmlFor="rows-per-page">Show Entries</InputLabel>
+                    <Select
+                      value={rowsPerPage}
+                      onChange={handleChangeRowsPerPage}
+                      label="Rows per page"
+                      inputProps={{
+                        name: "rows-per-page",
+                        id: "rows-per-page",
+                      }}
+                      sx={{
+                        fontSize: { xs: "0.75rem", sm: "0.875rem", md: "0.875rem" },
+                        width: { xs: "80px", sm: "120px", md: "150px" },
+                        height: { xs: "25px", sm: "35px", md: "35px" },
+                      }}
+                    >
+                      <MenuItem value={10}>10</MenuItem>
+                      <MenuItem value={25}>25</MenuItem>
+                      <MenuItem value={50}>50</MenuItem>
+                      <MenuItem value={100}>100</MenuItem>
+                    </Select>
+                  </FormControl>
 
+                  <TextField
+                    label="Search"
+                    variant="outlined"
+                    size="small"
+                    value={searchQuery}
+                    onChange={handleSearch}
+                    sx={{
+                      '& input': {
+                        padding: '3px 4px', // Adjust padding for input text
+                      },
+                    }}
+                    InputProps={{
+                      startAdornment: (
+                        <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
+                      ),
+                    }}
+                  />
+                </div>
                 <Paper sx={{ width: "100%", mb: 2 }}>
 
                   <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
-                    <Grid container alignItems="center" justifyContent="flex-start" sx={{ px: 2 }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "row",
-                          width: "100%",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                        }}
-                      >
-                        <Grid item sx={{ marginTop: '10px', marginBottom: '10px' }}>
-                            <TextField
-                              label="Search"
-                              variant="outlined"
-                              size="small"
-                              value={searchQuery}
-                              onChange={handleSearch}
-                              sx={{
-                                '& input': {
-                                  padding: '3px 4px', // Adjust padding for input text
-                                },
-                              }}
-                              InputProps={{
-                                startAdornment: (
-                                  <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                                ),
-                              }}
-                            />
-                          </Grid>
-
-
-                      </div>
-                    </Grid>
                     <Table
                       stickyHeader
                       sx={{ minWidth: 750 }}
                       aria-labelledby="tableTitle"
-                    // size={dense ? "small" : "medium"}
                     >
                       <TableHead>
-                        {ProjectsList && ProjectsList.length > 0 && (
+                        {filteredRows && filteredRows.length > 0 && (
                           <TableRow>
-                            {Object.keys(ProjectsList[0])
-                              .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
+                            {Object.keys(filteredRows[0])
+                              .filter((key) => key !== "totalRows" && key !== "sPath") // Exclude sPath from the keys
                               .map((key) => (
                                 <TableCell
                                   key={key}
                                   align={"left"}
-                                  //sortDirection={orderBy === headCell.id ? order : false}
                                   sx={{
                                     padding: "4px",
                                     border: " 1px solid #ddd",
@@ -604,110 +666,200 @@ function StopCardReport({ data }) {
                                   }}
                                 >
                                   {key === "sImages" ? "Images" :
-                                    key === "fileUrl" ? "OpenPdf" :
-                                      key === "fileUrl1" ? "Closed Pdf" :
+                                    key === "iTransId" ? "Print" :
+                                      key === "CreatedBy" ? "InitiatedBy" :
                                         key}
                                 </TableCell>
                               ))}
                           </TableRow>
-
                         )}
                       </TableHead>
 
                       <TableBody>
                         {filteredRows && filteredRows.length > 0 && filteredRows
+                          .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                           .map((row, index) => {
                             return (
                               <TableRow
                                 hover
-                                // className={`table-row `}
                                 role="checkbox"
                                 tabIndex={-1}
                                 sx={{ cursor: "pointer" }}
                                 key={row.iId} // Fix: Use row.id instead of row.iId
-                               >
-                              {
-                                Object.keys(row)
-                                  .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "iTransId" && key !== "iTransDtId") // Exclude sPath from the keys
-                                  .map((key, idx) => (
+                              >
+                                {
+                                  Object.keys(row)
+                                    .filter((key) => key !== "totalRows" && key !== "sPath") // Exclude sPath from the keys
+                                    .map((key, idx) => (
 
-                                    <TableCell
-                                      sx={{
-                                        padding: "4px",
-                                        border: " 1px solid #ddd",
-                                        minWidth: "100px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                      style={{
-                                        // width: ${columnWidths[columnKey]}px,
-                                        maxWidth: "300px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        borderBottom: "1px solid #ddd",
-                                        borderLeft: "1px solid #ddd",
-                                        borderRight: "1px solid #ddd",
-                                        fontSize: "12px",
-                                        // textAlign: shouldAlignRight ? "right" : "left",
-                                      }}
+                                      <TableCell
+                                        sx={{
+                                          padding: "4px",
+                                          border: " 1px solid #ddd",
+                                          minWidth: "100px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "0px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "14px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
+                                        }}
+                                        key={idx}
+                                      >
+                                        {key === "sImages" ? (
+                                          row[key] ? (
+                                            <Button onClick={() => handleOpenImages(row)}>
+                                              <ImageIcon />
+                                            </Button>
+                                          ) : (
+                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                          )
+                                        ) : key === "iTransId" ? (
+                                          row[key] ? (
+                                            <Button onClick={() => handleopenpdf(row[key])} >
+                                              <PictureAsPdfIcon />
+                                            </Button>
+                                          ) : (
+                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No Print</span></>// Display text if sPhoto is null or empty
+                                          )
+                                        ) : (
+                                          row[key]
+                                        )}
+                                      </TableCell>
+                                    ))
+                                }
 
-                                      key={idx}
-                                    >
-                                      {key === "sImages" ? (
-                                        <Button onClick={() => handleOpenImages(row)}>
-                                          <ImageIcon />
-                                        </Button>
-                                      ) : key === "fileUrl" ? (
-                                        <Button onClick={() => window.open(row[key], "_blank")}>
-                                          <PictureAsPdfIcon />
-                                        </Button>
-                                      ) : key === "fileUrl1" ? (
-                                        <Button onClick={() => window.open(row[key], "_blank")}>
-                                          <PictureAsPdfIcon />
-                                        </Button>
-                                      ) : (
-                                        row[key]
-                                      )}
-                                    </TableCell>
-                                  ))
-                              }
-                            
                               </TableRow>
-                      );
+                            );
                           })}
-                    </TableBody>
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
 
+                  <TablePagination
+                    rowsPerPageOptions={[5, 10, 25]}
+                    component="div"
+                    count={visibleData.length}
+                    rowsPerPage={rowsPerPage}
+                    page={page}
+                    onPageChange={handleChangePage}
+                    onRowsPerPageChange={handleChangeRowsPerPage}
+                    ActionsComponent={TablePaginationActions}
+                    sx={{
+                      display: "flex", // Use flexbox for the container
+                      justifyContent: "space-between", // Space between the elements
+                      alignItems: "center", // Center the elements vertically
+                      ".MuiTablePagination-toolbar": {
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        width: "100%", // Ensure the toolbar takes the full width
+                      },
+                      ".MuiTablePagination-spacer": {
+                        flex: "1 1 100%", // Force the spacer to take up all available space
+                      },
+                      ".MuiTablePagination-selectLabel": {
+                        margin: 0, // Adjust or remove margin as needed
+                        display: "none"
+                      },
+                      ".MuiTablePagination-select": {
+                        textAlign: "center", // Center the text inside the select input
+                        display: "none"
+                      },
+                      ".MuiTablePagination-selectIcon": {
+                        display: "none" // Adjust the position of the icon as needed
+                      },
+                      ".MuiTablePagination-displayedRows": {
+                        textAlign: "left", // Align the "1-4 of 4" text to the left
+                        flexShrink: 0, // Prevent the text from shrinking
+                        order: -1, // Place it at the beginning
 
-                  </Table>
-
-                </TableContainer>
-                <TablePagination
-                  rowsPerPageOptions={[5, 10, 25]}
-                  component="div"
-                  count={visibleData.length}
-                  rowsPerPage={rowsPerPage}
-                  page={page}
-                  onPageChange={handleChangePage}
-                  onRowsPerPageChange={handleChangeRowsPerPage}
-                />
-              </Paper>
+                      },
+                      ".MuiTablePagination-actions": {
+                        flexShrink: 0, // Prevent the actions from shrinking
+                      },
+                      // Add other styles as needed
+                    }}
+                  />
+                </Paper>
               </Box>
-
             )}
-
-
-        <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
-      </MDBCard>
-
-
-
-    </Box>
-      </Box >
+            <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+          </MDBCard>
+        </Box>
+      </Box>
     </div >
   )
 }
 
+const TablePaginationActions = (props) => {
+  const { count, page, rowsPerPage, onPageChange } = props;
+
+  // Calculate the last page index
+  const lastPage = Math.ceil(count / rowsPerPage) - 1;
+
+  // Generate page numbers: we want to show 2 pages on each side if possible
+  const startPage = Math.max(0, page - 2); // Current page - 2, but not less than 0
+  const endPage = Math.min(lastPage, page + 2); // Current page + 2, but not more than last page
+
+  // Create an array of page numbers to be shown
+  const pages = Array.from(
+    { length: endPage - startPage + 1 },
+    (_, idx) => startPage + idx
+  );
+
+  const handlePageButtonClick = (newPage) => {
+    onPageChange(newPage);
+  };
+
+  return (
+    <div style={{ flexShrink: 0, marginLeft: 20 }}>
+      {page > 0 && (
+        <IconButton onClick={() => handlePageButtonClick(0)}>
+          <FirstPageIcon />
+        </IconButton>
+      )}
+      {pages.map((pageNum) => (
+        <IconButton
+          sx={{
+            width: "30px",
+            height: "30px",
+            padding: '0px',
+            margin: '0px',
+            borderRadius: '50%', // Make the background round
+            color: 'inherit',
+            backgroundColor: pageNum === page ? 'grey' : 'white',
+            '&:hover': {
+              backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
+            },
+            '&.Mui-disabled': {
+              backgroundColor: 'white',
+            }
+          }}
+
+          key={pageNum}
+          color={pageNum === page ? "primary" : "default"}
+          onClick={() => handlePageButtonClick(pageNum)}
+          disabled={pageNum > lastPage}
+        >
+          {pageNum + 1}
+        </IconButton>
+      ))}
+      {page < lastPage && (
+        <IconButton onClick={() => handlePageButtonClick(lastPage)}>
+          <LastPageIcon />
+        </IconButton>
+      )}
+    </div>
+  );
+};
 
 export default StopCardReport

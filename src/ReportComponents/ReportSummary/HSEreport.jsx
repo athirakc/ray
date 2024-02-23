@@ -45,9 +45,8 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Grid from '@mui/material/Grid';
 import SearchIcon from '@mui/icons-material/Search';
-import { CrystalPrint, GetAllEmployee, GetEmployee, GetProject, GetUser, GetcloseStatus, HSEReport } from '../../api/api';
+import { CrystalPrint, GetAllEmployee, GetEmployee, GetProject, GetUser, GetcloseStatus, HSEReportApi } from '../../api/api';
 import ImageModal from './ImgViewModals';
 import Loader from '../../components/Loader/Loader';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -57,8 +56,7 @@ import AutocloseStatus from '../AutoComplete/AutocloseStatus';
 
 
 
-function HSEreport({ data, name }) {
-  console.log(name, "name");
+function HSEreport({ data }) {
   const [ProjectsList, setProjectLists] = useState([])
   const [FromDate, setFromDate] = useState("")
   const [TODate, setTodate] = useState('')
@@ -73,7 +71,7 @@ function HSEreport({ data, name }) {
   const [iProjects, setIproject] = useState(0)
   const [intiate, setinitiate] = useState(0)
   const [Action, setAction] = useState(0)
-  const [visibleData, setVisibleData] = useState([]);
+  // const [visibleData, setVisibleData] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
 
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -91,35 +89,22 @@ function HSEreport({ data, name }) {
   const PageName = details.sName
 
 
-
+  const handleDisplayStartChange = (newDisplayStart) => {
+    console.log(newDisplayStart,"newDisplayStart");
+    setdisplayStart(newDisplayStart);
+  };
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
   };
-  const handleDisplayStartChange = (newDisplayStart) => {
-    setdisplayStart(newDisplayStart);
-  };
+ 
 
-  useEffect(() => {
-    if (ProjectsList && ProjectsList.length > 0) {
-      // Filter out unnecessary keys and set visible data and headers
-      const filteredData = ProjectsList.map(row =>
-        Object.fromEntries(
-          Object.entries(row).filter(([key]) =>
-            !["totalRows",].includes(key)
-          )
-        )
-      );
-      setVisibleData(filteredData);
-      // Set visible headers
-      setVisibleHeaders(
-        Object.keys(ProjectsList[0])
-          .filter(key => !["totalRows",].includes(key))
-      );
-    }
-  }, [ProjectsList]);
+  // useEffect(() => {
+   
+  // }, [ProjectsList]);
+
   const handleExportToExcel = () => {
-    if (visibleData.length > 0) {
-      exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    if (ProjectsList.length > 0) {
+      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -134,18 +119,12 @@ function HSEreport({ data, name }) {
   };
 
   const handleOpenImages = (images) => {
-    console.log(images, "images");
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
-      console.log();
       const imageArray = images.sImages.split(";");
-      console.log(imageArray, "imageArray");
       const imageUrlArray = imageArray.map(image => Path + image);
-      console.log(imageUrlArray, "imageUrlArray");
-
       setImages(imageUrlArray);
-
       setOpenModal(true);
     }
   };
@@ -167,50 +146,17 @@ function HSEreport({ data, name }) {
     { iId: 3, sName: "High" },
   ];
 
-  const getInitialFormData = () => {
-    const currentDate = new Date();
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
-    const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedCurrentDate = `${year}-${month}-${day}`;
 
-    const tenDaysAgoDate = new Date();
-    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
-    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
-    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
-    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
-    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
-
-    setFromDate(formattedTenDaysAgoDate);
-    setTodate(formattedCurrentDate);
-
-
-    return {
-      DisplayLength: 0,
-      DisplayStart: 0,
-      FromDate: formattedTenDaysAgoDate,
-      ToDate: formattedCurrentDate,
-      iProject: 0,
-      initiatedBy: 0,
-      iActionBy: 0,
-      iRisklevel: 0,
-      istatus: 0,
-      Search: ""
-    }
-  };
-
+  //API DATA CALLING USEEFECT----------------------------------------------
   useEffect(() => {
-
     const getProjects = async () => {
       try {
         const res = await GetProject({
           iStatus: 1,
           sSearch: ""
         })
-
         const data = JSON.parse(res?.ResultData)
         setProject(data.sName)
-
       } catch (error) {
         console.log(error);
       }
@@ -261,69 +207,90 @@ function HSEreport({ data, name }) {
       setRiskLevel(result)
     }
 
-
   }, [])
+
+  const getInitialFormData = () => {
+    const currentDate = new Date();
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+    const day = String(currentDate.getDate()).padStart(2, "0");
+    const formattedCurrentDate = `${year}-${month}-${day}`;
+
+    const tenDaysAgoDate = new Date();
+    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+
+    setFromDate(formattedTenDaysAgoDate);
+    setTodate(formattedCurrentDate);
+
+
+    return {
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
+      FromDate: formattedTenDaysAgoDate,
+      ToDate: formattedCurrentDate,
+      iProject: 0,
+      initiatedBy: 0,
+      iActionBy: 0,
+      iRisklevel: 0,
+      istatus: 0,
+      Search: ""
+    }
+  };
 
   useEffect(() => {
     const resetFormData = getInitialFormData();
-
     fetchData(resetFormData)
+      }, [])
 
-  }, [])
+  useEffect(() => {
+    const newFormdata={
+      DisplayLength: displayLength,
+        DisplayStart: displayStart,
+        FromDate: FromDate,
+        ToDate: TODate,
+        iProject: iProjects,
+        initiatedBy: intiate,
+        iActionBy: Action,
+        iRisklevel: riskLevel,
+        istatus: 0,
+        Search: "",
+    }
+    fetchData(newFormdata)
+  }, [displayLength,displayStart])
 
-  const handleClear = () => {
+
+    const handleClear = () => {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
-    //   setFormData(resetFormData);
-
-    //   setchangesTriggered(true)
-    //   // As we want to fetch data only when pageTitle changes,
-    //   // we call the fetchData function directly in this effect.
-    //   fetchData(resetFormData);
+    setProject('')
+    setEmployee('')
+    setSupervisor('')
+    setRiskLevel(0)
+    setCloseStatus([])
   };
 
+  // initialData SETTING FUNCTION-------------------------------------------
   const fetchData = async (initialData) => {
+    const newDisplayStart = page * rowsPerPage;
 
-    handleOpen()
+        handleOpen()
     try {
-      const res = await HSEReport({
-        DisplayLength: displayLength,
-        DisplayStart: displayStart,
-        FromDate: initialData.FromDate,
-        ToDate: initialData.ToDate,
-        iProject: initialData.iProject,
-        initiatedBy: initialData.initiatedBy,
-        iActionBy: initialData.iActionBy,
-        iRisklevel: initialData.iRisklevel,
-        istatus: 0,
-        Search: ""
+      const res = await HSEReportApi({
+        DisplayLength: initialData.DisplayLength,
+      DisplayStart: newDisplayStart,
+      FromDate: initialData.FromDate,
+      ToDate: initialData.ToDate,
+      iProject: initialData.iProject,
+      initiatedBy: initialData.initiatedBy,
+      iActionBy: initialData.iActionBy,
+      iRisklevel: initialData.iRisklevel,
+      istatus: initialData.istatus,
+      Search: initialData.Search,
       });
-      console.log(res, "response hse");
-      // const res1 = await Promise.all(res.map(async (item) => {
-      //   let fileUrl;
-      //   let fileUrl1
-      //   if (item?.iTransId) {
-      //     const crystalRes = await CrystalPrint({
-      //       iTransId: item.iTransId,
-      //       iFormtype: 1,
-      //     });
-      //     fileUrl = crystalRes?.ResultData;
-      //   }
-
-      //   if (item?.iTransDtId) {
-      //     const crystalRes = await CrystalPrint({
-      //       iTransId: item.iTransDtId,
-      //       iFormtype: 3,
-      //     });
-      //     fileUrl1 = crystalRes?.ResultData;
-      //   }
-
-      //   return {
-      //     ...item,
-      //     fileUrl,
-      //     fileUrl1
-      //   };
-      // }));
       setProjectLists(res);
       handleClose()
     } catch (error) {
@@ -332,17 +299,14 @@ function HSEreport({ data, name }) {
     }
   }
 
-
-
-
+  //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
   const handleSave = async (e) => {
-
     e.preventDefault();
     handleOpen()
     try {
-      const res = await HSEReport({
-        DisplayLength: 0,
-        DisplayStart: 0,
+      const res = await HSEReportApi({
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
         FromDate: FromDate,
         ToDate: TODate,
         iProject: iProjects,
@@ -352,32 +316,6 @@ function HSEreport({ data, name }) {
         istatus: 0,
         Search: ""
       });
-      // const res1 = await Promise.all(res.map(async (item) => {
-      //   let fileUrl;
-      //   let fileUrl1
-      //   if (item?.iTransId) {
-      //     const crystalRes = await CrystalPrint({
-      //       iTransId: item.iTransId,
-      //       iFormtype: 1,
-      //     });
-      //     fileUrl = crystalRes?.ResultData;
-      //   }
-
-      //   if (item?.iTransDtId) {
-      //     const crystalRes = await CrystalPrint({
-      //       iTransId: item.iTransDtId,
-      //       iFormtype: 3,
-      //     });
-      //     fileUrl1 = crystalRes?.ResultData;
-      //   }
-
-      //   return {
-      //     ...item,
-      //     fileUrl,
-      //     fileUrl1
-      //   };
-      // }
-      // ));
       setProjectLists(res);
       handleClose()
     } catch (error) {
@@ -387,15 +325,8 @@ function HSEreport({ data, name }) {
   };
 
 
-
-
-
-
-
-
-
+  //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
-    console.log(obj, "objectsssssssssssssss");
     setIproject(obj.iId)
     setProject(obj)
   }
@@ -408,52 +339,30 @@ function HSEreport({ data, name }) {
     setSupervisor(obj)
   }
 
+  //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
   const handleChangePage = (newPage) => {
     setPage(newPage);
-    handleDisplayStartChange(newPage * rowsPerPage)
-  };
+    const newDisplayStart = newPage * rowsPerPage;
+    handleDisplayStartChange(newDisplayStart);  };
 
   const handleChangeRowsPerPage = (event) => {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-    handleDisplayStartChange(0);
-    handleDisplayLengthChange(parseInt(event.target.value, 10));
+    const newDisplayStart = 0;
+    handleDisplayStartChange(newDisplayStart);
+    handleDisplayLengthChange(newRowsPerPage);
   };
+
+
+
+  //SEARCH FUNCTION-----------------------------------------------------------
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
-
   };
-  console.log(searchQuery, "search");
-  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  function descendingComparator(a, b, orderBy) {
-    if (b[orderBy] < a[orderBy]) {
-      return -1;
-    }
-    if (b[orderBy] > a[orderBy]) {
-      return 1;
-    }
-    return 0;
-  }
-
-
-  const transformData = (rows) => {
-    return rows.map((row) => {
-      const transformedRow = { ...row };
-      Object.keys(row).forEach((key) => {
-        if (!isNaN(row[key]) && key !== "id") {
-          // assuming 'id' should not be converted
-          transformedRow[key] = Number(row[key]);
-        }
-      });
-      return transformedRow;
-    });
-  };
-  // Avoid a layout jump when reaching the last page with empty rows.
-
   useEffect(() => {
     if (searchQuery) {
-      const filteredRows = visibleData.filter((row) =>
+      const filteredRows = ProjectsList.filter((row) =>
         Object.values(row).some((value) => {
           if (typeof value === "string") {
             return value.toLowerCase().includes(searchQuery.toLowerCase());
@@ -466,11 +375,9 @@ function HSEreport({ data, name }) {
       );
       setFilteredRows(filteredRows);
     } else {
-      setFilteredRows(visibleData);
+      setFilteredRows(ProjectsList);
     }
-  }, [searchQuery, visibleData]);
-
-  ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  }, [searchQuery, ProjectsList,page, rowsPerPage]);
 
   const clickClose = () => {
     navigates("/home");
@@ -481,7 +388,6 @@ function HSEreport({ data, name }) {
       iTransId: iTransId,
       iFormtype: 1,
     });
-    console.log(crystalRes.ResultData, "crystalRes opwn");
     window.open(crystalRes.ResultData, "_blank")
   }
 
@@ -491,14 +397,15 @@ function HSEreport({ data, name }) {
         iTransId: iTransDtId,
         iFormtype: 3,
       });
-      console.log(crystalRes, "crystalRes Closeeee");
 
       window.open(crystalRes.ResultData, "_blank")
     }
 
   }
 
-  console.log(ProjectsList, "project list0---------------------------------------------------------------------------");
+  console.log(filteredRows,"filteredRows---------------------------------------");
+
+
   return (
     <div>
       <>
@@ -530,7 +437,6 @@ function HSEreport({ data, name }) {
                   style={{
                     color: `${buttonColors}`,
                     margin: 3,
-                    // marginRight: 1200
                   }}
                   sx={{
                     fontSize: {
@@ -571,13 +477,8 @@ function HSEreport({ data, name }) {
                 >
                   Close
                 </Button>
-
               </Box>
-
             </Stack>
-
-
-
 
             <form onSubmit={handleSave}>
               <MDBCard
@@ -661,6 +562,7 @@ function HSEreport({ data, name }) {
                         onChange={(event, newValue) => {
                           setRiskLevel(newValue ? newValue.iId : null);
                         }}
+                        isOptionEqualToValue={(option, value) => option.iId === value.iId} // Custom equality test
                         renderInput={(params) => (
                           <TextField
                             {...params}
@@ -681,10 +583,8 @@ function HSEreport({ data, name }) {
                               },
                             }}
                           />
-
                         )}
                       />
-
                     </MDBCol>
 
 
@@ -703,9 +603,10 @@ function HSEreport({ data, name }) {
 
                       <div
                         className="mb-1"
-                        style={{ display: "flex", justifyContent: "flex-end" ,
-                        gap: "9px", // Add gap between buttons
-                      }}
+                        style={{
+                          display: "flex", justifyContent: "flex-end",
+                          gap: "9px", // Add gap between buttons
+                        }}
                       >
                         <Button type="submit"
                           className="btn btn-primary"
@@ -748,18 +649,11 @@ function HSEreport({ data, name }) {
                         </Button>
                       </div>
                     </MDBCol>
-
                   </MDBRow>
-
                 </MDBCardBody>
               </MDBCard>
-
               <Loader open={open} handleClose={handleClose} />
-
             </form>
-
-
-
           </Box>
 
           <Box>
@@ -770,9 +664,8 @@ function HSEreport({ data, name }) {
                 marginTop: 20,
               }}
             >
-              {visibleData.length > 0 && (
+              {ProjectsList && (
                 <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
-
                   <div
                     style={{
                       display: "flex",
@@ -823,20 +716,17 @@ function HSEreport({ data, name }) {
                       }}
                     />
                   </div>
-
                   <Paper sx={{ width: "100%", mb: 2 }}>
-
                     <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
-
                       <Table
                         stickyHeader
                         sx={{ minWidth: 750 }}
                         aria-labelledby="tableTitle"
                       >
                         <TableHead>
-                          {ProjectsList && ProjectsList.length > 0 && (
+                          {filteredRows && filteredRows.length > 0 && (
                             <TableRow>
-                              {Object.keys(ProjectsList[0])
+                              {Object.keys(filteredRows[0])
                                 .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude sPath from the keys
                                 .map((key) => (
                                   <TableCell
@@ -856,12 +746,10 @@ function HSEreport({ data, name }) {
                                       key === "iTransId" ? "OpenPdf" :
                                         key === "iTransDtId" ? "Closed Pdf" :
                                           key === "RaisedBy" ? "InitiatedBy" :
-
                                             key}
                                   </TableCell>
                                 ))}
                             </TableRow>
-
                           )}
                         </TableHead>
 
@@ -872,7 +760,6 @@ function HSEreport({ data, name }) {
                               return (
                                 <TableRow
                                   hover
-                                  // className={`table-row `}
                                   role="checkbox"
                                   tabIndex={-1}
                                   sx={{ cursor: "pointer" }}
@@ -940,79 +827,74 @@ function HSEreport({ data, name }) {
                     <TablePagination
                       rowsPerPageOptions={[5, 10, 25]}
                       component="div"
-                      count={visibleData.length}
+        count={ProjectsList ? (ProjectsList.length > 0 ? ProjectsList[0].totalRows : 0) : 0}
                       rowsPerPage={rowsPerPage}
                       page={page}
                       onPageChange={handleChangePage}
                       onRowsPerPageChange={handleChangeRowsPerPage}
-                      ActionsComponent={TablePaginationActions}
-                      sx={{
-                        display: "flex", // Use flexbox for the container
-                        justifyContent: "space-between", // Space between the elements
-                        alignItems: "center", // Center the elements vertically
-                        ".MuiTablePagination-toolbar": {
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          width: "100%", // Ensure the toolbar takes the full width
-                        },
-                        ".MuiTablePagination-spacer": {
-                          flex: "1 1 100%", // Force the spacer to take up all available space
-                        },
-                        ".MuiTablePagination-selectLabel": {
-                          margin: 0, // Adjust or remove margin as needed
-                          display: "none"
-                        },
-                        ".MuiTablePagination-select": {
-                          textAlign: "center", // Center the text inside the select input
-                          display: "none"
-                        },
-                        ".MuiTablePagination-selectIcon": {
-                          display: "none" // Adjust the position of the icon as needed
-                        },
-                        ".MuiTablePagination-displayedRows": {
-                          textAlign: "left", // Align the "1-4 of 4" text to the left
-                          flexShrink: 0, // Prevent the text from shrinking
-                          order: -1, // Place it at the beginning
+                      ActionsComponent={(props) => (
+                        <TablePaginationActions
+                        {...props}
+                        page={page}
+                        rowsPerPage={rowsPerPage}
+                        ProjectsList={ProjectsList} // Pass ProjectsList as a prop
+                        onChangePage={handleChangePage}
+                      />
+                      )}
+                    // />
+                 
+                    //                 sx={{
+                    //     display: "flex", // Use flexbox for the container
+                    //     justifyContent: "space-between", // Space between the elements
+                    //     alignItems: "center", // Center the elements vertically
+                    //     ".MuiTablePagination-toolbar": {
+                    //       justifyContent: "space-between",
+                    //       alignItems: "center",
+                    //       width: "100%", // Ensure the toolbar takes the full width
+                    //     },
+                    //     ".MuiTablePagination-spacer": {
+                    //       flex: "1 1 100%", // Force the spacer to take up all available space
+                    //     },
+                    //     ".MuiTablePagination-selectLabel": {
+                    //       margin: 0, // Adjust or remove margin as needed
+                    //       display: "none"
+                    //     },
+                    //     ".MuiTablePagination-select": {
+                    //       textAlign: "center", // Center the text inside the select input
+                    //       display: "none"
+                    //     },
+                    //     ".MuiTablePagination-selectIcon": {
+                    //       display: "none" // Adjust the position of the icon as needed
+                    //     },
+                    //     ".MuiTablePagination-displayedRows": {
+                    //       textAlign: "left", // Align the "1-4 of 4" text to the left
+                    //       flexShrink: 0, // Prevent the text from shrinking
+                    //       order: -1, // Place it at the beginning
 
-                        },
-                        ".MuiTablePagination-actions": {
-                          flexShrink: 0, // Prevent the actions from shrinking
-                        },
-                        // Add other styles as needed
-                      }}
+                    //     },
+                    //     ".MuiTablePagination-actions": {
+                    //       flexShrink: 0, // Prevent the actions from shrinking
+                    //     },
+                    //     // Add other styles as needed
+                    //   }}
                     />
                   </Paper>
                 </Box>
-
               )}
-
-
               <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
             </MDBCard>
           </Box>
-
         </Box>
-
-
       </>
     </div >
   )
 }
-const TablePaginationActions = (props) => {
-  const { count, page, rowsPerPage, onPageChange } = props;
 
-  // Calculate the last page index
+const TablePaginationActions = ({ count, page, rowsPerPage, onPageChange }) => {
   const lastPage = Math.ceil(count / rowsPerPage) - 1;
-
-  // Generate page numbers: we want to show 2 pages on each side if possible
-  const startPage = Math.max(0, page - 2); // Current page - 2, but not less than 0
-  const endPage = Math.min(lastPage, page + 2); // Current page + 2, but not more than last page
-
-  // Create an array of page numbers to be shown
-  const pages = Array.from(
-    { length: endPage - startPage + 1 },
-    (_, idx) => startPage + idx
-  );
+  const startPage = Math.max(0, page - 2);
+  const endPage = Math.min(lastPage, page + 2);
+  const pages = Array.from({ length: endPage - startPage + 1 }, (_, idx) => startPage + idx);
 
   const handlePageButtonClick = (newPage) => {
     onPageChange(newPage);
@@ -1027,36 +909,99 @@ const TablePaginationActions = (props) => {
       )}
       {pages.map((pageNum) => (
         <IconButton
+          key={pageNum}
+          color={pageNum === page ? 'primary' : 'default'}
+          onClick={() => handlePageButtonClick(pageNum)}
+          disabled={pageNum > lastPage}
           sx={{
-            width: "30px",
-            height: "30px",
+            width: '30px',
+            height: '30px',
             padding: '0px',
             margin: '0px',
-            borderRadius: '50%', // Make the background round
+            borderRadius: '50%',
             color: 'inherit',
             backgroundColor: pageNum === page ? 'grey' : 'white',
             '&:hover': {
-              backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
+              backgroundColor: pageNum === page ? 'grey' : 'lightgrey',
             },
             '&.Mui-disabled': {
               backgroundColor: 'white',
-            }
+            },
           }}
-
-          key={pageNum}
-          color={pageNum === page ? "primary" : "default"}
-          onClick={() => handlePageButtonClick(pageNum)}
-          disabled={pageNum > lastPage}
         >
           {pageNum + 1}
         </IconButton>
       ))}
       {page < lastPage && (
-        <IconButton onClick={() => handlePageButtonClick(lastPage)}>
+        <IconButton onClick={() => handlePageButtonClick(lastPage)} >
           <LastPageIcon />
         </IconButton>
       )}
     </div>
   );
 };
+
+
+// const TablePaginationActions = (props) => {
+//   const { count, page, rowsPerPage, onPageChange } = props;
+
+//   // Calculate the last page index
+//   const lastPage = Math.ceil(count / rowsPerPage) - 1;
+
+//   // Generate page numbers: we want to show 2 pages on each side if possible
+//   const startPage = Math.max(0, page - 2); // Current page - 2, but not less than 0
+//   const endPage = Math.min(lastPage, page + 2); // Current page + 2, but not more than last page
+
+//   // Create an array of page numbers to be shown
+//   const pages = Array.from(
+//     { length: endPage - startPage + 1 },
+//     (_, idx) => startPage + idx
+//   );
+
+//   const handlePageButtonClick = (newPage) => {
+//     onPageChange(newPage);
+//   };
+
+//   return (
+//     <div style={{ flexShrink: 0, marginLeft: 20 }}>
+//       {page > 0 && (
+//         <IconButton onClick={() => handlePageButtonClick(0)}>
+//           <FirstPageIcon />
+//         </IconButton>
+//       )}
+//       {pages.map((pageNum) => (
+//         <IconButton
+//         sx={{
+//           width:"30px",
+//           height:"30px",
+//           padding: '0px',
+//           margin: '0px',
+//           borderRadius: '50%', // Make the background round
+//           color: 'inherit',
+//           backgroundColor: pageNum === page ? 'grey' : 'white',
+//           '&:hover': {
+//             backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
+//           },
+//           '&.Mui-disabled': {
+//             backgroundColor: 'white',
+//           }
+//         }}
+          
+//           key={pageNum}
+//           color={pageNum === page ? "primary" : "default"}
+//           onClick={() => handlePageButtonClick(pageNum)}
+//           disabled={pageNum > lastPage}
+//         >
+//           {pageNum + 1}
+//         </IconButton>
+//       ))}
+//       {page < lastPage && (
+//         <IconButton onClick={() => handlePageButtonClick(lastPage)}>
+//           <LastPageIcon />
+//         </IconButton>
+//       )}
+//     </div>
+//   );
+// };
+
 export default HSEreport
