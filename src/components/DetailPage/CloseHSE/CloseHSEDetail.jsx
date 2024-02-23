@@ -13,6 +13,9 @@ import {
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Autocomplete,
   Box,
   Button,
@@ -48,12 +51,14 @@ import {
 import AutoComplete from "../../AutoComplete/AutoComplete";
 import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import Loader from "../../Loader/Loader";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import AutoComplete4 from "../../AutoComplete/AutoComplete4";
 import ImageModal from "../ImageViewer";
+import CloseHseTable from "./CloseHseTable";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -146,6 +151,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
         );
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
+          console.log(myObject);
+          setBody(myObject?.Table[0])
           setProject(myObject?.Table1[0]?.sProject);
           setProjectDes(myObject?.Table1[0]?.sProjectDes);
           setLocation(myObject?.Table1[0]?.sLocation);
@@ -172,13 +179,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     };
     fetchData();
   }, [transId]);
-
-  function convertTo24HourFormat(time12Hour) {
-    const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
-    const options = { hour: "numeric", minute: "numeric", hour12: false };
-    const time24Hour = date.toLocaleTimeString("en-US", options);
-    return time24Hour;
-  }
 
   const formatDate = (inputDate) => {
     if (!inputDate) return ""; // handle empty date
@@ -290,7 +290,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
-        handleOpen()
+        handleOpen();
         const response = await deleteSummary(
           {
             iTransId: transId,
@@ -298,7 +298,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
           },
           details?.sName
         );
-        handleClose()
+        console.log(response);
+        handleClose();
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -322,7 +323,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    handleOpen()
+    handleOpen();
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 4 });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
@@ -330,7 +331,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     } else {
       setTransId(0);
     }
-    handleClose()
+    handleClose();
   };
 
   const handleFileChange = (e) => {
@@ -427,10 +428,13 @@ export default function CloseHSEDetail({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
+            <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+            <AccordionSummary
+              sx={{ paddingBottom: 0, marginLeft: 1 }}
+              expandIcon={<ExpandMoreIcon />}
+            >
+                <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div >
                   <MDBInput
                     required
                     id={`form3Example`}
@@ -447,6 +451,11 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                   />
                 </div>
               </MDBCol>
+            </AccordionSummary>
+            <AccordionDetails style={{ padding: 0, margin: 0 }}>
+          <MDBCardBody style={{ paddingBottom: 0 }}>
+            <MDBRow>
+            
               <MDBCol lg="3" md="4" sm="6" xs="12">
                 <div className="mb-3">
                   <MDBInput
@@ -661,10 +670,13 @@ export default function CloseHSEDetail({ id, action, apiName }) {
               </MDBCol>
             </MDBRow>
           </MDBCardBody>
+          </AccordionDetails>
+          </Accordion>
         </MDBCard>
 
         <Loader open={open} handleClose={handleClose} />
       </form>
+      <CloseHseTable data={body} />
       <ImageModal
         isOpen={isImageModalOpen}
         imageUrl={

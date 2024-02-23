@@ -1,45 +1,31 @@
 import * as React from "react";
 import PropTypes from "prop-types";
-import { alpha, styled } from "@mui/material/styles";
+import {styled } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
-import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
-import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
-import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SettingsIcon from "@mui/icons-material/Settings";
 import AddIcon from "@mui/icons-material/Add";
-import PrintIcon from "@mui/icons-material/Print";
-import CloseIcon from "@mui/icons-material/Close";
-import { visuallyHidden } from "@mui/utils";
-import { Accordion, AccordionDetails, AccordionSummary, Avatar, Button, ButtonGroup, TextField } from "@mui/material";
-import SendIcon from "@mui/icons-material/Send";
+import { Accordion, AccordionDetails, AccordionSummary, Avatar, Button } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Stack from "@mui/material/Stack";
-import { useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
-import PhotoIcon from "@mui/icons-material/Photo";
-
 import { buttonColors, secondaryColorTheme } from "../../../config";
-import Loader from "../../Loader/Loader";
 import TBTTable4Modal from "./TBTTable4Modal";
 import { MDBCardHeader } from "mdb-react-ui-kit";
 
 function EnhancedTableHead(props) {
   const {
-    rowCount,
-
     rows,
   } = props;
 
@@ -100,33 +86,12 @@ EnhancedTableHead.propTypes = {
 };
 
 export default function TBTTable4({ data, handleChildData }) {
-  const iUser = localStorage.getItem("userId");
-  const location = useLocation();
-  const details = location.state;
-  const [page, setPage] = React.useState(0);
   const [dense, setDense] = React.useState(true);
-  const [open, setOpen] = React.useState(false);
-  const [navigate, setNavigate] = React.useState(false);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [popup, setPopup] = React.useState();
   const [isNewPage, setIsNewPage] = React.useState(false);
-  const [childData, setChildData] = React.useState();
   const [tableData, setTableData] = React.useState([]);
   const [rowIndex, setRowIndex] = React.useState(-1);
-
-  const buttonStyle = {
-    textTransform: "none", // Set text transform to none for normal case
-    color: `${buttonColors}`, // Set text color
-    backgroundColor: ` ${secondaryColorTheme}`, // Set background color
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-  const handleOpen = () => {
-    setOpen(true);
-  };
 
   const fetchData = async () => {
     if (data <= 0) {
@@ -441,7 +406,6 @@ export default function TBTTable4({ data, handleChildData }) {
         handleRowData={handleRowData}
         rowIndex={rowIndex}
       />
-      <Loader open={open} handleClose={handleClose} />
     </>
   );
 }

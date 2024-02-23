@@ -1,56 +1,12 @@
 import React, { useEffect, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import MuiAlert from "@mui/material/Alert";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
-import DeleteIcon from "@mui/icons-material/Delete";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import {
-  Autocomplete,
-  Box,
-  Button,
-  IconButton,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-  Zoom,
-  tooltipClasses,
-  withStyles,
-} from "@mui/material";
-
-import {
-  MDBRow,
-  MDBCol,
-  MDBInput,
-  MDBBtn,
-  MDBTextArea,
-} from "mdb-react-ui-kit";
-import { styled } from "@mui/material/styles";
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { Box, Button, Stack, Zoom } from "@mui/material";
+import { MDBRow, MDBCol, MDBTextArea } from "mdb-react-ui-kit";
 import { buttonColors, secondaryColorTheme } from "../../../config";
-import { getEmployee } from "../../../api/apiCall";
-import AutoComplete2 from "../../AutoComplete/AutoComplete2";
-import ImageModal from "../ImageViewer";
 import Loader from "../../Loader/Loader";
-import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
-
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: 1,
-  overflow: "hidden",
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  whiteSpace: "nowrap",
-  width: 1,
-});
-
-const Alert = React.forwardRef(function Alert(props, ref) {
-  return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
-});
 
 export default function TBTTable4Modal({
   isOpen,
@@ -72,8 +28,6 @@ export default function TBTTable4Modal({
     display: isOpen ? "block" : "none",
   };
 
-  const iUser = Number(localStorage.getItem("userId"));
-
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
@@ -93,19 +47,6 @@ export default function TBTTable4Modal({
     color: `${buttonColors}`,
     backgroundColor: `${secondaryColorTheme}`,
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-  };
-
-  const formatDate = (inputDate) => {
-    if (!inputDate) return "";
-
-    const parts = inputDate.split("-");
-    if (parts.length === 3) {
-      const [day, month, year] = parts;
-      return `${year}-${month}-${day}`;
-    } else {
-      console.error(`Invalid date format: ${inputDate}`);
-      return "";
-    }
   };
 
   const handleClear = () => {

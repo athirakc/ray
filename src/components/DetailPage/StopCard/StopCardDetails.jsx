@@ -5,11 +5,6 @@ import {
   MDBRow,
   MDBCard,
   MDBCardBody,
-  MDBCardHeader,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBCheckbox,
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
@@ -27,20 +22,14 @@ import {
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import EditIcon from "@mui/icons-material/Edit";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import DeleteIcon from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";
-import PrintIcon from "@mui/icons-material/Print";
+import AddIcon from "@mui/icons-material/Add";;
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
-import NoteAltIcon from "@mui/icons-material/NoteAlt";
-import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
-  PostHSE,
-  crystalPrint,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -49,7 +38,6 @@ import {
   postStopCard,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
-import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
@@ -89,6 +77,14 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
+const readOnlyStyle = {
+  cursor: "text",
+  color: "inherit",
+  backgroundColor: "transparent",
+  border: "none",
+  borderBottom: "1px solid #ced4da",
+};
+
 export default function StopCardDetails({ id, action, apiName }) {
   const [open, setOpen] = React.useState(false);
   const iUser = Number(localStorage.getItem("userId"));
@@ -100,7 +96,6 @@ export default function StopCardDetails({ id, action, apiName }) {
   const [activity, setActivity] = useState("");
   const [observation, setObservation] = useState("");
   const [corrective, setCorrective] = useState("");
-  const [date, setDate] = useState();
   const [observer, setObserver] = useState();
   const [employeeCode, setEmployeeCode] = useState();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -109,7 +104,6 @@ export default function StopCardDetails({ id, action, apiName }) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [transId, setTransId] = useState(id);
   const [testUser, setTestUser] = useState(0);
-  const [sign, setSign] = useState("");
   const [docNo, setDocNo] = useState("");
   const locations = useLocation();
   const details = locations?.state;
@@ -140,8 +134,8 @@ export default function StopCardDetails({ id, action, apiName }) {
       handleOpen();
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           const result = suggestionType.find(
             (item) => item.iId === myObject?.iType
           );
@@ -187,27 +181,6 @@ export default function StopCardDetails({ id, action, apiName }) {
       setProjectCode(project?.sCode);
     }
   }, [project]);
-
-  function convertTo24HourFormat(time12Hour) {
-    const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
-    const options = { hour: "numeric", minute: "numeric", hour12: false };
-    const time24Hour = date.toLocaleTimeString("en-US", options);
-    return time24Hour;
-  }
-
-  const formatDate = (inputDate) => {
-    if (!inputDate) return ""; // handle empty date
-
-    const parts = inputDate.split("-");
-    if (parts.length === 3) {
-      const [day, month, year] = parts;
-      return `${year}-${month}-${day}`;
-    } else {
-      // handle invalid date format
-      console.error(`Invalid date format: ${inputDate}`);
-      return "";
-    }
-  };
 
   const handleFileChange = (e) => {
     const files = e.target.files;
@@ -274,7 +247,9 @@ export default function StopCardDetails({ id, action, apiName }) {
           confirmButtonText: "Yes",
         }).then(async (result) => {
           if (result.value) {
+            handleOpen()
             const response = await postStopCard(formData);
+            handleClose()
             if (response?.Status === "Success") {
               Swal.fire({
                 title: "Saved",
@@ -322,23 +297,16 @@ export default function StopCardDetails({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
+    handleOpen()
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
       iForm: 3,
     });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
-      setDocNo(myObject[0].sDocNo);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
+      setDocNo(myObject[0]?.sDocNo);
     }
-    const currentDate = new Date();
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
-    const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedDate = `${year}-${month}-${day}`;
-    const hours = String(currentDate.getHours()).padStart(2, "0");
-    const minutes = String(currentDate.getMinutes()).padStart(2, "0");
-    const currentTime = `${hours}:${minutes}`;
     setType("");
     setProject("");
     setProjectCode("");
@@ -351,6 +319,7 @@ export default function StopCardDetails({ id, action, apiName }) {
     setSelectedFiles([]);
     setSelectedImage([]);
     setTestUser(iUser);
+    handleClose()
   };
 
   const handleDelete = async () => {
@@ -364,6 +333,7 @@ export default function StopCardDetails({ id, action, apiName }) {
         confirmButtonText: "Yes",
       }).then(async (result) => {
         if (result.value) {
+          handleOpen()
           const response = await deleteSummary(
             {
               iTransId: transId,
@@ -371,6 +341,7 @@ export default function StopCardDetails({ id, action, apiName }) {
             },
             details?.sName
           );
+          handleClose()
           if (response?.Status === "Success") {
             Swal.fire({
               title: "Deleted",
@@ -402,13 +373,15 @@ export default function StopCardDetails({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
+    handleOpen()
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 3 });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
+    handleClose()
   };
 
   const HtmlTooltip = styled((props) => (
@@ -442,18 +415,6 @@ export default function StopCardDetails({ id, action, apiName }) {
             </Typography>
           </Box>
           <Box>
-            {sign ? (
-              <IconButton onClick={handleImageClick} aria-label="signature">
-                <NoteAltIcon
-                  style={{
-                    textTransform: "none", // Set text transform to none for normal case
-                    color: `${buttonColors}`, // Set text color
-                    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-                    margin: 3,
-                  }}
-                />
-              </IconButton>
-            ) : null}
 
             <Button
               onClick={handleClear}
@@ -529,6 +490,8 @@ export default function StopCardDetails({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>

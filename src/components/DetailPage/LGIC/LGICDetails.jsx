@@ -83,6 +83,14 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
+const readOnlyStyle = {
+  cursor: "text",
+  color: "inherit",
+  backgroundColor: "transparent",
+  border: "none",
+  borderBottom: "1px solid #ced4da",
+};
+
 export default function LGICDetails({ id, action, apiName }) {
   const [body, setBody] = useState(0);
   const [body2, setBody2] = useState(0);
@@ -598,6 +606,8 @@ export default function LGICDetails({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>

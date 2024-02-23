@@ -5,29 +5,18 @@ import {
   MDBRow,
   MDBCard,
   MDBCardBody,
-  MDBCardHeader,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBCheckbox,
-  MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Autocomplete,
   Box,
   Button,
   IconButton,
   Stack,
-  TextField,
-  Tooltip,
   Typography,
-  styled,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
-import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AddIcon from "@mui/icons-material/Add";
@@ -35,11 +24,9 @@ import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import NoteAltIcon from "@mui/icons-material/NoteAlt";
-import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
-  PostHSE,
   crystalPrint,
   deleteSummary,
   getDetails,
@@ -47,18 +34,14 @@ import {
   getFormData,
   getPrev_NextDocNo,
   getProject,
-  postLGIC,
-  postQHSE,
   postTBT,
   projectDetails,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
-import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
 import TBTTable1 from "./TBTTable1";
 import TBTTable2 from "./TBTTable2";
@@ -87,17 +70,13 @@ const buttonStyle2 = {
   padding: "6px 10px",
 };
 
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: 1,
-  overflow: "hidden",
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  whiteSpace: "nowrap",
-  width: 1,
-});
+const readOnlyStyle = {
+  cursor: "text",
+  color: "inherit",
+  backgroundColor: "transparent",
+  border: "none",
+  borderBottom: "1px solid #ced4da",
+};
 
 export default function TBTDetails({ id, action, apiName }) {
   const [body, setBody] = useState(0);
@@ -112,7 +91,6 @@ export default function TBTDetails({ id, action, apiName }) {
   const [childData4, setChildData4] = useState([]);
   const [childData5, setChildData5] = useState([]);
   const iUser = Number(localStorage.getItem("userId"));
-  const [type, setType] = useState(0);
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState();
   const [location, setLocation] = useState("");
@@ -128,38 +106,15 @@ export default function TBTDetails({ id, action, apiName }) {
   const [jobEnd, setJobEnd] = useState("");
   const [contacted, setContacted] = useState("");
   const [demo, setDemo] = useState();
-  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [isImageModalOpenSign, setIsImageModalOpenSign] = useState(false);
   const [transId, setTransId] = useState(id);
   const [sign, setSign] = useState("");
   const [docNo, setDocNo] = useState("");
-  const [selectedFiles, setSelectedFiles] = useState([]);
-  const [selectedImage, setSelectedImage] = useState([]);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
-  const HtmlTooltip = styled((props) => (
-    <Tooltip {...props} classes={{ popper: props.className }} />
-  ))({
-    tooltip: {
-      backgroundColor: "#f5f5f9",
-      maxWidth: "auto",
-    },
-  });
-
-  const handleImageClick = (index, types) => {
-    setType(types);
-    setSelectedImageIndex(index);
-    setIsImageModalOpen(true);
-  };
-
-  const handleCloseImagePopup = () => {
-    setSelectedImageIndex(null);
-    setIsImageModalOpen(false);
-  };
   const handleClose = () => {
     setOpen(false);
   };
@@ -178,16 +133,14 @@ export default function TBTDetails({ id, action, apiName }) {
     setWarning(true);
   };
 
-
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
       setTime(getCurrentTime());
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           setBody(myObject?.Details?.filter((item) => item.iType === 1));
           setBody2(myObject?.Details?.filter((item) => item.iType === 2));
           setBody3(myObject?.Details?.filter((item) => item.iType === 3));
@@ -210,18 +163,7 @@ export default function TBTDetails({ id, action, apiName }) {
             sName: myObject?.Header[0]?.sConductedBy,
             iId: myObject?.Header[0]?.iConductedBy,
           });
-          if (myObject?.Header[0]?.imageFiles?.length) {
-            setSelectedFiles(myObject?.Header[0]?.imageFiles);
-          } else {
-            setSelectedFiles([]);
-          }
-          if (myObject?.Header[0]?.sImage) {
-            const imageArray = myObject?.Header[0]?.sImage.split(";");
-            const fullImagePathArray = imageArray.map(
-              (image) => `${myObject?.Header[0]?.ImagePath}${image}`
-            );
-            setSelectedImage(fullImagePathArray);
-          }
+
           setSign(
             `${myObject?.Header[0]?.SignaturePath}${myObject?.Header[0]?.sSignature}` ||
               ""
@@ -245,11 +187,13 @@ export default function TBTDetails({ id, action, apiName }) {
   useEffect(() => {
     const fetchData = async () => {
       if (project?.iId) {
+        handleOpen();
         const response = await projectDetails({ iId: project?.iId });
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           setClient(myObject?.Table[0]?.sClient);
         }
+        handleClose();
       } else {
         setClient("");
       }
@@ -290,7 +234,7 @@ export default function TBTDetails({ id, action, apiName }) {
         };
       }
     );
-    const hasComplianceZero = Details.some(item => item.Discussed === "");
+    const hasComplianceZero = Details.some((item) => item.Discussed === "");
     if (hasComplianceZero) {
       handleOpenAlert();
       setMessage(` Fill Compliance Fully`);
@@ -355,7 +299,6 @@ export default function TBTDetails({ id, action, apiName }) {
       HCS,
       Attendance,
     };
-    console.log(updatedData);
     const formData = new FormData();
 
     formData.append("data", JSON.stringify(updatedData));
@@ -370,8 +313,9 @@ export default function TBTDetails({ id, action, apiName }) {
         confirmButtonText: "Yes",
       }).then(async (result) => {
         if (result.value) {
+          handleOpen();
           const response = await postTBT(formData);
-          console.log(response);
+          handleClose();
           if (response?.Status === "Success") {
             Swal.fire({
               title: "Saved",
@@ -398,28 +342,29 @@ export default function TBTDetails({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
+    handleOpen();
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
       iForm: 9,
     });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
-      setDocNo(myObject[0].sDocNo);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
+      setDocNo(myObject[0]?.sDocNo);
     }
     const response2 = await getFormData({ FormId: 9, iType: 1 });
-    if (response2.Status === "Success") {
-      const myObject = JSON.parse(response2.ResultData);
+    if (response2?.Status === "Success") {
+      const myObject = JSON.parse(response2?.ResultData);
       setBody(myObject);
     }
     const response3 = await getFormData({ FormId: 9, iType: 2 });
-    if (response3.Status === "Success") {
-      const myObject = JSON.parse(response3.ResultData);
+    if (response3?.Status === "Success") {
+      const myObject = JSON.parse(response3?.ResultData);
       setBody2(myObject);
     }
     const response4 = await getFormData({ FormId: 9, iType: 3 });
-    if (response4.Status === "Success") {
-      const myObject = JSON.parse(response4.ResultData);
+    if (response4?.Status === "Success") {
+      const myObject = JSON.parse(response4?.ResultData);
       setBody3(myObject);
     }
     const currentDate = new Date();
@@ -438,17 +383,16 @@ export default function TBTDetails({ id, action, apiName }) {
     setDate(formattedDate);
     setSupervisor("");
     setContacted("");
-    setSelectedFiles([]);
-    setSelectedImage([]);
     setSign("");
     setClient("");
     setTime(currentTime);
-    setManPower("")
-    setJobType("")
-    setJobDes("")
-    setTqUsed("")
-    setJobStart("00:00")
-    setJobEnd("00:00")
+    setManPower("");
+    setJobType("");
+    setJobDes("");
+    setTqUsed("");
+    setJobStart("00:00");
+    setJobEnd("00:00");
+    handleClose();
   };
 
   const handleChildData = (data, type) => {
@@ -475,6 +419,7 @@ export default function TBTDetails({ id, action, apiName }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
+        handleOpen();
         const response = await deleteSummary(
           {
             iTransId: transId,
@@ -482,6 +427,7 @@ export default function TBTDetails({ id, action, apiName }) {
           },
           details?.sName
         );
+        handleClose();
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -505,32 +451,15 @@ export default function TBTDetails({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
+    handleOpen();
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 9 });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
-  };
-
-  const handleFileChange = (e) => {
-    const files = e.target.files;
-    const filesArray = Array.from(files);
-    setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
-  };
-
-  const handleRemoveImage1 = (index) => {
-    const updatedFiles = [...selectedFiles];
-    updatedFiles.splice(index, 1);
-    setSelectedFiles(updatedFiles);
-  };
-  const handleRemoveImage2 = (index) => {
-    setSelectedImage((prevFiles) => {
-      const updatedFiles = [...prevFiles];
-      updatedFiles.splice(index, 1);
-      return updatedFiles;
-    });
+    handleClose();
   };
 
   const handleImageClickSign = (index) => {
@@ -544,13 +473,13 @@ export default function TBTDetails({ id, action, apiName }) {
   const handlePrint = async (id) => {
     handleOpen();
     const response = await crystalPrint({ iTransId: id, iFormtype: 9 });
+    handleClose();
     if (response?.Status === "Success") {
       window.open(response?.ResultData, "_blank");
-    }else{
-      handleOpenAlert()
-      setMessage("Can't Reach")
+    } else {
+      handleOpenAlert();
+      setMessage("Can't Reach");
     }
-    handleClose();
   };
 
   return (
@@ -639,13 +568,13 @@ export default function TBTDetails({ id, action, apiName }) {
           className="text-center "
           style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
         >
-           <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
-                <AccordionSummary
-                  sx={{ paddingBottom: 0, marginLeft: 1 }}
-                  expandIcon={<ExpandMoreIcon />}
-                >
-                   <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div >
+          <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
+            <AccordionSummary
+              sx={{ paddingBottom: 0, marginLeft: 1 }}
+              expandIcon={<ExpandMoreIcon />}
+            >
+              <MDBCol lg="3" md="4" sm="6" xs="12">
+                <div>
                   <MDBInput
                     required
                     id={`form3Example`}
@@ -657,245 +586,246 @@ export default function TBTDetails({ id, action, apiName }) {
                     labelStyle={{
                       fontSize: "15px",
                     }}
+                    readonly
+                    style={readOnlyStyle}
                   />
                 </div>
               </MDBCol>
               {sign ? (
-                    <IconButton
-                      onClick={handleImageClickSign}
-                      aria-label="signature"
-                    >
-                      <NoteAltIcon
-                        style={{
-                          textTransform: "none",
-                          color: `${secondaryColorTheme}`,
+                <IconButton
+                  onClick={handleImageClickSign}
+                  aria-label="signature"
+                >
+                  <NoteAltIcon
+                    style={{
+                      textTransform: "none",
+                      color: `${secondaryColorTheme}`,
+                    }}
+                  />
+                </IconButton>
+              ) : null}
+            </AccordionSummary>
+            <AccordionDetails style={{ padding: 0, margin: 0 }}>
+              <MDBCardBody style={{ paddingBottom: 0 }}>
+                <MDBRow>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete
+                        apiName={getProject}
+                        value={project}
+                        onChangeName={setProject}
+                        onChangeDes={setProjectDes}
+                      />
+                    </div>
+                  </MDBCol>
+
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Location"
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
                         }}
                       />
-                    </IconButton>
-                  ) : null}
-                </AccordionSummary>
-                <AccordionDetails style={{ padding: 0, margin: 0 }}>
-          <MDBCardBody style={{ paddingBottom: 0 }}>
-            <MDBRow>
-             
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete
-                    apiName={getProject}
-                    value={project}
-                    onChangeName={setProject}
-                    onChangeDes={setProjectDes}
-                  />
-                </div>
-              </MDBCol>
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Client"
+                        readOnly
+                        value={client}
+                        onChange={(e) => setClient(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                        style={{
+                          cursor: "text",
+                          color: "inherit",
+                          backgroundColor: "transparent",
+                          border: "none",
+                          borderBottom: "1px solid #ced4da",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="date"
+                        size="small"
+                        label="Date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="time"
+                        size="small"
+                        label="Time"
+                        value={time}
+                        onChange={(e) => setTime(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
 
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Client"
-                    readOnly
-                    value={client}
-                    onChange={(e) => setClient(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                    style={{ cursor: 'text', color: 'inherit', backgroundColor: 'transparent', border: 'none', borderBottom: '1px solid #ced4da' }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="date"
-                    size="small"
-                    label="Date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="time"
-                    size="small"
-                    label="Time"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete2
+                        required
+                        id="form6Example4"
+                        value={supervisor}
+                        setValue={setSupervisor}
+                        apiName={getEmployee}
+                        setValue2={setDemo}
+                        field="Supervisor"
+                      />
+                    </div>
+                  </MDBCol>
 
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete2
-                    required
-                    id="form6Example4"
-                    value={supervisor}
-                    setValue={setSupervisor}
-                    apiName={getEmployee}
-                    setValue2={setDemo}
-                    field="Supervisor"
-                  />
-                </div>
-              </MDBCol>
-
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="number"
-                    size="small"
-                    label="No.of manpower"
-                    value={manPower}
-                    onChange={(e) => {
-                      const inputValue = e.target.value;
-                      // Check if the input is a non-negative number (including zero)
-                      if (
-                        /^\d+$/.test(inputValue) ||
-                        inputValue === ""
-                      ) {
-                        setManPower(inputValue);
-                      }
-                    }}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Job type"
-                    value={jobType}
-                    onChange={(e) => setJobType(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Job description"
-                    value={jobDes}
-                    onChange={(e) => setJobDes(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="text"
-                    size="small"
-                    label="Tool & Equipment used"
-                    value={tqUsed}
-                    onChange={(e) => setTqUsed(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="time"
-                    size="small"
-                    label="Job start time"
-                    value={jobStart}
-                    onChange={(e) => setJobStart(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <MDBInput
-                    required
-                    id={`form3Example`}
-                    type="time"
-                    size="small"
-                    label="Job end time"
-                    value={jobEnd}
-                    onChange={(e) => setJobEnd(e.target.value)}
-                    labelStyle={{
-                      fontSize: "15px",
-                    }}
-              
-                  />
-                </div>
-              </MDBCol>
-              <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div className="mb-3">
-                  <AutoComplete2
-                    required
-                    id="form6Example4"
-                    value={contacted}
-                    setValue={setContacted}
-                    apiName={getEmployee}
-                    setValue2={setDemo}
-                    field="Conducted By"
-                  />
-                </div>
-              </MDBCol>
-              <></>
-
-             
-            </MDBRow>
-          </MDBCardBody>
-          </AccordionDetails>
-              </Accordion>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="number"
+                        size="small"
+                        label="No.of manpower"
+                        value={manPower}
+                        onChange={(e) => {
+                          const inputValue = e.target.value;
+                          // Check if the input is a non-negative number (including zero)
+                          if (/^\d+$/.test(inputValue) || inputValue === "") {
+                            setManPower(inputValue);
+                          }
+                        }}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Job type"
+                        value={jobType}
+                        onChange={(e) => setJobType(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Job description"
+                        value={jobDes}
+                        onChange={(e) => setJobDes(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="text"
+                        size="small"
+                        label="Tool & Equipment used"
+                        value={tqUsed}
+                        onChange={(e) => setTqUsed(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="time"
+                        size="small"
+                        label="Job start time"
+                        value={jobStart}
+                        onChange={(e) => setJobStart(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <MDBInput
+                        required
+                        id={`form3Example`}
+                        type="time"
+                        size="small"
+                        label="Job end time"
+                        value={jobEnd}
+                        onChange={(e) => setJobEnd(e.target.value)}
+                        labelStyle={{
+                          fontSize: "15px",
+                        }}
+                      />
+                    </div>
+                  </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete2
+                        required
+                        id="form6Example4"
+                        value={contacted}
+                        setValue={setContacted}
+                        apiName={getEmployee}
+                        setValue2={setDemo}
+                        field="Conducted By"
+                      />
+                    </div>
+                  </MDBCol>
+                  <></>
+                </MDBRow>
+              </MDBCardBody>
+            </AccordionDetails>
+          </Accordion>
         </MDBCard>
         <TBTTable1 data={body} handleChildData={handleChildData} />
         <TBTTable2 data={body2} handleChildData={handleChildData} />
@@ -910,7 +840,7 @@ export default function TBTDetails({ id, action, apiName }) {
         imageUrl={sign}
         handleCloseImagePopup={handleCloseImagePopupSign}
       />
-        <ErrorMessage
+      <ErrorMessage
         open={warning}
         handleClose={handleCloseAlert}
         message={message}

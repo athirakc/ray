@@ -5,29 +5,21 @@ import {
   MDBRow,
   MDBCard,
   MDBCardBody,
-  MDBCardHeader,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBCheckbox,
   MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Autocomplete,
   Box,
   Button,
   IconButton,
   Stack,
-  TextField,
   Tooltip,
   Typography,
   styled,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
-import EditIcon from "@mui/icons-material/Edit";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
@@ -35,11 +27,9 @@ import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import NoteAltIcon from "@mui/icons-material/NoteAlt";
-import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
-  PostHSE,
   crystalPrint,
   deleteSummary,
   getDetails,
@@ -47,12 +37,10 @@ import {
   getFormData,
   getPrev_NextDocNo,
   getProject,
-  postLGIC,
   postPPE,
   projectDetails,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
-import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
@@ -60,7 +48,6 @@ import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
 import LGICTable from "../LGIC/LGICTable";
-import LGICTable2 from "../LGIC/LGICTable2";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
 const buttonStyle = {
@@ -164,8 +151,8 @@ export default function PPEDetails({ id, action, apiName }) {
       handleOpen();
       if (transId !== 0 && apiName) {
         const response = await getDetails({ iTransId: transId }, apiName);
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
 
           setBody(myObject?.Body);
           setDocNo(myObject?.Header[0]?.sDocNo || "");
@@ -210,11 +197,13 @@ export default function PPEDetails({ id, action, apiName }) {
   useEffect(() => {
     const fetchData = async () => {
       if (project?.iId) {
+        handleOpen();
         const response = await projectDetails({ iId: project?.iId });
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const myObject = JSON.parse(response?.ResultData);
           setClient(myObject?.Table[0]?.sClient);
         }
+        handleClose();
       } else {
         setClient("");
         setProjectDes("");
@@ -222,13 +211,6 @@ export default function PPEDetails({ id, action, apiName }) {
     };
     fetchData();
   }, [project]);
-
-  function convertTo24HourFormat(time12Hour) {
-    const date = new Date("2000-01-01 " + time12Hour); // Set a dummy date for parsing
-    const options = { hour: "numeric", minute: "numeric", hour12: false };
-    const time24Hour = date.toLocaleTimeString("en-US", options);
-    return time24Hour;
-  }
 
   const formatDate = (inputDate) => {
     if (!inputDate) return ""; // handle empty date
@@ -328,8 +310,9 @@ export default function PPEDetails({ id, action, apiName }) {
         confirmButtonText: "Yes",
       }).then(async (result) => {
         if (result.value) {
+          handleOpen();
           const response = await postPPE(formData);
-
+          handleClose();
           if (response?.Status === "Success") {
             Swal.fire({
               title: "Saved",
@@ -356,18 +339,19 @@ export default function PPEDetails({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
+    handleOpen();
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
       iForm: 7,
     });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setDocNo(myObject[0].sDocNo);
     }
     const response2 = await getFormData({ FormId: 7, iType: 0 });
-    if (response2.Status === "Success") {
-      const myObject = JSON.parse(response2.ResultData);
+    if (response2?.Status === "Success") {
+      const myObject = JSON.parse(response2?.ResultData);
 
       setBody(myObject);
     }
@@ -377,9 +361,6 @@ export default function PPEDetails({ id, action, apiName }) {
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
     const day = String(currentDate.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
-    const hours = String(currentDate.getHours()).padStart(2, "0");
-    const minutes = String(currentDate.getMinutes()).padStart(2, "0");
-    const currentTime = `${hours}:${minutes}`;
     setTransId(0);
     setProject("");
     setLocation("");
@@ -390,6 +371,7 @@ export default function PPEDetails({ id, action, apiName }) {
     setSelectedFiles([]);
     setSelectedImage([]);
     setSign("");
+    handleClose();
   };
 
   const handleChildData = (data, type) => {
@@ -408,6 +390,7 @@ export default function PPEDetails({ id, action, apiName }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
+        handleOpen();
         const response = await deleteSummary(
           {
             iTransId: transId,
@@ -415,6 +398,7 @@ export default function PPEDetails({ id, action, apiName }) {
           },
           details?.sName
         );
+        handleClose();
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -438,13 +422,15 @@ export default function PPEDetails({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
+    handleOpen();
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 7 });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
+    if (response?.Status === "Success") {
+      const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
+    handleClose();
   };
 
   const handleFileChange = (e) => {
@@ -477,14 +463,13 @@ export default function PPEDetails({ id, action, apiName }) {
   const handlePrint = async (id) => {
     handleOpen();
     const response = await crystalPrint({ iTransId: id, iFormtype: 7 });
-    if (response.Status === "Success") {
-      window.open(response?.ResultData, "_blank");
-    }else{
-      handleOpenAlert()
-      setMessage("Can't Reach")
-    }
-    ha
     handleClose();
+    if (response?.Status === "Success") {
+      window.open(response?.ResultData, "_blank");
+    } else {
+      handleOpenAlert();
+      setMessage("Can't Reach");
+    }
   };
 
   return (
@@ -579,7 +564,7 @@ export default function PPEDetails({ id, action, apiName }) {
               expandIcon={<ExpandMoreIcon />}
             >
               <MDBCol lg="3" md="4" sm="6" xs="12">
-                <div >
+                <div>
                   <MDBInput
                     required
                     id={`form3Example`}

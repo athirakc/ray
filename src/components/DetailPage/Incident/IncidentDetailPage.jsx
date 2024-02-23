@@ -79,6 +79,14 @@ const buttonStyle2 = {
   padding: "6px 10px",
 };
 
+const readOnlyStyle = {
+  cursor: "text",
+  color: "inherit",
+  backgroundColor: "transparent",
+  border: "none",
+  borderBottom: "1px solid #ced4da",
+};
+
 export default function IncidentDetailPage({ id, action, apiName }) {
   const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
@@ -567,6 +575,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        readonly
+                        style={readOnlyStyle}
                       />
                     </div>
                   </MDBCol>
