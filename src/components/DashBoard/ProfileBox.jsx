@@ -1,7 +1,18 @@
 import React, { useEffect, useState } from "react";
-import "./ProfileBox.css";
+
 import { toast } from "react-hot-toast";
 import { GetBestEmployee } from "../../api/dashboardApi";
+import {
+  CCard,
+  CCardBody,
+  CCardFooter,
+  CCardImage,
+  CCardText,
+  CCardTitle,
+  CCol,
+  CImage,
+  CRow,
+} from "@coreui/react";
 
 export default function ProfileBox() {
   const [employeData, setEmployeData] = useState(null);
@@ -22,25 +33,28 @@ export default function ProfileBox() {
     fetchData();
   }, []);
   return (
-    <div className="card-container">
+    <CRow className="m-1">
       {employeData &&
         employeData.map((employee, index) => (
-          <div className="card ml-2 mb-2" key={index}>
-            <div className="flex flex-col items-center ">
-              <img
-                className="w-32 h-32 object-cover rounded-full shadow-lg mb-2"
-                src={employee.EmployeePhoto}
-              />
-            </div>
-            <h1 className="title">Best {employee.Category}</h1>
-            <p className="title">
-              {employee.sMonth}-{employee.sYear}
-            </p>
-            <p>
-              {employee.Employee} (${employee.EmployeeCode})
-            </p>
-          </div>
+          <CCol xs key={index} className="p-1">
+            <CCard style={{ boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.2)", height: "320px"  }}>
+              <div className="text-center">
+                <CImage
+                  rounded
+                  src={employee.EmployeePhoto}
+                  width={150}
+                  height={150}
+                  className="rounded-circle"
+                />
+              </div>
+              <CCardBody className="text-center">
+                <CCardText className="text-md p-0 mb-1">{` ${employee.Category}`}</CCardText>
+                <CCardText className="text-md p-0 mb-1">{` ${employee.sMonth}-${employee.sYear}`}</CCardText>
+                <CCardText className="text-sm">{`${employee.Employee} (${employee.EmployeeCode})`}</CCardText>
+              </CCardBody>
+            </CCard>
+          </CCol>
         ))}
-    </div>
+    </CRow>
   );
 }
