@@ -1,7 +1,7 @@
 import { Autocomplete, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 // import { getProjectDescription } from "../../api/apiCall";
-import Loader from "../../components/Loader/Loader";
+// import Loader from "../../components/Loader/Loader";
 import { GetProject } from "../../api/api";
 
 export default function AutoComplete({
@@ -104,7 +104,7 @@ export default function AutoComplete({
         )}
         style={{ width: `auto` }}
       />
-      <Loader open={open} handleClose={handleClose} />
+      {/* <Loader open={open} handleClose={handleClose} /> */}
     </>
   );
 }
