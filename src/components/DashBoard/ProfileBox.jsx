@@ -1,31 +1,36 @@
 import React, { useEffect, useState } from "react";
-
-import { toast } from "react-hot-toast";
 import { GetBestEmployee } from "../../api/dashboardApi";
 import {
   CCard,
   CCardBody,
-  CCardFooter,
-  CCardImage,
   CCardText,
-  CCardTitle,
   CCol,
   CImage,
   CRow,
 } from "@coreui/react";
+import Loader from "../Loader/Loader";
 
 export default function ProfileBox() {
   const [employeData, setEmployeData] = useState(null);
+  const [open, setOpen] = React.useState(false);
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
+        handleOpen()
         const response = await GetBestEmployee();
         if (response.Status === "Success") {
           const parsedData = JSON.parse(response.ResultData);
           setEmployeData(parsedData);
-        } else {
-          toast.error("Something Went Wrong");
-        }
+        } 
+        handleClose()
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -33,6 +38,7 @@ export default function ProfileBox() {
     fetchData();
   }, []);
   return (
+    <>
     <CRow className="m-1">
       {employeData &&
         employeData.map((employee, index) => (
@@ -56,5 +62,7 @@ export default function ProfileBox() {
           </CCol>
         ))}
     </CRow>
+    <Loader open={open} handleClose={handleClose} />
+    </>
   );
 }

@@ -582,6 +582,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    autoComplete="off"
                     label="Document Number"
                     value={docNo}
                     onChange={(e) => setDocNo(e.target.value)}
@@ -626,6 +627,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="text"
+                        autoComplete="off"
                         size="small"
                         label="Project Details"
                         value={projectDes}
@@ -644,6 +646,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Location"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
@@ -660,6 +663,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="date"
                         size="small"
+                        autoComplete="off"
                         label="Date"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
@@ -689,6 +693,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="text"
+                        autoComplete="off"
                         size="small"
                         label="Activity"
                         value={activity}
@@ -707,6 +712,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         rows={2}
                         label="General Comments"
                         value={general}

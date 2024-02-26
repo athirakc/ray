@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import {
   MdDevices,
   MdCastConnected,
-  MdScreenshotMonitor,
 } from "react-icons/md";
 import { HiUsers } from "react-icons/hi";
 import Paper from "@mui/material/Paper";
@@ -12,6 +11,7 @@ import Grid from "@mui/material/Grid";
 import { RiBarChart2Fill } from "react-icons/ri";
 import { getBoxData } from "../../api/dashboardApi";
 import { Stack } from "@mui/material";
+import Loader from "../Loader/Loader";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -23,15 +23,25 @@ const Item = styled(Paper)(({ theme }) => ({
 
 export default function DashboardBox() {
   const [dashboardData, setDashboardData] = React.useState(null);
+  const [open, setOpen] = React.useState(false);
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+
   React.useEffect(() => {
     const fetchData = async () => {
       try {
+        handleOpen()
         const response = await getBoxData(); // Call the API function
-        if (response.Status === "Success") {
-          const parsedData = JSON.parse(response.ResultData);
+        if (response?.Status === "Success") {
+          const parsedData = JSON.parse(response?.ResultData);
           setDashboardData(parsedData);
-        } else {
-        }
+        } 
+        handleClose()
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -44,7 +54,7 @@ export default function DashboardBox() {
       <Grid container spacing={1}>
         <Grid container item spacing={2} xl={12} lg={12} md={12} sm={12} xs={12}>
           <React.Fragment>
-            <Grid item xl={12/5} lg={3} md={4} sm={6} xs={12} >
+            <Grid item xl={12/5} lg={12/5} md={4} sm={6} xs={12} >
               <div
                 className="flex-1 mr-1 ml-1 rounded "
                 style={{ background: "#189fb5", height: "auto" }}
@@ -78,7 +88,7 @@ export default function DashboardBox() {
                 </div>
               </div>
             </Grid>
-            <Grid item xl={12/5} lg={3} md={4} sm={6} xs={12}>
+            <Grid item xl={12/5} lg={12/5} md={4} sm={6} xs={12}>
               <div
                 className="flex-1 mr-1 ml-1 rounded "
                 style={{ background: "#27a844" }}
@@ -111,7 +121,7 @@ export default function DashboardBox() {
                 </div>
               </div>
             </Grid>
-            <Grid item xl={12/5} lg={3} md={4} sm={6} xs={12}>
+            <Grid item xl={12/5} lg={12/5} md={4} sm={6} xs={12}>
               <div
                 className="flex-1 mr-1 ml-1 rounded "
                 style={{ background: "#fec007" }}
@@ -143,7 +153,7 @@ export default function DashboardBox() {
                 </div>
               </div>
             </Grid>
-            <Grid item xl={12/5} lg={3} md={4} sm={6} xs={12}>
+            <Grid item xl={12/5} lg={12/5} md={4} sm={6} xs={12}>
               <div
                 className="flex-1 mr-1 ml-1 rounded "
                 style={{ background: "#dc3546" }}
@@ -176,7 +186,7 @@ export default function DashboardBox() {
                 </div>
               </div>
             </Grid>
-            <Grid item xl={12/5} lg={3} md={4} sm={6} xs={12}>
+            <Grid item xl={12/5} lg={12/5} md={4} sm={6} xs={12}>
               <div
                 className="flex-1 mr-1 ml-1 rounded "
                 style={{ background: "#1385ff" }}
@@ -214,6 +224,7 @@ export default function DashboardBox() {
           </React.Fragment>
         </Grid>
       </Grid>
+      <Loader open={open} handleClose={handleClose} />
     </Box>
   );
 }

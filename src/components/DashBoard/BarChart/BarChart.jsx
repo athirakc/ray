@@ -3,48 +3,33 @@ import ReactApexChart from "react-apexcharts";
 import "./BarChart.css";
 import "mdb-react-ui-kit/dist/css/mdb.min.css";
 import "bootstrap/dist/css/bootstrap.min.css";
-
-import {
-  MDBBtn,
-  MDBModal,
-  MDBModalDialog,
-  MDBModalContent,
-  MDBModalHeader,
-  MDBModalTitle,
-  MDBModalBody,
-} from "mdb-react-ui-kit";
 import { getModalApi } from "../../../api/dashboardApi";
-import {
-  generateExcelData,
-  getCurrentDate,
-} from "../ExcelFunction/ExcelFunction";
 import { barTable } from "../../../config";
 import ModalTable from "../Modal/ModalTable";
+import Loader from "../../Loader/Loader";
 
 export default function BarChart({ data, id }) {
-  const [optSmModal, setOptSmModal] = useState(false);
+  const [open, setOpen] = React.useState(false);
   const [modalData, setModalData] = useState(null);
   const [chartType, setChartType] = useState();
   const [values, setValues] = useState();
   const [status, setStatus] = useState();
-  const [clickedBarIndex, setClickedBarIndex] = useState();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     // Add any side effects here if needed.
   }, [status]);
 
-  const toggleModal = () => {
-    setOptSmModal(!optSmModal);
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
   };
 
-  const closeModal = () => {
-    setOptSmModal(false);
-    setClickedBarIndex(null);
-  };
-  console.log(optSmModal,'----');
   const handleAction = async (value, graphKey) => {
     try {
-      setOptSmModal(true);
+        handleOpenModal()
       let response;
       const commonParams = {
         path: foundData.pathName,
@@ -53,7 +38,7 @@ export default function BarChart({ data, id }) {
         iType: foundData.iType,
         iGraphType: statusByGraphKey[graphKey],
       };
-
+       handleOpen()
       if (value.sProject && statusByGraphKey[graphKey]) {
         response = await getModalApi({
           ...commonParams,
@@ -67,13 +52,12 @@ export default function BarChart({ data, id }) {
           iEmployee: value.iEmployee,
         });
       }
-
+      handleClose()
       setModalData(response);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
-
   // Find the relevant data for the given id from the barTable array
   const foundData = barTable.find((item) => item.Id === id);
 
@@ -157,7 +141,6 @@ export default function BarChart({ data, id }) {
           },
           events: {
             click: function (chart, w, e) {
-              closeModal();
               const clickedDataPointIndex = e.dataPointIndex;
               const clickedValue = chartData[clickedDataPointIndex];
               if (foundData) {
@@ -229,37 +212,12 @@ export default function BarChart({ data, id }) {
     }
   }
 
-  const handleExcel = async () => {
-    if (modalData) {
-      try {
-        const excelBuffer = generateExcelData(modalData);
-        const blob = new Blob([excelBuffer], {
-          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        });
-        const excelDate = getCurrentDate();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
 
-        const chartTypeWithoutFirstTwoLetters = chartType.substring(2);
-        const timePeriodMap = {
-          M_Project: "Current Month",
-          Y_Project: "Current Year",
-          A_Project: "Till Date",
-          M_Employee: "Current Month",
-          Y_Employee: "Current Year",
-          A_Employee: "Till Date",
-        };
-
-        const timePeriod = timePeriodMap[chartType] || "Unknown"; // Default to "Unknown" if not found in the map
-
-        a.download = `${foundData.chartName} ${chartTypeWithoutFirstTwoLetters} Wise ${timePeriod} ${excelDate}.xlsx`;
-        a.click();
-      } catch (error) {
-        console.error("Error generating Excel:", error);
-        toast.error("Error generating Excel");
-      }
-    }
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
   };
 
   return (
@@ -308,103 +266,16 @@ export default function BarChart({ data, id }) {
         </>
       ) : null}
 
-      {/* Modal */}
-      {modalData && (
-        <MDBModal show={optSmModal} tabIndex="-1" onHide={closeModal}>
-          <MDBModalDialog size="xl">
-            <MDBModalContent>
-              <MDBModalHeader>
-                <MDBModalTitle>
-                  {/* Conditional title based on 'status' */}
-                  {status === 1 && (
-                    <h2 style={{ fontWeight: "bold" }}>
-                      {foundData.chartName} CURRENT MONTH
-                    </h2>
-                  )}
-                  {status === 2 && (
-                    <h2 style={{ fontWeight: "bold" }}>
-                      {foundData.chartName} CURRENT YEAR
-                    </h2>
-                  )}
-                  {status === 3 && (
-                    <h2 style={{ fontWeight: "bold" }}>
-                      {foundData.chartName} TILL DATE
-                    </h2>
-                  )}
-                </MDBModalTitle>
-                <div className="modal-buttons">
-                  <MDBBtn
-                    className="btn-primary"
-                    color="blue"
-                    onClick={handleExcel}
-                  >
-                    Excel
-                  </MDBBtn>
-                  <MDBBtn
-                    className="btn-danger"
-                    color="red"
-                    onClick={closeModal}
-                  >
-                    Close
-                  </MDBBtn>
-                </div>
-              </MDBModalHeader>
-              <MDBModalBody>
-                {values && (values.sProject || values.sEmployee) ? (
-                  <>
-                    <h5>
-                      <h2
-                        className="p-1"
-                        style={{
-                          fontSize: "15px",
-                          fontFamily: "Verdana, sans-serif",
-                        }}
-                      >
-                        Project : {values.sProject || values.sEmployee}
-                      </h2>
-                      {values.ProjectCode || values.iEmployee ? (
-                        <h2
-                          className="p-1"
-                          style={{
-                            fontSize: "15px",
-                            fontFamily: "Verdana, sans-serif",
-                          }}
-                        >
-                          Code : {values.ProjectCode || values.iEmployee}
-                        </h2>
-                      ) : null}
-                    </h5>
-                  </>
-                ) : (
-                  <>
-                    <h2
-                      className="p-1"
-                      style={{
-                        fontSize: "15px",
-                        fontFamily: "Verdana, sans-serif",
-                      }}
-                    >
-                      Project : N/A
-                    </h2>
-                    <h2
-                      className="p-1"
-                      style={{
-                        fontSize: "15px",
-                        fontFamily: "Verdana, sans-serif",
-                      }}
-                    >
-                      Code : N/A
-                    </h2>
-                  </>
-                )}
-
-                {/* Render a table component with 'modalData' */}
-                <ModalTable data={modalData} />
-              </MDBModalBody>
-            </MDBModalContent>
-          </MDBModalDialog>
-        </MDBModal>
-      )}
+      <ModalTable
+        isOpen={isModalOpen}
+        data={modalData}
+        handleCloseModal={handleCloseModal}
+        values={values}
+        chartType={chartType}
+        status={status}
+        foundData={foundData}
+      />
+        <Loader open={open} handleClose={handleClose} />
     </div>
   );
 }

@@ -214,6 +214,7 @@ export default function IncidentModal({
                         value={closeDate}
                         id="form6Example6"
                         type="text"
+                        autoComplete="off"
                         label="Close Date"
                         onChange={(e) => setCloseDate(e.target.value)}
                         labelStyle={{
@@ -242,6 +243,7 @@ export default function IncidentModal({
                         required
                         value={EmployeeCode}
                         id="form6Example3"
+                        autoComplete="off"
                         label="Employee Code"
                         onChange={(e) => setEmployeeCode(e.target.value)}
                         labelStyle={{
@@ -256,6 +258,7 @@ export default function IncidentModal({
                         required
                         value={corrective}
                         id="form6Example3"
+                        autoComplete="off"
                         label="Corrective and preventive actions"
                         rows={2}
                         maxLength={1000}

@@ -442,6 +442,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                     size="small"
                     label="Project"
                     value={project}
+                    autoComplete="off"
                     onChange={(e) => setProject(e.target.value)}
                     labelStyle={{
                       fontSize: "15px",
@@ -550,6 +551,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                     type="text"
                     size="small"
                     label="Remark"
+                    autoComplete="off"
                     value={remark}
                     onChange={(e) => setRemark(e.target.value)}
                     labelStyle={{

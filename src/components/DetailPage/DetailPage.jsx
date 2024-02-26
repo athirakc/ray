@@ -450,6 +450,7 @@ export default function DetailPage({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Document Number"
                         value={docNo}
                         onChange={(e) => setDocNo(e.target.value)}
@@ -501,6 +502,7 @@ export default function DetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="text"
                             size="small"
+                            autoComplete="off"
                             label="Project Details"
                             maxLength={100}
                             value={projectDes}
@@ -517,6 +519,7 @@ export default function DetailPage({ id, action, apiName }) {
                             required
                             id={`form3Example`}
                             type="text"
+                            autoComplete="off"
                             label="Location"
                             maxLength={80}
                             size="small"
@@ -535,6 +538,7 @@ export default function DetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="date"
                             size="small"
+                            autoComplete="off"
                             label="Date"
                             value={date}
                             onChange={(e) => setDate(e.target.value)}

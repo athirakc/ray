@@ -193,7 +193,7 @@ export default function Modal({
       if (!observation) emptyFields.push("Observation");
       if (!riskLevel) emptyFields.push("Risk Level");
       if (!actionReq) emptyFields.push("Action Required");
-      if (!actionBy) emptyFields.push("Action By");
+      if (!actionBy?.iId) emptyFields.push("Action By");
       if (!date) emptyFields.push("Target Date");
 
       if (emptyFields.length > 0) {
@@ -313,6 +313,7 @@ export default function Modal({
                   padding={2}
                   justifyContent="flex-end"
                 >
+                  
                   <Button
                     onClick={handleClear}
                     variant="contained"
@@ -354,6 +355,7 @@ export default function Modal({
                         required
                         value={observation}
                         id="form6Example1"
+                        autoComplete="off"
                         maxLength={500}
                         label="Observations / Findings"
                         onChange={(e) => setObservation(e.target.value)}
@@ -414,7 +416,7 @@ export default function Modal({
                             {...params}
                             inputProps={{
                               ...params.inputProps,
-                              autoComplete: "new-password",
+                              autoComplete: "off",
                               style: {
                                 borderWidth: "1px",
                                 borderColor: "#ddd",
@@ -442,6 +444,7 @@ export default function Modal({
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        autoComplete="off"
                       />
                     </MDBCol>
                     <MDBCol>
@@ -467,6 +470,7 @@ export default function Modal({
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        autoComplete="off"
                       />
                     </MDBCol>
                     <MDBCol>
@@ -480,6 +484,7 @@ export default function Modal({
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        autoComplete="off"
                       />
                     </MDBCol>
                   </MDBRow>

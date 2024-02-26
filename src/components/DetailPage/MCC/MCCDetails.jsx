@@ -593,6 +593,7 @@ export default function MCCDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    autoComplete="off"
                     label="Document Number"
                     value={docNo}
                     onChange={(e) => setDocNo(e.target.value)}
@@ -638,6 +639,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Project Details"
                         value={projectDes}
                         onChange={(e) => setProjectDes(e.target.value)}
@@ -655,6 +657,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Location"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
@@ -671,6 +674,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="date"
                         size="small"
+                        autoComplete="off"
                         label="Date"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
@@ -687,6 +691,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Client"
                         readOnly
                         value={client}
@@ -724,6 +729,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Make & Model"
                         value={makemodel}
                         onChange={(e) => setMakeModel(e.target.value)}
@@ -740,6 +746,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="date"
                         size="small"
+                        autoComplete="off"
                         label="Driving Licence Expiry"
                         value={dLExpiry}
                         onChange={(e) => setDLExpiry(e.target.value)}
@@ -756,6 +763,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Registation No."
                         value={register}
                         onChange={(e) => setRegister(e.target.value)}
@@ -772,6 +780,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Operator Name"
                         value={operator}
                         onChange={(e) => setOperator(e.target.value)}
@@ -788,6 +797,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         rows={2}
                         label="General Comments"
                         value={general}

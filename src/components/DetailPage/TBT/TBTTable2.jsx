@@ -39,7 +39,8 @@ function EnhancedTableHead(props) {
       style={{
         background: `${secondaryColorTheme}`,
         top: 0,
-        position:"sticky"
+        position:"sticky",
+        zIndex:1
       }}
   
     >

@@ -93,7 +93,7 @@ export default function AutoComplete2({
             {...params}
             inputProps={{
               ...params.inputProps,
-              autoComplete: "new-password", // disable autocomplete and autofill
+              autoComplete: "off", // disable autocomplete and autofill
               style: {
                 borderWidth: "1px",
                 borderColor: "#ddd",

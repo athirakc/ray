@@ -175,6 +175,7 @@ export default function TBTTable4Modal({
                         value={task}
                         id="form6Example3"
                         label="Enter task"
+                        autoComplete="off"
                         rows={2}
                         maxLength={200}
                         onChange={(e) => setTask(e.target.value)}
@@ -188,6 +189,7 @@ export default function TBTTable4Modal({
                         required
                         value={hazard}
                         id="form6Example3"
+                        autoComplete="off"
                         label="Enter hazard"
                         maxLength={200}
                         rows={2}
@@ -204,6 +206,7 @@ export default function TBTTable4Modal({
                         required
                         value={control}
                         id="form6Example3"
+                        autoComplete="off"
                         label="Enter control"
                         rows={2}
                         maxLength={800}
@@ -218,6 +221,7 @@ export default function TBTTable4Modal({
                         required
                         value={responsibilities}
                         id="form6Example3"
+                        autoComplete="off"
                         label="Enter responsibilities"
                         rows={2}
                         maxLength={100}

@@ -218,6 +218,7 @@ export default function TBTTable5Modal({
                         required
                         value={code}
                         id="form6Example3"
+                        autoComplete="off"
                         label="Employee Code"
                         onChange={(e) => setCode(e.target.value)}
                         labelStyle={{
@@ -239,6 +240,7 @@ export default function TBTTable5Modal({
                         required
                         value={designation}
                         id="form6Example3"
+                        autoComplete="off"
                         label="Designation"
                         onChange={(e) => setDesignation(e.target.value)}
                         labelStyle={{

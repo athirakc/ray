@@ -600,6 +600,7 @@ export default function LGICDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    autoComplete="off"
                     label="Document Number"
                     value={docNo}
                     onChange={(e) => setDocNo(e.target.value)}
@@ -645,6 +646,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         maxLength={100}
                         label="Project Details"
                         value={projectDes}
@@ -663,6 +665,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Location"
                         maxLength={80}
                         value={location}
@@ -679,6 +682,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="date"
+                        autoComplete="off"
                         size="small"
                         label="Date"
                         value={date}
@@ -696,6 +700,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Client"
                         maxLength={80}
                         readOnly
@@ -734,6 +739,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         maxLength={300}
                         label="Detail of Lifting Gear"
                         value={detailsLifting}
@@ -750,6 +756,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="text"
+                        autoComplete="off"
                         size="small"
                         maxLength={100}
                         label="Sl.No of Lifting Gear"
@@ -767,6 +774,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="text"
+                        autoComplete="off"
                         size="small"
                         maxLength={500}
                         rows={2}

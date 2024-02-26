@@ -1,31 +1,38 @@
 import React, { useState } from "react";
 import { GetCountGraph } from "../../api/dashboardApi";
-import { barTable, buttonColors, secondaryColorTheme } from "../../config";
-import { Box } from "@mui/material";
+import { barTable } from "../../config";
 import { MDBCard } from "mdb-react-ui-kit";
 import { CButton } from "@coreui/react";
 import PieChart from "./PieChart/PieChart";
 import BarChart from "./BarChart/BarChart";
+import Loader from "../Loader/Loader";
 
 export default function Label() {
   const [id, setId] = useState();
   const [chartType, setChartType] = useState();
   const [data, setData] = useState();
+  const [open, setOpen] = React.useState(false);
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
 
   const handleButtonClick = async (value, type) => {
     try {
       setId(value);
       setChartType(type);
+      handleOpen();
       const response = await GetCountGraph(value);
       if (response.Status === "Success") {
         const parsedData = JSON.parse(response.ResultData);
         setData(parsedData);
-      } else {
-        toast.error("Something Went Wrong");
       }
+      handleClose();
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Error fetching data");
     }
   };
 
@@ -46,7 +53,12 @@ export default function Label() {
                 }`}
                 color="primary"
                 shape="rounded-pill"
-                style={{ marginRight: "10px", height: "40px", width: "150px",     textTransform: "none", }}
+                style={{
+                  marginRight: "10px",
+                  height: "40px",
+                  width: "150px",
+                  textTransform: "none",
+                }}
               >
                 {" "}
                 {barData.chartName}
@@ -54,13 +66,14 @@ export default function Label() {
             ))}
         </div>
       </div>
-      <div className="chart-container" style={{ minHeight: "50vh" }}>
-        {chartType === "PIE" ? (
+      <div className="chart-container" style={{ minHeight: "auto" }}>
+        {chartType === "PIE" && data ? (
           <PieChart id={id} data={data} />
-        ) : chartType === "BAR" ? (
-          <BarChart id={id} data={data} /> 
+        ) : chartType === "BAR" && data ? (
+          <BarChart id={id} data={data} />
         ) : null}
       </div>
+      <Loader open={open} handleClose={handleClose} />
     </MDBCard>
   );
 }

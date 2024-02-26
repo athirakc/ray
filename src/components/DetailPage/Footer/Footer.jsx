@@ -6,10 +6,7 @@ export default function Footer() {
   return (
     <MDBFooter bgColor='light' className='text-center text-lg-left mt-3'>
     <div className='text-center p-3' style={{ backgroundColor: 'ButtonShadow' }}>
-      &copy; {new Date().getFullYear()} Copyright:{' '}
-      <a className='text-dark' >
-        Ray.
-      </a>
+      &copy; {new Date().getFullYear()} Copyright: Ray
     </div>
   </MDBFooter>
   )

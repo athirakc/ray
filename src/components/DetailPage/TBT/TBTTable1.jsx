@@ -37,6 +37,7 @@ function EnhancedTableHead(props) {
         background: `${secondaryColorTheme}`,
         top: 0,
         position: "sticky",
+        zIndex:1
       }}
     >
       <TableRow>
@@ -59,7 +60,7 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-                sx={{ border: "1px solid #ddd" }}
+                sx={{ border: "1px solid #ddd"}}
                 key={index + header}
                 align="center" // Set the alignment to left
                 padding="normal"

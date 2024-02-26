@@ -570,6 +570,7 @@ export default function PPEDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    autoComplete="off"
                     label="Document Number"
                     value={docNo}
                     onChange={(e) => setDocNo(e.target.value)}
@@ -613,6 +614,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Project Details"
                         value={projectDes}
                         onChange={(e) => setProjectDes(e.target.value)}
@@ -630,6 +632,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Location"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
@@ -645,6 +648,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="date"
+                        autoComplete="off"
                         size="small"
                         label="Date"
                         value={date}
@@ -661,6 +665,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="text"
+                        autoComplete="off"
                         size="small"
                         label="Client"
                         readOnly
@@ -699,6 +704,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         required
                         id={`form3Example`}
                         type="text"
+                        autoComplete="off"
                         size="small"
                         rows={2}
                         label="General Comments"

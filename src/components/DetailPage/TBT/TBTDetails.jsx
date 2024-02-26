@@ -580,6 +580,7 @@ export default function TBTDetails({ id, action, apiName }) {
                     id={`form3Example`}
                     type="text"
                     size="small"
+                    autoComplete="off"
                     label="Document Number"
                     value={docNo}
                     onChange={(e) => setDocNo(e.target.value)}
@@ -626,6 +627,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Location"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
@@ -643,6 +645,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         label="Client"
+                        autoComplete="off"
                         readOnly
                         value={client}
                         onChange={(e) => setClient(e.target.value)}
@@ -666,6 +669,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="date"
                         size="small"
+                        autoComplete="off"
                         label="Date"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
@@ -682,6 +686,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="time"
                         size="small"
+                        autoComplete="off"
                         label="Time"
                         value={time}
                         onChange={(e) => setTime(e.target.value)}
@@ -713,6 +718,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="number"
                         size="small"
+                        autoComplete="off"
                         label="No.of manpower"
                         value={manPower}
                         onChange={(e) => {
@@ -735,6 +741,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Job type"
                         value={jobType}
                         onChange={(e) => setJobType(e.target.value)}
@@ -751,6 +758,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Job description"
                         value={jobDes}
                         onChange={(e) => setJobDes(e.target.value)}
@@ -767,6 +775,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Tool & Equipment used"
                         value={tqUsed}
                         onChange={(e) => setTqUsed(e.target.value)}
@@ -783,6 +792,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="time"
                         size="small"
+                        autoComplete="off"
                         label="Job start time"
                         value={jobStart}
                         onChange={(e) => setJobStart(e.target.value)}
@@ -799,6 +809,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="time"
                         size="small"
+                        autoComplete="off"
                         label="Job end time"
                         value={jobEnd}
                         onChange={(e) => setJobEnd(e.target.value)}

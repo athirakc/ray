@@ -1,6 +1,5 @@
 import * as React from "react";
 import PropTypes from "prop-types";
-import { alpha } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -14,8 +13,6 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import Checkbox from "@mui/material/Checkbox";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
@@ -23,8 +20,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import { visuallyHidden } from "@mui/utils";
 import Loader from "../Loader/Loader";
-import { Button, ButtonGroup, TextField } from "@mui/material";
-import SendIcon from "@mui/icons-material/Send";
+import { Button, TextField } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -41,7 +37,6 @@ import PPEDetails from "../DetailPage/PPE/PPEDetails";
 import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
 import exportToExcel from "../../ReportComponents/ReportSummary/ExportTOexcel";
-import { MDBFooter } from "mdb-react-ui-kit";
 import Footer from "../DetailPage/Footer/Footer";
 
 function descendingComparator(a, b, orderBy) {
@@ -412,7 +407,7 @@ export default function SummaryPage() {
 
   const handleExcel = () => {
     const Id = ["iTransId"];
-    exportToExcel(data, details?.sName, Id);
+    exportToExcel(data, Id, details?.sName);
   };
 
   return (
@@ -478,7 +473,7 @@ export default function SummaryPage() {
                   startIcon={<PrintIcon />}
                   style={buttonStyle}
                 >
-                  Print
+                  Excel
                 </Button>
                 <Button
                   onClick={() => direction("/home")}

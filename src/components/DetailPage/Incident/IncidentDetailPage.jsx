@@ -569,6 +569,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
+                        autoComplete="off"
                         label="Document Number"
                         value={docNo}
                         onChange={(e) => setDocNo(e.target.value)}
@@ -618,6 +619,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             type="text"
                             label="Location of Incident"
                             maxLength={80}
+                            autoComplete="off"
                             size="small"
                             onChange={(e) => setLocation(e.target.value)}
                             value={location}
@@ -634,6 +636,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="date"
                             size="small"
+                            autoComplete="off"
                             label="Date"
                             value={date}
                             onChange={(e) => setDate(e.target.value)}
@@ -650,6 +653,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="time"
                             size="small"
+                            autoComplete="off"
                             label="Time of Incident"
                             value={time}
                             onChange={(e) => setTime(e.target.value)}
@@ -713,6 +717,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             type="text"
                             label="Description of Incident"
                             size="small"
+                            autoComplete="off"
                             rows={2}
                             maxLength={500}
                             onChange={(e) => setDescriptionInc(e.target.value)}
@@ -730,6 +735,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="text"
                             size="small"
+                            autoComplete="off"
                             rows={2}
                             maxLength={500}
                             label="Description of Damage"
@@ -748,6 +754,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="number"
                             size="small"
+                            autoComplete="off"
                             label="Number of person injured"
                             value={numberInjured}
                             onChange={(e) => {
@@ -774,6 +781,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="text"
                             size="small"
+                            autoComplete="off"
                             maxLength={500}
                             rows={2}
                             label="Names of injured people and details of injuries"
@@ -810,6 +818,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             required
                             id={`form3Example`}
                             type="text"
+                            autoComplete="off"
                             label="Immediate Causes"
                             maxLength={500}
                             size="small"
@@ -828,6 +837,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             required
                             id={`form3Example`}
                             type="text"
+                            autoComplete="off"
                             maxLength={500}
                             label="Underlying Causes"
                             size="small"
