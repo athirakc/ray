@@ -6,7 +6,6 @@ import { buttonColors, secondaryColorTheme } from "../../config";
 const ImageModal = ({ open, handleClose, images }) => {
   const [imageUrls, setImageUrls] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  console.log(images);
   useEffect(() => {
     if (images) {
       if (typeof images === "string") {

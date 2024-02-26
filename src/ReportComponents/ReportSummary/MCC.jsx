@@ -62,7 +62,6 @@ function MCC({ data, name }) {
   const [open, setOpen] = React.useState(false);
   const [iProjects, setIproject] = useState(0)
   const [intiate, setinitiate] = useState(0)
-  const [visibleData, setVisibleData] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -84,28 +83,9 @@ function MCC({ data, name }) {
     setdisplayStart(newDisplayStart);
   };
 
-  useEffect(() => {
-    if (ProjectsList && ProjectsList.length > 0) {
-      // Filter out unnecessary keys and set visible data and headers
-      const filteredData = ProjectsList.map(row =>
-        Object.fromEntries(
-          Object.entries(row).filter(([key]) =>
-            !["totalRows",].includes(key)
-          )
-        )
-      );
-      setVisibleData(filteredData);
-      // Set visible headers
-      setVisibleHeaders(
-        Object.keys(ProjectsList[0])
-          .filter(key => !["totalRows"].includes(key))
-      );
-    }
-  }, [ProjectsList]);
-
   const handleExportToExcel = () => {
-    if (visibleData.length > 0) {
-      exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    if (ProjectsList.length > 0) {
+      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -186,15 +166,14 @@ function MCC({ data, name }) {
     setFromDate(formattedTenDaysAgoDate);
     setTodate(formattedCurrentDate);
     return {
-      DisplayLength: 0,
-      DisplayStart: 0,
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
       FromDate: formattedTenDaysAgoDate,
       ToDate: formattedCurrentDate,
       iProject: 0,
       iSiteincharge: 0,
-      istatus: 0,
       Search: "",
-        
+
     }
   };
 
@@ -202,6 +181,19 @@ function MCC({ data, name }) {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
   }, [])
+
+  useEffect(() => {
+    const newFormdata = {
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
+      FromDate: FromDate,
+      ToDate: TODate,
+      iProject: iProjects,
+      iSiteincharge: intiate,
+      Search: "",
+    }
+    fetchData(newFormdata)
+  }, [displayLength, displayStart])
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -223,7 +215,6 @@ function MCC({ data, name }) {
         ToDate: initialData.ToDate,
         iProject: initialData.iProject,
         iSiteincharge: initialData.iSiteincharge,
-        istatus: initialData.istatus,
         Search: ""
       });
       setProjectLists(res);
@@ -235,18 +226,17 @@ function MCC({ data, name }) {
   }
 
   //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
-    const handleSave = async (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     handleOpen()
     try {
       const res = await MCCReactReport({
-        DisplayLength: 0,
-        DisplayStart: 0,
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
         FromDate: FromDate,
         ToDate: TODate,
         iProject: iProjects,
         iSiteincharge: intiate,
-        istatus: 0,
         Search: "",
       });
       setProjectLists(res);
@@ -257,7 +247,7 @@ function MCC({ data, name }) {
     }
   };
 
- //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
+  //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
     setIproject(obj.iId)
     setProject(obj)
@@ -270,14 +260,17 @@ function MCC({ data, name }) {
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
   const handleChangePage = (newPage) => {
     setPage(newPage);
-    handleDisplayStartChange(newPage * rowsPerPage)
+    const newDisplayStart = newPage * rowsPerPage;
+    handleDisplayStartChange(newDisplayStart);
   };
+
   const handleChangeRowsPerPage = (event) => {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-    handleDisplayStartChange(0);
-    handleDisplayLengthChange(parseInt(event.target.value, 10));
+    const newDisplayStart = 0;
+    handleDisplayStartChange(newDisplayStart);
+    handleDisplayLengthChange(newRowsPerPage);
   };
 
   //SEARCH FUNCTIONSS---------------------------------------------------------------------
@@ -286,7 +279,7 @@ function MCC({ data, name }) {
   };
   useEffect(() => {
     if (searchQuery) {
-      const filteredRows = visibleData.filter((row) =>
+      const filteredRows = ProjectsList.filter((row) =>
         Object.values(row).some((value) => {
           if (typeof value === "string") {
             return value.toLowerCase().includes(searchQuery.toLowerCase());
@@ -299,9 +292,9 @@ function MCC({ data, name }) {
       );
       setFilteredRows(filteredRows);
     } else {
-      setFilteredRows(visibleData);
+      setFilteredRows(ProjectsList);
     }
-  }, [searchQuery, visibleData]);
+  }, [searchQuery, ProjectsList, page, rowsPerPage]);
 
   const clickClose = () => {
     navigates("/home");
@@ -317,7 +310,7 @@ function MCC({ data, name }) {
   return (
     <div>
       <>
-      <Header />
+        <Header />
         <Box
           sx={{
             margin: 0,
@@ -475,7 +468,7 @@ function MCC({ data, name }) {
                               md: "6px 12px",
                             }, // Adjust padding based on screen size
                           }}
-                        >Submit</Button>
+                        >Search</Button>
 
                         <Button
                           onClick={handleClear}
@@ -516,7 +509,7 @@ function MCC({ data, name }) {
                 marginTop: 20,
               }}
             >
-              {visibleData.length > 0 && (
+              {ProjectsList && (
                 <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
                   <div
                     style={{
@@ -558,14 +551,9 @@ function MCC({ data, name }) {
                       onChange={handleSearch}
                       sx={{
                         '& input': {
-                          padding: '3px 4px', // Adjust padding for input text
+                          padding: '7px 10px', // Adjust padding for input text
                         },
-                      }}
-                      InputProps={{
-                        startAdornment: (
-                          <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                        ),
-                      }}
+                      }} 
                     />
                   </div>
                   <Paper sx={{ width: "100%", mb: 2 }}>
@@ -577,10 +565,10 @@ function MCC({ data, name }) {
                         aria-labelledby="tableTitle"
                       >
                         <TableHead>
-                          {filteredRows && filteredRows.length > 0 && (
+                          {filteredRows && filteredRows.length > 0 ? (
                             <TableRow>
                               {Object.keys(filteredRows[0])
-                                .filter((key) => key !== "totalRows" && key !== "sPath"  && key !== "Dri_LicenceExpiry"  && key !== "sClient"  && key !== "sMark_Model"  && key !== "sOperatorName"   && key !== "sRegistrationNo") // Exclude sPath from the keys
+                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Dri_LicenceExpiry" && key !== "sClient" && key !== "sMark_Model" && key !== "sOperatorName" && key !== "sRegistrationNo") // Exclude sPath from the keys
                                 .map((key) => (
                                   <TableCell
                                     key={key}
@@ -589,7 +577,7 @@ function MCC({ data, name }) {
                                       padding: "4px",
                                       border: " 1px solid #ddd",
                                       fontWeight: "600",
-                                      font: "14px",
+                                      font: "12px",
                                       backgroundColor: secondaryColorTheme,
                                       color: "white",
                                     }}
@@ -601,12 +589,26 @@ function MCC({ data, name }) {
                                   </TableCell>
                                 ))}
                             </TableRow>
-                          )}
-                        </TableHead>
+                         ) : (
+                          <TableRow>
+                            <TableCell colSpan={1} sx={{
+                              padding: "4px",
+                              border: "1px solid #ddd",
+                              fontWeight: "600",
+                              fontSize: "12px",
+                              backgroundColor: secondaryColorTheme,
+                              color: "white",
+                            }}
+                              align="center"
+                            >
+                              No Data Here
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </TableHead>
 
                         <TableBody>
                           {filteredRows && filteredRows.length > 0 && filteredRows
-                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                             .map((row, index) => {
                               return (
                                 <TableRow
@@ -617,175 +619,175 @@ function MCC({ data, name }) {
                                   key={row.iId} // Fix: Use row.id instead of row.iId
                                 >
                                   {Object.keys(row)
-                                .filter((key) => key !== "totalRows" && key !== "sPath"  && key !== "Dri_LicenceExpiry"  && key !== "sClient"  && key !== "sMark_Model"  && key !== "sOperatorName"   && key !== "sRegistrationNo") // Exclude sPath from the keys
-                                .map((key, idx) => (
-                                  <TableCell
-                                  sx={{
-                                    padding: "4px",
-                                    border: " 1px solid #ddd",
-                                    minWidth: "100px",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                  }}
-                                  style={{
-                                    // width: ${columnWidths[columnKey]}px,
-                                    maxWidth: "300px",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                    borderBottom: "0px solid #ddd",
-                                    borderLeft: "1px solid #ddd",
-                                    borderRight: "1px solid #ddd",
-                                    fontSize: "14px",
-                                    // textAlign: shouldAlignRight ? "right" : "left",
-                                  }}
-                                  key={idx}
-                                >
-                                  {key === "sImage" ? (
-                                    row[key] ? (
-                                      <Button onClick={() => handleOpenImages(row)}>
-                                        <ImageIcon />
-                                      </Button>
-                                    ) : (
-                                      <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
-                                    )
-                                  ) : key === "iTransId" ? (
-                                    row[key] ? (
-                                      <Button onClick={() => handleopenpdf(row[key])} >
-                                        <PictureAsPdfIcon />
-                                      </Button>
-                                    ) : (
-                                      <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No Print</span></>// Display text if sPhoto is null or empty
-                                    )
-                                  ) : (
-                                    row[key]
-                                  )}
-                                </TableCell>
-                              ))}
-                          </TableRow>
-                        );
-                      })}
-                  </TableBody>
-                </Table>
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Dri_LicenceExpiry" && key !== "sClient" && key !== "sMark_Model" && key !== "sOperatorName" && key !== "sRegistrationNo") // Exclude sPath from the keys
+                                    .map((key, idx) => (
+                                      <TableCell
+                                        sx={{
+                                          padding: "0px",
+                                          border: " 1px solid #ddd",
+                                          minWidth: "100px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "0px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "12px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
+                                        }}
+                                        key={idx}
+                                      >
+                                        {key === "sImage" ? (
+                                          row[key] ? (
+                                            <Button onClick={() => handleOpenImages(row)}>
+                                              <ImageIcon />
+                                            </Button>
+                                          ) : (
+                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                          )
+                                        ) : key === "iTransId" ? (
+                                          row[key] ? (
+                                            <Button onClick={() => handleopenpdf(row[key])} >
+                                              <PictureAsPdfIcon />
+                                            </Button>
+                                          ) : (
+                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No Print</span></>// Display text if sPhoto is null or empty
+                                          )
+                                        ) : (
+                                          row[key]
+                                        )}
+                                      </TableCell>
+                                    ))}
+                                </TableRow>
+                              );
+                            })}
+                        </TableBody>
+                      </Table>
 
-              </TableContainer>
-              <TablePagination
-                rowsPerPageOptions={[5, 10, 25]}
-                component="div"
-                count={visibleData.length}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
-                ActionsComponent={TablePaginationActions}
-                sx={{
-                  display: "flex", // Use flexbox for the container
-                  justifyContent: "space-between", // Space between the elements
-                  alignItems: "center", // Center the elements vertically
-                  ".MuiTablePagination-toolbar": {
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    width: "100%", // Ensure the toolbar takes the full width
-                  },
-                  ".MuiTablePagination-spacer": {
-                    flex: "1 1 100%", // Force the spacer to take up all available space
-                  },
-                  ".MuiTablePagination-selectLabel": {
-                    margin: 0, // Adjust or remove margin as needed
-                    display: "none"
-                  },
-                  ".MuiTablePagination-select": {
-                    textAlign: "center", // Center the text inside the select input
-                    display: "none"
-                  },
-                  ".MuiTablePagination-selectIcon": {
-                    display: "none" // Adjust the position of the icon as needed
-                  },
-                  ".MuiTablePagination-displayedRows": {
-                    textAlign: "left", // Align the "1-4 of 4" text to the left
-                    flexShrink: 0, // Prevent the text from shrinking
-                    order: -1, // Place it at the beginning
+                    </TableContainer>
+                    <TablePagination
+                      rowsPerPageOptions={[5, 10, 25]}
+                      component="div"
+                      count={ProjectsList.length > 0 ? ProjectsList[0].totalRows : 0}
+                      rowsPerPage={rowsPerPage}
+                      page={page}
+                      onPageChange={handleChangePage}
+                      onRowsPerPageChange={handleChangeRowsPerPage}
+                      ActionsComponent={TablePaginationActions}
+                      sx={{
+                        display: "flex", // Use flexbox for the container
+                        justifyContent: "space-between", // Space between the elements
+                        alignItems: "center", // Center the elements vertically
+                        ".MuiTablePagination-toolbar": {
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          width: "100%", // Ensure the toolbar takes the full width
+                        },
+                        ".MuiTablePagination-spacer": {
+                          flex: "1 1 100%", // Force the spacer to take up all available space
+                        },
+                        ".MuiTablePagination-selectLabel": {
+                          margin: 0, // Adjust or remove margin as needed
+                          display: "none"
+                        },
+                        ".MuiTablePagination-select": {
+                          textAlign: "center", // Center the text inside the select input
+                          display: "none"
+                        },
+                        ".MuiTablePagination-selectIcon": {
+                          display: "none" // Adjust the position of the icon as needed
+                        },
+                        ".MuiTablePagination-displayedRows": {
+                          textAlign: "left", // Align the "1-4 of 4" text to the left
+                          flexShrink: 0, // Prevent the text from shrinking
+                          order: -1, // Place it at the beginning
 
-                  },
-                  ".MuiTablePagination-actions": {
-                    flexShrink: 0, // Prevent the actions from shrinking
-                  },
-                  // Add other styles as needed
-                }}
-              />
-            </Paper>
+                        },
+                        ".MuiTablePagination-actions": {
+                          flexShrink: 0, // Prevent the actions from shrinking
+                        },
+                        // Add other styles as needed
+                      }}
+                    />
+                  </Paper>
+                </Box>
+              )}
+              <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
+            </MDBCard>
           </Box>
-        )}
-        <ImageModal open={openModal} handleClose={handleCloseModal} images={images} />
-      </MDBCard>
-    </Box>
-  </Box>
-</>
-</div >
-)
+        </Box>
+      </>
+    </div >
+  )
 }
 
 const TablePaginationActions = (props) => {
-const { count, page, rowsPerPage, onPageChange } = props;
+  const { count, page, rowsPerPage, onPageChange } = props;
 
-// Calculate the last page index
-const lastPage = Math.ceil(count / rowsPerPage) - 1;
+  // Calculate the last page index
+  const lastPage = Math.ceil(count / rowsPerPage) - 1;
 
-// Generate page numbers: we want to show 2 pages on each side if possible
-const startPage = Math.max(0, page - 2); // Current page - 2, but not less than 0
-const endPage = Math.min(lastPage, page + 2); // Current page + 2, but not more than last page
+  // Generate page numbers: we want to show 2 pages on each side if possible
+  const startPage = Math.max(0, page - 2); // Current page - 2, but not less than 0
+  const endPage = Math.min(lastPage, page + 2); // Current page + 2, but not more than last page
 
-// Create an array of page numbers to be shown
-const pages = Array.from(
-{ length: endPage - startPage + 1 },
-(_, idx) => startPage + idx
-);
+  // Create an array of page numbers to be shown
+  const pages = Array.from(
+    { length: endPage - startPage + 1 },
+    (_, idx) => startPage + idx
+  );
 
-const handlePageButtonClick = (newPage) => {
-onPageChange(newPage);
-};
+  const handlePageButtonClick = (newPage) => {
+    onPageChange(newPage);
+  };
 
-return (
-<div style={{ flexShrink: 0, marginLeft: 20 }}>
-{page > 0 && (
-  <IconButton onClick={() => handlePageButtonClick(0)}>
-    <FirstPageIcon />
-  </IconButton>
-)}
-{pages.map((pageNum) => (
-  <IconButton
-    sx={{
-      width: "30px",
-      height: "30px",
-      padding: '0px',
-      margin: '0px',
-      borderRadius: '50%', // Make the background round
-      color: 'inherit',
-      backgroundColor: pageNum === page ? 'grey' : 'white',
-      '&:hover': {
-        backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
-      },
-      '&.Mui-disabled': {
-        backgroundColor: 'white',
-      }
-    }}
+  return (
+    <div style={{ flexShrink: 0, marginLeft: 20 }}>
+      {page > 0 && (
+        <IconButton onClick={() => handlePageButtonClick(0)}>
+          <FirstPageIcon />
+        </IconButton>
+      )}
+      {pages.map((pageNum) => (
+        <IconButton
+          sx={{
+            width: "30px",
+            height: "30px",
+            padding: '0px',
+            margin: '0px',
+            borderRadius: '50%', // Make the background round
+            color: 'inherit',
+            backgroundColor: pageNum === page ? 'grey' : 'white',
+            '&:hover': {
+              backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
+            },
+            '&.Mui-disabled': {
+              backgroundColor: 'white',
+            }
+          }}
 
-    key={pageNum}
-    color={pageNum === page ? "primary" : "default"}
-    onClick={() => handlePageButtonClick(pageNum)}
-    disabled={pageNum > lastPage}
-  >
-    {pageNum + 1}
-  </IconButton>
-))}
-{page < lastPage && (
-  <IconButton onClick={() => handlePageButtonClick(lastPage)}>
-    <LastPageIcon />
-  </IconButton>
-)}
-</div>
-);
+          key={pageNum}
+          color={pageNum === page ? "primary" : "default"}
+          onClick={() => handlePageButtonClick(pageNum)}
+          disabled={pageNum > lastPage}
+        >
+          {pageNum + 1}
+        </IconButton>
+      ))}
+      {page < lastPage && (
+        <IconButton onClick={() => handlePageButtonClick(lastPage)}>
+          <LastPageIcon />
+        </IconButton>
+      )}
+    </div>
+  );
 };
 
 

@@ -66,7 +66,6 @@ function IncidentReport({ data }) {
   const [open, setOpen] = React.useState(false);
   const [iProjects, setIproject] = useState(0)
   const [intiate, setinitiate] = useState(0)
-  const [visibleData, setVisibleData] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
 
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -91,28 +90,11 @@ function IncidentReport({ data }) {
     setdisplayStart(newDisplayStart);
   };
 
-  useEffect(() => {
-    if (ProjectsList && ProjectsList.length > 0) {
-      // Filter out unnecessary keys and set visible data and headers
-      const filteredData = ProjectsList.map(row =>
-        Object.fromEntries(
-          Object.entries(row).filter(([key]) =>
-            !["totalRows"].includes(key)
-          )
-        )
-      );
-      setVisibleData(filteredData);
-      // Set visible headers
-      setVisibleHeaders(
-        Object.keys(ProjectsList[0])
-          .filter(key => !["totalRows"].includes(key))
-      );
-    }
-  }, [ProjectsList]);
+
 
   const handleExportToExcel = () => {
-    if (visibleData.length > 0) {
-      exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    if (ProjectsList.length > 0) {
+      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -211,8 +193,8 @@ function IncidentReport({ data }) {
 
 
     return {
-      DisplayLength: 0,
-      DisplayStart: 0,
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
       FromDate: formattedTenDaysAgoDate,
       ToDate: formattedCurrentDate,
       iProject: 0,
@@ -226,6 +208,20 @@ function IncidentReport({ data }) {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
   }, [])
+
+  useEffect(() => {
+    const newFormdata = {
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
+      FromDate: FromDate,
+      ToDate: TODate,
+      iProject: iProjects,
+      initiatedBy: intiate,
+      iRisklevel: riskLevel,
+      Search: "",
+    }
+    fetchData(newFormdata)
+  }, [displayLength, displayStart])
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -264,8 +260,8 @@ function IncidentReport({ data }) {
     handleOpen()
     try {
       const res = await IncidentReactReport({
-        DisplayLength: 0,
-        DisplayStart: 0,
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
         FromDate: FromDate,
         ToDate: TODate,
         iProject: iProjects,
@@ -294,14 +290,17 @@ function IncidentReport({ data }) {
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
   const handleChangePage = (newPage) => {
     setPage(newPage);
-    handleDisplayStartChange(newPage * rowsPerPage)
+    const newDisplayStart = newPage * rowsPerPage;
+    handleDisplayStartChange(newDisplayStart);
   };
+
   const handleChangeRowsPerPage = (event) => {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-    handleDisplayStartChange(0);
-    handleDisplayLengthChange(parseInt(event.target.value, 10));
+    const newDisplayStart = 0;
+    handleDisplayStartChange(newDisplayStart);
+    handleDisplayLengthChange(newRowsPerPage);
   };
 
   //SEARCH FUNCTIONSS---------------------------------------------------------------------
@@ -310,7 +309,7 @@ function IncidentReport({ data }) {
   };
   useEffect(() => {
     if (searchQuery) {
-      const filteredRows = visibleData.filter((row) =>
+      const filteredRows = ProjectsList.filter((row) =>
         Object.values(row).some((value) => {
           if (typeof value === "string") {
             return value.toLowerCase().includes(searchQuery.toLowerCase());
@@ -323,9 +322,9 @@ function IncidentReport({ data }) {
       );
       setFilteredRows(filteredRows);
     } else {
-      setFilteredRows(visibleData);
+      setFilteredRows(ProjectsList);
     }
-  }, [searchQuery, visibleData]);
+  }, [searchQuery, ProjectsList, page, rowsPerPage]);
 
   const clickClose = () => {
     navigate("/home");
@@ -334,15 +333,12 @@ function IncidentReport({ data }) {
 
   //PDF FUNCTIONSS------------------------------------------------------------------
   const handleopenpdf = async (iTransId) => {
-    console.log(iTransId, "transeeeeeeeeeeeeeeeee");
     const crystalRes = await CrystalPrint({
       iTransId: iTransId,
       iFormtype: 1,
     });
-    console.log(crystalRes.ResultData, "crystalRes.ResultData----------");
     window.open(crystalRes.ResultData, "_blank")
   }
-
   return (
     <div>
       <Header />
@@ -495,11 +491,11 @@ function IncidentReport({ data }) {
                           label="Risk Level"
                           InputProps={{
                             ...params.InputProps,
-                            style: { 
+                            style: {
                               height: "38px", // Adjust the height here as per your requirement
-                            paddingTop: "0px", // Adjust padding top to center vertically
-                            paddingBottom: "12px", // Adjust padding bottom to center vertically
-                            ...params.InputProps.style,
+                              paddingTop: "0px", // Adjust padding top to center vertically
+                              paddingBottom: "12px", // Adjust padding bottom to center vertically
+                              ...params.InputProps.style,
                             },
                           }}
                           InputLabelProps={{
@@ -538,7 +534,7 @@ function IncidentReport({ data }) {
                             md: "6px 12px",
                           }, // Adjust padding based on screen size
                         }}
-                      >Submit</Button>
+                      >Search</Button>
 
                       <Button
                         onClick={handleClear}
@@ -579,7 +575,7 @@ function IncidentReport({ data }) {
               marginTop: 20,
             }}
           >
-            {visibleData.length > 0 && (
+            {ProjectsList && (
               <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
                 <div
                   style={{
@@ -621,14 +617,9 @@ function IncidentReport({ data }) {
                     onChange={handleSearch}
                     sx={{
                       '& input': {
-                        padding: '3px 4px', // Adjust padding for input text
+                        padding: '7px 10px', // Adjust padding for input text
                       },
-                    }}
-                    InputProps={{
-                      startAdornment: (
-                        <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                      ),
-                    }}
+                    }}                    
                   />
                 </div>
                 <Paper sx={{ width: "100%", mb: 2 }}>
@@ -639,7 +630,7 @@ function IncidentReport({ data }) {
                       aria-labelledby="tableTitle"
                     >
                       <TableHead>
-                        {filteredRows && filteredRows.length > 0 && (
+                        {filteredRows && filteredRows.length > 0 ? (
                           <TableRow>
                             {Object.keys(filteredRows[0])
                               .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Action" && key !== "Action_Des" && key !== "Des_Damage" && key !== "Des_incident" && key !== "Details_Persons" && key !== "ImmediateCauses" && key !== "Others" && key !== "Potential_Rate" && key !== "Severity_Rate" && key !== "UnderlyingCauses") // Exclude sPath from the keys
@@ -651,7 +642,7 @@ function IncidentReport({ data }) {
                                     padding: "4px",
                                     border: " 1px solid #ddd",
                                     fontWeight: "600",
-                                    font: "14px",
+                                    font: "12px",
                                     backgroundColor: secondaryColorTheme,
                                     color: "white",
                                   }}
@@ -664,12 +655,26 @@ function IncidentReport({ data }) {
                                 </TableCell>
                               ))}
                           </TableRow>
-                        )}
+                        ) : (
+                        <TableRow>
+                          <TableCell colSpan={1} sx={{
+                            padding: "4px",
+                            border: "1px solid #ddd",
+                            fontWeight: "600",
+                            fontSize: "12px",
+                            backgroundColor: secondaryColorTheme,
+                            color: "white",
+                          }}
+                            align="center"
+                          >
+                            No Data Here
+                          </TableCell>
+                        </TableRow>
+                      )}
                       </TableHead>
 
                       <TableBody>
                         {filteredRows && filteredRows.length > 0 && filteredRows
-                          .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                           .map((row, index) => {
                             return (
                               <TableRow
@@ -685,7 +690,7 @@ function IncidentReport({ data }) {
                                   .map((key, idx) => (
                                     <TableCell
                                       sx={{
-                                        padding: "4px",
+                                        padding: "0px",
                                         border: " 1px solid #ddd",
                                         minWidth: "100px",
                                         whiteSpace: "nowrap",
@@ -732,52 +737,52 @@ function IncidentReport({ data }) {
                           })}
                       </TableBody>
                     </Table>
-                 
+
                   </TableContainer>
                   <TablePagination
-                      rowsPerPageOptions={[5, 10, 25]}
-                      component="div"
-                      count={visibleData.length}
-                      rowsPerPage={rowsPerPage}
-                      page={page}
-                      onPageChange={handleChangePage}
-                      onRowsPerPageChange={handleChangeRowsPerPage}
-                      ActionsComponent={TablePaginationActions}
-                      sx={{
-                        display: "flex", // Use flexbox for the container
-                        justifyContent: "space-between", // Space between the elements
-                        alignItems: "center", // Center the elements vertically
-                        ".MuiTablePagination-toolbar": {
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          width: "100%", // Ensure the toolbar takes the full width
-                        },
-                        ".MuiTablePagination-spacer": {
-                          flex: "1 1 100%", // Force the spacer to take up all available space
-                        },
-                        ".MuiTablePagination-selectLabel": {
-                          margin: 0, // Adjust or remove margin as needed
-                          display: "none"
-                        },
-                        ".MuiTablePagination-select": {
-                          textAlign: "center", // Center the text inside the select input
-                          display: "none"
-                        },
-                        ".MuiTablePagination-selectIcon": {
-                          display: "none" // Adjust the position of the icon as needed
-                        },
-                        ".MuiTablePagination-displayedRows": {
-                          textAlign: "left", // Align the "1-4 of 4" text to the left
-                          flexShrink: 0, // Prevent the text from shrinking
-                          order: -1, // Place it at the beginning
+                    rowsPerPageOptions={[5, 10, 25]}
+                    component="div"
+                    count={ProjectsList.length > 0 ? ProjectsList[0].totalRows : 0}
+                    rowsPerPage={rowsPerPage}
+                    page={page}
+                    onPageChange={handleChangePage}
+                    onRowsPerPageChange={handleChangeRowsPerPage}
+                    ActionsComponent={TablePaginationActions}
+                    sx={{
+                      display: "flex", // Use flexbox for the container
+                      justifyContent: "space-between", // Space between the elements
+                      alignItems: "center", // Center the elements vertically
+                      ".MuiTablePagination-toolbar": {
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        width: "100%", // Ensure the toolbar takes the full width
+                      },
+                      ".MuiTablePagination-spacer": {
+                        flex: "1 1 100%", // Force the spacer to take up all available space
+                      },
+                      ".MuiTablePagination-selectLabel": {
+                        margin: 0, // Adjust or remove margin as needed
+                        display: "none"
+                      },
+                      ".MuiTablePagination-select": {
+                        textAlign: "center", // Center the text inside the select input
+                        display: "none"
+                      },
+                      ".MuiTablePagination-selectIcon": {
+                        display: "none" // Adjust the position of the icon as needed
+                      },
+                      ".MuiTablePagination-displayedRows": {
+                        textAlign: "left", // Align the "1-4 of 4" text to the left
+                        flexShrink: 0, // Prevent the text from shrinking
+                        order: -1, // Place it at the beginning
 
-                        },
-                        ".MuiTablePagination-actions": {
-                          flexShrink: 0, // Prevent the actions from shrinking
-                        },
-                        // Add other styles as needed
-                      }}
-                    />
+                      },
+                      ".MuiTablePagination-actions": {
+                        flexShrink: 0, // Prevent the actions from shrinking
+                      },
+                      // Add other styles as needed
+                    }}
+                  />
                 </Paper>
               </Box>
             )}

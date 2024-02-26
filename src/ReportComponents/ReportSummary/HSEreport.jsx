@@ -46,7 +46,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import SearchIcon from '@mui/icons-material/Search';
-import { CrystalPrint, GetAllEmployee, GetEmployee, GetProject, GetUser, GetcloseStatus, HSEReportApi } from '../../api/api';
+import { CrystalPrint, GetAllEmployee, GetProject, GetUser, GetcloseStatus, HSEReactReport } from '../../api/api';
 import ImageModal from './ImgViewModals';
 import Loader from '../../components/Loader/Loader';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -246,21 +246,21 @@ function HSEreport({ data }) {
     fetchData(resetFormData)
       }, [])
 
-  useEffect(() => {
-    const newFormdata={
-      DisplayLength: displayLength,
-        DisplayStart: displayStart,
-        FromDate: FromDate,
-        ToDate: TODate,
-        iProject: iProjects,
-        initiatedBy: intiate,
-        iActionBy: Action,
-        iRisklevel: riskLevel,
-        istatus: 0,
-        Search: "",
-    }
-    fetchData(newFormdata)
-  }, [displayLength,displayStart])
+  // useEffect(() => {
+  //   const newFormdata={
+  //     DisplayLength: displayLength,
+  //       DisplayStart: displayStart,
+  //       FromDate: FromDate,
+  //       ToDate: TODate,
+  //       iProject: iProjects,
+  //       initiatedBy: intiate,
+  //       iActionBy: Action,
+  //       iRisklevel: riskLevel,
+  //       istatus: 0,
+  //       Search: "",
+  //   }
+  //   fetchData(newFormdata)
+  // }, [displayLength,displayStart])
 
 
     const handleClear = () => {
@@ -275,13 +275,13 @@ function HSEreport({ data }) {
 
   // initialData SETTING FUNCTION-------------------------------------------
   const fetchData = async (initialData) => {
-    const newDisplayStart = page * rowsPerPage;
+const newDisplayStart = page * rowsPerPage;
 
         handleOpen()
     try {
-      const res = await HSEReportApi({
-        DisplayLength: initialData.DisplayLength,
-      DisplayStart: newDisplayStart,
+      const res = await HSEReactReport({
+        DisplayLength: displayLength,
+      DisplayStart: displayStart,
       FromDate: initialData.FromDate,
       ToDate: initialData.ToDate,
       iProject: initialData.iProject,
@@ -304,7 +304,7 @@ function HSEreport({ data }) {
     e.preventDefault();
     handleOpen()
     try {
-      const res = await HSEReportApi({
+      const res = await HSEReactReport({
         DisplayLength: displayLength,
         DisplayStart: displayStart,
         FromDate: FromDate,
@@ -402,10 +402,6 @@ function HSEreport({ data }) {
     }
 
   }
-
-  console.log(filteredRows,"filteredRows---------------------------------------");
-
-
   return (
     <div>
       <>
@@ -624,7 +620,7 @@ function HSEreport({ data }) {
                               md: "6px 12px",
                             }, // Adjust padding based on screen size
                           }}
-                        >Submit</Button>
+                        >Search</Button>
 
                         <Button
                           onClick={handleClear}
@@ -706,14 +702,9 @@ function HSEreport({ data }) {
                       onChange={handleSearch}
                       sx={{
                         '& input': {
-                          padding: '3px 4px', // Adjust padding for input text
+                          padding: '7px 10px', // Adjust padding for input text
                         },
-                      }}
-                      InputProps={{
-                        startAdornment: (
-                          <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                        ),
-                      }}
+                      }} 
                     />
                   </div>
                   <Paper sx={{ width: "100%", mb: 2 }}>
