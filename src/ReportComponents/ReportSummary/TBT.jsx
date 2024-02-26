@@ -64,7 +64,6 @@ function TBT({ data, name }) {
   const [open, setOpen] = React.useState(false);
   const [iProjects, setIproject] = useState(0)
   const [intiate, setinitiate] = useState(0)
-  const [visibleData, setVisibleData] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -86,32 +85,11 @@ function TBT({ data, name }) {
     setdisplayStart(newDisplayStart);
   };
 
-  useEffect(() => {
-    if (ProjectsList && ProjectsList.length > 0) {
-      // Filter out unnecessary keys and set visible data and headers
-      const filteredData = ProjectsList.map(row =>
-        Object.fromEntries(
-          Object.entries(row).filter(([key]) =>
-            !["totalRows",].includes(key)
-          )
-        )
-      );
-      setVisibleData(filteredData);
-      // Set visible headers
-      setVisibleHeaders(
-        Object.keys(ProjectsList[0])
-          .filter(key => !["totalRows"].includes(key))
-      );
-    }
-  }, [ProjectsList]);
-
   const handleExportToExcel = () => {
-    if (visibleData.length > 0) {
-      exportToExcel(visibleData, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    if (ProjectsList.length > 0) {
+      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
     }
   };
-
-
   const handleClose = () => {
     setOpen(false);
   };
@@ -143,7 +121,7 @@ function TBT({ data, name }) {
   };
 
   //API DATA CALLING USEEFECT----------------------------------------------
-   useEffect(() => {
+  useEffect(() => {
     const getProjects = async () => {
       try {
         const res = await GetProject({
@@ -207,14 +185,14 @@ function TBT({ data, name }) {
     setFromDate(formattedTenDaysAgoDate);
     setTodate(formattedCurrentDate);
     return {
-      DisplayLength: 0,
-        DisplayStart: 0,
-        FromDate: formattedTenDaysAgoDate,
-        ToDate: formattedCurrentDate,
-        iProject: 0,
-        iSupervisor: 0,
-        Search: "",
-        
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
+      FromDate: formattedTenDaysAgoDate,
+      ToDate: formattedCurrentDate,
+      iProject: 0,
+      iSupervisor: 0,
+      Search: "",
+
     }
   };
 
@@ -222,6 +200,19 @@ function TBT({ data, name }) {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
   }, [])
+  
+  useEffect(() => {
+    const newFormdata = {
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
+      FromDate: FromDate,
+      ToDate: TODate,
+      iProject: iProjects,
+      iSupervisor: intiate,
+      Search: "",
+    }
+    fetchData(newFormdata)
+  }, [displayLength, displayStart])
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -258,8 +249,8 @@ function TBT({ data, name }) {
     handleOpen()
     try {
       const res = await TBTReactReport({
-        DisplayLength: 0,
-        DisplayStart: 0,
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
         FromDate: FromDate,
         ToDate: TODate,
         iProject: iProjects,
@@ -287,14 +278,17 @@ function TBT({ data, name }) {
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
   const handleChangePage = (newPage) => {
     setPage(newPage);
-    handleDisplayStartChange(newPage * rowsPerPage)
+    const newDisplayStart = newPage * rowsPerPage;
+    handleDisplayStartChange(newDisplayStart);
   };
+
   const handleChangeRowsPerPage = (event) => {
     const newRowsPerPage = parseInt(event.target.value, 10);
     setRowsPerPage(newRowsPerPage);
     setPage(0);
-    handleDisplayStartChange(0);
-    handleDisplayLengthChange(parseInt(event.target.value, 10));
+    const newDisplayStart = 0;
+    handleDisplayStartChange(newDisplayStart);
+    handleDisplayLengthChange(newRowsPerPage);
   };
 
   //SEARCH FUNCTIONSS---------------------------------------------------------------------
@@ -303,7 +297,7 @@ function TBT({ data, name }) {
   };
   useEffect(() => {
     if (searchQuery) {
-      const filteredRows = visibleData.filter((row) =>
+      const filteredRows = ProjectsList.filter((row) =>
         Object.values(row).some((value) => {
           if (typeof value === "string") {
             return value.toLowerCase().includes(searchQuery.toLowerCase());
@@ -316,9 +310,9 @@ function TBT({ data, name }) {
       );
       setFilteredRows(filteredRows);
     } else {
-      setFilteredRows(visibleData);
+      setFilteredRows(ProjectsList);
     }
-  }, [searchQuery, visibleData]);
+  }, [searchQuery, ProjectsList, page, rowsPerPage]);
 
   const clickClose = () => {
     navigates("/home");
@@ -492,7 +486,7 @@ function TBT({ data, name }) {
                               md: "6px 12px",
                             }, // Adjust padding based on screen size
                           }}
-                        >Submit</Button>
+                        >Search</Button>
 
                         <Button
                           onClick={handleClear}
@@ -533,7 +527,7 @@ function TBT({ data, name }) {
                 marginTop: 20,
               }}
             >
-              {visibleData.length > 0 && (
+              {ProjectsList && (
                 <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
                   <div
                     style={{
@@ -575,14 +569,9 @@ function TBT({ data, name }) {
                       onChange={handleSearch}
                       sx={{
                         '& input': {
-                          padding: '3px 4px', // Adjust padding for input text
+                          padding: '7px 10px', // Adjust padding for input text
                         },
-                      }}
-                      InputProps={{
-                        startAdornment: (
-                          <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                        ),
-                      }}
+                      }} 
                     />
                   </div>
                   <Paper sx={{ width: "100%", mb: 2 }}>
@@ -597,23 +586,23 @@ function TBT({ data, name }) {
                           {filteredRows && filteredRows.length > 0 && (
                             <TableRow>
                               {Object.keys(filteredRows[0])
-                                .filter((key) => key !== "totalRows" && key !== "sPath" ) // Exclude sPath from the keys
+                                .filter((key) => key !== "totalRows" && key !== "sPath") // Exclude sPath from the keys
                                 .map((key) => (
                                   <TableCell
                                     key={key}
                                     align={"left"}
                                     sx={{
-                                      padding: "4px",
+                                      padding: "0px",
                                       border: " 1px solid #ddd",
                                       fontWeight: "600",
-                                      font: "14px",
+                                      font: "12px",
                                       backgroundColor: secondaryColorTheme,
                                       color: "white",
                                     }}
                                   >
                                     {key === "sImage" ? "Images" :
                                       key === "iTransId" ? "Print" :
-                                      key === "CreatedBy" ? "InitiatedBy" :
+                                        key === "CreatedBy" ? "InitiatedBy" :
                                           key}
                                   </TableCell>
                                 ))}
@@ -623,7 +612,6 @@ function TBT({ data, name }) {
 
                         <TableBody>
                           {filteredRows && filteredRows.length > 0 && filteredRows
-                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                             .map((row, index) => {
                               return (
                                 <TableRow
@@ -639,7 +627,7 @@ function TBT({ data, name }) {
                                     .map((key, idx) => (
                                       <TableCell
                                         sx={{
-                                          padding: "4px",
+                                          padding: "0px",
                                           border: " 1px solid #ddd",
                                           minWidth: "100px",
                                           whiteSpace: "nowrap",
@@ -655,7 +643,7 @@ function TBT({ data, name }) {
                                           borderBottom: "0px solid #ddd",
                                           borderLeft: "1px solid #ddd",
                                           borderRight: "1px solid #ddd",
-                                          fontSize: "14px",
+                                          fontSize: "12px",
                                           // textAlign: shouldAlignRight ? "right" : "left",
                                         }}
                                         key={idx}
@@ -691,7 +679,7 @@ function TBT({ data, name }) {
                     <TablePagination
                       rowsPerPageOptions={[5, 10, 25]}
                       component="div"
-                      count={visibleData.length}
+                      count={ProjectsList.length > 0 ? ProjectsList[0].totalRows : 0}
                       rowsPerPage={rowsPerPage}
                       page={page}
                       onPageChange={handleChangePage}

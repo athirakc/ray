@@ -65,7 +65,6 @@ function QHSE({ data, name }) {
   const [open, setOpen] = React.useState(false);
   const [iProjects, setIproject] = useState(0)
   const [intiate, setinitiate] = useState(0)
-  const [visibleData, setVisibleData] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -86,32 +85,11 @@ function QHSE({ data, name }) {
   const handleDisplayStartChange = (newDisplayStart) => {
     setdisplayStart(newDisplayStart);
   };
-
-  useEffect(() => {
-    if (ProjectsList && ProjectsList.length > 0) {
-      // Filter out unnecessary keys and set visible data and headers
-      const filteredData = ProjectsList.map(row =>
-        Object.fromEntries(
-          Object.entries(row).filter(([key]) =>
-            !["totalRows"].includes(key)
-          )
-        )
-      );
-      setVisibleData(filteredData);
-      // Set visible headers
-      setVisibleHeaders(
-        Object.keys(ProjectsList[0])
-          .filter(key => !["totalRows"].includes(key))
-      );
-    }
-  }, [ProjectsList]);
-
   const handleExportToExcel = () => {
-    if (visibleData.length>0) {
-      exportToExcel(visibleData, visibleHeaders,PageName); // Pass your filtered/visibleRows data here
-    }  };
-
-
+    if (ProjectsList.length > 0) {
+      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+    }
+  };
   const handleClose = () => {
     setOpen(false);
   };
@@ -190,15 +168,13 @@ function QHSE({ data, name }) {
 
 
     return {
-      DisplayLength: 0,
-      DisplayStart: 0,
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
       FromDate: formattedTenDaysAgoDate,
       ToDate: formattedCurrentDate,
       iProject: 0,
       iSiteincharge: 0,
-      istatus: 0,
       Search: "",
-        
     }
   };
 
@@ -207,6 +183,19 @@ function QHSE({ data, name }) {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
   }, [])
+
+  useEffect(() => {
+    const newFormdata = {
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
+      FromDate: FromDate,
+      ToDate: TODate,
+      iProject: iProjects,
+      iSiteincharge: intiate,
+      Search: "",
+    }
+    fetchData(newFormdata)
+  }, [displayLength, displayStart])
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -217,30 +206,29 @@ function QHSE({ data, name }) {
     setRiskLevel(0)
   };
 
-// initialData SETTING FUNCTION-------------------------------------------
-const fetchData = async (initialData) => {
-  handleOpen()
-  try {
-    const res = await QHSEReactReport({
-      DisplayLength: displayLength,
-      DisplayStart: displayStart,
-      FromDate: initialData.FromDate,
-      ToDate: initialData.ToDate,
-      iProject: initialData.iProject,
-      iSiteincharge: initialData.iSiteincharge,
-      istatus: initialData.istatus,
-      Search: ""
-    });
-    console.log(res,"incidentn--------------------------");
-    setProjectLists(res);
-    handleClose()
-  } catch (error) {
-    console.log(error);
-    handleClose()
+  // initialData SETTING FUNCTION-------------------------------------------
+  const fetchData = async (initialData) => {
+    handleOpen()
+    try {
+      const res = await QHSEReactReport({
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
+        FromDate: initialData.FromDate,
+        ToDate: initialData.ToDate,
+        iProject: initialData.iProject,
+        iSiteincharge: initialData.iSiteincharge,
+        Search: ""
+      });
+      console.log(res, "incidentn--------------------------");
+      setProjectLists(res);
+      handleClose()
+    } catch (error) {
+      console.log(error);
+      handleClose()
+    }
   }
-}
 
-//FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
+  //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
   const handleSave = async (e) => {
     e.preventDefault();
     handleOpen()
@@ -252,10 +240,9 @@ const fetchData = async (initialData) => {
         ToDate: TODate,
         iProject: iProjects,
         iSiteincharge: intiate,
-        istatus: 0,
         Search: "",
       });
-     
+
       setProjectLists(res);
       handleClose()
     } catch (error) {
@@ -274,27 +261,29 @@ const fetchData = async (initialData) => {
     setEmployee(obj)
   }
 
-//PAGINATION AND SEARCH FUNCTION-------------------------------------------------
-const handleChangePage = (newPage) => {
-  setPage(newPage);
-  handleDisplayStartChange(newPage * rowsPerPage)
-};
-const handleChangeRowsPerPage = (event) => {
-  const newRowsPerPage = parseInt(event.target.value, 10);
-  setRowsPerPage(newRowsPerPage);
-  setPage(0);
-  handleDisplayStartChange(0);
-  handleDisplayLengthChange(parseInt(event.target.value, 10));
-};
+  //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
+  const handleChangePage = (newPage) => {
+    setPage(newPage);
+    const newDisplayStart = newPage * rowsPerPage;
+    handleDisplayStartChange(newDisplayStart);
+  };
 
-//SEARCH FUNCTIONSS---------------------------------------------------------------------
-const handleSearch = (event) => {
-  setSearchQuery(event.target.value);
-};
+  const handleChangeRowsPerPage = (event) => {
+    const newRowsPerPage = parseInt(event.target.value, 10);
+    setRowsPerPage(newRowsPerPage);
+    setPage(0);
+    const newDisplayStart = 0;
+    handleDisplayStartChange(newDisplayStart);
+    handleDisplayLengthChange(newRowsPerPage);
+  };
 
+  //SEARCH FUNCTIONSS---------------------------------------------------------------------
+  const handleSearch = (event) => {
+    setSearchQuery(event.target.value);
+  };
   useEffect(() => {
     if (searchQuery) {
-      const filteredRows = visibleData.filter((row) =>
+      const filteredRows = ProjectsList.filter((row) =>
         Object.values(row).some((value) => {
           if (typeof value === "string") {
             return value.toLowerCase().includes(searchQuery.toLowerCase());
@@ -307,9 +296,9 @@ const handleSearch = (event) => {
       );
       setFilteredRows(filteredRows);
     } else {
-      setFilteredRows(visibleData);
+      setFilteredRows(ProjectsList);
     }
-  }, [searchQuery, visibleData]);
+  }, [searchQuery, ProjectsList, page, rowsPerPage]);
 
   const clickClose = () => {
     navigates("/home");
@@ -345,7 +334,7 @@ const handleSearch = (event) => {
               zIndex: 1,
             }}
           >
-      <Stack
+            <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={1}
               padding={1}
@@ -486,7 +475,7 @@ const handleSearch = (event) => {
                               md: "6px 12px",
                             }, // Adjust padding based on screen size
                           }}
-                        >Submit</Button>
+                        >Search</Button>
 
                         <Button
                           onClick={handleClear}
@@ -526,7 +515,7 @@ const handleSearch = (event) => {
                 marginTop: 20,
               }}
             >
-              {visibleData.length > 0 && (
+              {ProjectsList && (
                 <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
                   <div
                     style={{
@@ -568,14 +557,9 @@ const handleSearch = (event) => {
                       onChange={handleSearch}
                       sx={{
                         '& input': {
-                          padding: '3px 4px', // Adjust padding for input text
+                          padding: '7px 10px', // Adjust padding for input text
                         },
-                      }}
-                      InputProps={{
-                        startAdornment: (
-                          <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                        ),
-                      }}
+                      }} 
                     />
                   </div>
                   <Paper sx={{ width: "100%", mb: 2 }}>
@@ -587,7 +571,7 @@ const handleSearch = (event) => {
                         aria-labelledby="tableTitle"
                       >
                         <TableHead>
-                        {filteredRows && filteredRows.length > 0 && (
+                          {filteredRows && filteredRows.length > 0 ? (
                             <TableRow>
                               {Object.keys(filteredRows[0])
                                 .filter((key) => key !== "totalRows" && key !== "sPath") // Exclude sPath from the keys
@@ -599,24 +583,38 @@ const handleSearch = (event) => {
                                       padding: "4px",
                                       border: " 1px solid #ddd",
                                       fontWeight: "600",
-                                      font: "14px",
+                                      font: "12px",
                                       backgroundColor: secondaryColorTheme,
                                       color: "white",
                                     }}
                                   >
                                     {key === "sImage" ? "Images" :
                                       key === "iTransId" ? "Print" :
-                                      key === "CreatedBy" ? "InitiatedBy" :
+                                        key === "CreatedBy" ? "InitiatedBy" :
                                           key}
                                   </TableCell>
                                 ))}
                             </TableRow>
-                          )}
-                        </TableHead>
+                         ) : (
+                          <TableRow>
+                            <TableCell colSpan={1} sx={{
+                              padding: "4px",
+                              border: "1px solid #ddd",
+                              fontWeight: "600",
+                              fontSize: "12px",
+                              backgroundColor: secondaryColorTheme,
+                              color: "white",
+                            }}
+                              align="center"
+                            >
+                              No Data Here
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </TableHead>
 
                         <TableBody>
-                        {filteredRows && filteredRows.length > 0 && filteredRows
-                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                          {filteredRows && filteredRows.length > 0 && filteredRows
                             .map((row, index) => {
                               return (
                                 <TableRow
@@ -630,28 +628,28 @@ const handleSearch = (event) => {
                                     .filter((key) => key !== "totalRows" && key !== "sPath") // Exclude sPath from the keys
                                     .map((key, idx) => (
                                       <TableCell
-                                      sx={{
-                                        padding: "4px",
-                                        border: " 1px solid #ddd",
-                                        minWidth: "100px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                      style={{
-                                        // width: ${columnWidths[columnKey]}px,
-                                        maxWidth: "300px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        borderBottom: "0px solid #ddd",
-                                        borderLeft: "1px solid #ddd",
-                                        borderRight: "1px solid #ddd",
-                                        fontSize: "14px",
-                                        // textAlign: shouldAlignRight ? "right" : "left",
-                                      }}
-                                      key={idx}
-                                    >
+                                        sx={{
+                                          padding: "0px",
+                                          border: " 1px solid #ddd",
+                                          minWidth: "100px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "0px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "12px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
+                                        }}
+                                        key={idx}
+                                      >
                                         {key === "sImage" ? (
                                           row[key] ? (
                                             <Button onClick={() => handleOpenImages(row)}>
@@ -677,13 +675,13 @@ const handleSearch = (event) => {
                               );
                             })}
                         </TableBody>
-                        </Table>
+                      </Table>
 
-                        </TableContainer>
+                    </TableContainer>
                     <TablePagination
                       rowsPerPageOptions={[5, 10, 25]}
                       component="div"
-                      count={visibleData.length}
+                      count={ProjectsList.length > 0 ? ProjectsList[0].totalRows : 0}
                       rowsPerPage={rowsPerPage}
                       page={page}
                       onPageChange={handleChangePage}

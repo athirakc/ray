@@ -1,14 +1,14 @@
 import axios from "axios"
 import { baseUrlWEB } from "../config";
 
-  export const HSEReportApi = async (payload) => {
+  export const HSEReactReport = async (payload) => {
     try {
-      const response = await axios.get(`${baseUrlWEB}HSEReport`,{
+      const response = await axios.get(`${baseUrlWEB}HSEReactReport`,{
         params: payload,
       });
       return response?.data;
     } catch (error) {
-      console.log('HSEReport ERROR',error);
+      console.log('HSEReactReport ERROR',error);
     }
   };
 
