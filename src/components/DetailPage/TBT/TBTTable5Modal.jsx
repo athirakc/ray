@@ -219,7 +219,7 @@ export default function TBTTable5Modal({
                         value={code}
                         id="form6Example3"
                         autoComplete="off"
-                        label="Employee Code"
+                        label="Employee Code *"
                         onChange={(e) => setCode(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
@@ -241,7 +241,7 @@ export default function TBTTable5Modal({
                         value={designation}
                         id="form6Example3"
                         autoComplete="off"
-                        label="Designation"
+                        label="Designation *"
                         onChange={(e) => setDesignation(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",

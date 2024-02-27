@@ -648,7 +648,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         size="small"
                         autoComplete="off"
                         maxLength={100}
-                        label="Project Details"
+                        label="Project Details *"
                         value={projectDes}
                         onChange={(e) => setProjectDes(e.target.value)}
                         labelStyle={{
@@ -666,7 +666,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Location"
+                        label="Location *"
                         maxLength={80}
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
@@ -684,7 +684,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         type="date"
                         autoComplete="off"
                         size="small"
-                        label="Date"
+                        label="Date *"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                         labelStyle={{
@@ -741,7 +741,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         size="small"
                         autoComplete="off"
                         maxLength={300}
-                        label="Detail of Lifting Gear"
+                        label="Detail of Lifting Gear *"
                         value={detailsLifting}
                         onChange={(e) => setDetailsLifting(e.target.value)}
                         labelStyle={{
@@ -759,7 +759,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         autoComplete="off"
                         size="small"
                         maxLength={100}
-                        label="Sl.No of Lifting Gear"
+                        label="Sl.No of Lifting Gear *"
                         value={slNo}
                         onChange={(e) => setSlNo(e.target.value)}
                         labelStyle={{
@@ -778,7 +778,7 @@ export default function LGICDetails({ id, action, apiName }) {
                         size="small"
                         maxLength={500}
                         rows={2}
-                        label="General Comments"
+                        label="General Comments *"
                         value={general}
                         onChange={(e) => setGeneral(e.target.value)}
                         labelStyle={{

@@ -628,7 +628,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Location"
+                        label="Location *"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         labelStyle={{
@@ -670,7 +670,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="date"
                         size="small"
                         autoComplete="off"
-                        label="Date"
+                        label="Date *"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                         labelStyle={{
@@ -687,7 +687,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="time"
                         size="small"
                         autoComplete="off"
-                        label="Time"
+                        label="Time *"
                         value={time}
                         onChange={(e) => setTime(e.target.value)}
                         labelStyle={{
@@ -719,7 +719,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="number"
                         size="small"
                         autoComplete="off"
-                        label="No.of manpower"
+                        label="No.of manpower *"
                         value={manPower}
                         onChange={(e) => {
                           const inputValue = e.target.value;
@@ -742,7 +742,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Job type"
+                        label="Job type *"
                         value={jobType}
                         onChange={(e) => setJobType(e.target.value)}
                         labelStyle={{
@@ -759,7 +759,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Job description"
+                        label="Job description *"
                         value={jobDes}
                         onChange={(e) => setJobDes(e.target.value)}
                         labelStyle={{
@@ -776,7 +776,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Tool & Equipment used"
+                        label="Tool & Equipment used *"
                         value={tqUsed}
                         onChange={(e) => setTqUsed(e.target.value)}
                         labelStyle={{
@@ -793,7 +793,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="time"
                         size="small"
                         autoComplete="off"
-                        label="Job start time"
+                        label="Job start time *"
                         value={jobStart}
                         onChange={(e) => setJobStart(e.target.value)}
                         labelStyle={{
@@ -810,7 +810,7 @@ export default function TBTDetails({ id, action, apiName }) {
                         type="time"
                         size="small"
                         autoComplete="off"
-                        label="Job end time"
+                        label="Job end time *"
                         value={jobEnd}
                         onChange={(e) => setJobEnd(e.target.value)}
                         labelStyle={{

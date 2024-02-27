@@ -629,7 +629,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         type="text"
                         autoComplete="off"
                         size="small"
-                        label="Project Details"
+                        label="Project Details *"
                         value={projectDes}
                         onChange={(e) => setProjectDes(e.target.value)}
                         labelStyle={{
@@ -647,7 +647,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Location"
+                        label="Location *"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         labelStyle={{
@@ -664,7 +664,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         type="date"
                         size="small"
                         autoComplete="off"
-                        label="Date"
+                        label="Date *"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                         labelStyle={{
@@ -695,7 +695,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         type="text"
                         autoComplete="off"
                         size="small"
-                        label="Activity"
+                        label="Activity *"
                         value={activity}
                         onChange={(e) => setActivity(e.target.value)}
                         labelStyle={{
@@ -714,7 +714,7 @@ export default function QHSEDetails({ id, action, apiName }) {
                         size="small"
                         autoComplete="off"
                         rows={2}
-                        label="General Comments"
+                        label="General Comments *"
                         value={general}
                         onChange={(e) => setGeneral(e.target.value)}
                         labelStyle={{

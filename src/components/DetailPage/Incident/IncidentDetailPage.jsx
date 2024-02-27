@@ -176,6 +176,8 @@ export default function IncidentDetailPage({ id, action, apiName }) {
               (image) => `${myObject?.Header[0]?.sPath}${image}`
             );
             setSelectedImage(fullImagePathArray);
+          }else{
+            setSelectedImage([])
           }
         }
       } else {
@@ -617,7 +619,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             required
                             id={`form3Example`}
                             type="text"
-                            label="Location of Incident"
+                            label="Location of Incident *"
                             maxLength={80}
                             autoComplete="off"
                             size="small"
@@ -637,7 +639,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             type="date"
                             size="small"
                             autoComplete="off"
-                            label="Date"
+                            label="Date *"
                             value={date}
                             onChange={(e) => setDate(e.target.value)}
                             labelStyle={{
@@ -654,7 +656,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             type="time"
                             size="small"
                             autoComplete="off"
-                            label="Time of Incident"
+                            label="Time of Incident *"
                             value={time}
                             onChange={(e) => setTime(e.target.value)}
                             labelStyle={{
@@ -715,7 +717,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             required
                             id={`form3Example`}
                             type="text"
-                            label="Description of Incident"
+                            label="Description of Incident *"
                             size="small"
                             autoComplete="off"
                             rows={2}
@@ -738,7 +740,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             autoComplete="off"
                             rows={2}
                             maxLength={500}
-                            label="Description of Damage"
+                            label="Description of Damage *"
                             value={descriptionDam}
                             onChange={(e) => setDescriptionDam(e.target.value)}
                             labelStyle={{
@@ -755,7 +757,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             type="number"
                             size="small"
                             autoComplete="off"
-                            label="Number of person injured"
+                            label="Number of person injured *"
                             value={numberInjured}
                             onChange={(e) => {
                               const inputValue = e.target.value;
@@ -784,7 +786,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             autoComplete="off"
                             maxLength={500}
                             rows={2}
-                            label="Names of injured people and details of injuries"
+                            label="Names of injured people and details of injuries *"
                             value={nameInjured}
                             onChange={(e) => setNameInjured(e.target.value)}
                             labelStyle={{
@@ -819,7 +821,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             id={`form3Example`}
                             type="text"
                             autoComplete="off"
-                            label="Immediate Causes"
+                            label="Immediate Causes *"
                             maxLength={500}
                             size="small"
                             onChange={(e) => setImmediate(e.target.value)}
@@ -839,7 +841,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             type="text"
                             autoComplete="off"
                             maxLength={500}
-                            label="Underlying Causes"
+                            label="Underlying Causes *"
                             size="small"
                             onChange={(e) => setUnderlying(e.target.value)}
                             value={underlying}

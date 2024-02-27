@@ -615,7 +615,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Project Details"
+                        label="Project Details *"
                         value={projectDes}
                         onChange={(e) => setProjectDes(e.target.value)}
                         labelStyle={{
@@ -633,7 +633,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Location"
+                        label="Location *"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         labelStyle={{
@@ -650,7 +650,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         type="date"
                         autoComplete="off"
                         size="small"
-                        label="Date"
+                        label="Date *"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                         labelStyle={{
@@ -667,7 +667,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         type="text"
                         autoComplete="off"
                         size="small"
-                        label="Client"
+                        label="Client *"
                         readOnly
                         value={client}
                         onChange={(e) => setClient(e.target.value)}
@@ -707,7 +707,7 @@ export default function PPEDetails({ id, action, apiName }) {
                         autoComplete="off"
                         size="small"
                         rows={2}
-                        label="General Comments"
+                        label="General Comments *"
                         value={general}
                         onChange={(e) => setGeneral(e.target.value)}
                         labelStyle={{

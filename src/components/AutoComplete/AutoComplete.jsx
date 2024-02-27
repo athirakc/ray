@@ -97,8 +97,8 @@ export default function AutoComplete({
         )}
         renderInput={(params) => (
           <TextField
-            required
-            label="Project"
+          required
+          label={`Project`}
             {...params}
             inputProps={{
               ...params.inputProps,

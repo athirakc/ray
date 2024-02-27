@@ -640,7 +640,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Project Details"
+                        label="Project Details *"
                         value={projectDes}
                         onChange={(e) => setProjectDes(e.target.value)}
                         labelStyle={{
@@ -658,7 +658,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Location"
+                        label="Location *"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         labelStyle={{
@@ -675,7 +675,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         type="date"
                         size="small"
                         autoComplete="off"
-                        label="Date"
+                        label="Date *"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                         labelStyle={{
@@ -730,7 +730,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Make & Model"
+                        label="Make & Model *"
                         value={makemodel}
                         onChange={(e) => setMakeModel(e.target.value)}
                         labelStyle={{
@@ -747,7 +747,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         type="date"
                         size="small"
                         autoComplete="off"
-                        label="Driving Licence Expiry"
+                        label="Driving Licence Expiry *"
                         value={dLExpiry}
                         onChange={(e) => setDLExpiry(e.target.value)}
                         labelStyle={{
@@ -764,7 +764,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Registation No."
+                        label="Registation No. *"
                         value={register}
                         onChange={(e) => setRegister(e.target.value)}
                         labelStyle={{
@@ -781,7 +781,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Operator Name"
+                        label="Operator Name *"
                         value={operator}
                         onChange={(e) => setOperator(e.target.value)}
                         labelStyle={{
@@ -799,7 +799,7 @@ export default function MCCDetails({ id, action, apiName }) {
                         size="small"
                         autoComplete="off"
                         rows={2}
-                        label="General Comments"
+                        label="General Comments *"
                         value={general}
                         onChange={(e) => setGeneral(e.target.value)}
                         labelStyle={{

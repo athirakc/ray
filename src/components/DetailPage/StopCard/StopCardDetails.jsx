@@ -589,7 +589,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Project Code"
+                        label="Project Code *"
                         value={projectCode}
                         onChange={(e) => setProjectCode(e.target.value)}
                         labelStyle={{
@@ -605,7 +605,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         size="small"
-                        label="Location"
+                        label="Location *"
                         autoComplete="off"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
@@ -623,7 +623,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Activity"
+                        label="Activity *"
                         value={activity}
                         onChange={(e) => setActivity(e.target.value)}
                         labelStyle={{
@@ -653,7 +653,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Employee Code"
+                        label="Employee Code *"
                         value={employeeCode}
                         onChange={(e) => setEmployeeCode(e.target.value)}
                         labelStyle={{
@@ -669,7 +669,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         autoComplete="off"
-                        label="Observation"
+                        label="Observation *"
                         size="small"
                         rows={2}
                         onChange={(e) => setObservation(e.target.value)}
@@ -687,7 +687,7 @@ export default function StopCardDetails({ id, action, apiName }) {
                         id={`form3Example`}
                         type="text"
                         autoComplete="off"
-                        label="Corrective Action"
+                        label="Corrective Action *"
                         size="small"
                         rows={2}
                         onChange={(e) => setCorrective(e.target.value)}

@@ -357,7 +357,7 @@ export default function Modal({
                         id="form6Example1"
                         autoComplete="off"
                         maxLength={500}
-                        label="Observations / Findings"
+                        label="Observations / Findings *"
                         onChange={(e) => setObservation(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
@@ -439,7 +439,7 @@ export default function Modal({
                         value={actionReq}
                         id="form6Example3"
                         maxLength={500}
-                        label="Action Required"
+                        label="Action Required *"
                         onChange={(e) => setActionReq(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
@@ -479,7 +479,7 @@ export default function Modal({
                         value={date}
                         id="form6Example6"
                         type="date"
-                        label="Target Date"
+                        label="Target Date *"
                         onChange={(e) => setDate(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
