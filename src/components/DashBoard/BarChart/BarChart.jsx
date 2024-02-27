@@ -29,7 +29,6 @@ export default function BarChart({ data, id }) {
 
   const handleAction = async (value, graphKey) => {
     try {
-        handleOpenModal()
       let response;
       const commonParams = {
         path: foundData.pathName,
@@ -52,6 +51,7 @@ export default function BarChart({ data, id }) {
           iEmployee: value.iEmployee,
         });
       }
+      handleOpenModal()
       handleClose()
       setModalData(response);
     } catch (error) {
