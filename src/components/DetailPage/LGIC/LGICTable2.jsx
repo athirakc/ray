@@ -240,6 +240,7 @@ export default function LGICTable2({ data, handleChildData, name }) {
                                             sx={{
                                               border: "1px solid #ddd",
                                               whiteSpace: "nowrap",
+                                              minWidth:"200px"
                                             }}
                                             key={row[column]}
                                             component="th"

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import {
   Button,
@@ -65,6 +65,8 @@ export default function ModalTable({
     display: isOpen ? "block" : "none",
   };
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const rows =
     data &&
     data.map((item) => ({
@@ -82,8 +84,11 @@ export default function ModalTable({
       )
     );
 
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+
+  useEffect(()=>{
+    setPage(0)
+  },[data])
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);

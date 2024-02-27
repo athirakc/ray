@@ -263,56 +263,53 @@ export default function MCCTable({ data, handleChildData, name }) {
                                       <>
                                         {column === "iCompliance" ? (
                                           <TableCell
-                                            sx={{
-                                              border: "1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="none"
-                                            align="center"
-                                          >
-                                            <FormControl>
-                                              <RadioGroup
-                                                row
-                                                aria-labelledby="demo-row-radio-buttons-group-label"
-                                                name="row-radio-buttons-group"
-                                              >
-                                                <FormControlLabel
-                                                  value="yes"
-                                                  control={<Radio />}
-                                                  label="Yes"
-                                                  sx={radioButtonStyle}
-                                                  checked={row[column] === 1}
-                                                  onChange={() =>
-                                                    handleChange(index1, 1)
-                                                  }
-                                                />
-                                                <FormControlLabel
-                                                  value="no"
-                                                  control={<Radio />}
-                                                  label="No"
-                                                  sx={radioButtonStyle}
-                                                  checked={row[column] === 2}
-                                                  onChange={() =>
-                                                    handleChange(index1, 2)
-                                                  }
-                                                />
-                                                <FormControlLabel
-                                                  value="N/A"
-                                                  control={<Radio />}
-                                                  label="N/A"
-                                                  sx={radioButtonStyle}
-                                                  checked={row[column] === 3}
-                                                  onChange={() =>
-                                                    handleChange(index1, 3)
-                                                  }
-                                                />
-                                              </RadioGroup>
-                                            </FormControl>
-                                          </TableCell>
+                                          sx={{
+                                            border: "1px solid #ddd",
+                                            whiteSpace: "nowrap",
+                                            textAlign: "center", // Add this line to center align the content
+                                            minWidth:"200px"
+                                          }}
+                                          key={row[column]}
+                                          component="th"
+                                          id={labelId}
+                                          scope="row"
+                                          padding="none"
+                                          align="center"
+                                        >
+                                          <FormControl>
+                                            <RadioGroup
+                                              row
+                                              aria-labelledby="demo-row-radio-buttons-group-label"
+                                              name="row-radio-buttons-group"
+                                            >
+                                              <FormControlLabel
+                                                value="yes"
+                                                control={<Radio />}
+                                                label="Yes"
+                                                sx={radioButtonStyle}
+                                                checked={row[column] === 1}
+                                                onChange={() => handleChange(index1, 1)}
+                                              />
+                                              <FormControlLabel
+                                                value="no"
+                                                control={<Radio />}
+                                                label="No"
+                                                sx={radioButtonStyle}
+                                                checked={row[column] === 2}
+                                                onChange={() => handleChange(index1, 2)}
+                                              />
+                                              <FormControlLabel
+                                                value="N/A"
+                                                control={<Radio />}
+                                                label="N/A"
+                                                sx={radioButtonStyle}
+                                                checked={row[column] === 3}
+                                                onChange={() => handleChange(index1, 3)}
+                                              />
+                                            </RadioGroup>
+                                          </FormControl>
+                                        </TableCell>
+                                        
                                         ) : column === "sRemarks" ? (
                                           <TableCell
                                             sx={{

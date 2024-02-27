@@ -209,6 +209,7 @@ export default function TBTTable1({ data, handleChildData }) {
                                               whiteSpace: "nowrap",
                                               position: "relative", // Add this property
                                               zIndex: 0, // Set the z-index to 0
+                                              minWidth:"200px"
                                             }}
                                             key={row[column]}
                                             component="th"
