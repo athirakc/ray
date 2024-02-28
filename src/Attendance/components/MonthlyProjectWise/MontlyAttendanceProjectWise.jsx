@@ -229,7 +229,7 @@ function MontlyAttendanceProjectWise() {
                 variant="h6"
                 component="h2"
               >
-                Monthly Attendance Project Wise
+               {pageTitle.sName}
               </Typography>
             </Box>
             <Box>

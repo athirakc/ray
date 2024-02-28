@@ -6,6 +6,7 @@ import DailyAbsenteesReport from './components/DailyAbsentees/DailyAbsenteesRepo
 import MonthlySummaryProjectWise from './components/MonthlySummary/MonthlySummaryProjectWise';
 import MonthlyMasterProjectWise from './components/MonthlyMaster/MonthlyMasterProjectWise';
 import MontlyAttendanceProjectWise from './components/MonthlyProjectWise/MontlyAttendanceProjectWise';
+import Footer from './components/Footer/Footer';
 
 
 function AttendanceReport() {
@@ -22,8 +23,8 @@ function AttendanceReport() {
 
   return (
     
-    <div>
-    <>
+    <div className='AttendanceMain'>
+    <div className='AttendanceSubMain'>
 
       {pageTitle && (
         pageTitle.iScreenId === 16 ? <DailyProjectWiseReport /> :
@@ -35,9 +36,10 @@ function AttendanceReport() {
 
               null
       )}
+      
 
-
-    </>
+    </div>
+        <Footer/>
   </div >
   )
 }

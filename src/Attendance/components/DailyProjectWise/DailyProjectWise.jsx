@@ -308,7 +308,7 @@ function DailyProjectWiseReport() {
   
   const handleExcelExport = async () => {
     try {
-      const report_name = "DailyAttendanceReportProjectWise"
+      const report_name = `${pageTitle.sName}`
       handleOpen(); // Assuming you use this state to show some loading indicator
       await exportToExcel({ReportName:report_name,filteredRows:excelData, formData:formData,headers:excelHeaders});
     } catch (error) {
@@ -359,7 +359,7 @@ function DailyProjectWiseReport() {
                 variant="h6"
                 component="h2"
               >
-                Daily Attendance Project Wise
+                {pageTitle.sName}
               </Typography>
             </Box>
             <Box>

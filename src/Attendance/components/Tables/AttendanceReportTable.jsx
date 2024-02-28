@@ -118,7 +118,8 @@ function EnhancedTableHead(props) {
     numSelected,
     rowCount,
     onRequestSort,
-    columnOrder
+    columnOrder,
+    headCells
    
   } = props;
 
@@ -128,6 +129,7 @@ function EnhancedTableHead(props) {
   
   return (
     <TableHead>
+      {rowCount>0 &&
       <TableRow>
         
        {columnOrder.map((headCell) => (
@@ -136,7 +138,10 @@ function EnhancedTableHead(props) {
             align={"left"}
             sortDirection={orderBy === headCell.id ? order : false}
             sx={{
-              padding: "4px",
+              padding: "0px",
+              paddingLeft:"4px",
+              paddingTop:"3px",
+              paddingBottom:"3px",
               border: " 1px solid #ddd",
               fontWeight: "600",
               font: "14px",
@@ -159,6 +164,25 @@ function EnhancedTableHead(props) {
           </TableCell>
         ))}
       </TableRow>
+      }
+      {rowCount === 0 && (
+       <TableRow>
+         <TableCell
+           colSpan={headCells.length}
+           align={"center"} // Center align the text
+           sx={{
+             padding: "4px",
+             border: "1px solid #ddd",
+             fontWeight: "600",
+             fontSize: "14px",
+             backgroundColor: secondaryColorTheme,
+             color: "white",
+           }}
+         >
+           No Record Found
+         </TableCell>
+       </TableRow>
+     )}
     </TableHead>
   );
 }
@@ -205,7 +229,15 @@ export default function EnhancedTableLog(props) {
     });
   };
 
- 
+  const headCells =
+  rows.length > 0
+    ? Object.keys(rows[0]).map((key) => ({
+        id: key,
+        numeric: !isNaN(rows[0][key]), // Set numeric based on the type of the first row's value
+        disablePadding: false,
+        label: key, // Use key as the label
+      }))
+    : [];
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
@@ -349,6 +381,7 @@ export default function EnhancedTableLog(props) {
               onRequestSort={handleRequestSort}
               rowCount={filteredRows.length}
               columnOrder={columnOrder}
+              headCells={headCells}
             />
             <TableBody>
             {stableSort(filteredRows, getComparator(order, orderBy))
@@ -369,7 +402,8 @@ export default function EnhancedTableLog(props) {
                    
                    {columnOrder.map((column) => (
                       <TableCell sx={{
-                        padding: "4px",
+                        padding: "0px",
+                        paddingLeft:"4px",
                         border: " 1px solid #ddd",
                         minWidth: "100px",
                         whiteSpace: "nowrap",

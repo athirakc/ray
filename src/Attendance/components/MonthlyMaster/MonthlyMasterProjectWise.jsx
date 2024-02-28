@@ -229,7 +229,7 @@ function MonthlyMasterProjectWise() {
                 variant="h6"
                 component="h2"
               >
-                Monthly Master Project Wise
+                {pageTitle.sName}
               </Typography>
             </Box>
             <Box>

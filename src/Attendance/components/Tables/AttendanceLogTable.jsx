@@ -97,6 +97,7 @@ function EnhancedTableHead(props) {
   const visibleColumns = ["sEmployee", "sEmployeeCode", "sProject", "sCheckIn", "sCheckOut"];
   return (
     <TableHead>
+      {rowCount>0 &&
       <TableRow>
         {pageTitle !== 11 && (
           <TableCell
@@ -126,7 +127,10 @@ function EnhancedTableHead(props) {
             align={"left"}
             //sortDirection={orderBy === headCell.id ? order : false}
             sx={{
-              padding: "4px",
+              padding: "0px",
+              paddingLeft:"4px",
+              paddingTop:"3px",
+              paddingBottom:"3px",
               border: " 1px solid #ddd",
               fontWeight: "600",
               font: "14px",
@@ -149,6 +153,25 @@ function EnhancedTableHead(props) {
           </TableCell>
         ))}
       </TableRow>
+      }
+      {rowCount === 0 && (
+       <TableRow>
+         <TableCell
+           colSpan={headCells.length}
+           align={"center"} // Center align the text
+           sx={{
+             padding: "4px",
+             border: "1px solid #ddd",
+             fontWeight: "600",
+             fontSize: "14px",
+             backgroundColor: secondaryColorTheme,
+             color: "white",
+           }}
+         >
+           No Record Found
+         </TableCell>
+       </TableRow>
+     )}
     </TableHead>
   );
 }
@@ -421,7 +444,8 @@ export default function EnhancedTableLog(props) {
                    {columnOrder.map((column) => (
                       <TableCell
                         sx={{
-                          padding: "4px",
+                          padding: "0px",
+                          paddingLeft:"4px",
                           border: " 1px solid #ddd",
                           minWidth: "100px",
                           whiteSpace: "nowrap",
