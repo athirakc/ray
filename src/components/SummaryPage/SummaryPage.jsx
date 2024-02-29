@@ -36,8 +36,8 @@ import QHSEDetails from "../DetailPage/QHSE/QHSEDetails";
 import PPEDetails from "../DetailPage/PPE/PPEDetails";
 import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
-import exportToExcel from "../../ReportComponents/ReportSummary/ExportTOexcel";
 import Footer from "../DetailPage/Footer/Footer";
+import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -126,7 +126,7 @@ function EnhancedTableHead(props) {
             return (
               <TableCell onClick={()=>setDisplay(!display)}
                 sx={{ border: "1px solid #ddd" }}
-                key={index + header}
+                key={`${index}-${header}`}
                 align="left" // Set the alignment to left
                 padding="normal"
                 sortDirection={orderBy === header ? order : false}
@@ -407,7 +407,7 @@ export default function SummaryPage() {
 
   const handleExcel = () => {
     const Id = ["iTransId"];
-    exportToExcel(data, Id, details?.sName);
+    exportToExcelForm(data, Id, details?.sName);
   };
 
   return (

@@ -22,11 +22,7 @@ import {
 } from "mdb-react-ui-kit";
 import PrintIcon from "@mui/icons-material/Print";
 import { buttonColors, secondaryColorTheme } from "../../../config";
-import {
-  generateExcelData,
-  getCurrentDate,
-} from "../ExcelFunction/ExcelFunction";
-import exportToExcel from "../../../ReportComponents/ReportSummary/ExportTOexcel";
+import exportToExcelForm from "../ExcelFunction/ExcelFunction";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -106,7 +102,7 @@ export default function ModalTable({
     if (data) {
       try {
         const Id = [""];
-        exportToExcel(
+        exportToExcelForm(
           data,
           Id,
           `${foundData.chartName}${

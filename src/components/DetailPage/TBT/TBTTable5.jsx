@@ -481,6 +481,7 @@ export default function TBTTable5({ data, handleChildData }) {
         handleCloseModal={handleCloseModal}
         handleRowData={handleRowData}
         rowIndex={rowIndex}
+        allData={tableData}
       />
       <ImageModal
         isOpen={isImageModalOpenSign}

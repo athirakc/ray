@@ -3,7 +3,12 @@ import React, { useEffect, useState } from "react";
 import Loader from "../Loader/Loader";
 import { getCompany } from "../../api/apiCall";
 
-export default function AutoComplete3({ label, value, onChangeName }) {
+export default function AutoComplete3({
+  label,
+  value,
+  onChangeName,
+  employeeDet,
+}) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
 
@@ -41,6 +46,8 @@ export default function AutoComplete3({ label, value, onChangeName }) {
     { sName: "Preventive", iId: 2 },
   ];
 
+  const newCompany = [{ iId: 3, sName: "Subcontract", sCode: "3" }];
+
   const fetchData = async () => {
     const response = await getCompany();
     if (response?.Status === "Success") {
@@ -61,11 +68,15 @@ export default function AutoComplete3({ label, value, onChangeName }) {
     } else if (label === "Type") {
       setSuggestion(type);
     } else if (label === "Company") {
-      fetchData();
+      if (employeeDet?.iId === 2552) {
+        setSuggestion(newCompany);
+      } else {
+        fetchData();
+      }
     } else {
       setSuggestion([]);
     }
-  }, [label]);
+  }, [label, employeeDet]);
 
   const getOptionById = (id, options) => {
     return options.find((option) => option.iId === id) || null;

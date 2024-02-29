@@ -12,8 +12,8 @@ export let baseUrlWEB = "http://103.120.178.195/Sang.Ray.Web.Api/Ray/"
 
 
 export const barTable = [
-    { Id: 9, chartName: "HSE Form Data", chartType: "PIE" },
-    { Id: 10, chartName: "Incident", chartType: "PIE" },
+    { Id: 9, chartName: "HSE Form Data", chartType: "PIE",  colorBg:"#189fb5" },
+    { Id: 10, chartName: "Incident", chartType: "PIE" , colorBg:"#27a844" },
     {
       Id: 2,
       chartName: "StopCard",
@@ -23,6 +23,7 @@ export const barTable = [
       Y_countName: "Y_Stopcardcount",
       A_countName: "A_Stopcardcount",
       pathName: "StopCardDashboardPopup",
+      colorBg:"#fec007"
     },
     {
       Id: 3,
@@ -33,6 +34,7 @@ export const barTable = [
       Y_countName: "Y_Stopcardcount",
       A_countName: "A_Stopcardcount",
       pathName: "StopCardDashboardPopup",
+      colorBg:"#dc3546"
     },
     {
       Id: 4,
@@ -42,6 +44,7 @@ export const barTable = [
       Y_countName: "Y_Incidentcount",
       A_countName: "A_Incidentcount",
       pathName: "IncidentDashboardPopup",
+      colorBg:"#1385ff"
     },
     {
       Id: 5,
@@ -51,6 +54,7 @@ export const barTable = [
       Y_countName: "Y_LGICcount",
       A_countName: "A_LGICcount",
       pathName: "LGICDashboardPopup",
+      colorBg:"#3b71ca"
     },
     {
       Id: 6,
@@ -60,6 +64,7 @@ export const barTable = [
       Y_countName: "Y_QHSEcount",
       A_countName: "A_QHSEcount",
       pathName: "QHSEDashboardPopup",
+      colorBg:"#e17aa0"
     },
     {
       Id: 7,
@@ -69,6 +74,7 @@ export const barTable = [
       Y_countName: "Y_PPEcount",
       A_countName: "A_PPEcount",
       pathName: "PPEDashboardPopup",
+      colorBg:"#ff6347"
     },
     {
       Id: 8,
@@ -78,6 +84,7 @@ export const barTable = [
       Y_countName: "Y_MCCcount",
       A_countName: "A_MCCcount",
       pathName: "MCCDashboardPopup",
+      colorBg:"#9932cc"
     },
   ];
   

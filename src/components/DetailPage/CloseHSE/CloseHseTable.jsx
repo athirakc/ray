@@ -41,6 +41,7 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            paddingLeft:4
           }}
           align="center" // Set the alignment to left
         >
@@ -50,6 +51,22 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            paddingLeft:4
+          }}
+          component="th"
+          scope="row"
+          padding="normal"
+          align="center"
+        >
+          <TableSortLabel sx={{ color: "#fff" }}>
+            Image
+          </TableSortLabel>
+        </TableCell>
+        <TableCell
+          sx={{
+            border: "1px solid #ddd",
+            whiteSpace: "nowrap",
+            paddingLeft:4
           }}
           component="th"
           scope="row"
@@ -64,6 +81,7 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            paddingLeft:4
           }}
           component="th"
           scope="row"
@@ -76,6 +94,7 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            paddingLeft:4
           }}
           component="th"
           scope="row"
@@ -90,6 +109,7 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            paddingLeft:4
           }}
           component="th"
           scope="row"
@@ -102,6 +122,7 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            paddingLeft:4
           }}
           component="th"
           scope="row"
@@ -214,7 +235,18 @@ export default function CloseHseTable({ data, handleChildData }) {
                           align="center"
                         >
                           <>
-                            1{" "}
+                            1
+                          </>
+                        </TableCell>
+                        <TableCell
+                          sx={{
+                            border: "1px solid #ddd",
+                            whiteSpace: "nowrap",
+                          }}
+                          align="center"
+                        >
+                          <>
+                      
                             <IconButton
                               onClick={() =>
                                 handleImageClickSign(
@@ -231,7 +263,6 @@ export default function CloseHseTable({ data, handleChildData }) {
                             </IconButton>
                           </>
                         </TableCell>
-
                         <TableCell
                           sx={{
                             border: "1px solid #ddd",

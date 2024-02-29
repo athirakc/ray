@@ -7,6 +7,19 @@ import PieChart from "./PieChart/PieChart";
 import BarChart from "./BarChart/BarChart";
 import Loader from "../Loader/Loader";
 
+const buttonColors = [
+  "primary",
+  "success",
+  "info",
+  "warning",
+  "danger",
+  "secondary",
+  "dark",
+  "light",
+  "purple",
+  "pink",
+];
+
 export default function Label() {
   const [id, setId] = useState();
   const [chartType, setChartType] = useState();
@@ -51,16 +64,20 @@ export default function Label() {
                 className={`dashboard-button ${
                   id === barData.Id ? "active" : ""
                 }`}
-                color="primary"
                 shape="rounded-pill"
+                color="white"
                 style={{
                   marginRight: "10px",
                   height: "40px",
                   width: "150px",
                   textTransform: "none",
+                  backgroundColor:`${barData?.colorBg}`,
+                  color:"white",
+                }}
+                hoverStyle={{
+                  backgroundColor: `${barData?.hoverColor || 'white'}`, // Define a hover color or use a default color
                 }}
               >
-                {" "}
                 {barData.chartName}
               </CButton>
             ))}

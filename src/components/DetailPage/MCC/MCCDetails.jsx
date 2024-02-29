@@ -495,6 +495,19 @@ export default function MCCDetails({ id, action, apiName }) {
     }
   };
 
+  const getCurrentDate = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    let month = today.getMonth() + 1;
+    let day = today.getDate();
+
+    // Pad single-digit month and day with a leading zero
+    month = month < 10 ? `0${month}` : month;
+    day = day < 10 ? `0${day}` : day;
+
+    return `${year}-${month}-${day}`;
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -753,9 +766,11 @@ export default function MCCDetails({ id, action, apiName }) {
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        min={getCurrentDate()}
                       />
                     </div>
                   </MDBCol>
+
                   <MDBCol lg="3" md="4" sm="6" xs="12">
                     <div className="mb-3">
                       <MDBInput

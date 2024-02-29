@@ -7,6 +7,7 @@ import { getModalApi } from "../../../api/dashboardApi";
 import { barTable } from "../../../config";
 import ModalTable from "../Modal/ModalTable";
 import Loader from "../../Loader/Loader";
+import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
 export default function BarChart({ data, id }) {
   const [open, setOpen] = React.useState(false);
@@ -15,6 +16,8 @@ export default function BarChart({ data, id }) {
   const [values, setValues] = useState();
   const [status, setStatus] = useState();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     // Add any side effects here if needed.
@@ -25,6 +28,17 @@ export default function BarChart({ data, id }) {
   };
   const handleOpen = () => {
     setOpen(true);
+  };
+
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
   };
 
   const handleAction = async (value, graphKey) => {
@@ -38,22 +52,29 @@ export default function BarChart({ data, id }) {
         iGraphType: statusByGraphKey[graphKey],
       };
        handleOpen()
-      if (value.sProject && statusByGraphKey[graphKey]) {
+      if (value?.sProject && statusByGraphKey[graphKey]) {
         response = await getModalApi({
           ...commonParams,
           iProject: value.iProject,
           iEmployee: 0,
         });
-      } else if (value.sEmployee && statusByGraphKey[graphKey]) {
+        setModalData(response);
+        handleOpenModal()
+      } else if (value?.sEmployee && statusByGraphKey[graphKey]) {
         response = await getModalApi({
           ...commonParams,
           iProject: 0,
           iEmployee: value.iEmployee,
         });
+        setModalData(response);
+        handleOpenModal()
+      }else{
+        handleCloseModal()
+        setModalData([])
+        setMessage("Please try again")
+        handleOpenAlert()
       }
-      handleOpenModal()
       handleClose()
-      setModalData(response);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -98,7 +119,7 @@ export default function BarChart({ data, id }) {
         continue; // Skip this iteration if data is missing
       }
       const chartLabels = chartData.map(
-        (item) => item.sEmployee || item.sProject
+        (item) => item?.sEmployee || item?.sProject
       );
 
       // Dynamically select the countName based on the key
@@ -276,6 +297,11 @@ export default function BarChart({ data, id }) {
         foundData={foundData}
       />
         <Loader open={open} handleClose={handleClose} />
+        <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
     </div>
   );
 }

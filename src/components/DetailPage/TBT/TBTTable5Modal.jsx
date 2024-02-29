@@ -17,6 +17,7 @@ export default function TBTTable5Modal({
   handleCloseModal,
   handleRowData,
   rowIndex,
+  allData,
 }) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -28,11 +29,13 @@ export default function TBTTable5Modal({
   const [open, setOpen] = React.useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const [condition, setCondition] = useState(false);
+  const [newName, setNewName] = useState("")
 
   const modalStyle = {
     display: isOpen ? "block" : "none",
   };
-
+  console.log(allData);
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
@@ -71,6 +74,7 @@ export default function TBTTable5Modal({
     setDesignation("");
     setSignature("");
     setSignaturePath("");
+    setCondition(false)
   };
 
   const handleAllClear = () => {
@@ -86,6 +90,10 @@ export default function TBTTable5Modal({
     if (!company) emptyFields.push("Company");
     if (!designation) emptyFields.push("Designation");
 
+    if(name?.iId === 2552){
+      if (!newName) emptyFields.push("Employee Name");
+    }
+
     if (emptyFields.length > 0) {
       handleOpenAlert();
       setMessage(
@@ -98,7 +106,7 @@ export default function TBTTable5Modal({
 
     const saveData = {
       iTransId: transId,
-      sEmpName: name?.sName,
+      sEmpName: name?.iId === 2552 ? newName : name?.sName,
       iEmp: name?.iId,
       sEmpCode: code,
       sCompany: company?.sName,
@@ -131,11 +139,30 @@ export default function TBTTable5Modal({
 
   useEffect(() => {
     const fetchData = async () => {
-      if (name?.iId) {
-        const response = await getEmpDesignation({ iEmployee: name?.iId });
-        if (response.Status === "Success") {
-          const myObject = JSON.parse(response.ResultData);
-          setDesignation(myObject[0]?.sDesignation);
+      if (name?.iId && !designation) {
+        if (name?.iId === 2552) {
+          const response = await getEmpDesignation({ iEmployee: name?.iId });
+          if (response.Status === "Success") {
+            const myObject = JSON.parse(response.ResultData);
+            setDesignation(myObject[0]?.sDesignation);
+          }
+          setCondition(true);
+        } else {
+          setCondition(false);
+          const isMatchFound = allData.some((item) => item.iEmp === name?.iId);
+          if (!isMatchFound || transId !== 0) {
+            const response = await getEmpDesignation({ iEmployee: name?.iId });
+            if (response.Status === "Success") {
+              const myObject = JSON.parse(response.ResultData);
+              setDesignation(myObject[0]?.sDesignation);
+            }
+          } else {
+            setMessage("Already this Employee has been Selected");
+            handleOpenAlert();
+            setName("");
+            setCode("");
+            setDesignation("");
+          }
         }
       }
     };
@@ -233,6 +260,7 @@ export default function TBTTable5Modal({
                         label="Company"
                         value={company}
                         onChangeName={setCompany}
+                        employeeDet={name}
                       />
                     </MDBCol>
                     <MDBCol>
@@ -249,6 +277,24 @@ export default function TBTTable5Modal({
                       />
                     </MDBCol>
                   </MDBRow>
+                  {condition ? (
+                    <MDBRow className="mb-4">
+                      <MDBCol>
+                        <MDBInput
+                          required
+                          value={newName}
+                          id="form6Example3"
+                          autoComplete="off"
+                          label="Employee Name *"
+                          onChange={(e) => setNewName(e.target.value)}
+                          labelStyle={{
+                            fontSize: "15px",
+                          }}
+                        />
+                      </MDBCol>
+                      <MDBCol></MDBCol>
+                    </MDBRow>
+                  ) : null}
                 </Box>
               </form>
             </div>

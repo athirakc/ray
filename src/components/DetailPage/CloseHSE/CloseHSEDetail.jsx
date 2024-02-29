@@ -243,7 +243,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
       const response = await postCloseHSE(updatedData);
       const response2 = await fileUpload(formData);
       handleClose();
-      console.log(response2, response);
       if (response?.Status === "Success" && response2?.Status === "Success") {
         handleClear();
       } else {

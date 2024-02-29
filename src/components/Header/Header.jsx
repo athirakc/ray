@@ -60,8 +60,12 @@ function Header() {
   };
 
   const handleSubMenu = (event, Id) => {
-    setAnchorEl(event.currentTarget);
-    setMenuId(Id);
+    if (Id === 25) {
+      navigate("/home");
+    } else {
+      setAnchorEl(event.currentTarget);
+      setMenuId(Id);
+    }
   };
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
@@ -80,30 +84,33 @@ function Header() {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
-  const screenIdsAttendance = ["16", "42", "23", "38", "40", "17"];//menu.iType===2
+  const screenIdsAttendance = ["16", "42", "23", "38", "40", "17"]; //menu.iType===2
   const handleClickEvent = async (menu) => {
     if (menu.iType == "1") {
       navigate("/summary", { state: menu });
-    }
-    else if (screenIdsAttendance.includes(menu.iScreenId.toString())) {
-      navigate("/AttendanceReport", { state: { attendanceReport: menu } })
-    }
-    else if (menu.iType == "2") {
+    } else if (screenIdsAttendance.includes(menu.iScreenId.toString())) {
+      navigate("/AttendanceReport", { state: { attendanceReport: menu } });
+    } else if (menu.iType == "2") {
       navigate("/Reportsummary", { state: menu });
-    }
-     else if (menu.iType == "3") {
+    } else if (menu.iType == "3") {
       navigate("/Attendance", { state: { attendancePage: menu } });
-    }
-    else if (menu.iType == "100") {
-      navigate("/Settings", {  state: menu });
-    }
-    else{
-      navigate("/Home")
+    } else if (menu.iType == "100") {
+      navigate("/Settings", { state: menu });
+    } else {
+      navigate("/Home");
     }
 
     handleMenuList();
   };
 
+  const handleMobMenu = (id) => {
+    if (id === 25) {
+      navigate("/home");
+      
+    } else {
+      setActiveSubMenuId(id);
+    }
+  };
 
   let menuItems;
   if (activeSubMenuId == null) {
@@ -113,7 +120,7 @@ function Header() {
       .map((menuList) => (
         <MenuItem
           key={menuList.iScreenId}
-          onClick={() => setActiveSubMenuId(menuList.iScreenId)}
+          onClick={() => handleMobMenu(menuList.iScreenId)}
         >
           <Typography textAlign="center">{menuList.sScreen}</Typography>
         </MenuItem>
@@ -151,12 +158,12 @@ function Header() {
     localStorage.removeItem("userName");
     navigate("/");
   };
-  
+
   return (
     <>
       <AppBar
         position="static"
- style={{
+        style={{
           position: "sticky",
           zIndex: 100, // Adjust the z-index as needed
           top: 0,
@@ -216,23 +223,23 @@ function Header() {
             >
               {menu &&
                 menu
-                .filter((menuList) => menuList.iType === 0)
-                .map((menuList, index) => (
-                  <Button
-                    key={menuList.iScreenId}
-                    aria-controls="master-menu"
-                    aria-haspopup="true"
-                    onClick={(e) => handleSubMenu(e, menuList.iScreenId)}
-                    variant="#00498E"  // Note: This is not a valid variant, you might want to use 'contained', 'outlined', or 'text'
-                    sx={{
-                      mr: 0,
-                      bgcolor: `#1976d2`,  // Use template literal here
-                      color: "white",
-                    }}
-                  >
-                    {menuList.sScreen}
-                  </Button>
-                ))}
+                  .filter((menuList) => menuList.iType === 0)
+                  .map((menuList, index) => (
+                    <Button
+                      key={menuList.iScreenId}
+                      aria-controls="master-menu"
+                      aria-haspopup="true"
+                      onClick={(e) => handleSubMenu(e, menuList.iScreenId)}
+                      variant="#00498E" // Note: This is not a valid variant, you might want to use 'contained', 'outlined', or 'text'
+                      sx={{
+                        mr: 0,
+                        bgcolor: `#1976d2`, // Use template literal here
+                        color: "white",
+                      }}
+                    >
+                      {menuList.sScreen}
+                    </Button>
+                  ))}
 
               <Menu
                 id="master-menu"
