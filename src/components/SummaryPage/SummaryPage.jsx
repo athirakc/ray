@@ -36,8 +36,8 @@ import QHSEDetails from "../DetailPage/QHSE/QHSEDetails";
 import PPEDetails from "../DetailPage/PPE/PPEDetails";
 import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
-import Footer from "../DetailPage/Footer/Footer";
 import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
+import Footer from "../../Attendance/components/Footer/Footer";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -426,6 +426,7 @@ export default function SummaryPage() {
             width: "auto",
             paddingLeft: 2,
             paddingRight: 2,
+            paddingBottom:5,
             zIndex: 1,
             minHeight:"590px"
           }}
@@ -730,9 +731,9 @@ export default function SummaryPage() {
           )}
         </Box>
         <Loader open={open} handleClose={handleClose} />
-        <Footer />
+     
       </Box>
-      
+      <Footer />
     </>
   );
 }

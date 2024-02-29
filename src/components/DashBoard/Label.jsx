@@ -51,7 +51,7 @@ export default function Label() {
 
   return (
     <MDBCard
-      className="text-center "
+      className="text-center mb-5"
       style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
     >
       <div className="button-container pb-2">
@@ -83,7 +83,7 @@ export default function Label() {
             ))}
         </div>
       </div>
-      <div className="chart-container" style={{ minHeight: "auto" }}>
+      <div className="chart-container" style={{ minHeight: "auto"}}>
         {chartType === "PIE" && data ? (
           <PieChart id={id} data={data} />
         ) : chartType === "BAR" && data ? (
