@@ -104,7 +104,7 @@ function HSEreport({ data }) {
 
   const handleExportToExcel = () => {
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+      exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -327,16 +327,29 @@ const newDisplayStart = page * rowsPerPage;
 
   //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
-    setIproject(obj.iId)
-    setProject(obj)
+    if (obj) {
+      setIproject(obj.iId)
+      setProject(obj)
+    }else{
+      setProject(0)
+    }
   }
+ 
   const handleInitiate = async (obj) => {
-    setinitiate(obj.iId)
-    setEmployee(obj)
+    if (obj) {
+      setinitiate(obj.iId)
+      setEmployee(obj)
+    }else{
+      setEmployee(0)
+    }
   }
   const hndleAction = async (obj) => {
-    setAction(obj.iId)
+    if (obj) {
+      setAction(obj.iId)
     setSupervisor(obj)
+    }else{
+      setSupervisor(0)
+    }
   }
 
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------

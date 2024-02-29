@@ -52,9 +52,23 @@ import ImageIcon from '@mui/icons-material/Image';
 
 
 function MCC({ data, name }) {
+  const currentDate = new Date();
+  const year = currentDate.getFullYear();
+  const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+  const day = String(currentDate.getDate()).padStart(2, "0");
+  const formattedCurrentDate = `${year}-${month}-${day}`;
+
+  const tenDaysAgoDate = new Date();
+  tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+  const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+  const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+  const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+  const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+
+
   const [ProjectsList, setProjectLists] = useState([])
-  const [FromDate, setFromDate] = useState("")
-  const [TODate, setTodate] = useState('')
+  const [FromDate, setFromDate] = useState(formattedTenDaysAgoDate)
+  const [TODate, setTodate] = useState(formattedCurrentDate)
   const [Project, setProject] = useState(0)
   const [Employee, setEmployee] = useState('')
   const [images, setImages] = useState([])
@@ -85,7 +99,7 @@ function MCC({ data, name }) {
 
   const handleExportToExcel = () => {
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+      exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -177,12 +191,9 @@ function MCC({ data, name }) {
     }
   };
 
-  useEffect(() => {
-    const resetFormData = getInitialFormData();
-    fetchData(resetFormData)
-  }, [])
 
   useEffect(() => {
+    handleOpen()
     const newFormdata = {
       DisplayLength: displayLength,
       DisplayStart: displayStart,
@@ -192,6 +203,7 @@ function MCC({ data, name }) {
       iSiteincharge: intiate,
       Search: "",
     }
+    handleClose()
     fetchData(newFormdata)
   }, [displayLength, displayStart])
 
@@ -249,12 +261,20 @@ function MCC({ data, name }) {
 
   //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
-    setIproject(obj.iId)
-    setProject(obj)
+    if (obj) {
+      setIproject(obj.iId)
+      setProject(obj)
+    }else{
+      setProject(0)
+    }
   }
   const handleInitiate = async (obj) => {
-    setinitiate(obj.iId)
-    setEmployee(obj)
+    if (obj) {
+      setinitiate(obj.iId)
+      setEmployee(obj)
+    }else{
+      setEmployee(0)
+    }
   }
 
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
@@ -571,17 +591,17 @@ function MCC({ data, name }) {
                                 .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Dri_LicenceExpiry" && key !== "sClient" && key !== "sMark_Model" && key !== "sOperatorName" && key !== "sRegistrationNo") // Exclude sPath from the keys
                                 .map((key) => (
                                   <TableCell
-                                    key={key}
-                                    align={"left"}
-                                    sx={{
-                                      padding: "4px",
-                                      border: " 1px solid #ddd",
-                                      fontWeight: "600",
-                                      font: "12px",
-                                      backgroundColor: secondaryColorTheme,
-                                      color: "white",
-                                    }}
-                                  >
+                                  key={key}
+                                  align="left"
+                                  sx={{
+                                    padding: "4px",
+                                    border: " 1px solid #ddd",
+                                    fontWeight: "600",
+                                    fontSize: "14px",
+                                    backgroundColor: secondaryColorTheme,
+                                    color: "white",
+                                  }}
+                                >
                                     {key === "sImage" ? "Images" :
                                       key === "iTransId" ? "Print" :
                                         key === "CreatedBy" ? "InitiatedBy" :
@@ -612,54 +632,58 @@ function MCC({ data, name }) {
                             .map((row, index) => {
                               return (
                                 <TableRow
-                                  hover
-                                  role="checkbox"
-                                  tabIndex={-1}
-                                  sx={{ cursor: "pointer" }}
-                                  key={row.iId} // Fix: Use row.id instead of row.iId
-                                >
+                                hover
+                                role="checkbox"
+                                tabIndex={-1}
+                                sx={{ cursor: "pointer",
+                              marginBottom:"10px" }}
+                                key={row.iId} // Fix: Use row.id instead of row.iId
+                              
+                              >
                                   {Object.keys(row)
                                     .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Dri_LicenceExpiry" && key !== "sClient" && key !== "sMark_Model" && key !== "sOperatorName" && key !== "sRegistrationNo") // Exclude sPath from the keys
                                     .map((key, idx) => (
                                       <TableCell
-                                        sx={{
-                                          padding: "0px",
-                                          border: " 1px solid #ddd",
-                                          minWidth: "100px",
-                                          whiteSpace: "nowrap",
-                                          overflow: "hidden",
-                                          textOverflow: "ellipsis",
-                                        }}
-                                        style={{
-                                          // width: ${columnWidths[columnKey]}px,
-                                          maxWidth: "300px",
-                                          whiteSpace: "nowrap",
-                                          overflow: "hidden",
-                                          textOverflow: "ellipsis",
-                                          borderBottom: "0px solid #ddd",
-                                          borderLeft: "1px solid #ddd",
-                                          borderRight: "1px solid #ddd",
-                                          fontSize: "12px",
-                                          // textAlign: shouldAlignRight ? "right" : "left",
-                                        }}
-                                        key={idx}
-                                      >
+                                      sx={{
+                                        padding: "0px",
+                                        paddingLeft:"4px",
+                                        border: " 1px solid #ddd",
+                                        minWidth: "100px",
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                      }}
+                                      style={{
+                                        // width: ${columnWidths[columnKey]}px,
+                                        maxWidth: "300px",
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        borderBottom: "0px solid #ddd",
+                                        borderLeft: "1px solid #ddd",
+                                        borderRight: "1px solid #ddd",
+                                        fontSize: "14px",
+                                        // textAlign: shouldAlignRight ? "right" : "left",
+                                      }}
+                                      key={idx}
+                                    >
                                         {key === "sImage" ? (
                                           row[key] ? (
-                                            <Button onClick={() => handleOpenImages(row)}>
-                                              <ImageIcon  />
-                                            </Button>
-                                          ) : (
-                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
-                                          )
+                                            <Button sx={{padding:"0px"}} onClick={() => handleOpenImages(row)}>
+                                            <ImageIcon sx={{padding:"0px"}} />
+                                          </Button>
+                                        ) : (
+                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
+
+                                        )
                                         ) : key === "iTransId" ? (
                                           row[key] ? (
-                                            <Button onClick={() => handleopenpdf(row[key])} >
-                                              <PictureAsPdfIcon />
-                                            </Button>
+                                            <Button sx={{padding:"0px"}} onClick={() => handleopenpdf(row[key])} >
+                                          <PictureAsPdfIcon  sx={{padding:"0px"}}/>
+                                        </Button>
                                           ) : (
-                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No Print</span></>// Display text if sPhoto is null or empty
-                                          )
+                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                            )
                                         ) : (
                                           row[key]
                                         )}

@@ -54,10 +54,23 @@ import AutocloseStatus from '../AutoComplete/AutocloseStatus';
 
 
 function IncidentReport({ data }) {
+  const currentDate = new Date();
+  const year = currentDate.getFullYear();
+  const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+  const day = String(currentDate.getDate()).padStart(2, "0");
+  const formattedCurrentDate = `${year}-${month}-${day}`;
+
+  const tenDaysAgoDate = new Date();
+  tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+  const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+  const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+  const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+  const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+
 
   const [ProjectsList, setProjectLists] = useState([])
-  const [FromDate, setFromDate] = useState("")
-  const [TODate, setTodate] = useState('')
+  const [FromDate, setFromDate] = useState(formattedTenDaysAgoDate)
+  const [TODate, setTodate] = useState(formattedCurrentDate)
   const [Project, setProject] = useState(0)
   const [Employee, setEmployee] = useState('')
   const [riskLevel, setRiskLevel] = useState(0);
@@ -90,11 +103,9 @@ function IncidentReport({ data }) {
     setdisplayStart(newDisplayStart);
   };
 
-
-
   const handleExportToExcel = () => {
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+      exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -131,7 +142,7 @@ function IncidentReport({ data }) {
 
   const suggestionRistLevel = [
     { iId: 1, sName: "Low" },
-    { iId: 2, sName: "Medium" },
+    { iId: 2, sName: "Moderate" },
     { iId: 3, sName: "High" },
   ];
 
@@ -204,12 +215,13 @@ function IncidentReport({ data }) {
     }
   };
 
-  useEffect(() => {
-    const resetFormData = getInitialFormData();
-    fetchData(resetFormData)
-  }, [])
+  // useEffect(() => {
+  //   const resetFormData = getInitialFormData();
+  //   fetchData(resetFormData)
+  // }, [])
 
   useEffect(() => {
+    handleOpen()
     const newFormdata = {
       DisplayLength: displayLength,
       DisplayStart: displayStart,
@@ -220,6 +232,7 @@ function IncidentReport({ data }) {
       iRisklevel: riskLevel,
       Search: "",
     }
+    handleClose()
     fetchData(newFormdata)
   }, [displayLength, displayStart])
 
@@ -279,12 +292,20 @@ function IncidentReport({ data }) {
 
   //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
-    setIproject(obj.iId)
-    setProject(obj)
+    if (obj) {
+      setIproject(obj.iId)
+      setProject(obj)
+    }else{
+      setProject(0)
+    }
   }
   const handleInitiate = async (obj) => {
-    setinitiate(obj.iId)
-    setEmployee(obj)
+    if (obj) {
+      setinitiate(obj.iId)
+      setEmployee(obj)
+    }else{
+      setEmployee(0)
+    }
   }
 
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
@@ -642,7 +663,7 @@ function IncidentReport({ data }) {
                                     padding: "4px",
                                     border: " 1px solid #ddd",
                                     fontWeight: "600",
-                                    font: "12px",
+                                    fontSize: "14px",
                                     backgroundColor: secondaryColorTheme,
                                     color: "white",
                                   }}
@@ -658,16 +679,16 @@ function IncidentReport({ data }) {
                         ) : (
                         <TableRow>
                           <TableCell colSpan={1} sx={{
-                            padding: "4px",
-                            border: "1px solid #ddd",
-                            fontWeight: "600",
-                            fontSize: "12px",
-                            backgroundColor: secondaryColorTheme,
-                            color: "white",
-                          }}
-                            align="center"
-                          >
-                            No Data Here
+                              padding: "4px",
+                              border: " 1px solid #ddd",
+                              fontWeight: "600",
+                              fontSize: "14px",
+                              backgroundColor: secondaryColorTheme,
+                              color: "white",
+                            }}
+                              align="center"
+                            >
+                            No Record Found
                           </TableCell>
                         </TableRow>
                       )}
@@ -678,25 +699,34 @@ function IncidentReport({ data }) {
                           .map((row, index) => {
                             return (
                               <TableRow
-                                hover
-                                role="checkbox"
-                                tabIndex={-1}
-                                sx={{ cursor: "pointer" }}
-                                key={row.iId} // Fix: Use row.id instead of row.iId
+                              hover
+                              role="checkbox"
+                              tabIndex={-1}
+                              sx={{ cursor: "pointer",
+                            marginBottom:"10px" }}
+                              key={row.iId} // Fi Use row.id instead of row.iId
                               >
 
                                 {Object.keys(row)
                                   .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Action" && key !== "Action_Des" && key !== "Des_Damage" && key !== "Des_incident" && key !== "Details_Persons" && key !== "ImmediateCauses" && key !== "Others" && key !== "Potential_Rate" && key !== "Severity_Rate" && key !== "UnderlyingCauses") // Exclude sPath from the keys
                                   .map((key, idx) => (
                                     <TableCell
-                                      sx={{
-                                        padding: "0px",
-                                        border: " 1px solid #ddd",
-                                        minWidth: "100px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
+                                    sx={{
+                                      padding: "0px",
+                                      paddingLeft:"4px",
+                                      border: " 1px solid #ddd",
+                                      minWidth: "100px",
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      backgroundColor: key === "RiskLevel" ?
+                                      row[key] === "Low" ? "#32A848" : // Light green
+                                      row[key] === "Moderate" ? "#3269A8" : // Light blue
+                                      row[key] === "High" ? "#FF0000" : // Light red
+                                      "inherit" :
+                                      "white",
+                                  color: key === "RiskLevel" && (row[key] === "Low" || row[key] === "Moderate" || row[key] === "High") ? "white" : "inherit",
+                                    }}
                                       style={{
                                         // width: ${columnWidths[columnKey]}px,
                                         maxWidth: "300px",
@@ -713,19 +743,19 @@ function IncidentReport({ data }) {
                                     >
                                       {key === "sImage" ? (
                                         row[key] ? (
-                                          <Button onClick={() => handleOpenImages(row)}>
-                                            <ImageIcon />
+                                          <Button sx={{padding:"0px"}} onClick={() => handleOpenImages(row)}>
+                                            <ImageIcon sx={{padding:"0px"}} />
                                           </Button>
                                         ) : (
-                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
                                         )
                                       ) : key === "iTransId" ? (
                                         row[key] ? (
-                                          <Button onClick={() => handleopenpdf(row[key])} >
-                                            <PictureAsPdfIcon />
-                                          </Button>
+                                          <Button sx={{padding:"0px"}} onClick={() => handleopenpdf(row[key])} >
+                                          <PictureAsPdfIcon  sx={{padding:"0px"}}/>
+                                        </Button>
                                         ) : (
-                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No Print</span></>// Display text if sPhoto is null or empty
+                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
                                         )
                                       ) : (
                                         row[key]
