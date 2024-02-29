@@ -22,16 +22,20 @@ import {
 } from "mdb-react-ui-kit";
 import PrintIcon from "@mui/icons-material/Print";
 import { buttonColors, secondaryColorTheme } from "../../../config";
-import { generateExcelData, getCurrentDate } from "../ExcelFunction/ExcelFunction";
+import {
+  generateExcelData,
+  getCurrentDate,
+} from "../ExcelFunction/ExcelFunction";
+import exportToExcel from "../../../ReportComponents/ReportSummary/ExportTOexcel";
 
 const buttonStyle = {
-    textTransform: "none", // Set text transform to none for normal case
-    color: `${buttonColors}`, // Set text color
-    backgroundColor: `${secondaryColorTheme}`, // Set background color
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-    fontSize: "12px",
-    padding: "6px 10px",
-  };
+  textTransform: "none", // Set text transform to none for normal case
+  color: `${buttonColors}`, // Set text color
+  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  fontSize: "12px",
+  padding: "6px 10px",
+};
 
 const columns = [
   { id: "docNo", label: "DocNo", minWidth: 170 },
@@ -84,11 +88,10 @@ export default function ModalTable({
       )
     );
 
-
-
-  useEffect(()=>{
-    setPage(0)
-  },[data])
+  useEffect(() => {
+    setPage(0);
+    setSearchTerm("")
+  }, [data]);
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -102,29 +105,20 @@ export default function ModalTable({
   const handleExcel = async () => {
     if (data) {
       try {
-        const excelBuffer = generateExcelData(data);
-        const blob = new Blob([excelBuffer], {
-          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        });
-        const excelDate = getCurrentDate();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-
-        const chartTypeWithoutFirstTwoLetters = chartType.substring(2);
-        const timePeriodMap = {
-          M_Project: "Current Month",
-          Y_Project: "Current Year",
-          A_Project: "Till Date",
-          M_Employee: "Current Month",
-          Y_Employee: "Current Year",
-          A_Employee: "Till Date",
-        };
-
-        const timePeriod = timePeriodMap[chartType] || "Unknown"; // Default to "Unknown" if not found in the map
-
-        a.download = `${foundData.chartName} ${chartTypeWithoutFirstTwoLetters} Wise ${timePeriod} ${excelDate}.xlsx`;
-        a.click();
+        const Id = [""];
+        exportToExcel(
+          data,
+          Id,
+          `${foundData.chartName}${
+            status === 1
+              ? " CURRENT MONTH"
+              : status === 2
+              ? " CURRENT YEAR"
+              : status === 3
+              ? " TILL DATE"
+              : null
+          }`
+        );
       } catch (error) {
         console.error("Error generating Excel:", error);
       }
@@ -184,25 +178,23 @@ export default function ModalTable({
                     )}
                   </MDBModalTitle>
                   <div className="modal-buttons">
-                   
-
                     <Button
-                  onClick={handleExcel }
-                  variant="contained"
-                  sx={{mr:1}}
-                  startIcon={<PrintIcon />}
-                  style={buttonStyle}
-                >
-                   Excel
-                </Button>
-                <Button
-                  onClick={handleCloseModal}
-                  variant="contained"
-                  startIcon={<CloseIcon />}
-                  style={buttonStyle}
-                >
-                  Close
-                </Button>
+                      onClick={handleExcel}
+                      variant="contained"
+                      sx={{ mr: 1 }}
+                      startIcon={<PrintIcon />}
+                      style={buttonStyle}
+                    >
+                      Excel
+                    </Button>
+                    <Button
+                      onClick={handleCloseModal}
+                      variant="contained"
+                      startIcon={<CloseIcon />}
+                      style={buttonStyle}
+                    >
+                      Close
+                    </Button>
                   </div>
                 </MDBModalHeader>
                 <MDBModalBody>
@@ -277,8 +269,8 @@ export default function ModalTable({
                         aria-label="sticky table"
                         sx={{ border: "1px solid rgba(224, 224, 224, 1)" }}
                       >
-                        <TableHead >
-                          <TableRow >
+                        <TableHead>
+                          <TableRow>
                             {columns.map((column) => (
                               <TableCell
                                 key={column.id}
@@ -287,8 +279,8 @@ export default function ModalTable({
                                   border: "1px solid #ddd",
                                   whiteSpace: "nowrap",
                                   width: "calc(100% / 4)",
-                                  color:"#fff",
-                                  background: `${secondaryColorTheme}`
+                                  color: "#fff",
+                                  background: `${secondaryColorTheme}`,
                                 }}
                                 align="center" // Set the alignment to left
                                 padding="normal"
