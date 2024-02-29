@@ -8,7 +8,6 @@ import QHSE from './QHSE';
 import PPE from './PPE';
 import MCC from './MCC';
 import TBT from './TBT';
-import Footer from '../../Attendance/components/';
 
 function SummaryPage() {
   const location = useLocation();
@@ -27,7 +26,7 @@ function SummaryPage() {
               details.iScreenId === 53 ? <TBT /> :
                 null
         )}
-              <Footer/>
+            
 
       </>
     </div >

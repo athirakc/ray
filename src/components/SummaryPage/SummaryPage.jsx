@@ -37,7 +37,7 @@ import PPEDetails from "../DetailPage/PPE/PPEDetails";
 import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
 import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
-import Footer from "../../Attendance/components/Footer/Footer";
+import Footer from "../Footer/Footer";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
