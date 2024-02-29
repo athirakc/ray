@@ -61,7 +61,7 @@ export default function Label() {
               <CButton
                 key={barData.Id}
                 onClick={() => handleButtonClick(barData.Id, barData.chartType)}
-                className={`dashboard-button ${
+                className={`dashboard-button  ${
                   id === barData.Id ? "active" : ""
                 }`}
                 shape="rounded-pill"

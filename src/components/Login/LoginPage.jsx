@@ -12,6 +12,7 @@ import Loader from "../Loader/Loader";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import { getLogin } from "../../api/apiCall";
 import { colourTheme } from "../../config";
+const idleTime = 10 * 60 * 1000;
 
 
 const defaultTheme = createTheme();
@@ -53,6 +54,9 @@ export default function Login() {
          if(myObject[0]?.iId !== -1){
         localStorage.setItem("userId", myObject[0]?.iId);
         localStorage.setItem("userName", myObject[0]?.sUserName);
+        const currentTime = new Date().getTime();
+        const expirationTime = currentTime + idleTime;
+        localStorage.setItem("timeStamp", expirationTime);
         navigate("/home");
          }else{
             setMessage(`${myObject[0]?.UserExists}`);

@@ -71,8 +71,6 @@ export default function BarChart({ data, id }) {
       }else{
         handleCloseModal()
         setModalData([])
-        setMessage("Please try again")
-        handleOpenAlert()
       }
       handleClose()
     } catch (error) {
