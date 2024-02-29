@@ -55,9 +55,24 @@ import AutocloseStatus from '../AutoComplete/AutocloseStatus';
 
 
 function HSEreport({ data }) {
+  const currentDate = new Date();
+  const year = currentDate.getFullYear();
+  const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+  const day = String(currentDate.getDate()).padStart(2, "0");
+  const formattedCurrentDate = `${year}-${month}-${day}`;
+
+  const tenDaysAgoDate = new Date();
+  tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+  const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
+  const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
+  const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
+  const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
+
+
+
   const [ProjectsList, setProjectLists] = useState([])
-  const [FromDate, setFromDate] = useState("")
-  const [TODate, setTodate] = useState('')
+  const [FromDate, setFromDate] = useState(formattedTenDaysAgoDate)
+  const [TODate, setTodate] = useState(formattedCurrentDate)
   const [Project, setProject] = useState(0)
   const [Employee, setEmployee] = useState(0)
   const [Supervisor, setSupervisor] = useState(0)
@@ -200,41 +215,40 @@ function HSEreport({ data }) {
 
   }, [])
 
-  const getInitialFormData = () => {
-    const currentDate = new Date();
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
-    const day = String(currentDate.getDate()).padStart(2, "0");
-    const formattedCurrentDate = `${year}-${month}-${day}`;
+  // const getInitialFormData = () => {
+   
+    
+  //   setFromDate(formattedTenDaysAgoDate);
+  //   setTodate(formattedCurrentDate);
 
-    const tenDaysAgoDate = new Date();
-    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
-    const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
-    const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
-    const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
-    const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
-    setFromDate(formattedTenDaysAgoDate);
-    setTodate(formattedCurrentDate);
-    return {
-      DisplayLength: displayLength,
-      DisplayStart: displayStart,
-      FromDate: formattedTenDaysAgoDate,
-      ToDate: formattedCurrentDate,
-      iProject: 0,
-      initiatedBy: 0,
-      iActionBy: 0,
-      iRisklevel: 0,
-      istatus: 0,
-      Search: ""
-    }
-  };
-
-  useEffect(() => {
-    const resetFormData = getInitialFormData();
-    fetchData(resetFormData)
-  }, [])
+  //   return {
+  //     DisplayLength: displayLength,
+  //     DisplayStart: displayStart,
+  //     FromDate: formattedTenDaysAgoDate,
+  //     ToDate: formattedCurrentDate,
+  //     iProject: 0,
+  //     initiatedBy: 0,
+  //     iActionBy: 0,
+  //     iRisklevel: 0,
+  //     istatus: 0,
+  //     Search: ""
+  //   }
+  // };
+  
+  // useEffect(() => {
+  //   const resetFormData = getInitialFormData();
+  //   setFromDate(resetFormData.FromDate)
+  //   setTodate(resetFormData.ToDate)
+  //   setProject(0)
+  //   setEmployee(0)
+  //   setSupervisor(0)
+  //   setRiskLevel(0)
+  //   setCloseStatus([])
+  //   // fetchData(resetFormData)
+  // }, [])
 
   useEffect(() => {
+    handleOpen()
     const newFormdata = {
       DisplayLength: displayLength,
       DisplayStart: displayStart,
@@ -247,9 +261,10 @@ function HSEreport({ data }) {
       istatus: 0,
       Search: "",
     }
+    handleClose()
+    console.log(newFormdata,"newFormdata");
     fetchData(newFormdata)
   }, [displayLength, displayStart])
-
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -259,7 +274,6 @@ function HSEreport({ data }) {
     setSupervisor(0)
     setRiskLevel(0)
     setCloseStatus([])
-    console.log(resetFormData, "resetFormData", iProjects);
   };
 
   // initialData SETTING FUNCTION-------------------------------------------
@@ -311,12 +325,17 @@ function HSEreport({ data }) {
     }
   };
 
+  console.log(Project,iProjects,"hndlPrjctChange");
+
   //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
+    console.log(obj,"hndlPrjctChange");
     setIproject(obj.iId)
     setProject(obj)
   }
   const handleInitiate = async (obj) => {
+    console.log("handleInitiate");
+
     setinitiate(obj.iId)
     setEmployee(obj)
   }
@@ -389,7 +408,6 @@ function HSEreport({ data }) {
     }
 
   }
-  console.log(ProjectsList, "headingssssssssssssssssss", filteredRows, "bodysssssssssssssssss");
   return (
     <div>
       <>
@@ -696,7 +714,7 @@ function HSEreport({ data }) {
                   />
                 </div>
                 <Paper sx={{ width: "100%", mb: 2 }}>
-                  <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
+                  <TableContainer sx={{ maxHeight: "50vh", overflow: "scroll" }}>
                     <Table
                       stickyHeader
                       sx={{ minWidth: 750 }}
@@ -718,9 +736,9 @@ function HSEreport({ data }) {
                                   align="left"
                                   sx={{
                                     padding: "4px",
-                                    border: "1px solid #ddd",
+                                    border: " 1px solid #ddd",
                                     fontWeight: "600",
-                                    fontSize: "12px",
+                                    fontSize: "14px",
                                     backgroundColor: secondaryColorTheme,
                                     color: "white",
                                   }}
@@ -741,9 +759,9 @@ function HSEreport({ data }) {
                           <TableRow>
                             <TableCell colSpan={1} sx={{
                               padding: "4px",
-                              border: "1px solid #ddd",
+                              border: " 1px solid #ddd",
                               fontWeight: "600",
-                              fontSize: "12px",
+                              fontSize: "14px",
                               backgroundColor: secondaryColorTheme,
                               color: "white",
                             }}
@@ -764,8 +782,10 @@ function HSEreport({ data }) {
                                 hover
                                 role="checkbox"
                                 tabIndex={-1}
-                                sx={{ cursor: "pointer" }}
+                                sx={{ cursor: "pointer",
+                              marginBottom:"10px" }}
                                 key={row.iId} // Fix: Use row.id instead of row.iId
+                              
                               >
 
                                 {Object.keys(row)
@@ -774,6 +794,7 @@ function HSEreport({ data }) {
                                     <TableCell
                                       sx={{
                                         padding: "0px",
+                                        paddingLeft:"4px",
                                         border: " 1px solid #ddd",
                                         minWidth: "100px",
                                         whiteSpace: "nowrap",
@@ -796,21 +817,21 @@ function HSEreport({ data }) {
                                     >
                                       {key === "sImages" ? (
                                         row[key] ? (
-                                          <Button onClick={() => handleOpenImages(row)}>
-                                            <ImageIcon />
+                                          <Button sx={{padding:"0px"}} onClick={() => handleOpenImages(row)}>
+                                            <ImageIcon sx={{padding:"0px"}} />
                                           </Button>
                                         ) : (
-                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
 
                                         )
 
                                       ) : key === "iTransId" ? (
-                                        <Button onClick={() => handleopenpdf(row[key])} >
-                                          <PictureAsPdfIcon />
+                                        <Button sx={{padding:"0px"}} onClick={() => handleopenpdf(row[key])} >
+                                          <PictureAsPdfIcon  sx={{padding:"0px"}}/>
                                         </Button>
                                       ) : key === "iTransDtId" ? (
-                                        <Button onClick={() => handleClosedpdf(row[key])}>
-                                          <PictureAsPdfIcon />
+                                        <Button sx={{padding:"0px"}} onClick={() => handleClosedpdf(row[key])}>
+                                          <PictureAsPdfIcon  sx={{padding:"0px"}}/>
                                         </Button>
                                       ) : (
                                         row[key]

@@ -170,7 +170,7 @@ function LiftingGear({ data, name }) {
       DisplayStart: displayStart,
       FromDate: formattedTenDaysAgoDate,
       ToDate: formattedCurrentDate,
-      iProject: o,
+      iProject: 0,
       iSiteincharge: 0,
       Search: "",
         

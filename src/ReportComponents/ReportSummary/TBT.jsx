@@ -87,7 +87,7 @@ function TBT({ data, name }) {
 
   const handleExportToExcel = () => {
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+      exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
     }
   };
   const handleClose = () => {
