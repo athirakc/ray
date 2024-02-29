@@ -15,13 +15,9 @@ import RadioGroup from "@mui/material/RadioGroup";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-} from "@mui/material";
-import Swal from "sweetalert2";;
-import {secondaryColorTheme } from "../../../config";
+import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import Swal from "sweetalert2";
+import { secondaryColorTheme } from "../../../config";
 import { MDBCardHeader } from "mdb-react-ui-kit";
 
 const radioButtonStyle = {
@@ -42,7 +38,7 @@ function EnhancedTableHead(props) {
         background: `${secondaryColorTheme}`,
         position: "sticky",
         top: 0,
-        zIndex:1
+        zIndex: 1,
       }}
     >
       <TableRow>
@@ -237,15 +233,18 @@ export default function LGICTable({ data, handleChildData, name }) {
                                         {column === "iCompliance" ? (
                                           <TableCell
                                             sx={{
-                                              border: "1px solid #ddd",
+                                              padding: 0,
+                                              border: " 1px solid #ddd",
                                               whiteSpace: "nowrap",
-                                              minWidth:"200px"
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                              minWidth: "200px",
                                             }}
                                             key={row[column]}
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                            padding="none"
+                                           
                                             align="center"
                                           >
                                             <FormControl>

@@ -205,17 +205,18 @@ export default function TBTTable1({ data, handleChildData }) {
                                         {column === "iDiscussed" ? (
                                           <TableCell
                                             sx={{
-                                              border: "1px solid #ddd",
+                                              padding: 0,
+                                              border: " 1px solid #ddd",
                                               whiteSpace: "nowrap",
-                                              position: "relative", // Add this property
-                                              zIndex: 0, // Set the z-index to 0
-                                              minWidth:"200px"
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                              minWidth: "200px",
                                             }}
                                             key={row[column]}
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                            padding="none"
+                                         
                                             align="center"
                                           >
                                             <FormControl>
@@ -251,15 +252,20 @@ export default function TBTTable1({ data, handleChildData }) {
                                         ) : column === "sDescription" ? (
                                           <TableCell
                                             sx={{
-                                              border: "1px solid #ddd",
+                                              padding: 0,
+                                              paddingLeft:3,
+                                              border: " 1px solid #ddd",
                                               whiteSpace: "nowrap",
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                              minWidth: "200px",
                                               gap: "2px",
                                             }}
                                             key={row[column]}
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                            padding="normal"
+                                          
                                             align="justify"
                                           >
                                             <img
@@ -279,8 +285,12 @@ export default function TBTTable1({ data, handleChildData }) {
                                         ) : (
                                           <TableCell
                                             sx={{
-                                              border: "1px solid #ddd",
+                                              padding: 0,
+                                              border: " 1px solid #ddd",
                                               whiteSpace: "nowrap",
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                            
                                             }}
                                             key={row[column]}
                                             component="th"

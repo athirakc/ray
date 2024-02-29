@@ -151,7 +151,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
         );
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
-          console.log(myObject);
           setBody(myObject?.Table[0])
           setProject(myObject?.Table1[0]?.sProject);
           setProjectDes(myObject?.Table1[0]?.sProjectDes);
@@ -297,7 +296,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
           },
           details?.sName
         );
-        console.log(response);
         handleClose();
         if (response?.Status === "Success") {
           Swal.fire({

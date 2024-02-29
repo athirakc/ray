@@ -238,15 +238,18 @@ export default function LGICTable2({ data, handleChildData, name }) {
                                         {column === "iCompliance" ? (
                                           <TableCell
                                             sx={{
-                                              border: "1px solid #ddd",
+                                              padding: 0,
+                                              border: " 1px solid #ddd",
                                               whiteSpace: "nowrap",
-                                              minWidth:"200px"
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                              minWidth: "200px",
                                             }}
                                             key={row[column]}
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                            padding="none"
+                                         
                                             align="center"
                                           >
                                             <FormControl>

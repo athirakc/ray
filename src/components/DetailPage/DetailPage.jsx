@@ -107,7 +107,6 @@ export default function DetailPage({ id, action, apiName }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
           setBody(myObject.Body);
           setProject(
             {
@@ -203,7 +202,6 @@ export default function DetailPage({ id, action, apiName }) {
       Signature: "",
       Body: updatedChildData,
     };
-    console.log(updatedData);
     // Create FormData
     const formData = new FormData();
 

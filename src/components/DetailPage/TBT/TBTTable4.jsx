@@ -263,10 +263,13 @@ export default function TBTTable4({ data, handleChildData }) {
                           </TableCell>
                           <TableCell
                             sx={{
-                              border: "1px solid #ddd",
+                              padding:0,
+                                    
+                              border: " 1px solid #ddd",
+                              minWidth: "100px",
                               whiteSpace: "nowrap",
-                              display: "flex",
-                              justifyContent: "center",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
                             }}
                             align="center"
                           >
@@ -322,6 +325,7 @@ export default function TBTTable4({ data, handleChildData }) {
                                   bgcolor: ` ${secondaryColorTheme}`,
                                   width: 25,
                                   height: 25,
+                                  marginLeft:8
                                 }}
                               >
                                 <SettingsIcon

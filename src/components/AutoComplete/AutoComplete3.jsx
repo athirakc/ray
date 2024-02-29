@@ -97,10 +97,12 @@ export default function AutoComplete3({
           iId: data?.iId,
         }))}
         filterOptions={(options, { inputValue }) => {
+          const inputLowerCase = inputValue.toLowerCase();
           return options.filter((option) =>
-            option.sName.toLowerCase().includes(inputValue.toLowerCase())
+            option.sName.toLowerCase().startsWith(inputLowerCase)
           );
         }}
+        
         autoHighlight
         getOptionLabel={(option) =>
           option && option.sName ? option.sName : ""

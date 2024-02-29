@@ -142,7 +142,6 @@ EnhancedTableHead.propTypes = {
 };
 
 export default function CloseHseTable({ data, handleChildData }) {
-  console.log(data);
   const [dense, setDense] = React.useState(true);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [popup, setPopup] = React.useState();
@@ -153,7 +152,7 @@ export default function CloseHseTable({ data, handleChildData }) {
   const [sign, setSign] = React.useState("");
 
   const handleImageClickSign = (path) => {
-    console.log(path);
+
     setSign(path);
     setIsImageModalOpenSign(true);
   };
@@ -240,8 +239,13 @@ export default function CloseHseTable({ data, handleChildData }) {
                         </TableCell>
                         <TableCell
                           sx={{
-                            border: "1px solid #ddd",
-                            whiteSpace: "nowrap",
+                            padding:0,
+                                    
+                                      border: " 1px solid #ddd",
+                                      minWidth: "100px",
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
                           }}
                           align="center"
                         >

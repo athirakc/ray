@@ -264,16 +264,18 @@ export default function MCCTable({ data, handleChildData, name }) {
                                         {column === "iCompliance" ? (
                                           <TableCell
                                           sx={{
-                                            border: "1px solid #ddd",
+                                            padding: 0,
+                                            border: " 1px solid #ddd",
                                             whiteSpace: "nowrap",
-                                            textAlign: "center", // Add this line to center align the content
-                                            minWidth:"200px"
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            minWidth: "200px",
                                           }}
                                           key={row[column]}
                                           component="th"
                                           id={labelId}
                                           scope="row"
-                                          padding="none"
+                                      
                                           align="center"
                                         >
                                           <FormControl>

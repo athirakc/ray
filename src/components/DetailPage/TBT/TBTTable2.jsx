@@ -15,8 +15,8 @@ import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
-import { Accordion, AccordionDetails, AccordionSummary} from "@mui/material";
-import {secondaryColorTheme } from "../../../config";
+import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import { secondaryColorTheme } from "../../../config";
 import { MDBCardHeader } from "mdb-react-ui-kit";
 
 const radioButtonStyle = {
@@ -26,23 +26,19 @@ const radioButtonStyle = {
   "& .MuiFormControlLabel-label": {
     fontSize: 14, // Adjust the label font size as needed
   },
-
 };
 
 function EnhancedTableHead(props) {
-  const {
-    rows,
-  } = props;
+  const { rows } = props;
 
   return (
     <TableHead
       style={{
         background: `${secondaryColorTheme}`,
         top: 0,
-        position:"sticky",
-        zIndex:1
+        position: "sticky",
+        zIndex: 1,
       }}
-  
     >
       <TableRow>
         {rows.map((header, index) => {
@@ -52,13 +48,13 @@ function EnhancedTableHead(props) {
             header !== "sImage" &&
             header !== "ImagePath" &&
             header !== "iType" &&
-            header !== "iItems" && 
-            header!== "TypeName" &&
+            header !== "iItems" &&
+            header !== "TypeName" &&
             header !== "iId" &&
             header !== "iSiNo" &&
-            header !== "sPath" && 
+            header !== "sPath" &&
             header !== "iCompliance" &&
-            header !== "sRemarks" && 
+            header !== "sRemarks" &&
             header !== "sAction_Taken"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
@@ -70,7 +66,9 @@ function EnhancedTableHead(props) {
                 padding="normal"
                 scope="row"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header === "iDiscussed" ? "Compliance" : header?.slice(1)}</TableSortLabel>
+                <TableSortLabel sx={{ color: "#fff" }}>
+                  {header === "iDiscussed" ? "Compliance" : header?.slice(1)}
+                </TableSortLabel>
               </TableCell>
             );
           }
@@ -114,7 +112,7 @@ export default function TBTTable2({ data, handleChildData }) {
   return (
     <>
       <>
-      <Box
+        <Box
           sx={{
             width: "auto",
             marginTop: 3,
@@ -125,174 +123,185 @@ export default function TBTTable2({ data, handleChildData }) {
           }}
         >
           {tableData && tableData.length > 0 ? (
-            <Accordion defaultExpanded >
-            <AccordionSummary
-              sx={{ paddingBottom: 0, marginLeft: 2 }}
-              expandIcon={<ExpandMoreIcon />}
-            >
-              <MDBCardHeader
-               style={{
-                 display: "flex",
-                 justifyContent: "flex-start",
-                 paddingBottom: 0,
-               }}
-             >
-               <Typography
-                 variant="h6"
-                 component="h6"
-                 style={{ fontSize: "16px" }}
-               >
-                Plan for the Job
-               </Typography>
-             </MDBCardHeader>
-            </AccordionSummary>
-              <AccordionDetails style={{ padding: 0, margin: 0 }} >
-            <Paper
-              sx={{
-                width: "100%",
-              }}
-            >
-              <TableContainer
-                style={{
-                  display: "block",
-                  maxHeight: "calc(100vh - 400px)",
-                  overflowY: "auto",
-                  scrollbarWidth: "thin",
-                  scrollbarColor: "#888 #f5f5f5",
-                  scrollbarTrackColor: "#f5f5f5",
-                }}
+            <Accordion defaultExpanded>
+              <AccordionSummary
+                sx={{ paddingBottom: 0, marginLeft: 2 }}
+                expandIcon={<ExpandMoreIcon />}
               >
-                <Table
-                  sx={{ minWidth: 750 }}
-                  aria-labelledby="tableTitle"
-                  size={dense ? "small" : "medium"}
+                <MDBCardHeader
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-start",
+                    paddingBottom: 0,
+                  }}
                 >
-                  <EnhancedTableHead
-                    rowCount={tableData.length}
-                    rows={Object.keys(tableData[0])}
-                  />
+                  <Typography
+                    variant="h6"
+                    component="h6"
+                    style={{ fontSize: "16px" }}
+                  >
+                    Plan for the Job
+                  </Typography>
+                </MDBCardHeader>
+              </AccordionSummary>
+              <AccordionDetails style={{ padding: 0, margin: 0 }}>
+                <Paper
+                  sx={{
+                    width: "100%",
+                  }}
+                >
+                  <TableContainer
+                    style={{
+                      display: "block",
+                      maxHeight: "calc(100vh - 400px)",
+                      overflowY: "auto",
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#888 #f5f5f5",
+                      scrollbarTrackColor: "#f5f5f5",
+                    }}
+                  >
+                    <Table
+                      sx={{ minWidth: 750 }}
+                      aria-labelledby="tableTitle"
+                      size={dense ? "small" : "medium"}
+                    >
+                      <EnhancedTableHead
+                        rowCount={tableData.length}
+                        rows={Object.keys(tableData[0])}
+                      />
 
-                  <TableBody>
-                    {tableData.map((row, index1) => {
-                      const labelId = `enhanced-table-checkbox-${row.iTransDtId}`;
+                      <TableBody>
+                        {tableData.map((row, index1) => {
+                          const labelId = `enhanced-table-checkbox-${row.iTransDtId}`;
 
-                      return (
-                        <TableRow
-                          key={row.iTransDtId}
-                          hover
-                          className={`table-row `}
-                          role="checkbox"
-                          tabIndex={-1}
-                          sx={{ cursor: "pointer", height: "30px" }} // Adjust the height as needed
-                        >
-                          {Object.keys(tableData[0]).map((column, index) => {
-                            if (
-                                column !== "iTransId" &&
-                                column !== "iTransDtId" &&
-                                column !== "sImage" &&
-                                column !== "ImagePath"  &&
-                                column !== "iType" &&
-                                column !== "iItems" && 
-                                column !== "TypeName" &&
-                                column !== "iId" &&
-                                column !== "iSiNo" &&
-                                column !== "sPath" && 
-                                column !== "iCompliance" &&
-                                column !== "sRemarks" && 
-                                column !== "sAction_Taken"
-                            ) {
-                              return (
-                                <>
-                                  {column === "iDiscussed" ? (
-                                    <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                        minWidth:"200px"
-                                      }}
-                                      key={row[column]}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="none"
-                                      align="center"
-                                    >
-                                      <FormControl>
-                                        <RadioGroup
-                                          row
-                                          aria-labelledby="demo-row-radio-buttons-group-label"
-                                          name="row-radio-buttons-group"
-                                        >
-                                          <FormControlLabel
-                                            value="yes"
-                                            control={<Radio />}
-                                            label="Yes"
-                                            sx={radioButtonStyle}
-                                            checked={row[column] === 1}
-                                            onChange={() =>
-                                              handleChange(index1, 1)
-                                            }
-                                          />
-                                        
-                                          <FormControlLabel
-                                            value="N/A"
-                                            control={<Radio />}
-                                            label="N/A"
-                                            sx={radioButtonStyle}
-                                            checked={row[column] === 2}
-                                            onChange={() =>
-                                              handleChange(index1, 2)
-                                            }
-                                          />
-                                        </RadioGroup>
-                                      </FormControl>
-                                    </TableCell>
-                                  ): column === "sDescription" ? (
-                                    <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                        gap: "2px",
-                                      }}
-                                      key={row[column]}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="normal"
-                                      align="justify"
-                                    >
-                                     
-                                      {row[column]}
-                                    </TableCell>
-                                  ) : (
-                                    <TableCell
-                                      sx={{
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                      key={row[column]}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                       padding="normal"
-                                      align="center"
-                                    >
-                                      {row[column]}
-                                    </TableCell>
-                                  )}
-                                </>
-                              );
-                            }
-                          })}
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Paper>
-            </AccordionDetails>
-              </Accordion>
+                          return (
+                            <TableRow
+                              key={row.iTransDtId}
+                              hover
+                              className={`table-row `}
+                              role="checkbox"
+                              tabIndex={-1}
+                              sx={{ cursor: "pointer", height: "30px" }} // Adjust the height as needed
+                            >
+                              {Object.keys(tableData[0]).map(
+                                (column, index) => {
+                                  if (
+                                    column !== "iTransId" &&
+                                    column !== "iTransDtId" &&
+                                    column !== "sImage" &&
+                                    column !== "ImagePath" &&
+                                    column !== "iType" &&
+                                    column !== "iItems" &&
+                                    column !== "TypeName" &&
+                                    column !== "iId" &&
+                                    column !== "iSiNo" &&
+                                    column !== "sPath" &&
+                                    column !== "iCompliance" &&
+                                    column !== "sRemarks" &&
+                                    column !== "sAction_Taken"
+                                  ) {
+                                    return (
+                                      <>
+                                        {column === "iDiscussed" ? (
+                                          <TableCell
+                                            sx={{
+                                              padding: 0,
+                                              border: " 1px solid #ddd",
+                                              whiteSpace: "nowrap",
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                              minWidth: "200px",
+                                            }}
+                                            key={row[column]}
+                                            component="th"
+                                            id={labelId}
+                                            scope="row"
+                                            align="center"
+                                          >
+                                            <FormControl>
+                                              <RadioGroup
+                                                row
+                                                aria-labelledby="demo-row-radio-buttons-group-label"
+                                                name="row-radio-buttons-group"
+                                              >
+                                                <FormControlLabel
+                                                  value="yes"
+                                                  control={<Radio />}
+                                                  label="Yes"
+                                                  sx={radioButtonStyle}
+                                                  checked={row[column] === 1}
+                                                  onChange={() =>
+                                                    handleChange(index1, 1)
+                                                  }
+                                                />
+
+                                                <FormControlLabel
+                                                  value="N/A"
+                                                  control={<Radio />}
+                                                  label="N/A"
+                                                  sx={radioButtonStyle}
+                                                  checked={row[column] === 2}
+                                                  onChange={() =>
+                                                    handleChange(index1, 2)
+                                                  }
+                                                />
+                                              </RadioGroup>
+                                            </FormControl>
+                                          </TableCell>
+                                        ) : column === "sDescription" ? (
+                                          <TableCell
+                                            sx={{
+                                              padding: 0,
+                                              paddingLeft: 3,
+                                              border: " 1px solid #ddd",
+                                              whiteSpace: "nowrap",
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                              minWidth: "200px",
+                                              gap: "2px",
+                                            }}
+                                            key={row[column]}
+                                            component="th"
+                                            id={labelId}
+                                            scope="row"
+                                            align="justify"
+                                          >
+                                            {row[column]}
+                                          </TableCell>
+                                        ) : (
+                                          <TableCell
+                                            sx={{
+                                              padding: 0,
+
+                                              border: " 1px solid #ddd",
+                                              whiteSpace: "nowrap",
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                            }}
+                                            key={row[column]}
+                                            component="th"
+                                            id={labelId}
+                                            scope="row"
+                                            padding="normal"
+                                            align="center"
+                                          >
+                                            {row[column]}
+                                          </TableCell>
+                                        )}
+                                      </>
+                                    );
+                                  }
+                                }
+                              )}
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Paper>
+              </AccordionDetails>
+            </Accordion>
           ) : null}
         </Box>
       </>

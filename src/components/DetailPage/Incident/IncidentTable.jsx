@@ -272,10 +272,13 @@ export default function IncidentTable({ data, handleChildData }) {
                               </TableCell>
                               <TableCell
                                 sx={{
-                                  border: "1px solid #ddd",
-                                  whiteSpace: "nowrap",
-                                  display: "flex",
-                                  justifyContent: "center",
+                                  padding:0,
+                                    
+                                      border: " 1px solid #ddd",
+                                      minWidth: "100px",
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
                                 }}
                                 align="center"
                               >
@@ -339,6 +342,7 @@ export default function IncidentTable({ data, handleChildData }) {
                                       bgcolor: ` ${secondaryColorTheme}`,
                                       width: 25,
                                       height: 25,
+                                      marginLeft:8
                                     }}
                                   >
                                     <SettingsIcon

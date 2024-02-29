@@ -69,7 +69,6 @@ export default function Modal({
   const [message, setMessage] = useState("");
   const [type, setType] = useState(0);
   const { register, handleSubmit, reset } = useForm();
-  console.log(data);
   const handleImageClick = (index, types) => {
     ``;
     setType(types);

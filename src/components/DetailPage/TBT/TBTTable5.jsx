@@ -290,10 +290,13 @@ export default function TBTTable5({ data, handleChildData }) {
                               </TableCell>
                               <TableCell
                                 sx={{
-                                  border: "1px solid #ddd",
+                                  padding: 0,
+
+                                  border: " 1px solid #ddd",
+                                  minWidth: "100px",
                                   whiteSpace: "nowrap",
-                                  display: "flex",
-                                  justifyContent: "center",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
                                 }}
                                 align="center"
                               >
@@ -357,6 +360,7 @@ export default function TBTTable5({ data, handleChildData }) {
                                       bgcolor: ` ${secondaryColorTheme}`,
                                       width: 25,
                                       height: 25,
+                                      marginLeft:8
                                     }}
                                   >
                                     <SettingsIcon
@@ -384,18 +388,22 @@ export default function TBTTable5({ data, handleChildData }) {
                                         {column === "sSignature" ? (
                                           <TableCell
                                             sx={{
-                                              border: "1px solid #ddd",
+                                              padding: 0,
+
+                                              border: " 1px solid #ddd",
+                                              minWidth: "100px",
                                               whiteSpace: "nowrap",
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
                                             }}
                                             key={row[column]}
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                            padding="none"
                                             align="center"
                                           >
                                             {row[column] ? (
-                                              <IconButton
+                                              <IconButton 
                                                 onClick={() =>
                                                   handleImageClickSign(
                                                     row["SignaturePath"] +
@@ -403,6 +411,7 @@ export default function TBTTable5({ data, handleChildData }) {
                                                   )
                                                 }
                                                 aria-label="signature"
+                                                style={{padding:0, margin:0}}
                                               >
                                                 <NoteAltIcon
                                                   style={{

@@ -35,7 +35,6 @@ export default function TBTTable5Modal({
   const modalStyle = {
     display: isOpen ? "block" : "none",
   };
-  console.log(allData);
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
@@ -74,6 +73,7 @@ export default function TBTTable5Modal({
     setDesignation("");
     setSignature("");
     setSignaturePath("");
+    setNewName("")
     setCondition(false)
   };
 
@@ -140,13 +140,14 @@ export default function TBTTable5Modal({
   useEffect(() => {
     const fetchData = async () => {
       if (name?.iId && !designation) {
+        setCondition(false);
         if (name?.iId === 2552) {
+          setCondition(true);
           const response = await getEmpDesignation({ iEmployee: name?.iId });
           if (response.Status === "Success") {
             const myObject = JSON.parse(response.ResultData);
             setDesignation(myObject[0]?.sDesignation);
           }
-          setCondition(true);
         } else {
           setCondition(false);
           const isMatchFound = allData.some((item) => item.iEmp === name?.iId);
@@ -162,6 +163,7 @@ export default function TBTTable5Modal({
             setName("");
             setCode("");
             setDesignation("");
+            setNewName("")
           }
         }
       }
