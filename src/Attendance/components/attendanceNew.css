@@ -3,6 +3,42 @@
         border: 1px solid #ddd;
         font-size: 12px;
 }
+.AttendanceMain {
+  display: flex;
+  flex-direction: column;
+  
+  width: 100%;
+  
+
+
+
+}
+
+
+
+.AttendanceSubMain{
+ 
+  width: 100%;
+  margin: auto;
+  height: 94vh;
+ 
+  overflow-y: scroll;
+  box-sizing: border-box; 
+ 
+ 
+ 
+ 
+}
+.AttendanceMain::-webkit-scrollbar{
+  padding: 0;
+  width: 0;
+  height: 0;
+}
+.AttendanceSubMain::-webkit-scrollbar{
+  padding: 0;
+  width: 0;
+  height: 0;
+}
 
 
 @media (max-width: 350px) {

@@ -286,7 +286,7 @@ function MonthlySummaryProjectWise() {
   
   const handleExcelExport = async () => {
     try {
-      const report_name = "MonthlySummaryProjectWise"
+      const report_name = `${pageTitle.sName}`
       handleOpen(); // Assuming you use this state to show some loading indicator
       const Month = formData.Month;
         const year = formData.year;
@@ -348,6 +348,7 @@ function MonthlySummaryProjectWise() {
             paddingLeft: 2,
             paddingRight: 2,
             zIndex: 1,
+            paddingBottom:"50px"
           }}
         >
           <Stack
@@ -371,7 +372,7 @@ function MonthlySummaryProjectWise() {
                 variant="h6"
                 component="h2"
               >
-                Monthly Summary Project Wise
+                {pageTitle.sName}
               </Typography>
             </Box>
             <Box>

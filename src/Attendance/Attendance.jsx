@@ -50,6 +50,7 @@ import EnhancedTable from "./components/Tables/AttendanceTable";
 import AttendanceNew from "./components/PopUpattendance/AttendanceNew";
 import EnhancedTableLog from "./components/Tables/AttendanceLogTable";
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
+import Footer from "./components/Footer/Footer";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -447,6 +448,7 @@ function Attendance() {
 
   return (
     pageTitle ? (
+     
     <>
       <Header />
       <Box
@@ -455,6 +457,7 @@ function Attendance() {
           background: `${secondaryColorTheme}`,
           height: "200px",
           boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
+          
         }}
       >
         <Box
@@ -463,6 +466,7 @@ function Attendance() {
             paddingLeft: 2,
             paddingRight: 2,
             zIndex: 1,
+            paddingBottom:"50px"
           }}
         >
           <Stack
@@ -798,7 +802,11 @@ function Attendance() {
         message={message}
       />
       </Box>
+      <Footer/>
     </>
+    
+     
+
      ) : null
   );
 }

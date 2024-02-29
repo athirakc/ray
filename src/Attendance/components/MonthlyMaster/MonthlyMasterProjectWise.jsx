@@ -206,6 +206,7 @@ function MonthlyMasterProjectWise() {
             paddingLeft: 2,
             paddingRight: 2,
             zIndex: 1,
+            paddingBottom:"50px"
           }}
         >
           <Stack
@@ -229,7 +230,7 @@ function MonthlyMasterProjectWise() {
                 variant="h6"
                 component="h2"
               >
-                Monthly Master Project Wise
+                {pageTitle.sName}
               </Typography>
             </Box>
             <Box>
