@@ -23,9 +23,8 @@ function AttendanceReport() {
 
   return (
     
-    <div className='AttendanceMain'>
-    <div className='AttendanceSubMain'>
-
+   
+<>
       {pageTitle && (
         pageTitle.iScreenId === 16 ? <DailyProjectWiseReport /> :
         pageTitle.iScreenId === 17 ? <VarianceReport /> :
@@ -36,11 +35,10 @@ function AttendanceReport() {
 
               null
       )}
-      
+      <Footer/>
+      </>
 
-    </div>
-        <Footer/>
-  </div >
+   
   )
 }
 

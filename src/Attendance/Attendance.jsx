@@ -448,8 +448,7 @@ function Attendance() {
 
   return (
     pageTitle ? (
-      <div className='AttendanceMain'>
-      <div className='AttendanceSubMain'>
+     
     <>
       <Header />
       <Box
@@ -467,6 +466,7 @@ function Attendance() {
             paddingLeft: 2,
             paddingRight: 2,
             zIndex: 1,
+            paddingBottom:"50px"
           }}
         >
           <Stack
@@ -802,10 +802,11 @@ function Attendance() {
         message={message}
       />
       </Box>
+      <Footer/>
     </>
-     </div>
-     <Footer/>
-</div >
+    
+     
+
      ) : null
   );
 }
