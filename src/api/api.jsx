@@ -92,12 +92,12 @@ import { baseUrlWEB } from "../config";
 
   export const LGICReport = async (payload) => {
     try {
-      const response = await axios.get(`${baseUrlWEB}LGICReport`,{
+      const response = await axios.get(`${baseUrlWEB}LGICReactReport`,{
         params: payload,
       });
       return response?.data;
     } catch (error) {
-      console.log('LGICReport ERROR',error);
+      console.log('LGICReactReport ERROR',error);
     }
   };
 

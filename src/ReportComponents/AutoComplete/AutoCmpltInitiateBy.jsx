@@ -11,12 +11,13 @@ export default function AutoComplete({
 }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
+  const [searchkey,setSearchKey]=useState({})
 
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
       const response = await GetUser({
-        sSearch: ""
+        sSearch: searchkey,
       });
       if (response?.Status === "Success") {
         const myObject = JSON.parse(response?.ResultData);
@@ -27,7 +28,7 @@ export default function AutoComplete({
       handleClose();
     };
     fetchData();
-  }, [value]);
+  }, [value,searchkey]);
 
   // useEffect(() => {
   //   const fetchData = async () => {
@@ -59,8 +60,11 @@ export default function AutoComplete({
         value={value || ""}
         onChange={(event, newValue) => {
           onChangeName(newValue);
-       ;
         }}
+        onInputChange={(event, newInputValue) => {
+          // Use this to trigger the API call
+          setSearchKey(newInputValue); // You might debounce this call to reduce API requests
+        }}
         options={suggestion.map((data) => ({
           sName: data?.sName,
           sCode: data?.sCode,

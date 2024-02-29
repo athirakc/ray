@@ -35,16 +35,16 @@ import { saveAs } from "file-saver";
             cell.border = borderStyle;
         }
     }
-        // Add headers
-        const headerStyle = { alignment: { horizontal: "left" }, font: { bold: true } };
-        const headers = Object.keys(filteredData[0])
-            .filter((key) => !excludedKeys.includes(key))
-            .map((key) => ({
-                header: getHeaderName(key),
-                key: key,
-                width: getColumnWidth(key),
-            }));
-
+         // Add headers excluding 'totalRows'
+         const headerStyle = { alignment: { horizontal: "left" }, font: { bold: true } };
+         const headers = Object.keys(filteredData[0])
+             .filter((key) => key !== 'totalRows' && !excludedKeys.includes(key)) // Exclude 'totalRows'
+             .map((key) => ({
+                 header: getHeaderName(key),
+                 key: key,
+                 width: getColumnWidth(key),
+             }));
+ 
 
           const headerRow = worksheet.addRow(headers.map((header) => header.header));
         headerRow.eachCell((cell, colNumber) => cell.style = headerStyle);
