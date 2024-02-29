@@ -68,8 +68,6 @@ function HSEreport({ data }) {
   const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
   const formattedTenDaysAgoDate = `${tenDaysAgoYear}-${tenDaysAgoMonth}-${tenDaysAgoDay}`;
 
-
-
   const [ProjectsList, setProjectLists] = useState([])
   const [FromDate, setFromDate] = useState(formattedTenDaysAgoDate)
   const [TODate, setTodate] = useState(formattedCurrentDate)
@@ -113,7 +111,7 @@ function HSEreport({ data }) {
 
   const handleExportToExcel = () => {
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+      exportToExcel(ProjectsList, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -215,26 +213,26 @@ function HSEreport({ data }) {
 
   }, [])
 
-  // const getInitialFormData = () => {
-   
-    
-  //   setFromDate(formattedTenDaysAgoDate);
-  //   setTodate(formattedCurrentDate);
+  const getInitialFormData = () => {
 
-  //   return {
-  //     DisplayLength: displayLength,
-  //     DisplayStart: displayStart,
-  //     FromDate: formattedTenDaysAgoDate,
-  //     ToDate: formattedCurrentDate,
-  //     iProject: 0,
-  //     initiatedBy: 0,
-  //     iActionBy: 0,
-  //     iRisklevel: 0,
-  //     istatus: 0,
-  //     Search: ""
-  //   }
-  // };
-  
+
+    setFromDate(formattedTenDaysAgoDate);
+    setTodate(formattedCurrentDate);
+
+    return {
+      DisplayLength: displayLength,
+      DisplayStart: displayStart,
+      FromDate: formattedTenDaysAgoDate,
+      ToDate: formattedCurrentDate,
+      iProject: 0,
+      initiatedBy: 0,
+      iActionBy: 0,
+      iRisklevel: 0,
+      istatus: 0,
+      Search: ""
+    }
+  };
+
   // useEffect(() => {
   //   const resetFormData = getInitialFormData();
   //   setFromDate(resetFormData.FromDate)
@@ -262,7 +260,6 @@ function HSEreport({ data }) {
       Search: "",
     }
     handleClose()
-    console.log(newFormdata,"newFormdata");
     fetchData(newFormdata)
   }, [displayLength, displayStart])
 
@@ -325,23 +322,32 @@ function HSEreport({ data }) {
     }
   };
 
-  console.log(Project,iProjects,"hndlPrjctChange");
-
+ 
+  
   //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
-    console.log(obj,"hndlPrjctChange");
-    setIproject(obj.iId)
-    setProject(obj)
+    if (obj) {
+      setIproject(obj.iId)
+      setProject(obj)
+    }else{
+      setProject(0)
+    }
   }
   const handleInitiate = async (obj) => {
-    console.log("handleInitiate");
-
-    setinitiate(obj.iId)
-    setEmployee(obj)
+    if (obj) {
+      setinitiate(obj.iId)
+      setEmployee(obj)
+    }else{
+      setEmployee(0)
+    }
   }
   const hndleAction = async (obj) => {
-    setAction(obj.iId)
+    if (obj) {
+      setAction(obj.iId)
     setSupervisor(obj)
+    }else{
+      setSupervisor(0)
+    }
   }
 
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
@@ -449,7 +455,7 @@ function HSEreport({ data }) {
                   variant="h6"
                   component="h2"
                 >
-                  {HSE_REPORT}
+                  {details.sScreen}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: '9px' }}>
@@ -710,7 +716,7 @@ function HSEreport({ data }) {
                       '& input': {
                         padding: '7px 10px', // Adjust padding for input text
                       },
-                    }}                    
+                    }}
                   />
                 </div>
                 <Paper sx={{ width: "100%", mb: 2 }}>
@@ -767,7 +773,7 @@ function HSEreport({ data }) {
                             }}
                               align="center"
                             >
-                              No Data Here
+                              No Record Found
                             </TableCell>
                           </TableRow>
                         )}
@@ -775,74 +781,83 @@ function HSEreport({ data }) {
 
 
                       <TableBody>
-                        {filteredRows && filteredRows.length > 0 && filteredRows
-                          .map((row, index) => {
-                            return (
-                              <TableRow
-                                hover
-                                role="checkbox"
-                                tabIndex={-1}
-                                sx={{ cursor: "pointer",
-                              marginBottom:"10px" }}
-                                key={row.iId} // Fix: Use row.id instead of row.iId
-                              
-                              >
-
-                                {Object.keys(row)
-                                  .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude sPath from the keys
-                                  .map((key, idx) => (
-                                    <TableCell
-                                      sx={{
-                                        padding: "0px",
-                                        paddingLeft:"4px",
-                                        border: " 1px solid #ddd",
-                                        minWidth: "100px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                      style={{
-                                        // width: ${columnWidths[columnKey]}px,
-                                        maxWidth: "300px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        borderBottom: "0px solid #ddd",
-                                        borderLeft: "1px solid #ddd",
-                                        borderRight: "1px solid #ddd",
-                                        fontSize: "14px",
-                                        // textAlign: shouldAlignRight ? "right" : "left",
-                                      }}
-                                      key={idx}
-                                    >
-                                      {key === "sImages" ? (
-                                        row[key] ? (
-                                          <Button sx={{padding:"0px"}} onClick={() => handleOpenImages(row)}>
-                                            <ImageIcon sx={{padding:"0px"}} />
-                                          </Button>
-                                        ) : (
-                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
-
-                                        )
-
-                                      ) : key === "iTransId" ? (
-                                        <Button sx={{padding:"0px"}} onClick={() => handleopenpdf(row[key])} >
-                                          <PictureAsPdfIcon  sx={{padding:"0px"}}/>
-                                        </Button>
-                                      ) : key === "iTransDtId" ? (
-                                        <Button sx={{padding:"0px"}} onClick={() => handleClosedpdf(row[key])}>
-                                          <PictureAsPdfIcon  sx={{padding:"0px"}}/>
-                                        </Button>
-                                      ) : (
-                                        row[key]
-                                      )}
-                                    </TableCell>
-                                  ))}
-                              </TableRow>
-                            );
-                          })}
-                      </TableBody>
-
+    {filteredRows && filteredRows.length > 0 && filteredRows.map((row, index) => {
+        return (
+            <TableRow
+                hover
+                role="checkbox"
+                tabIndex={-1}
+                sx={{
+                    cursor: "pointer",
+                    marginBottom: "10px"
+                }}
+                key={row.iId} // Fix: Use row.id instead of row.iId                              
+            >
+                {Object.keys(row)
+                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude unwanted columns
+                    .map((key, idx) => (
+                        <TableCell
+                            sx={{
+                                padding: "0px",
+                                paddingLeft: "4px",
+                                border: " 1px solid #ddd",
+                                minWidth: "100px",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                backgroundColor: key === "RiskLevel" ?
+                                row[key] === "Low" ? "#32A848" : // Light green
+                                row[key] === "Medium" ? "#3269A8" : // Light blue
+                                row[key] === "High" ? "#FF0000" : // Light red
+                                "inherit" :
+                                "white",
+                            color: key === "RiskLevel" && (row[key] === "Low" || row[key] === "Medium" || row[key] === "High") ? "white" : "inherit",
+                            backgroundColor: key === "Status" ?
+                                row[key] === "Open" ? "#32A848" : // Light green
+                                row[key] === "Closed" ? "#FF0000" : // Light red
+                                "inherit" :
+                                "white",
+                            color: key === "Status" && (row[key] === "Open" || row[key] === "Closed" ) ? "white" : "inherit"
+                            
+                            
+                            }}
+                            style={{
+                                maxWidth: "300px",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                borderBottom: "0px solid #ddd",
+                                borderLeft: "1px solid #ddd",
+                                borderRight: "1px solid #ddd",
+                                fontSize: "14px",
+                            }}
+                            key={idx}
+                        >
+                            {key === "sImages" ? (
+                                row[key] ? (
+                                    <Button sx={{ padding: "0px" }} onClick={() => handleOpenImages(row)}>
+                                        <ImageIcon sx={{ padding: "0px" }} />
+                                    </Button>
+                                ) : (
+                                    <><BrokenImageIcon sx={{ color: secondaryColorTheme, padding: "0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                )
+                            ) : key === "iTransId" ? (
+                                <Button sx={{ padding: "0px" }} onClick={() => handleopenpdf(row[key])} >
+                                    <PictureAsPdfIcon sx={{ padding: "0px" }} />
+                                </Button>
+                            ) : key === "iTransDtId" ? (
+                                <Button sx={{ padding: "0px" }} onClick={() => handleClosedpdf(row[key])}>
+                                    <PictureAsPdfIcon sx={{ padding: "0px" }} />
+                                </Button>
+                            ) : (
+                                row[key]
+                            )}
+                        </TableCell>
+                    ))}
+            </TableRow>
+        );
+    })}
+</TableBody>
 
                     </Table>
 
