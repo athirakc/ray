@@ -36,7 +36,6 @@ function Header() {
   const [menuId, setMenuId] = React.useState(0);
   const [activeSubMenuId, setActiveSubMenuId] = React.useState(null);
   const [anchorElLogout, setAnchorElLogout] = React.useState(null);
-
   React.useEffect(() => {
     if (!iUser) {
       navigate("/");
@@ -91,8 +90,12 @@ function Header() {
     }
     else if (menu.iType == "2") {
       navigate("/Reportsummary", { state: menu });
-    } else if (menu.iType == "3") {
+    }
+     else if (menu.iType == "3") {
       navigate("/Attendance", { state: { attendancePage: menu } });
+    }
+    else if (menu.iType == "100") {
+      navigate("/Settings", {  state: menu });
     }
     else{
       navigate("/Home")

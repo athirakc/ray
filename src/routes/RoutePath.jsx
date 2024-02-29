@@ -6,6 +6,7 @@ import SummaryPage from '../components/SummaryPage/SummaryPage';
 import ReportSummaryPage from '../ReportComponents/ReportSummary/SummaryPage';
 import Attendance from '../Attendance/Attendance';
 import AttendanceReport from '../Attendance/AttendanceReport';
+import Summury from '../settings/Summury';
 
 
 export default function RoutesPath() {
@@ -34,6 +35,16 @@ export default function RoutesPath() {
 
 <Route path="/Attendance" element={<Attendance />} />
 <Route path="/AttendanceReport" element={<AttendanceReport />} />
+
+
+
+
+
+
+{/* ------------------SETTINGS----------------------------------- */}
+
+<Route path="/Settings" element={<Summury />} />
+
 
     </Routes>
   )

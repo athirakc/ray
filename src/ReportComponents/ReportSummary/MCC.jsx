@@ -647,7 +647,7 @@ function MCC({ data, name }) {
                                         {key === "sImage" ? (
                                           row[key] ? (
                                             <Button onClick={() => handleOpenImages(row)}>
-                                              <ImageIcon />
+                                              <ImageIcon  />
                                             </Button>
                                           ) : (
                                             <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
