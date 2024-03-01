@@ -29,7 +29,7 @@ import {
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { GetUserSummary } from '../api/settingsApi';
+import { GetRoles } from '../api/settingsApi';
 
 
 const buttonStyle = {
@@ -68,17 +68,21 @@ function Role() {
 
     //API DATA CALLING USEEFECT----------------------------------------------
     useEffect(() => {
-        const GetRoles = async () => {
+        const GetRoless = async () => {
             try {
-                const res = await GetRoles()
-                setdata(res)
+                const res = await GetRoles({
+                    search: "",
+            })
+            const data = JSON.parse(res?.ResultData)
+
+                setdata(data)
             } catch (error) {
-                console.log(error, "GetUserSummarys");
+                console.log(error, "GetRoles");
             }
         }
-        GetRoles()
+        GetRoless()
     }, [])
-
+console.log(data,"data");
 
     const handleDisplayLengthChange = (newDisplayLength) => {
         setdisplayLength(newDisplayLength);

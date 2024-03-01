@@ -174,27 +174,28 @@ export default function EnhancedTable(props) {
 
 
   const transformData = (rows) => {
-    return rows.map((row) => {
-      const transformedRow = { ...row };
-      Object.keys(row).forEach((key) => {
-        if (!isNaN(row[key]) && key !== "id") {
-          // assuming 'id' should not be converted
-          transformedRow[key] = Number(row[key]);
-        }
-      });
-      return transformedRow;
+        return rows.map((row) => {
+        const transformedRow = { ...row };
+        Object.keys(row).forEach((key) => {
+            if (!isNaN(row[key]) && key !== "id") {
+                // assuming 'id' should not be converted
+                transformedRow[key] = Number(row[key]);
+            }
+        });
+        return transformedRow;
     });
-  };
+};
 
   const headCells =
-    rows.length > 0
-      ? Object.keys(rows[0]).map((key) => ({
+ rows.length > 0
+    ? Object.keys(rows[0]).map((key) => ({
         id: key,
         numeric: !isNaN(rows[0][key]), // Set numeric based on the type of the first row's value
         disablePadding: false,
         label: key, // Use key as the label
       }))
-      : [];
+    : [];
+
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
