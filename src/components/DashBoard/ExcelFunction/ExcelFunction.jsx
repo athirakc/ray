@@ -2,9 +2,6 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 
  const exportToExcelForm = async (filteredData, excludedKeys,pageName) => {
-    console.log(filteredData);
-    console.log(pageName);
-    console.log(excludedKeys);
 
     const workbook = new ExcelJS.Workbook();
     const rowsPerSheet = 1000000;

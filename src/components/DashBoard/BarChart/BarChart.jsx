@@ -9,8 +9,26 @@ import ModalTable from "../Modal/ModalTable";
 import Loader from "../../Loader/Loader";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
-export default function BarChart({ data, id }) {
-  const [open, setOpen] = React.useState(false);
+const chartOrder = [
+  "M_Project",
+  "Y_Project",
+  "A_Project",
+  "M_Employee",
+  "Y_Employee",
+  "A_Employee",
+];
+
+const keyToStatusMapping = {
+  M_Project: 1,
+  Y_Project: 2,
+  A_Project: 3,
+  M_Employee: 1,
+  Y_Employee: 2,
+  A_Employee: 3,
+};
+
+const BarChart = ({ data, id }) => {
+  const [open, setOpen] = useState(false);
   const [modalData, setModalData] = useState(null);
   const [chartType, setChartType] = useState();
   const [values, setValues] = useState();
@@ -18,17 +36,10 @@ export default function BarChart({ data, id }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const [titleName, setTitleName] = useState("");
 
-  useEffect(() => {
-    // Add any side effects here if needed.
-  }, [status]);
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-  const handleOpen = () => {
-    setOpen(true);
-  };
+  const handleClose = () => setOpen(false);
+  const handleOpen = () => setOpen(true);
 
   const handleCloseAlert = (event, reason) => {
     if (reason === "clickaway") {
@@ -37,13 +48,10 @@ export default function BarChart({ data, id }) {
     setWarning(false);
   };
 
-  const handleOpenAlert = () => {
-    setWarning(true);
-  };
+  const handleOpenAlert = () => setWarning(true);
 
   const handleAction = async (value, graphKey) => {
     try {
-      let response;
       const commonParams = {
         path: foundData.pathName,
         DisplayLength: 0,
@@ -51,100 +59,85 @@ export default function BarChart({ data, id }) {
         iType: foundData.iType,
         iGraphType: statusByGraphKey[graphKey],
       };
-       handleOpen()
-      if (value?.sProject && statusByGraphKey[graphKey]) {
-        response = await getModalApi({
-          ...commonParams,
-          iProject: value.iProject,
-          iEmployee: 0,
-        });
-        setModalData(response);
-        handleOpenModal()
-      } else if (value?.sEmployee && statusByGraphKey[graphKey]) {
-        response = await getModalApi({
-          ...commonParams,
-          iProject: 0,
-          iEmployee: value.iEmployee,
-        });
-        setModalData(response);
-        handleOpenModal()
-      }else{
-        handleCloseModal()
-        setModalData([])
+
+      handleOpen();
+
+      if (value && statusByGraphKey[graphKey]) {
+        let title, specificParams;
+
+        if (value?.sProject) {
+          title = "PROJECT WISE";
+          specificParams = {
+            iProject: value.iProject,
+            iEmployee: 0,
+          };
+        } else if (value?.sEmployee) {
+          title = "EMPLOYEE WISE";
+          specificParams = {
+            iProject: 0,
+            iEmployee: value.iEmployee,
+          };
+        }
+
+        if (title && specificParams) {
+          setTitleName(title);
+          const response = await getModalApi({
+            ...commonParams,
+            ...specificParams,
+          });
+          setModalData(response);
+          handleOpenModal();
+        } else {
+          handleCloseModal();
+          setModalData([]);
+        }
       }
-      handleClose()
+
+      handleClose();
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
-  // Find the relevant data for the given id from the barTable array
+
   const foundData = barTable.find((item) => item.Id === id);
 
-  // Define the order in which the charts should be rendered
-  const chartOrder = [
-    "M_Project",
-    "Y_Project",
-    "A_Project",
-    "M_Employee",
-    "Y_Employee",
-    "A_Employee",
-  ];
-
-  // Initialize an empty object to store status for each key
   const statusByGraphKey = {};
 
-  // Define a mapping between key names and status values
-  const keyToStatusMapping = {
-    M_Project: 1,
-    Y_Project: 2,
-    A_Project: 3,
-    M_Employee: 1,
-    Y_Employee: 2,
-    A_Employee: 3,
-  };
-
-  // Initialize an empty array to store the charts
-  const charts = [];
-
-  // Iterate through the keys in the specified order and create charts
-  for (const key of chartOrder) {
+  const charts = chartOrder.map((key) => {
     if (data && typeof data === "object" && data.hasOwnProperty(key)) {
       const chartData = data[key];
 
-      // Check if chartData, chartLabels, and chartValues are defined
       if (!chartData) {
-        charts.push(<div key={key}></div>);
-        continue; // Skip this iteration if data is missing
+        return <div key={key}></div>;
       }
+
       const chartLabels = chartData.map(
         (item) => item?.sEmployee || item?.sProject
       );
 
-      // Dynamically select the countName based on the key
       const countName =
-        key === "M_Project" || key === "M_Employee"
+        key.includes("M_")
           ? foundData.M_countName
-          : key === "Y_Project" || key === "Y_Employee"
+          : key.includes("Y_")
           ? foundData.Y_countName
-          : key === "A_Project" || key === "A_Employee"
+          : key.includes("A_")
           ? foundData.A_countName
-          : null; /* Default value when none of the conditions match */
+          : null;
 
       const chartValues = chartData.map((item) => {
         if (item && item[countName] !== undefined) {
           return item[countName];
         } else {
-          return 0; // or any default value that makes sense in your context
+          return 0;
         }
       });
 
-      // Define the title text based on the key
       let titleText = "";
-      if (key === "M_Project" || key === "M_Employee") {
+      if (key.includes("M_")) {
         titleText = "CURRENT MONTH";
-      } else if (key === "Y_Project" || key === "Y_Employee") {
+      } else if (key.includes("Y_")) {
         titleText = "CURRENT YEAR";
-      } else if (key === "A_Project" || key === "A_Employee") {
+      } else if (key.includes("A_")) {
         titleText = "TILL DATE";
       }
 
@@ -153,27 +146,27 @@ export default function BarChart({ data, id }) {
           type: "bar",
           height: 350,
           toolbar: {
-            show: false, // Hide the default toolbar
+            show: false,
           },
           animations: {
-            enabled: false, // Disable animations if needed
+            enabled: false,
           },
           events: {
             click: function (chart, w, e) {
               const clickedDataPointIndex = e.dataPointIndex;
               const clickedValue = chartData[clickedDataPointIndex];
               if (foundData) {
-                const graphKey = key; // Capture the current graph key
+                const graphKey = key;
                 setChartType(graphKey);
                 setValues(clickedValue);
-                handleAction(clickedValue, graphKey); // Pass the key as a parameter
+                handleAction(clickedValue, graphKey);
                 setStatus(keyToStatusMapping[key]);
               }
             },
           },
         },
         title: {
-          text: titleText, // Set the title text dynamically
+          text: titleText,
           align: "center",
           style: {
             fontSize: "16px",
@@ -184,7 +177,7 @@ export default function BarChart({ data, id }) {
         },
         legend: {
           position: "top",
-          show: false, // Combine legend properties into a single legend object
+          show: false,
         },
         xaxis: {
           categories: chartLabels,
@@ -212,10 +205,9 @@ export default function BarChart({ data, id }) {
         },
       ];
 
-      // Store the status for this graph key
       statusByGraphKey[key] = keyToStatusMapping[key];
 
-      charts.push(
+      return (
         <div
           key={key}
           className="chart-container"
@@ -227,22 +219,16 @@ export default function BarChart({ data, id }) {
         </div>
       );
     } else {
-      // If the property is missing, you can render a placeholder or a message
+      return null;
     }
-  }
+  });
 
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
 
   return (
     <div>
-      {/* Charts container */}
-      {data ? (
+      {data && (
         <>
           <div className="charts-group">
             <div className="group-header">
@@ -262,8 +248,7 @@ export default function BarChart({ data, id }) {
             </div>
           </div>
 
-          {/* Second Group of Charts */}
-          {charts && charts.length > 3 ? (
+          {charts.length > 3 && (
             <div className="charts-group">
               <div className="group-header">
                 <h5
@@ -281,9 +266,9 @@ export default function BarChart({ data, id }) {
                 ))}
               </div>
             </div>
-          ) : null}
+          )}
         </>
-      ) : null}
+      )}
 
       <ModalTable
         isOpen={isModalOpen}
@@ -293,13 +278,17 @@ export default function BarChart({ data, id }) {
         chartType={chartType}
         status={status}
         foundData={foundData}
+        titleText={titleName}
       />
-        <Loader open={open} handleClose={handleClose} />
-        <ErrorMessage
+
+      <Loader open={open} handleClose={handleClose} />
+      <ErrorMessage
         open={warning}
         handleClose={handleCloseAlert}
         message={message}
       />
     </div>
   );
-}
+};
+
+export default BarChart;

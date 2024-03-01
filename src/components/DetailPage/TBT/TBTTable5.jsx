@@ -64,7 +64,7 @@ function EnhancedTableHead(props) {
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Action</TableSortLabel>
+          <TableSortLabel sx={{ color: "#fff" }}>Conditions</TableSortLabel>
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -289,14 +289,17 @@ export default function TBTTable5({ data, handleChildData }) {
                                 {index + 1}
                               </TableCell>
                               <TableCell
-                                sx={{
-                                  padding: 0,
-
-                                  border: " 1px solid #ddd",
+                                 sx={{
+                                  padding: 0.5,
+                                  border: "1px solid #ddd",
                                   minWidth: "100px",
                                   whiteSpace: "nowrap",
                                   overflow: "hidden",
                                   textOverflow: "ellipsis",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center", // Center horizontally
+                                  
                                 }}
                                 align="center"
                               >
@@ -360,7 +363,7 @@ export default function TBTTable5({ data, handleChildData }) {
                                       bgcolor: ` ${secondaryColorTheme}`,
                                       width: 25,
                                       height: 25,
-                                      marginLeft:8
+                                    
                                     }}
                                   >
                                     <SettingsIcon

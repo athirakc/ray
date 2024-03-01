@@ -342,16 +342,19 @@ export default function DetailsTable({ data, handleChildData }) {
                                     {index + 1}
                                   </TableCell>
                                   <TableCell
-                                    sx={{
-                                      padding:0,
-                                    
-                                      border: " 1px solid #ddd",
-                                      minWidth: "100px",
-                                      whiteSpace: "nowrap",
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
-                                    }}
-                                    align="center"
+                                      sx={{
+                                        padding: 0.5,
+                                        border: "1px solid #ddd",
+                                        minWidth: "100px",
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center", // Center horizontally
+                                        
+                                      }}
+                                      align="center"
                                   >
                                     <HtmlTooltip
                                       title={
@@ -413,7 +416,7 @@ export default function DetailsTable({ data, handleChildData }) {
                                           bgcolor: ` ${secondaryColorTheme}`,
                                           width: 25,
                                           height: 25,
-                                          marginLeft:8
+                             
                                         }}
                                       >
                                         <SettingsIcon

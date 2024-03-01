@@ -60,7 +60,7 @@ function EnhancedTableHead(props) {
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Action</TableSortLabel>
+          <TableSortLabel sx={{ color: "#fff" }}>Conditions</TableSortLabel>
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -78,7 +78,7 @@ function EnhancedTableHead(props) {
                 align="center" // Set the alignment to left
                 padding="normal"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+                <TableSortLabel sx={{ color: "#fff" }}>{header === "sAction_Des" ? "Action Des" : header}</TableSortLabel>
               </TableCell>
             );
           }
@@ -271,14 +271,17 @@ export default function IncidentTable({ data, handleChildData }) {
                                 {index + 1}
                               </TableCell>
                               <TableCell
-                                sx={{
-                                  padding:0,
-                                    
-                                      border: " 1px solid #ddd",
-                                      minWidth: "100px",
-                                      whiteSpace: "nowrap",
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
+                                 sx={{
+                                  padding: 0.5,
+                                  border: "1px solid #ddd",
+                                  minWidth: "100px",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center", // Center horizontally
+                                  
                                 }}
                                 align="center"
                               >
@@ -342,7 +345,7 @@ export default function IncidentTable({ data, handleChildData }) {
                                       bgcolor: ` ${secondaryColorTheme}`,
                                       width: 25,
                                       height: 25,
-                                      marginLeft:8
+                             
                                     }}
                                   >
                                     <SettingsIcon
