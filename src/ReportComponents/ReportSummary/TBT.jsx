@@ -341,11 +341,12 @@ function TBT({ data, name }) {
           }}
         >
           <Box
-            sx={{
+             sx={{
               width: "auto",
               paddingLeft: 2,
               paddingRight: 2,
               zIndex: 1,
+              paddingBottom:"50px"
             }}
           >
             <Stack

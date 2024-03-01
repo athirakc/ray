@@ -17,7 +17,15 @@ import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
-
+import {
+    Autocomplete,
+   
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    IconButton,
+    Popover,
+  } from "@mui/material";
 import {
     MDBInput,
     MDBCol,
@@ -30,6 +38,9 @@ import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
 import { GetUserSummary } from '../api/settingsApi';
+
+import AttendanceNew from "../Attendance/components/PopUpattendance/AttendanceNew";
+import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 
 
 const buttonStyle = {
@@ -56,9 +67,14 @@ function User() {
     const [sortCol, setsortCol] = useState(0);
     const [sortDir, setsortDir] = useState(0); //asc or desc
     const [searchKey, setsearchKey] = useState("");
+    const [newOpen, setnewOpen] = useState(false); //new modal
+    const [open, setOpen] = React.useState(false); //loader
     const [changesTriggered, setchangesTriggered] = useState(false);
     const [selectedDatas, setselectedDatas] = useState([]);
-
+    const [selectediIds, setselectediIds] = useState("");
+    const [anchorElDelete, setAnchorElDelete] = useState(null);
+    const [warning, setWarning] = useState(false);
+    const [message, setMessage] = useState("");
 
     const [data, setdata] = useState([]);
 
@@ -82,6 +98,7 @@ function User() {
         GetUserSummarys()
     }, [])
 
+   
 
     const handleDisplayLengthChange = (newDisplayLength) => {
         setdisplayLength(newDisplayLength);
@@ -113,9 +130,74 @@ function User() {
             setnewOpen(true);
         }
     };
+
+    const handleCloseAlert = (event, reason) => {
+        if (reason === "clickaway") {
+          return;
+        }
+        setWarning(false);
+      };
+      
+    const handleDeleteClick = (event) => {
+        const iIds = selectedDatas.map((row) => [
+          row.iAttendance_In,
+          row.iAttendance_Out,
+        ]);
+        setselectediIds(iIds);
+        if (iIds.length === 0) {
+          Swal.fire({
+            title: "Error!",
+            text: "Select Row To Delete",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+        } else {
+          setAnchorElDelete(event.currentTarget);
+        }
+      };
+      const handleDeleteClose = () => {
+        setAnchorElDelete(null);
+      };
+
+
     const handleSelectedRowsChange = (selectedRowsData) => {
         setselectedDatas(selectedRowsData);
     };
+
+
+
+    const handleDelete = async () => {
+        const stringWithComma = selectediIds.join(",");
+    console.log(stringWithComma,"stringWithComma");
+        const formDataDelete = {
+          iId: `${stringWithComma}`,
+          iUser: iUser,
+        };
+    
+        try {
+          // Logic to delete selected rows
+          // This might involve calling an API or updating your data source
+    
+          const response = await DeleteAttendance(formDataDelete);
+    
+          setselectedDatas([]);
+          setselectediIds([]);
+          setchangesTriggered(true);
+          setAnchorElDelete(null);
+        } catch (error) {
+          console.log(error);
+          setchangesTriggered(true);
+          setAnchorElDelete(null);
+        }
+      };
+
+    const handleNewClose = () => {
+        setnewOpen(false);
+        seteditOpen(false);
+        setchangesTriggered(true);
+      };
+
+
     const clickClose = () => {
         navigates("/home");
     }
@@ -194,7 +276,7 @@ function User() {
                                 variant="contained"
                                 startIcon={<DeleteIcon />}
                                 style={buttonStyle}
-                                //   onClick={clickClose}
+                               onClick={handleDeleteClick}
                                 sx={{
                                     ...buttonStyle,
                                     fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
@@ -265,7 +347,62 @@ function User() {
 
                     </Paper>
                 </Box>
-          
+                {newOpen && (
+          <AttendanceNew
+            isOpen={newOpen}
+            handleNewClose={handleNewClose}
+            mode={mode}
+            formDataEdit={
+              mode === "edit" || mode === "editProject" ? selectedDatas : null
+            }
+          />
+        )}
+        <Popover
+          open={Boolean(anchorElDelete)}
+          anchorEl={anchorElDelete}
+          onClose={handleDeleteClose}
+          anchorOrigin={{
+            vertical: "bottom",
+            horizontal: "center",
+          }}
+          transformOrigin={{
+            vertical: "top",
+            horizontal: "center",
+          }}
+        >
+          <DialogContent>
+            <DialogContentText>
+              Are you sure you want to delete {selectediIds.length} row ?
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              onClick={handleDelete}
+              style={{
+                textTransform: "none",
+                backgroundColor: secondaryColorTheme,
+                color: "white",
+              }}
+            >
+              Delete
+            </Button>
+            <Button
+              onClick={handleDeleteClose}
+              style={{
+                textTransform: "none",
+                backgroundColor: secondaryColorTheme,
+                color: "white",
+              }}
+            >
+              Cancel
+            </Button>
+          </DialogActions>
+        </Popover>
+        <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
             </Box>
 
         </div>
