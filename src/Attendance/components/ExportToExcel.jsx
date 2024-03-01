@@ -35,8 +35,8 @@ export const exportToExcel = async ({ReportName,filteredRows, formData,headers})
   // Add the first two rows as in the image
   sheet.addRow([ReportName]);
   sheet.mergeCells(`A1:${lastColumnLetter}1`); // Merge cells for the title row
-  sheet.getCell('A1').font = { size: 20, bold: true }; // Style the title row
-  sheet.getCell('A1').alignment = { horizontal: "center" };
+  sheet.getCell('A1').font = { size: 18, bold: true }; // Style the title row
+  sheet.getCell('A1').alignment = { horizontal: "left" };
 
   // Add the From and To date row
   if(formData.FromDate){
@@ -51,18 +51,14 @@ export const exportToExcel = async ({ReportName,filteredRows, formData,headers})
   }
  
   sheet.mergeCells(`A2:${lastColumnLetter}2`); // Merge cells for the from date
-  sheet.getCell('A2').font = { size: 15,bold: true }; // Style the date row
-  sheet.getCell('A2').alignment = { horizontal: "center" };
+  sheet.getCell('A2').font = { size: 14,bold: true }; // Style the date row
+  sheet.getCell('A2').alignment = { horizontal: "left" };
   // Style the headers
 
   const headerRow = sheet.addRow(headers);
   headerRow.eachCell((cell) => {
     cell.font = { bold: true };
-    cell.fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FFCCCCCC' }, // Grey fill for headers
-    };
+   
   });
 
   // Add the data

@@ -126,34 +126,7 @@ function MonthlySummaryProjectWise() {
     setchangesTriggered(false);
   };
 
-  const handleDateChange = (field, value) => {
-    const selectedDate = new Date(value);
-
-    if (field === "FromDate") {
-      const toDate = new Date(selectedDate);
-
-      // Check if the selected FromDate is the first day of the month
-      if (selectedDate.getDate() === 1) {
-        toDate.setMonth(toDate.getMonth() + 1); // Move to the next month
-        toDate.setDate(0); // Set the date to the last day of the previous month (0 wraps around)
-      } else {
-        toDate.setDate(toDate.getDate() + 30); // Otherwise, add 30 days to the selected FromDate
-      }
-
-      // Update formData with the new FromDate and calculated ToDate
-      setFormData({
-        ...formData,
-        FromDate: selectedDate.toISOString().split("T")[0],
-        ToDate: toDate.toISOString().split("T")[0],
-      });
-    } else {
-      // For other fields, simply update the formData
-      setFormData({
-        ...formData,
-        [field]: value,
-      });
-    }
-  };
+  
   const handleClose = () => {
     setOpen(false);
   };
@@ -252,10 +225,10 @@ function MonthlySummaryProjectWise() {
     
     // handleOpen(); // Show loader
     try {
-        const Month = formData.Month;
-        const year = formData.year;
-        const iEmployee = formData.iEmployee;
-        const iProject = formData.iProject;
+        const Month = formDataToUse.Month;
+        const year = formDataToUse.year;
+        const iEmployee = formDataToUse.iEmployee;
+        const iProject = formDataToUse.iProject;
   
         const response = await MonthlySummaryProjectReport({
           displayLength,
