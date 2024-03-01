@@ -59,7 +59,7 @@ function LiftingGear({ data, name }) {
   const formattedCurrentDate = `${year}-${month}-${day}`;
 
   const tenDaysAgoDate = new Date();
-  tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+  tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 7);
   const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
   const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
   const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
@@ -172,7 +172,7 @@ function LiftingGear({ data, name }) {
     const formattedCurrentDate = `${year}-${month}-${day}`;
 
     const tenDaysAgoDate = new Date();
-    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 10);
+    tenDaysAgoDate.setDate(tenDaysAgoDate.getDate() - 7);
     const tenDaysAgoYear = tenDaysAgoDate.getFullYear();
     const tenDaysAgoMonth = String(tenDaysAgoDate.getMonth() + 1).padStart(2, "0");
     const tenDaysAgoDay = String(tenDaysAgoDate.getDate()).padStart(2, "0");
