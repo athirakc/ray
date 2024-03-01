@@ -122,32 +122,12 @@ function DailyAbsenteesReport() {
   };
 
   const handleDateChange = (field, value) => {
-    const selectedDate = new Date(value);
-
-    if (field === "FromDate") {
-      const toDate = new Date(selectedDate);
-
-      // Check if the selected FromDate is the first day of the month
-      if (selectedDate.getDate() === 1) {
-        toDate.setMonth(toDate.getMonth() + 1); // Move to the next month
-        toDate.setDate(0); // Set the date to the last day of the previous month (0 wraps around)
-      } else {
-        toDate.setDate(toDate.getDate() + 30); // Otherwise, add 30 days to the selected FromDate
-      }
-
-      // Update formData with the new FromDate and calculated ToDate
-      setFormData({
-        ...formData,
-        FromDate: selectedDate.toISOString().split("T")[0],
-        ToDate: toDate.toISOString().split("T")[0],
-      });
-    } else {
-      // For other fields, simply update the formData
+    
       setFormData({
         ...formData,
         [field]: value,
       });
-    }
+    
   };
   const handleClose = () => {
     setOpen(false);
@@ -188,6 +168,20 @@ function DailyAbsenteesReport() {
     const toDate = new Date(formData.ToDate);
     const timeDiff = toDate.getTime() - fromDate.getTime();
     const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+    const today = new Date();
+  today.setHours(23, 59, 59, 999); // Set to the last moment of today
+
+  // Check if dates are in the future
+  if (fromDate > today || toDate > today) {
+    Swal.fire({
+      title: "Error!",
+      text: "Dates cannot be in the future",
+      icon: "error",
+      confirmButtonText: "OK",
+    });
+    return; // Stop execution if the date is in the future
+  }
 
     if (!formData.FromDate || !formData.ToDate) {
       Swal.fire({
