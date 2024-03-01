@@ -8,7 +8,8 @@ import QHSE from './QHSE';
 import PPE from './PPE';
 import MCC from './MCC';
 import TBT from './TBT';
-import Footer from '../../Attendance/components/Footer/Footer';
+import Footer from '../../components/Footer/Footer';
+
 
 function SummaryPage() {
   const location = useLocation();
