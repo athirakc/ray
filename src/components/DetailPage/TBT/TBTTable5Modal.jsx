@@ -31,6 +31,7 @@ export default function TBTTable5Modal({
   const [message, setMessage] = useState("");
   const [condition, setCondition] = useState(false);
   const [newName, setNewName] = useState("")
+  const [newRowIndex, setNewRowIndex] = useState(0)
 
   const modalStyle = {
     display: isOpen ? "block" : "none",
@@ -38,6 +39,7 @@ export default function TBTTable5Modal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
+      setNewRowIndex(rowIndex)
       setTransId(data?.iTransId);
       setCode(data?.sEmpCode);
       setName({
@@ -66,6 +68,7 @@ export default function TBTTable5Modal({
   };
 
   const handleClear = () => {
+    setNewRowIndex(-1)
     setTransId(0);
     setCode("");
     setName("");
@@ -115,7 +118,7 @@ export default function TBTTable5Modal({
       sSignature,
       SignaturePath,
     };
-    handleRowData(saveData, rowIndex);
+    handleRowData(saveData, newRowIndex);
     handleAllClear();
   };
 
