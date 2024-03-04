@@ -250,11 +250,11 @@ export default function ModalTable({
           Id,
           `${foundData.chartName.toUpperCase()}${
             status === 1
-              ? " CURRENT MONTH"
+              ? " CURRENT MONTH "
               : status === 2
-              ? " CURRENT YEAR"
+              ? " CURRENT YEAR "
               : status === 3
-              ? " TILL DATE"
+              ? " TILL DATE "
               : null
           }${titleText}`
         );
