@@ -117,7 +117,9 @@ function MCC({ data, name }) {
     } catch (error) {
       console.log(error);
     }
+    console.log(excelData,"excelData");
     if (ProjectsList.length > 0) {
+      console.log("hellooooooooooooooooooooooooooo");
       exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }
   };

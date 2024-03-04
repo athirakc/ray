@@ -93,10 +93,10 @@ function HSEreport({ data }) {
 
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
+  const [excelData, setExcelData] = useState('')
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [excelData, setExcelData] = useState('')
 
   const location = useLocation();
   const details = location.state;
@@ -130,6 +130,8 @@ function HSEreport({ data }) {
     } catch (error) {
       console.log(error);
     }
+    console.log(excelData,"excel datassssssssssssssssssssssssssss");
+
     if (ProjectsList.length > 0) {
       exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }

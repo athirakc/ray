@@ -114,7 +114,11 @@ function StopCardReport({ data }) {
     } catch (error) {
       console.log(error);
     }
+    console.log(excelData,"excelData --------");
+
     if (ProjectsList.length > 0) {
+      console.log("hellooooooooooooooooooooooooooo");
+
       exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }
   };
@@ -285,7 +289,6 @@ function StopCardReport({ data }) {
     const today = new Date();
     today.setHours(23, 59, 59, 999); // Set to the last moment of today
   
-    console.log(fromDate,toDate,"-------------------------",today);
     // Check if dates are in the future
     if (fromDate > today || toDate > today) {
       console.log("hi");

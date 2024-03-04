@@ -84,6 +84,7 @@ function LiftingGear({ data, name }) {
 
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
+  const [excelData, setExcelData] = useState('')
 
   const location = useLocation();
   const details = location.state;
@@ -91,7 +92,6 @@ function LiftingGear({ data, name }) {
   const navigates = useNavigate()
 
  
-  const [excelData, setExcelData] = useState('')
 
   const handleDisplayStartChange = (newDisplayStart) => {
     setdisplayStart(newDisplayStart);
@@ -116,7 +116,11 @@ function LiftingGear({ data, name }) {
     } catch (error) {
       console.log(error);
     }
+    console.log(excelData,"excelData --------");
+
     if (ProjectsList.length > 0) {
+      console.log("hellooooooooooooooooo --------");
+
       exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }
   };
@@ -271,7 +275,6 @@ function LiftingGear({ data, name }) {
     const today = new Date();
     today.setHours(23, 59, 59, 999); // Set to the last moment of today
   
-    console.log(fromDate,toDate,"-------------------------",today);
     // Check if dates are in the future
     if (fromDate > today || toDate > today) {
       console.log("hi");
