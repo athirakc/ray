@@ -80,8 +80,7 @@ function EnhancedTableHead(props) {
   };
   const visibleColumns = ["sEmployee", "sEmployeeCode", "sProject", "sCheckIn", "sCheckOut"];
   // Filter out keys "totalRows" and "iId"
-  const filteredHeadCells = headCells.filter(key => key !== "totalRows" && key !== "iId");
-  console.log(filteredHeadCells);
+  const filteredHeadCells = headCells.filter(key => key !== "totalRows" && key !== "iId" && key !== "sPassword");
   return (
     <TableHead>
       {filteredHeadCells && filteredHeadCells.length > 0 ? (
@@ -111,7 +110,7 @@ function EnhancedTableHead(props) {
           {Object.keys(filteredHeadCells[0])
             .filter(
               (key) =>
-                !["totalRows", "iId"].includes(
+                !["totalRows", "iId","sPassword"].includes(
                   key
                 )
             )
@@ -298,7 +297,6 @@ export default function EnhancedTable(props) {
     props.onSelectedRowsChange(selected);
   }, [selected]);
 
-  console.log(filteredRows, "filteredRows");
   return (
     <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
       <div
@@ -391,7 +389,7 @@ export default function EnhancedTable(props) {
 
 
                     {Object.keys(row)
-                      .filter((key) => key !== "totalRows" && key !== "iId" ) // Exclude sPath from the keys
+                      .filter((key) => key !== "totalRows" && key !== "iId"&& key !=="sPassword" ) // Exclude sPath from the keys
                       .map((key, idx) => (
                         <TableCell
                           sx={{

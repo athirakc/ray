@@ -25,6 +25,30 @@ export const GetRoles = async (payload) => {
   }
 };
 
+ 
+export const DeleteUsers = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}DeleteUser`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('DeleteUser ERROR',error);
+  }
+};
+
+ 
+export const DeleteRoles = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}DeleteRole`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('DeleteRole ERROR',error);
+  }
+};
+
 
 
   

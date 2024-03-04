@@ -87,19 +87,43 @@ function StopCardReport({ data }) {
   const navigate = useNavigate()
   const PageName = details.sName
 
+  const [excelData, setExcelData] = useState('')
 
-  const handleDisplayLengthChange = (newDisplayLength) => {
-    setdisplayLength(newDisplayLength);
-  };
+
   const handleDisplayStartChange = (newDisplayStart) => {
     setdisplayStart(newDisplayStart);
   };
+  const handleDisplayLengthChange = (newDisplayLength) => {
+    setdisplayLength(newDisplayLength);
+  };
 
-  const handleExportToExcel = () => {
+
+  const handleExportToExcel = async () => {
+    try {
+      const res = await StopcardReactReport({
+        DisplayLength: 0,
+        DisplayStart: 0,
+        FromDate: FromDate,
+        ToDate: TODate,
+        iProject: iProjects,
+        iType: riskLevel,
+        initiatedBy: intiate,
+        Search: ""
+      })
+      setExcelData(res)
+    } catch (error) {
+      console.log(error);
+    }
+    console.log(excelData,"excelData --------");
+
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
+      console.log("hellooooooooooooooooooooooooooo");
+
+      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }
   };
+
+
 
   const handleClose = () => {
     setOpen(false);
@@ -257,6 +281,46 @@ function StopCardReport({ data }) {
   //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
   const handleSave = async (e) => {
     e.preventDefault();
+    const fromDate = new Date(FromDate);
+    const toDate = new Date(TODate);
+    const timeDiff = toDate.getTime() - fromDate.getTime();
+    const dayDiff = timeDiff / (1000 * 3600 * 24);
+  
+    const today = new Date();
+    today.setHours(23, 59, 59, 999); // Set to the last moment of today
+  
+    // Check if dates are in the future
+    if (fromDate > today || toDate > today) {
+      console.log("hi");
+      Swal.fire({
+        title: "Error!",
+        text: "Dates cannot be in the future",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date is in the future
+    }
+  
+    if (!FromDate|| !TODate) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please Enter From Date & To Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+    if (dayDiff < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "To Date should be greater than or equal to From Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+  
+
     handleOpen()
     try {
       const res = await StopcardReactReport({
@@ -283,6 +347,8 @@ function StopCardReport({ data }) {
       setProject(obj)
     }else{
       setProject(0)
+      setIproject(0)
+
     }
   }
   const handleInitiate = async (obj) => {
@@ -291,6 +357,7 @@ function StopCardReport({ data }) {
       setEmployee(obj)
     }else{
       setEmployee(0)
+      setinitiate(0)
     }
   }
   
@@ -657,7 +724,7 @@ const handleChangeRowsPerPage = (event) => {
                 </div>
                 <Paper sx={{ width: "100%", mb: 2 }}>
 
-                  <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
+                  <TableContainer sx={{ maxHeight: "30vh", overflow: "scroll" }}>
                     <Table
                       stickyHeader
                       sx={{ minWidth: 750 }}

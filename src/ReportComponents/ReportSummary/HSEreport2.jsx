@@ -18,6 +18,7 @@ import TablePagination from '@mui/material/TablePagination';
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
+import Swal from "sweetalert2";
 
 import {
   Autocomplete,
@@ -76,6 +77,8 @@ function HSEreport({ data }) {
   const [Supervisor, setSupervisor] = useState(0)
   const [riskLevel, setRiskLevel] = useState(0);
   const [closeStatus, setCloseStatus] = useState([])
+  const [istatus, setStatus] = useState(0)
+
   const [images, setImages] = useState([])
   const [openModal, setOpenModal] = useState(false);
   const [open, setOpen] = React.useState(false);
@@ -90,6 +93,7 @@ function HSEreport({ data }) {
 
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
+  const [excelData, setExcelData] = useState('')
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -99,8 +103,6 @@ function HSEreport({ data }) {
   const navigates = useNavigate()
   const PageName = details.sName
 
-  const HSE_REPORT = "HSE Report"
-
 
   const handleDisplayStartChange = (newDisplayStart) => {
     setdisplayStart(newDisplayStart);
@@ -109,9 +111,29 @@ function HSEreport({ data }) {
     setdisplayLength(newDisplayLength);
   };
 
-  const handleExportToExcel = () => {
+
+  const handleExportToExcel = async () => {
+    try {
+      const res = await HSEReactReport({
+        DisplayLength: 0,
+        DisplayStart: 0,
+        FromDate: FromDate,
+        ToDate: TODate,
+        iProject: iProjects,
+        initiatedBy: intiate,
+        iActionBy: Action,
+        iRisklevel: riskLevel,
+        istatus: istatus,
+        Search: ""
+      })
+      setExcelData(res)
+    } catch (error) {
+      console.log(error);
+    }
+    console.log(excelData,"excel datassssssssssssssssssssssssssss");
+
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
+      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }
   };
 
@@ -232,18 +254,16 @@ function HSEreport({ data }) {
       Search: ""
     }
   };
-
-  // useEffect(() => {
-  //   const resetFormData = getInitialFormData();
-  //   setFromDate(resetFormData.FromDate)
-  //   setTodate(resetFormData.ToDate)
-  //   setProject(0)
-  //   setEmployee(0)
-  //   setSupervisor(0)
-  //   setRiskLevel(0)
-  //   setCloseStatus([])
-  //   // fetchData(resetFormData)
-  // }, [])
+  const handleClear = () => {
+    const resetFormData = getInitialFormData();
+    fetchData(resetFormData)
+    setProject(0)
+    setEmployee(0)
+    setSupervisor(0)
+    setRiskLevel(0)
+    setCloseStatus([])
+    setStatus(0)
+  };
 
   useEffect(() => {
     handleOpen()
@@ -256,22 +276,14 @@ function HSEreport({ data }) {
       initiatedBy: intiate,
       iActionBy: Action,
       iRisklevel: riskLevel,
-      istatus: 0,
+      istatus: istatus,
       Search: "",
     }
     handleClose()
     fetchData(newFormdata)
   }, [displayLength, displayStart])
 
-  const handleClear = () => {
-    const resetFormData = getInitialFormData();
-    fetchData(resetFormData)
-    setProject(0)
-    setEmployee(0)
-    setSupervisor(0)
-    setRiskLevel(0)
-    setCloseStatus([])
-  };
+
 
   // initialData SETTING FUNCTION-------------------------------------------
   const fetchData = async (initialData) => {
@@ -297,11 +309,55 @@ function HSEreport({ data }) {
     }
   }
 
+
+
   //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
   const handleSave = async (e) => {
     e.preventDefault();
+    const fromDate = new Date(FromDate);
+    const toDate = new Date(TODate);
+    const timeDiff = toDate.getTime() - fromDate.getTime();
+    const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+    const today = new Date();
+    today.setHours(23, 59, 59, 999); // Set to the last moment of today
+
+    console.log(fromDate, toDate, "-------------------------", today);
+    // Check if dates are in the future
+    if (fromDate > today || toDate > today) {
+      console.log("hi");
+      Swal.fire({
+        title: "Error!",
+        text: "Dates cannot be in the future",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date is in the future
+    }
+
+    if (!FromDate || !TODate) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please Enter From Date & To Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+    if (dayDiff < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "To Date should be greater than or equal to From Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+
+
     handleOpen()
     try {
+
       const res = await HSEReactReport({
         DisplayLength: displayLength,
         DisplayStart: displayStart,
@@ -311,7 +367,7 @@ function HSEreport({ data }) {
         initiatedBy: intiate,
         iActionBy: Action,
         iRisklevel: riskLevel,
-        istatus: 0,
+        istatus: istatus,
         Search: ""
       });
       setProjectLists(res);
@@ -322,34 +378,48 @@ function HSEreport({ data }) {
     }
   };
 
- 
-  
+
+
   //FORM INPUT FIELD DATA SETTING FUNCTIONS-------------------------------------
   const hndlPrjctChange = async (obj) => {
     if (obj) {
       setIproject(obj.iId)
       setProject(obj)
-    }else{
+    } else {
       setProject(0)
+      setIproject(0)
+
     }
   }
   const handleInitiate = async (obj) => {
     if (obj) {
       setinitiate(obj.iId)
       setEmployee(obj)
-    }else{
+    } else {
       setEmployee(0)
+      setinitiate(0)
     }
   }
   const hndleAction = async (obj) => {
     if (obj) {
       setAction(obj.iId)
-    setSupervisor(obj)
-    }else{
+      setSupervisor(obj)
+    } else {
       setSupervisor(0)
+      setAction(0)
     }
   }
+  const handleStatusChange = async (obj) => {
+    console.log(obj, "----------------------------------------------------------------------------------411");
+    if (obj) {
+      setStatus(obj.iId)
+      setCloseStatus(obj)
+    } else {
+      setStatus(0)
+      setCloseStatus(0)
 
+    }
+  }
   //PAGINATION AND SEARCH FUNCTION-------------------------------------------------
   const handleChangePage = (newPage) => {
     setPage(newPage);
@@ -432,8 +502,8 @@ function HSEreport({ data }) {
               paddingLeft: 2,
               paddingRight: 2,
               zIndex: 1,
-              paddingBottom:"50px"
-            }}
+              // paddingBottom: "50px"
+                          }}
           >
             <Stack
               direction={{ xs: "column", sm: "row" }}
@@ -604,7 +674,7 @@ function HSEreport({ data }) {
                         <AutocloseStatus
                           apiName={GetcloseStatus}
                           value={closeStatus}
-                          onChangeName={setCloseStatus}
+                          onChangeName={handleStatusChange}
                         />
                       </div>
                     </MDBCol>
@@ -721,7 +791,7 @@ function HSEreport({ data }) {
                   />
                 </div>
                 <Paper sx={{ width: "100%", mb: 2 }}>
-                  <TableContainer sx={{ maxHeight: "50vh", overflow: "scroll" }}>
+                  <TableContainer sx={{ maxHeight: "30vh", overflow: "scroll" }}>
                     <Table
                       stickyHeader
                       sx={{ minWidth: 750 }}
@@ -782,79 +852,79 @@ function HSEreport({ data }) {
 
 
                       <TableBody>
-    {filteredRows && filteredRows.length > 0 && filteredRows.map((row, index) => {
-        return (
-            <TableRow
-                hover
-                role="checkbox"
-                tabIndex={-1}
-                sx={{
-                    cursor: "pointer",
-                    marginBottom: "10px"
-                }}
-                key={row.iId} // Fix: Use row.id instead of row.iId                              
-            >
-                {Object.keys(row)
-                    .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude unwanted columns
-                    .map((key, idx) => (
-                      <TableCell
-                      sx={{
-                          padding: "0px",
-                          paddingLeft: "4px",
-                          border: " 1px solid #ddd",
-                          minWidth: "100px",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          backgroundColor: key === "RiskLevel" ?
-                              (row[key] === "Low" ? "#32A848" : row[key] === "Medium" ? "#3269A8" : row[key] === "High" ? "#FF0000" : "inherit") :
-                              
-                              key === "Status" ?
-                                  (row[key] === "Open" ? "#32A848" : row[key] === "Closed" ? "#FF0000" : "inherit") :
-                                  "white",
-                          color: (key === "RiskLevel" && (row[key] === "Low" || row[key] === "Medium" || row[key] === "High")) ||
-                                 (key === "Status" && (row[key] === "Open" || row[key] === "Closed")) ?
-                              "white" :
-                              "inherit"
-                      }}
-                      style={{
-                          maxWidth: "300px",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          borderBottom: "0px solid #ddd",
-                          borderLeft: "1px solid #ddd",
-                          borderRight: "1px solid #ddd",
-                          fontSize: "14px",
-                      }}
-                      key={idx}
-                  >
-                      {key === "sImages" ? (
-                          row[key] ? (
-                              <Button sx={{ padding: "0px" }} onClick={() => handleOpenImages(row)}>
-                                  <ImageIcon sx={{ padding: "0px" }} />
-                              </Button>
-                          ) : (
-                              <><BrokenImageIcon sx={{ color: secondaryColorTheme, padding: "0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
-                          )
-                      ) : key === "iTransId" ? (
-                          <Button sx={{ padding: "0px" }} onClick={() => handleopenpdf(row[key])} >
-                              <PictureAsPdfIcon sx={{ padding: "0px" }} />
-                          </Button>
-                      ) : key === "iTransDtId" ? (
-                          <Button sx={{ padding: "0px" }} onClick={() => handleClosedpdf(row[key])}>
-                              <PictureAsPdfIcon sx={{ padding: "0px" }} />
-                          </Button>
-                      ) : (
-                          row[key]
-                      )}
-                  </TableCell>
-                  
-                    ))}
-            </TableRow>
-        );
-    })}
-</TableBody>
+                        {filteredRows && filteredRows.length > 0 && filteredRows.map((row, index) => {
+                          return (
+                            <TableRow
+                              hover
+                              role="checkbox"
+                              tabIndex={-1}
+                              sx={{
+                                cursor: "pointer",
+                                marginBottom: "10px"
+                              }}
+                              key={row.iId} // Fix: Use row.id instead of row.iId                              
+                            >
+                              {Object.keys(row)
+                                .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Observation" && key !== "ActionReq" && key !== "ProjectDes") // Exclude unwanted columns
+                                .map((key, idx) => (
+                                  <TableCell
+                                    sx={{
+                                      padding: "0px",
+                                      paddingLeft: "4px",
+                                      border: " 1px solid #ddd",
+                                      minWidth: "100px",
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      backgroundColor: key === "RiskLevel" ?
+                                        (row[key] === "Low" ? "#32A848" : row[key] === "Medium" ? "#3269A8" : row[key] === "High" ? "#FF0000" : "inherit") :
+
+                                        key === "Status" ?
+                                          (row[key] === "Open" ? "#32A848" : row[key] === "Closed" ? "#FF0000" : "inherit") :
+                                          "white",
+                                      color: (key === "RiskLevel" && (row[key] === "Low" || row[key] === "Medium" || row[key] === "High")) ||
+                                        (key === "Status" && (row[key] === "Open" || row[key] === "Closed")) ?
+                                        "white" :
+                                        "inherit"
+                                    }}
+                                    style={{
+                                      maxWidth: "300px",
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      borderBottom: "0px solid #ddd",
+                                      borderLeft: "1px solid #ddd",
+                                      borderRight: "1px solid #ddd",
+                                      fontSize: "14px",
+                                    }}
+                                    key={idx}
+                                  >
+                                    {key === "sImages" ? (
+                                      row[key] ? (
+                                        <Button sx={{ padding: "0px" }} onClick={() => handleOpenImages(row)}>
+                                          <ImageIcon sx={{ padding: "0px" }} />
+                                        </Button>
+                                      ) : (
+                                        <><BrokenImageIcon sx={{ color: secondaryColorTheme, padding: "0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                      )
+                                    ) : key === "iTransId" ? (
+                                      <Button sx={{ padding: "0px" }} onClick={() => handleopenpdf(row[key])} >
+                                        <PictureAsPdfIcon sx={{ padding: "0px" }} />
+                                      </Button>
+                                    ) : key === "iTransDtId" ? (
+                                      <Button sx={{ padding: "0px" }} onClick={() => handleClosedpdf(row[key])}>
+                                        <PictureAsPdfIcon sx={{ padding: "0px" }} />
+                                      </Button>
+                                    ) : (
+                                      row[key]
+                                    )}
+                                  </TableCell>
+
+                                ))}
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
 
                     </Table>
 
