@@ -12,6 +12,7 @@ export default function AutocloseStatus({
 }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
+  const [searchkey,setSearchKey]=useState({})
 
   useEffect(() => {
     const fetchData = async () => {

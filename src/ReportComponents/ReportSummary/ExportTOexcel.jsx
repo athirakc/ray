@@ -2,10 +2,7 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 
  const exportToExcel = async (filteredData, excludedKeys,pageName,FromDate,TODate ) => {
-    console.log(filteredData);
-    console.log(pageName);
-    console.log(excludedKeys);
-
+    console.log(filteredData,"dataaaaaaaaaaaaaaaaaa");
     const workbook = new ExcelJS.Workbook();
     const rowsPerSheet = 1000000;
 
@@ -22,23 +19,25 @@ import { saveAs } from "file-saver";
         mainHeadingCell.font = { size: 18, bold: true };
         mainHeadingCell.alignment = { horizontal: "left" };
 
-         // Add subheading for date range
-         worksheet.mergeCells("A2:J2");
-         const dateRangeCell = worksheet.getCell("A2");
-         dateRangeCell.value = `From: ${FromDate} To: ${TODate}`;
-         dateRangeCell.font = { size: 14, bold: true };
-         dateRangeCell.alignment = { horizontal: "left" };
+        
+        // Add subheading for date range if FromDate and TODate are defined
+        if (FromDate !== undefined && TODate !== undefined) {
+            worksheet.mergeCells("A2:J2");
+            const dateRangeCell = worksheet.getCell("A2");
+            dateRangeCell.value = `From: ${FromDate} To: ${TODate}`;
+            dateRangeCell.font = { size: 14, bold: true };
+            dateRangeCell.alignment = { horizontal: "left" };
 
-       // Define border styles
-        const borderStyle = { style: "thin" };
-
-       // Apply border styles to main heading and subheading
-       for (let row = 1; row <= 2; row++) {
-        for (let col = 1; col <= 10; col++) {
-            const cell = worksheet.getCell(`${String.fromCharCode(64 + col)}${row}`);
-            cell.border = borderStyle;
+            // Define border styles for date range subheading
+            const borderStyle = { style: "thin" };
+            // Apply border styles to date range subheading
+            for (let col = 1; col <= 10; col++) {
+                const cell = worksheet.getCell(`${String.fromCharCode(64 + col)}2`);
+                cell.border = borderStyle;
+            }
         }
-    }
+
+
          // Add headers excluding 'totalRows'
          const headerStyle = { alignment: { horizontal: "left" }, font: { bold: true } };
          const headers = Object.keys(filteredData[0])

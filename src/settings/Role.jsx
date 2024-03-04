@@ -17,7 +17,15 @@ import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
-
+import {
+    Autocomplete,
+   
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    IconButton,
+    Popover,
+  } from "@mui/material";
 import {
     MDBInput,
     MDBCol,
@@ -26,10 +34,17 @@ import {
     MDBCardBody,
   
   } from "mdb-react-ui-kit";
+  import Swal from "sweetalert2";
+
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { GetRoles } from '../api/settingsApi';
+import { DeleteRoles, DeleteUsers, GetRoles } from '../api/settingsApi';
+
+import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
+import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
+import Loader from '../components/Loader/Loader';
+import NewModal from './popupTab/NewModal';
 
 
 const buttonStyle = {
@@ -39,15 +54,12 @@ const buttonStyle = {
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
 };
 
-const handleExportToExcel = () => {
-    if (ProjectsList.length > 0) {
-        exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
-    }
-};
 
 
 
 function Role() {
+    const iUser = Number(localStorage.getItem("userId"));
+
     const location = useLocation();
     const navigates = useNavigate()
 
@@ -56,33 +68,49 @@ function Role() {
     const [sortCol, setsortCol] = useState(0);
     const [sortDir, setsortDir] = useState(0); //asc or desc
     const [searchKey, setsearchKey] = useState("");
+    const [newOpen, setnewOpen] = useState(false); //new modal
+    const [open, setOpen] = React.useState(false); //loader
     const [changesTriggered, setchangesTriggered] = useState(false);
     const [selectedDatas, setselectedDatas] = useState([]);
-
+    const [selectediIds, setselectediIds] = useState("");
+    const [anchorElDelete, setAnchorElDelete] = useState(null);
+    const [editOpen, seteditOpen] = useState(false);
+    const [mode, setMode] = useState("new");
+    const [warning, setWarning] = useState(false);
+    const [message, setMessage] = useState("");
 
     const [data, setdata] = useState([]);
+    const [visibleHeaders, setVisibleHeaders] = useState([]);
 
     const details = location.state;
     const PageName = details.sName
 
-
-    //API DATA CALLING USEEFECT----------------------------------------------
-    useEffect(() => {
-        const GetRoless = async () => {
-            try {
-                const res = await GetRoles({
-                    search: "",
-            })
-            const data = JSON.parse(res?.ResultData)
-
-                setdata(data)
-            } catch (error) {
-                console.log(error, "GetRoles");
-            }
+console.log(data,"datasssssssssssssssssss");
+    //EXPORT TO EXCEL SHEET-----------------------------------------------------
+    const handleExportToExcel = () => {
+        if (data.length > 0) {
+            exportToExcel(data, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
         }
-        GetRoless()
-    }, [])
-console.log(data,"data");
+    };
+
+    
+ //API DATA CALLING USEEFECT----------------------------------------------
+ useEffect(() => {
+    const GetRoless = async () => {
+        try {
+            const res = await GetRoles({
+                search: "",
+        })
+        const data = JSON.parse(res?.ResultData)
+
+            setdata(data)
+        } catch (error) {
+            console.log(error, "GetRoles");
+        }
+    }
+    GetRoless()
+}, [])
+   
 
     const handleDisplayLengthChange = (newDisplayLength) => {
         setdisplayLength(newDisplayLength);
@@ -102,6 +130,56 @@ console.log(data,"data");
         setchangesTriggered(false);
     };
 
+    const handleSelectedRowsChange = (selectedRowsData) => {
+        setselectedDatas(selectedRowsData);
+    };
+
+    const handleDeleteClick = (event) => {
+        const iIds = selectedDatas.map((row) => [
+         row.iId,
+        ]);
+        setselectediIds(iIds);
+        if (iIds.length === 0) {
+          Swal.fire({
+            title: "Error!",
+            text: "Select Row To Delete",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+        } else {
+          setAnchorElDelete(event.currentTarget);
+        }
+      };
+      const handleDeleteClose = () => {
+        setAnchorElDelete(null);
+      };
+
+
+    const handleEdit = () => {
+        const iIds = selectedDatas.map((row) => [
+            row.iId,
+           ]);
+           console.log(iIds,"iIds------------------");
+        setselectediIds(iIds);
+        if (iIds.length === 0) {
+          Swal.fire({
+            title: "Error!",
+            text: "Select Row To Edit",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+        } else {
+            setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
+          if (details.iScreenId !== 12) {
+            setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
+          } else {
+            setMode("edit");
+          }
+          setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
+        }
+      };
+
+
     const handleRowDoubleClick = (row) => {
         if (row === null) {
         } else {
@@ -114,9 +192,68 @@ console.log(data,"data");
             setnewOpen(true);
         }
     };
-    const handleSelectedRowsChange = (selectedRowsData) => {
-        setselectedDatas(selectedRowsData);
-    };
+
+    const handleCloseAlert = (event, reason) => {
+        if (reason === "clickaway") {
+          return;
+        }
+        setWarning(false);
+      };
+      
+
+    
+
+
+   
+
+
+    const handleDelete = async () => {
+        const stringWithComma = selectediIds.join(",");
+        const formDataDelete = {
+          iId: `${stringWithComma}`,
+          iUser: iUser,
+        };
+    console.log(formDataDelete,"formDataDelete");
+        try {
+          // Logic to delete selected rows
+          // This might involve calling an API or updating your data source
+    
+          const response = await DeleteRoles(formDataDelete);
+          console.log(response,"response from api");
+
+          setselectedDatas([]);
+          setselectediIds([]);
+          setchangesTriggered(true);
+          setAnchorElDelete(null);
+        } catch (error) {
+          console.log(error,"DeleteRole error");
+          setchangesTriggered(true);
+          setAnchorElDelete(null);
+        }
+      };
+
+      const handleClose = () => {
+        setOpen(false);
+      };
+      const handleOpen = () => {
+        setOpen(true);
+      };
+      const handleNewClick = () => {
+        setMode("new");
+        setnewOpen(true);
+      };
+
+    const handleNewClose = () => {
+        setnewOpen(false);
+        seteditOpen(false);
+        setchangesTriggered(true);
+      };
+     
+
+
+
+
+     
     const clickClose = () => {
         navigates("/home");
     }
@@ -169,7 +306,7 @@ console.log(data,"data");
                                 variant="contained"
                                 startIcon={<AddIcon />}
                                 style={buttonStyle}
-                                //   onClick={handleExportToExcel}
+                                  onClick={handleNewClick}
                                 sx={{
                                     ...buttonStyle,
                                     fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
@@ -182,7 +319,7 @@ console.log(data,"data");
                                 variant="contained"
                                 startIcon={<EditIcon />}
                                 style={buttonStyle}
-                                //   onClick={clickClose}
+                                onClick={handleEdit}
                                 sx={{
                                     ...buttonStyle,
                                     fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
@@ -195,7 +332,7 @@ console.log(data,"data");
                                 variant="contained"
                                 startIcon={<DeleteIcon />}
                                 style={buttonStyle}
-                                //   onClick={clickClose}
+                               onClick={handleDeleteClick}
                                 sx={{
                                     ...buttonStyle,
                                     fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
@@ -246,7 +383,7 @@ console.log(data,"data");
                                 marginTop: 20,
                             }}
                         >
-                            {/* <Loader open={open} handleClose={handleClose} /> */}
+                            <Loader open={open} handleClose={handleClose} />
 
                             <EnhancedTable
                                 key={details.iScreenId}
@@ -266,7 +403,62 @@ console.log(data,"data");
 
                     </Paper>
                 </Box>
-          
+                {newOpen && (
+          <NewModal
+            isOpen={newOpen}
+            handleNewClose={handleNewClose}
+            mode={mode}
+            formDataEdit={
+              mode === "edit" || mode === "editProject" ? selectedDatas : null
+            }
+          />
+        )}
+        <Popover
+          open={Boolean(anchorElDelete)}
+          anchorEl={anchorElDelete}
+          onClose={handleDeleteClose}
+          anchorOrigin={{
+            vertical: "bottom",
+            horizontal: "center",
+          }}
+          transformOrigin={{
+            vertical: "top",
+            horizontal: "center",
+          }}
+        >
+          <DialogContent>
+            <DialogContentText>
+              Are you sure you want to delete {selectediIds.length} row ?
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              onClick={handleDelete}
+              style={{
+                textTransform: "none",
+                backgroundColor: secondaryColorTheme,
+                color: "white",
+              }}
+            >
+              Delete
+            </Button>
+            <Button
+              onClick={handleDeleteClose}
+              style={{
+                textTransform: "none",
+                backgroundColor: secondaryColorTheme,
+                color: "white",
+              }}
+            >
+              Cancel
+            </Button>
+          </DialogActions>
+        </Popover>
+        <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
             </Box>
 
         </div>
@@ -274,3 +466,16 @@ console.log(data,"data");
 }
 
 export default Role
+
+
+
+
+
+
+
+
+
+
+
+
+

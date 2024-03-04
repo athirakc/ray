@@ -89,22 +89,43 @@ function QHSE({ data, name }) {
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
 
+  const [excelData, setExcelData] = useState('')
+
   const location = useLocation();
   const details = location.state;
-  const PageName = details.sName
   const navigates = useNavigate()
+  const PageName = details.sName
 
-  const handleDisplayLengthChange = (newDisplayLength) => {
-    setdisplayLength(newDisplayLength);
-  };
+
   const handleDisplayStartChange = (newDisplayStart) => {
     setdisplayStart(newDisplayStart);
   };
-  const handleExportToExcel = () => {
+  const handleDisplayLengthChange = (newDisplayLength) => {
+    setdisplayLength(newDisplayLength);
+  };
+
+
+  const handleExportToExcel = async () => {
+    try {
+      const res = await QHSEReactReport({
+        DisplayLength: 0,
+        DisplayStart: 0,
+        FromDate: FromDate,
+        ToDate: TODate,
+        iProject: iProjects,
+        iSiteincharge: intiate,
+        Search: "",
+      })
+      setExcelData(res)
+    } catch (error) {
+      console.log(error);
+    }
     if (ProjectsList.length > 0) {
-      exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
+      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
     }
   };
+
+
   const handleClose = () => {
     setOpen(false);
   };
@@ -243,11 +264,52 @@ function QHSE({ data, name }) {
   //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
   const handleSave = async (e) => {
     e.preventDefault();
+    const fromDate = new Date(FromDate);
+    const toDate = new Date(TODate);
+    const timeDiff = toDate.getTime() - fromDate.getTime();
+    const dayDiff = timeDiff / (1000 * 3600 * 24);
+  
+    const today = new Date();
+    today.setHours(23, 59, 59, 999); // Set to the last moment of today
+  
+    console.log(fromDate,toDate,"-------------------------",today);
+    // Check if dates are in the future
+    if (fromDate > today || toDate > today) {
+      console.log("hi");
+      Swal.fire({
+        title: "Error!",
+        text: "Dates cannot be in the future",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date is in the future
+    }
+  
+    if (!FromDate|| !TODate) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please Enter From Date & To Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+    if (dayDiff < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "To Date should be greater than or equal to From Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+  
+
     handleOpen()
     try {
       const res = await QHSEReactReport({
-        DisplayLength: 0,
-        DisplayStart: 0,
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
         FromDate: FromDate,
         ToDate: TODate,
         iProject: iProjects,
@@ -270,6 +332,8 @@ function QHSE({ data, name }) {
       setProject(obj)
     }else{
       setProject(0)
+      setIproject(0)
+
     }
   }
   const handleInitiate = async (obj) => {
@@ -278,6 +342,7 @@ function QHSE({ data, name }) {
       setEmployee(obj)
     }else{
       setEmployee(0)
+      setinitiate(0)
     }
   }
 
@@ -328,7 +393,7 @@ function QHSE({ data, name }) {
     console.log(iTransId, "transeeeeeeeeeeeeeeeee");
     const crystalRes = await CrystalPrint({
       iTransId: iTransId,
-      iFormtype: 1,
+      iFormtype: 6,
     });
     console.log(crystalRes.ResultData, "crystalRes.ResultData----------");
     window.open(crystalRes.ResultData, "_blank")
@@ -352,7 +417,7 @@ function QHSE({ data, name }) {
               paddingLeft: 2,
               paddingRight: 2,
               zIndex: 1,
-              paddingBottom:"50px"
+              // paddingBottom:"50px"
             }}
           >
             <Stack
@@ -585,7 +650,7 @@ function QHSE({ data, name }) {
                   </div>
                   <Paper sx={{ width: "100%", mb: 2 }}>
 
-                    <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
+                    <TableContainer sx={{ maxHeight: "30vh", overflow: "scroll" }}>
                       <Table
                         stickyHeader
                         sx={{ minWidth: 750 }}

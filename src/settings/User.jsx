@@ -34,13 +34,17 @@ import {
     MDBCardBody,
   
   } from "mdb-react-ui-kit";
+  import Swal from "sweetalert2";
+
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { GetUserSummary } from '../api/settingsApi';
+import { DeleteUsers, GetUserSummary } from '../api/settingsApi';
 
-import AttendanceNew from "../Attendance/components/PopUpattendance/AttendanceNew";
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
+import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
+import Loader from '../components/Loader/Loader';
+import NewModal from './popupTab/NewModal';
 
 
 const buttonStyle = {
@@ -50,15 +54,13 @@ const buttonStyle = {
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
 };
 
-const handleExportToExcel = () => {
-    if (ProjectsList.length > 0) {
-        exportToExcel(ProjectsList, visibleHeaders, PageName,FromDate,TODate); // Pass your filtered/visibleRows data here
-    }
-};
+
 
 
 
 function User() {
+    const iUser = Number(localStorage.getItem("userId"));
+
     const location = useLocation();
     const navigates = useNavigate()
 
@@ -73,22 +75,33 @@ function User() {
     const [selectedDatas, setselectedDatas] = useState([]);
     const [selectediIds, setselectediIds] = useState("");
     const [anchorElDelete, setAnchorElDelete] = useState(null);
+    const [editOpen, seteditOpen] = useState(false);
+    const [mode, setMode] = useState("new");
     const [warning, setWarning] = useState(false);
     const [message, setMessage] = useState("");
 
     const [data, setdata] = useState([]);
+    const [visibleHeaders, setVisibleHeaders] = useState([]);
 
     const details = location.state;
     const PageName = details.sName
 
 
-    //API DATA CALLING USEEFECT----------------------------------------------
-    useEffect(() => {
+    //EXPORT TO EXCEL SHEET-----------------------------------------------------
+    const handleExportToExcel = () => {
+        if (data.length > 0) {
+            exportToExcel(data, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+        }
+    };
+
+     //API DATA CALLING USEEFECT----------------------------------------------
+     useEffect(() => {
         const GetUserSummarys = async () => {
             try {
                 const res = await GetUserSummary({
                     DisplayLength: displayLength,
-                    DisplayStart: displayStart
+                    DisplayStart: displayStart,
+                    Search:searchKey,
                 })
                 setdata(res)
             } catch (error) {
@@ -118,6 +131,56 @@ function User() {
         setchangesTriggered(false);
     };
 
+    const handleSelectedRowsChange = (selectedRowsData) => {
+        setselectedDatas(selectedRowsData);
+    };
+
+    const handleDeleteClick = (event) => {
+        const iIds = selectedDatas.map((row) => [
+         row.iId,
+        ]);
+        setselectediIds(iIds);
+        if (iIds.length === 0) {
+          Swal.fire({
+            title: "Error!",
+            text: "Select Row To Delete",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+        } else {
+          setAnchorElDelete(event.currentTarget);
+        }
+      };
+      const handleDeleteClose = () => {
+        setAnchorElDelete(null);
+      };
+
+
+    const handleEdit = () => {
+        const iIds = selectedDatas.map((row) => [
+            row.iId,
+           ]);
+           console.log(iIds,"iIds------------------");
+        setselectediIds(iIds);
+        if (iIds.length === 0) {
+          Swal.fire({
+            title: "Error!",
+            text: "Select Row To Edit",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+        } else {
+            setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
+          if (details.iScreenId !== 12) {
+            setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
+          } else {
+            setMode("edit");
+          }
+          setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
+        }
+      };
+
+
     const handleRowDoubleClick = (row) => {
         if (row === null) {
         } else {
@@ -138,57 +201,47 @@ function User() {
         setWarning(false);
       };
       
-    const handleDeleteClick = (event) => {
-        const iIds = selectedDatas.map((row) => [
-          row.iAttendance_In,
-          row.iAttendance_Out,
-        ]);
-        setselectediIds(iIds);
-        if (iIds.length === 0) {
-          Swal.fire({
-            title: "Error!",
-            text: "Select Row To Delete",
-            icon: "error",
-            confirmButtonText: "OK",
-          });
-        } else {
-          setAnchorElDelete(event.currentTarget);
-        }
-      };
-      const handleDeleteClose = () => {
-        setAnchorElDelete(null);
-      };
+
+    
 
 
-    const handleSelectedRowsChange = (selectedRowsData) => {
-        setselectedDatas(selectedRowsData);
-    };
-
+   
 
 
     const handleDelete = async () => {
         const stringWithComma = selectediIds.join(",");
-    console.log(stringWithComma,"stringWithComma");
         const formDataDelete = {
           iId: `${stringWithComma}`,
           iUser: iUser,
         };
-    
+    console.log(formDataDelete,"formDataDelete");
         try {
           // Logic to delete selected rows
           // This might involve calling an API or updating your data source
     
-          const response = await DeleteAttendance(formDataDelete);
-    
+          const response = await DeleteUsers(formDataDelete);
+          console.log(response,"response from api");
+
           setselectedDatas([]);
           setselectediIds([]);
           setchangesTriggered(true);
           setAnchorElDelete(null);
         } catch (error) {
-          console.log(error);
+          console.log(error,"DeleteUsers error");
           setchangesTriggered(true);
           setAnchorElDelete(null);
         }
+      };
+
+      const handleClose = () => {
+        setOpen(false);
+      };
+      const handleOpen = () => {
+        setOpen(true);
+      };
+      const handleNewClick = () => {
+        setMode("new");
+        setnewOpen(true);
       };
 
     const handleNewClose = () => {
@@ -196,8 +249,12 @@ function User() {
         seteditOpen(false);
         setchangesTriggered(true);
       };
+     
 
 
+
+
+     
     const clickClose = () => {
         navigates("/home");
     }
@@ -250,7 +307,7 @@ function User() {
                                 variant="contained"
                                 startIcon={<AddIcon />}
                                 style={buttonStyle}
-                                //   onClick={handleExportToExcel}
+                                  onClick={handleNewClick}
                                 sx={{
                                     ...buttonStyle,
                                     fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
@@ -263,7 +320,7 @@ function User() {
                                 variant="contained"
                                 startIcon={<EditIcon />}
                                 style={buttonStyle}
-                                //   onClick={clickClose}
+                                onClick={handleEdit}
                                 sx={{
                                     ...buttonStyle,
                                     fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
@@ -327,7 +384,7 @@ function User() {
                                 marginTop: 20,
                             }}
                         >
-                            {/* <Loader open={open} handleClose={handleClose} /> */}
+                            <Loader open={open} handleClose={handleClose} />
 
                             <EnhancedTable
                                 key={details.iScreenId}
@@ -348,7 +405,7 @@ function User() {
                     </Paper>
                 </Box>
                 {newOpen && (
-          <AttendanceNew
+          <NewModal
             isOpen={newOpen}
             handleNewClose={handleNewClose}
             mode={mode}
