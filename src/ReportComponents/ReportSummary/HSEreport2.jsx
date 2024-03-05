@@ -126,15 +126,16 @@ function HSEreport({ data }) {
         istatus: istatus,
         Search: ""
       })
-      setExcelData(res)
+
+      if (res.length > 0) {
+        exportToExcel(res, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
+      }
+
     } catch (error) {
       console.log(error);
     }
-    console.log(excelData,"excel datassssssssssssssssssssssssssss");
 
-    if (ProjectsList.length > 0) {
-      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
-    }
+   
   };
 
 
@@ -258,10 +259,15 @@ function HSEreport({ data }) {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
     setProject(0)
+    setIproject(0)
     setEmployee(0)
+    setinitiate(0)
+
     setSupervisor(0)
+    setAction(0)
+
     setRiskLevel(0)
-    setCloseStatus([])
+    setCloseStatus(0)
     setStatus(0)
   };
 
@@ -502,7 +508,6 @@ function HSEreport({ data }) {
               paddingLeft: 2,
               paddingRight: 2,
               zIndex: 1,
-              // paddingBottom: "50px"
                           }}
           >
             <Stack
@@ -735,7 +740,7 @@ function HSEreport({ data }) {
             </form>
           </Box>
 
-          <Box>
+          <Box sx={{ paddingBottom: "50px"}}>
             <MDBCard
               style={{
                 boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",

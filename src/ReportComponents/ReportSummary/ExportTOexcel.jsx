@@ -1,8 +1,8 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 
- const exportToExcel = async (filteredData, excludedKeys,pageName,FromDate,TODate ) => {
-    console.log(filteredData,"dataaaaaaaaaaaaaaaaaa",excludedKeys,pageName,FromDate,TODate);
+const exportToExcel = async (filteredData, excludedKeys, pageName, FromDate, TODate) => {
+    console.log(filteredData, "dataaaaaaaaaaaaaaaaaa", excludedKeys, pageName, FromDate, TODate);
     const workbook = new ExcelJS.Workbook();
     const rowsPerSheet = 1000000;
 
@@ -19,7 +19,7 @@ import { saveAs } from "file-saver";
         mainHeadingCell.font = { size: 18, bold: true };
         mainHeadingCell.alignment = { horizontal: "left" };
 
-        
+
         // Add subheading for date range if FromDate and TODate are defined
         if (FromDate !== undefined && TODate !== undefined) {
             worksheet.mergeCells("A2:J2");
@@ -38,18 +38,18 @@ import { saveAs } from "file-saver";
         }
 
 
-         // Add headers excluding 'totalRows'
-         const headerStyle = { alignment: { horizontal: "left" }, font: { bold: true } };
-         const headers = Object.keys(filteredData[0])
-             .filter((key) => key !== 'totalRows' && !excludedKeys.includes(key)) // Exclude 'totalRows'
-             .map((key) => ({
-                 header: getHeaderName(key),
-                 key: key,
-                 width: getColumnWidth(key),
-             }));
- 
+        // Add headers excluding 'totalRows'
+        const headerStyle = { alignment: { horizontal: "left" }, font: { bold: true } };
+        const headers = Object.keys(filteredData[0])
+            .filter((key) => key !== 'totalRows' && !excludedKeys.includes(key)) // Exclude 'totalRows'
+            .map((key) => ({
+                header: getHeaderName(key),
+                key: key,
+                width: getColumnWidth(key),
+            }));
 
-          const headerRow = worksheet.addRow(headers.map((header) => header.header));
+
+        const headerRow = worksheet.addRow(headers.map((header) => header.header));
         headerRow.eachCell((cell, colNumber) => cell.style = headerStyle);
 
         // Add data rows

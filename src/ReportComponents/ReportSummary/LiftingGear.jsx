@@ -112,17 +112,14 @@ function LiftingGear({ data, name }) {
         iSiteincharge: intiate,
         Search: "",
       })
-      setExcelData(res)
+      if (res.length > 0) {
+        exportToExcel(res, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
+      }
     } catch (error) {
       console.log(error);
     }
-    console.log(excelData,"excelData --------");
 
-    if (ProjectsList.length > 0) {
-      console.log("hellooooooooooooooooo --------");
-
-      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
-    }
+   
   };
 
 
@@ -238,9 +235,10 @@ function LiftingGear({ data, name }) {
   const handleClear = () => {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
-    setProject('')
-    setEmployee('')
-    setRiskLevel(0)
+    setProject(0)
+    setIproject(0)
+    setEmployee(0)
+    setinitiate(0)
   };
 
   // initialData SETTING FUNCTION-------------------------------------------
@@ -415,7 +413,7 @@ const handleChangeRowsPerPage = (event) => {
               paddingLeft: 2,
               paddingRight: 2,
               zIndex: 1,
-              paddingBottom:"50px"
+              // paddingBottom:"50px"
             }}
           >
             <Stack
@@ -592,7 +590,7 @@ const handleChangeRowsPerPage = (event) => {
           </Box>
 
 
-          <Box>
+          <Box sx={{ paddingBottom: "50px"}}>
             <MDBCard
               style={{
                 boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",

@@ -69,7 +69,7 @@ function StopCardReport({ data }) {
   const [TODate, setTodate] = useState(formattedCurrentDate)
   const [Project, setProject] = useState(0)
   const [Employee, setEmployee] = useState('')
-  const [riskLevel, setRiskLevel] = useState(0);
+  const [riskLevel, setRiskLevel] = useState(3);
   const [images, setImages] = useState([])
   const [openModal, setOpenModal] = useState(false);
   const [open, setOpen] = React.useState(false);
@@ -110,17 +110,14 @@ function StopCardReport({ data }) {
         initiatedBy: intiate,
         Search: ""
       })
-      setExcelData(res)
-    } catch (error) {
+
+      if (res.length > 0) {
+        exportToExcel(res, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
+      }
+       } catch (error) {
       console.log(error);
     }
-    console.log(excelData,"excelData --------");
-
-    if (ProjectsList.length > 0) {
-      console.log("hellooooooooooooooooooooooooooo");
-
-      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
-    }
+    
   };
 
 
@@ -223,7 +220,7 @@ function StopCardReport({ data }) {
       FromDate: formattedTenDaysAgoDate,
       ToDate: formattedCurrentDate,
       iProject: 0,
-      iType: 0,
+      iType: 3,
       initiatedBy: 0,
       Search: ""
     }
@@ -245,15 +242,16 @@ function StopCardReport({ data }) {
     fetchData(newFormdata)
   }, [displayLength,displayStart])
 
- 
-
+  //handle-CLEAR FUNCTION----------------------
   const handleClear = () => {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
-    setProject('')
-    setEmployee('')
-    setSupervisor('')
-    setRiskLevel(0)
+    setProject(0)
+    setIproject(0)
+    setEmployee(0)
+    setinitiate(0)
+    // setRiskLevel(3)
+    
   };
 
   // initialData SETTING FUNCTION-------------------------------------------
@@ -266,7 +264,7 @@ function StopCardReport({ data }) {
         FromDate: initialData.FromDate,
         ToDate: initialData.ToDate,
         iProject: initialData.iProject,
-        iType: initialData.iRisklevel,
+        iType: initialData.iType,
         initiatedBy: initialData.initiatedBy,
         Search: ""
       });
@@ -291,7 +289,6 @@ function StopCardReport({ data }) {
   
     // Check if dates are in the future
     if (fromDate > today || toDate > today) {
-      console.log("hi");
       Swal.fire({
         title: "Error!",
         text: "Dates cannot be in the future",
@@ -661,7 +658,7 @@ const handleChangeRowsPerPage = (event) => {
           </form>
         </Box>
 
-        <Box>
+        <Box sx={{ paddingBottom: "50px"}}>
 
           <MDBCard
             style={{

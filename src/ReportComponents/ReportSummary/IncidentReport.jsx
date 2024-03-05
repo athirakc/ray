@@ -118,13 +118,12 @@ function IncidentReport({ data }) {
         Search: ""
       
       })
-      setExcelData(res)
-    } catch (error) {
+      if (res.length > 0) {
+        exportToExcel(res, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
+      }    } catch (error) {
       console.log(error);
     }
-    if (ProjectsList.length > 0) {
-      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
-    }
+    
   };
 
 
@@ -259,9 +258,10 @@ function IncidentReport({ data }) {
   const handleClear = () => {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
-    setProject('')
-    setEmployee('')
-    setSupervisor('')
+    setProject(0)
+    setIproject(0)
+    setEmployee(0)
+    setinitiate(0)
     setRiskLevel(0)
   };
 
@@ -420,7 +420,7 @@ function IncidentReport({ data }) {
   const handleopenpdf = async (iTransId) => {
     const crystalRes = await CrystalPrint({
       iTransId: iTransId,
-      iFormtype: 2,
+      iFormtype: 2  ,
     });
     window.open(crystalRes.ResultData, "_blank")
   }
@@ -652,7 +652,7 @@ function IncidentReport({ data }) {
         </Box>
 
 
-        <Box>
+        <Box sx={{ paddingBottom: "50px"}}>
           <MDBCard
             style={{
               boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",

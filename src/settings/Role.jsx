@@ -39,7 +39,7 @@ import {
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { DeleteRoles, DeleteUsers, GetRoles } from '../api/settingsApi';
+import { DeleteRoles, DeleteUsers, GetRoleSummarys } from '../api/settingsApi';
 
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
@@ -96,19 +96,22 @@ console.log(data,"datasssssssssssssssssss");
     
  //API DATA CALLING USEEFECT----------------------------------------------
  useEffect(() => {
-    const GetRoless = async () => {
+    const GetRoleSummary = async () => {
         try {
-            const res = await GetRoles({
-                search: "",
+            const res = await GetRoleSummarys({
+              DisplayLength:10,
+              DisplayStart:0,
+               
         })
-        const data = JSON.parse(res?.ResultData)
+        console.log(res,"response");
+        // const data = JSON.parse(res?.ResultData)
 
-            setdata(data)
+            setdata(res)
         } catch (error) {
-            console.log(error, "GetRoles");
+            console.log(error, "GetRoleSummarys");
         }
     }
-    GetRoless()
+    GetRoleSummary()
 }, [])
    
 

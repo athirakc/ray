@@ -14,26 +14,67 @@ export const GetUserSummary = async (payload) => {
     }
   };
   
-export const GetRoles = async (payload) => {
-  try {
-    const response = await axios.get(`${baseUrlWEB}GetRoles`,{
-      params: payload,
-    });
-    return response?.data;
-  } catch (error) {
-    console.log('GetRoles ERROR',error);
-  }
-};
-
  
-export const DeleteUsers = async (payload) => {
+  export const DeleteUsers = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}DeleteUser`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('DeleteUser ERROR',error);
+    }
+  };
+
+  export const PostUsers = async (payload) => {
+    console.log(payload,"payloaddddddddddddddd");
+    try {
+      console.log(payload,"payloaddddddddddddddd");
+
+      const response = await axios.post(`${baseUrlWEB}PostUser`,payload);
+      console.log(response,"response------------------------------")
+
+      return response?.data;
+    } catch (error) {
+      console.log('PostUser ERROR',error);
+    }
+  };
+
+  export const GetRoles_GetAllEmployee = async ({apiKey, searchkey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}${apiKey}?sSearch=${searchkey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetRoles_GetAllEmployee',error);
+    }
+  };
+
+  export const GetCompany = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetCompany`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetCompany ERROR',error);
+    }
+  };
+
+
+
+
+
+  //ROLE--API---------------------------------------------------------------------
+
+
+export const GetRoleSummarys = async (payload) => {
   try {
-    const response = await axios.get(`${baseUrlWEB}DeleteUser`,{
+    const response = await axios.get(`${baseUrlWEB}GetRoleSummary`,{
       params: payload,
     });
     return response?.data;
   } catch (error) {
-    console.log('DeleteUser ERROR',error);
+    console.log('GetRoleSummary ERROR',error);
   }
 };
 
