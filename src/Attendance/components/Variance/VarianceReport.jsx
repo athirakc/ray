@@ -93,6 +93,8 @@ function VarianceReport() {
   const [editOpen, seteditOpen] = useState(false);
   const [mode, setMode] = useState("new");
   const [excelData, setexcelData] = useState([])
+  const [excelFromDate, setexcelFromDate] = useState('')
+  const [excelToDate, setexcelToDate] = useState('')
 
   const iUser = Number(localStorage.getItem("userId"));
   const location = useLocation();
@@ -221,6 +223,8 @@ function VarianceReport() {
       const ToDate = formData.ToDate;
       const iEmployee = formData.iEmployee;
       const iProject = formData.iProject;
+      setexcelFromDate(formData.FromDate)//forExcel
+      setexcelToDate(formData.ToDate)//forExcel
 
       const response = await VarienceReport({
        
@@ -277,6 +281,8 @@ function VarianceReport() {
       const ToDate = formDataToUse.ToDate;
       const iEmployee = formDataToUse.iEmployee;
       const iProject = formDataToUse.iProject;
+      setexcelFromDate(formDataToUse.FromDate)//forExcel
+      setexcelToDate(formDataToUse.ToDate)//forExcel
 
       const response = await VarienceReport({
        
@@ -304,9 +310,14 @@ function VarianceReport() {
   
   const handleExcelExport = async () => {
     try {
+      const updatedFormData = {
+        ...formData,
+        FromDate:excelFromDate,
+        ToDate:excelToDate
+      }
       const report_name = `${pageTitle.sName}`
       handleOpen(); // Assuming you use this state to show some loading indicator
-      await exportToExcel({ReportName:report_name,filteredRows:excelData, formData:formData,headers:excelHeaders});
+      await exportToExcel({ReportName:report_name,filteredRows:excelData, formData:updatedFormData,headers:excelHeaders});
     } catch (error) {
       console.error("Error exporting to Excel:", error);
       // Handle error scenario, maybe show a message to the user
