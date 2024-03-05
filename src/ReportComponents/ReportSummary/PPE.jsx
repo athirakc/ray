@@ -116,15 +116,14 @@ function PPE({ data, name }) {
         iSiteincharge: intiate,
         Search: "",
       })
-      setExcelData(res)
-    } catch (error) {
+
+      if (res.length > 0) {
+        exportToExcel(res, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
+      }
+        } catch (error) {
       console.log(error);
     }
-    if (ProjectsList.length > 0) {
-      console.log("hellooooooooooooooooooooooooooo");
-
-      exportToExcel(excelData, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
-    }
+   
   };
 
 
@@ -235,10 +234,10 @@ function PPE({ data, name }) {
   const handleClear = () => {
     const resetFormData = getInitialFormData();
     fetchData(resetFormData)
-    setProject('')
-    setEmployee('')
-    setSupervisor('')
-    setRiskLevel(0)
+    setProject(0)
+    setIproject(0)
+    setEmployee(0)
+    setinitiate(0)
   };
 
   // initialData SETTING FUNCTION-------------------------------------------
@@ -591,7 +590,7 @@ function PPE({ data, name }) {
           </Box>
 
 
-          <Box>
+          <Box sx={{ paddingBottom: "50px"}}>
             <MDBCard
               style={{
                 boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
