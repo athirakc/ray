@@ -1,7 +1,7 @@
 
 .FooterMain{
     border-top: 1px solid #8d8c8c;
-    padding: 10px;
+    padding: 5px;
     position: fixed;
     width: 100%;
     bottom: 0;
@@ -10,7 +10,7 @@
     background-color: white;
   }
   .FMText{
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 400;
     word-spacing: 1px;
     letter-spacing: 0.2px;
