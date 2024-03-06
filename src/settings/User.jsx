@@ -39,7 +39,7 @@ import Swal from "sweetalert2";
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { DeleteUsers, GetUserSummary } from '../api/settingsApi';
+import { DeleteUsers, GetUserDetail, GetUserSummary } from '../api/settingsApi';
 
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
@@ -86,7 +86,6 @@ function User() {
   const details = location.state;
   const PageName = details.sName
 
-
   //EXPORT TO EXCEL SHEET-----------------------------------------------------
   const handleExportToExcel = () => {
     if (data.length > 0) {
@@ -109,7 +108,10 @@ function User() {
       }
     }
     GetUserSummarys()
-  }, [])
+
+   
+  }, [changesTriggered,displayLength,displayStart,searchKey])
+
 
 
 
@@ -160,7 +162,6 @@ function User() {
     const iIds = selectedDatas.map((row) => [
       row.iId,
     ]);
-    console.log(iIds, "iIds------------------");
     setselectediIds(iIds);
     if (iIds.length === 0) {
       Swal.fire({
@@ -170,12 +171,8 @@ function User() {
         confirmButtonText: "OK",
       });
     } else {
-      setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-      if (details.iScreenId !== 12) {
-        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-      } else {
-        setMode("edit");
-      }
+      setMode("edit"); // Set mode to editProject if pageTitle is not Attendance Manager
+     
       setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
     }
   };
@@ -185,11 +182,7 @@ function User() {
     if (row === null) {
     } else {
       setselectedDatas(row);
-      if (details.iScreenId !== 12) {
-        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-      } else {
-        setMode("edit");
-      }
+      setMode("edit");
       setnewOpen(true);
     }
   };
@@ -220,12 +213,54 @@ function User() {
       // This might involve calling an API or updating your data source
 
       const response = await DeleteUsers(formDataDelete);
-      console.log(response, "response from api");
 
       setselectedDatas([]);
       setselectediIds([]);
       setchangesTriggered(true);
       setAnchorElDelete(null);
+      console.log(response, "response from api");
+
+      if (response.Status == "Success") {
+        Swal.fire({
+          title: "Success!",
+          text: `${response.MessageDescription}`,
+          icon: "success",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        setMessage(
+          `Success`
+        );
+        return;
+      }
+      if (response.Status == "Error") {
+        Swal.fire({
+          title: "Error!",
+          text: `${response.MessageDescription}`,
+          icon: "error",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        setMessage(
+          `Error`
+        );
+        return;
+      }
+      if (response.Status == "Warning") {
+        Swal.fire({
+          title: "Warning!",
+          text: `${response.MessageDescription}`,
+          icon: "warning",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        setMessage(
+          `warning`
+        );
+        return;
+      }
+
+       
     } catch (error) {
       console.log(error, "DeleteUsers error");
       setchangesTriggered(true);
@@ -410,7 +445,7 @@ function User() {
             handleNewClose={handleNewClose}
             mode={mode}
             formDataEdit={
-              mode === "edit" || mode === "editProject" ? selectedDatas : null
+              mode === "edit"  ? selectedDatas : null
             }
           />
         )}

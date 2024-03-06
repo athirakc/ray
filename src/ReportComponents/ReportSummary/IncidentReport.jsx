@@ -17,6 +17,8 @@ import TablePagination from '@mui/material/TablePagination';
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
+import Swal from "sweetalert2";
+
 import {
   Autocomplete,
 } from "@mui/material";
@@ -137,11 +139,10 @@ function IncidentReport({ data }) {
   };
 
   const handleOpenImages = (images) => {
-
-    if (images && images.sImages && images.sPath) {
-      const Image = images.sImages;
+    if (images && images.sImage && images.sPath) {
+      const Image = images.sImage;
       const Path = images.sPath;
-      const imageArray = images.sImages.split(";");
+      const imageArray = images.sImage.split(";");
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
       setOpenModal(true);

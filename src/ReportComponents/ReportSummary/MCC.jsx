@@ -15,6 +15,8 @@ import TablePagination from '@mui/material/TablePagination';
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
+import Swal from "sweetalert2";
+
 import {
   Autocomplete,
 } from "@mui/material";
@@ -85,7 +87,7 @@ function MCC({ data, name }) {
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
 
- 
+
   const [excelData, setExcelData] = useState('')
 
   const location = useLocation();
@@ -117,11 +119,11 @@ function MCC({ data, name }) {
       if (res.length > 0) {
         exportToExcel(res, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
       }
-    
+
     } catch (error) {
       console.log(error);
     }
-    
+
   };
 
 
@@ -135,12 +137,14 @@ function MCC({ data, name }) {
   };
 
   const handleOpenImages = (images) => {
-
-    if (images && images.sImages && images.sPath) {
-      const Image = images.sImages;
+    console.log(images, "images");
+    if (images && images.sImage && images.sPath) {
+      const Image = images.sImage;
       const Path = images.sPath;
-      const imageArray = images.sImages.split(";");
+      const imageArray = images.sImage.split(";");
       const imageUrlArray = imageArray.map(image => Path + image);
+      console.log(imageArray, "imageUrlArray");
+
       setImages(imageUrlArray);
       setOpenModal(true);
     }
@@ -267,11 +271,11 @@ function MCC({ data, name }) {
     const toDate = new Date(TODate);
     const timeDiff = toDate.getTime() - fromDate.getTime();
     const dayDiff = timeDiff / (1000 * 3600 * 24);
-  
+
     const today = new Date();
     today.setHours(23, 59, 59, 999); // Set to the last moment of today
-  
-    console.log(fromDate,toDate,"-------------------------",today);
+
+    console.log(fromDate, toDate, "-------------------------", today);
     // Check if dates are in the future
     if (fromDate > today || toDate > today) {
       console.log("hi");
@@ -283,8 +287,8 @@ function MCC({ data, name }) {
       });
       return; // Stop execution if the date is in the future
     }
-  
-    if (!FromDate|| !TODate) {
+
+    if (!FromDate || !TODate) {
       Swal.fire({
         title: "Error!",
         text: "Please Enter From Date & To Date",
@@ -302,7 +306,7 @@ function MCC({ data, name }) {
       });
       return; // Stop execution if the date range is invalid
     }
-  
+
 
     handleOpen()
     try {
@@ -328,7 +332,7 @@ function MCC({ data, name }) {
     if (obj) {
       setIproject(obj.iId)
       setProject(obj)
-    }else{
+    } else {
       setProject(0)
       setIproject(0)
 
@@ -338,7 +342,7 @@ function MCC({ data, name }) {
     if (obj) {
       setinitiate(obj.iId)
       setEmployee(obj)
-    }else{
+    } else {
       setEmployee(0)
       setinitiate(0)
     }
@@ -589,7 +593,7 @@ function MCC({ data, name }) {
           </Box>
 
 
-          <Box sx={{ paddingBottom: "50px"}}>
+          <Box sx={{ paddingBottom: "50px" }}>
             <MDBCard
               style={{
                 boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
@@ -641,7 +645,7 @@ function MCC({ data, name }) {
                         '& input': {
                           padding: '7px 10px', // Adjust padding for input text
                         },
-                      }} 
+                      }}
                     />
                   </div>
                   <Paper sx={{ width: "100%", mb: 2 }}>
@@ -659,17 +663,17 @@ function MCC({ data, name }) {
                                 .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Dri_LicenceExpiry" && key !== "sClient" && key !== "sMark_Model" && key !== "sOperatorName" && key !== "sRegistrationNo") // Exclude sPath from the keys
                                 .map((key) => (
                                   <TableCell
-                                  key={key}
-                                  align="left"
-                                  sx={{
-                                    padding: "4px",
-                                    border: " 1px solid #ddd",
-                                    fontWeight: "600",
-                                    fontSize: "14px",
-                                    backgroundColor: secondaryColorTheme,
-                                    color: "white",
-                                  }}
-                                >
+                                    key={key}
+                                    align="left"
+                                    sx={{
+                                      padding: "4px",
+                                      border: " 1px solid #ddd",
+                                      fontWeight: "600",
+                                      fontSize: "14px",
+                                      backgroundColor: secondaryColorTheme,
+                                      color: "white",
+                                    }}
+                                  >
                                     {key === "sImage" ? "Images" :
                                       key === "iTransId" ? "Print" :
                                         key === "CreatedBy" ? "InitiatedBy" :
@@ -677,81 +681,83 @@ function MCC({ data, name }) {
                                   </TableCell>
                                 ))}
                             </TableRow>
-                         ) : (
-                          <TableRow>
-                            <TableCell colSpan={1} sx={{
-                              padding: "4px",
-                              border: "1px solid #ddd",
-                              fontWeight: "600",
-                              fontSize: "12px",
-                              backgroundColor: secondaryColorTheme,
-                              color: "white",
-                            }}
-                              align="center"
-                            >
-                              No Data Here
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableHead>
+                          ) : (
+                            <TableRow>
+                              <TableCell colSpan={1} sx={{
+                                padding: "4px",
+                                border: "1px solid #ddd",
+                                fontWeight: "600",
+                                fontSize: "12px",
+                                backgroundColor: secondaryColorTheme,
+                                color: "white",
+                              }}
+                                align="center"
+                              >
+                                No Data Here
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </TableHead>
 
                         <TableBody>
                           {filteredRows && filteredRows.length > 0 && filteredRows
                             .map((row, index) => {
                               return (
                                 <TableRow
-                                hover
-                                role="checkbox"
-                                tabIndex={-1}
-                                sx={{ cursor: "pointer",
-                              marginBottom:"10px" }}
-                                key={row.iId} // Fix: Use row.id instead of row.iId
-                              
-                              >
+                                  hover
+                                  role="checkbox"
+                                  tabIndex={-1}
+                                  sx={{
+                                    cursor: "pointer",
+                                    marginBottom: "10px"
+                                  }}
+                                  key={row.iId} // Fix: Use row.id instead of row.iId
+
+                                >
                                   {Object.keys(row)
                                     .filter((key) => key !== "totalRows" && key !== "sPath" && key !== "Dri_LicenceExpiry" && key !== "sClient" && key !== "sMark_Model" && key !== "sOperatorName" && key !== "sRegistrationNo") // Exclude sPath from the keys
                                     .map((key, idx) => (
                                       <TableCell
-                                      sx={{
-                                        padding: "0px",
-                                        paddingLeft:"4px",
-                                        border: " 1px solid #ddd",
-                                        minWidth: "100px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                      style={{
-                                        // width: ${columnWidths[columnKey]}px,
-                                        maxWidth: "300px",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        borderBottom: "0px solid #ddd",
-                                        borderLeft: "1px solid #ddd",
-                                        borderRight: "1px solid #ddd",
-                                        fontSize: "14px",
-                                        // textAlign: shouldAlignRight ? "right" : "left",
-                                      }}
-                                      key={idx}
-                                    >
+                                        sx={{
+                                          padding: "0px",
+                                          paddingLeft: "4px",
+                                          border: " 1px solid #ddd",
+                                          minWidth: "100px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        style={{
+                                          // width: ${columnWidths[columnKey]}px,
+                                          maxWidth: "300px",
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          borderBottom: "0px solid #ddd",
+                                          borderLeft: "1px solid #ddd",
+                                          borderRight: "1px solid #ddd",
+                                          fontSize: "14px",
+                                          // textAlign: shouldAlignRight ? "right" : "left",
+                                        }}
+                                        key={idx}
+                                      >
                                         {key === "sImage" ? (
                                           row[key] ? (
-                                            <Button sx={{padding:"0px"}} onClick={() => handleOpenImages(row)}>
-                                            <ImageIcon sx={{padding:"0px"}} />
-                                          </Button>
-                                        ) : (
-                                          <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                            <Button sx={{ padding: "0px" }} onClick={() => handleOpenImages(row)}>
+                                              <ImageIcon sx={{ padding: "0px" }} />
+                                            </Button>
+                                          ) : (
+                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme, padding: "0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
 
-                                        )
+                                          )
                                         ) : key === "iTransId" ? (
                                           row[key] ? (
-                                            <Button sx={{padding:"0px"}} onClick={() => handleopenpdf(row[key])} >
-                                          <PictureAsPdfIcon  sx={{padding:"0px"}}/>
-                                        </Button>
+                                            <Button sx={{ padding: "0px" }} onClick={() => handleopenpdf(row[key])} >
+                                              <PictureAsPdfIcon sx={{ padding: "0px" }} />
+                                            </Button>
                                           ) : (
-                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme,padding:"0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
-                                            )
+                                            <><BrokenImageIcon sx={{ color: secondaryColorTheme, padding: "0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                                          )
                                         ) : (
                                           row[key]
                                         )}

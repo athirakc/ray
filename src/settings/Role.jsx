@@ -44,7 +44,8 @@ import { DeleteRoles, DeleteUsers, GetRoleSummarys } from '../api/settingsApi';
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
 import Loader from '../components/Loader/Loader';
-import NewModal from './popupTab/NewModal';
+import RoleNwModal from './popupTab/RoleNwModal';
+// import NewModal from './popupTab/NewModal';
 
 
 const buttonStyle = {
@@ -85,7 +86,6 @@ function Role() {
     const details = location.state;
     const PageName = details.sName
 
-console.log(data,"datasssssssssssssssssss");
     //EXPORT TO EXCEL SHEET-----------------------------------------------------
     const handleExportToExcel = () => {
         if (data.length > 0) {
@@ -103,7 +103,6 @@ console.log(data,"datasssssssssssssssssss");
               DisplayStart:0,
                
         })
-        console.log(res,"response");
         // const data = JSON.parse(res?.ResultData)
 
             setdata(res)
@@ -407,7 +406,7 @@ console.log(data,"datasssssssssssssssssss");
                     </Paper>
                 </Box>
                 {newOpen && (
-          <NewModal
+          <RoleNwModal
             isOpen={newOpen}
             handleNewClose={handleNewClose}
             mode={mode}

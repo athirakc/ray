@@ -98,6 +98,14 @@ function HSEreport({ data }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
+  // const [ex_FromDate, setEx_FromDate] = useState(0)
+  // const [ex_ToDate, setEx_ToDate] = useState(0)
+  // const [ex_Project, setEx_Project] = useState(0)
+  // const [ex_initiatedBy, setEx_initiatedBy] = useState(0)
+  // const [ex_iActionBy, setEx_iActionBy] = useState(0)
+  // const [ex_iRisklevel, setEx_iRisklevel] = useState(0)
+  // const [ex_istatus, setEx_istatus] = useState(0)
+  
   const location = useLocation();
   const details = location.state;
   const navigates = useNavigate()
@@ -283,11 +291,11 @@ function HSEreport({ data }) {
       iActionBy: Action,
       iRisklevel: riskLevel,
       istatus: istatus,
-      Search: "",
+      Search: searchQuery,
     }
     handleClose()
     fetchData(newFormdata)
-  }, [displayLength, displayStart])
+  }, [displayLength, displayStart,searchQuery])
 
 
 
@@ -340,7 +348,6 @@ function HSEreport({ data }) {
       });
       return; // Stop execution if the date is in the future
     }
-
     if (!FromDate || !TODate) {
       Swal.fire({
         title: "Error!",
@@ -363,7 +370,6 @@ function HSEreport({ data }) {
 
     handleOpen()
     try {
-
       const res = await HSEReactReport({
         DisplayLength: displayLength,
         DisplayStart: displayStart,
@@ -374,9 +380,10 @@ function HSEreport({ data }) {
         iActionBy: Action,
         iRisklevel: riskLevel,
         istatus: istatus,
-        Search: ""
+        Search: searchQuery
       });
       setProjectLists(res);
+
       handleClose()
     } catch (error) {
       console.log(error);
@@ -416,7 +423,6 @@ function HSEreport({ data }) {
     }
   }
   const handleStatusChange = async (obj) => {
-    console.log(obj, "----------------------------------------------------------------------------------411");
     if (obj) {
       setStatus(obj.iId)
       setCloseStatus(obj)

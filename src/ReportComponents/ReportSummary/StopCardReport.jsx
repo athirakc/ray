@@ -49,6 +49,8 @@ import { CrystalPrint, GetProject, GetUser, StopcardReactReport } from '../../ap
 import ImageModal from './ImgViewModals';
 import Loader from '../../components/Loader/Loader';
 import { useLocation, useNavigate } from 'react-router-dom';
+import Swal from "sweetalert2";
+
 
 function StopCardReport({ data }) {
   const currentDate = new Date();
@@ -130,10 +132,10 @@ function StopCardReport({ data }) {
   };
 
   const handleOpenImages = (images) => {
-    if (images && images.sImages && images.sPath) {
-      const Image = images.sImages;
+    if (images && images.sImage && images.sPath) {
+      const Image = images.sImage;
       const Path = images.sPath;
-      const imageArray = images.sImages.split(";");
+      const imageArray = images.sImage.split(";");
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
       setOpenModal(true);
