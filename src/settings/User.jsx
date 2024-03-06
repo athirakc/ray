@@ -87,10 +87,23 @@ function User() {
   const PageName = details.sName
 
   //EXPORT TO EXCEL SHEET-----------------------------------------------------
-  const handleExportToExcel = () => {
-    if (data.length > 0) {
-      exportToExcel(data, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+  const handleExportToExcel = async() => {
+    try {
+      const res = await GetUserSummary({
+        DisplayLength: 0,
+        DisplayStart: 0,
+        Search: searchKey,
+      })
+      console.log(res,"responssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+      if (res.length > 0) {
+        exportToExcel(res, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+      }
+    } catch (error) {
+      console.log(error, "GetUserSummarys");
     }
+
+
+    
   };
 
   //API DATA CALLING USEEFECT----------------------------------------------
@@ -107,13 +120,8 @@ function User() {
         console.log(error, "GetUserSummarys");
       }
     }
-    GetUserSummarys()
-
-   
+    GetUserSummarys()   
   }, [changesTriggered,displayLength,displayStart,searchKey])
-
-
-
 
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
