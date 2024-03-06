@@ -30,7 +30,7 @@ const radioButtonStyle = {
 };
 
 function EnhancedTableHead(props) {
-  const { rows } = props;
+  const { rows, setDisplay, display } = props;
 
   return (
     <TableHead
@@ -60,9 +60,10 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
+              onClick={()=>setDisplay(!display)}
                 sx={{ border: "1px solid #ddd" }}
                 key={index + header}
-                align="center" // Set the alignment to left
+                align={header === "iCompliance" || header === "iSLNo" ? "center" : "left"} // Set the alignment to left
                 padding="normal"
                 scope="row"
               >
@@ -86,6 +87,7 @@ EnhancedTableHead.propTypes = {
 export default function LGICTable({ data, handleChildData, name }) {
   const [dense, setDense] = React.useState(true);
   const [tableData, setTableData] = React.useState([]);
+  const [display, setDisplay] = React.useState(false);
 
   React.useEffect(() => {
     handleChildData(tableData, 1);
@@ -197,6 +199,8 @@ export default function LGICTable({ data, handleChildData, name }) {
                       <EnhancedTableHead
                         rowCount={tableData.length}
                         rows={Object.keys(tableData[0])}
+                        setDisplay={setDisplay}
+                        display={display}
                       />
 
                       <TableBody>
@@ -244,7 +248,6 @@ export default function LGICTable({ data, handleChildData, name }) {
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                           
                                             align="center"
                                           >
                                             <FormControl>
@@ -287,36 +290,66 @@ export default function LGICTable({ data, handleChildData, name }) {
                                             </FormControl>
                                           </TableCell>
                                         ) : column === "sRemarks" ? (
-                                          <TableCell
-                                            sx={{
-                                              border: "1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                            }}
-                                            key={row[column]}
-                                            onClick={() => handleRemark(index1)}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="normal"
-                                            align="center"
-                                          >
-                                            {row[column]}
-                                          </TableCell>
+                                          <>
+                                            {display ? (
+                                              <TableCell
+                                                sx={{
+                                                  border: "1px solid #ddd",
+                                                  whiteSpace: "nowrap",
+                                                }}
+                                                key={row[column]}
+                                                onClick={() =>
+                                                  handleRemark(index1)
+                                                }
+                                                component="th"
+                                                id={labelId}
+                                                scope="row"
+                                                padding="normal"
+                                                align="center"
+                                              >
+                                                {row[column]}
+                                              </TableCell>
+                                            ) : (
+                                              <TableCell
+                                                sx={{
+                                                  border: "1px solid #ddd",
+                                                  whiteSpace: "nowrap",
+                                                  overflow: "hidden",
+                                                  textOverflow: "ellipsis",
+                                                  minWidth: "50px",
+                                                  maxWidth: 150,
+                                                }}
+                                                key={row[column]}
+                                                onClick={() =>
+                                                  handleRemark(index1)
+                                                }
+                                                component="th"
+                                                id={labelId}
+                                                scope="row"
+                                                padding="normal"
+                                                align="center"
+                                              >
+                                                {row[column]}
+                                              </TableCell>
+                                            )}
+                                          </>
                                         ) : column === "sDescription" ? (
-                                          <TableCell
-                                            sx={{
-                                              border: "1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="normal"
-                                            align="left"
-                                          >
-                                            {row[column]}
-                                          </TableCell>
+                                          <>
+                                            <TableCell
+                                              sx={{
+                                                border: "1px solid #ddd",
+                                                whiteSpace: "nowrap",
+                                              }}
+                                              key={row[column]}
+                                              component="th"
+                                              id={labelId}
+                                              scope="row"
+                                              padding="normal"
+                                              align="left"
+                                            >
+                                              {row[column]}
+                                            </TableCell>
+                                          </>
                                         ) : (
                                           <TableCell
                                             sx={{

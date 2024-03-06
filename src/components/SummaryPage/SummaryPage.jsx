@@ -426,7 +426,7 @@ export default function SummaryPage() {
             width: "auto",
             paddingLeft: 2,
             paddingRight: 2,
-            paddingBottom:5,
+            paddingBottom:8,
             zIndex: 1,
             minHeight:"590px"
           }}
