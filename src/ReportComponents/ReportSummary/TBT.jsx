@@ -50,6 +50,7 @@ import IncidentReport from './IncidentReport';
 import StopCardReport from './StopCardReport';
 import SiteIncharge from '../AutoComplete/SiteInCharge';
 import Supervisor from '../AutoComplete/Suprvisor';
+import Swal from "sweetalert2";
 
 
 
@@ -133,10 +134,10 @@ function TBT({ data, name }) {
 
   const handleOpenImages = (images) => {
 
-    if (images && images.sImages && images.sPath) {
-      const Image = images.sImages;
+    if (images && images.sImage && images.sPath) {
+      const Image = images.sImage;
       const Path = images.sPath;
-      const imageArray = images.sImages.split(";");
+      const imageArray = images.sImage.split(";");
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
       setOpenModal(true);

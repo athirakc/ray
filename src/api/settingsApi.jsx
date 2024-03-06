@@ -60,7 +60,16 @@ export const GetUserSummary = async (payload) => {
     }
   };
 
-
+  export const GetUserDetail = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetUserDetails`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetUserDetails ERROR',error);
+    }
+  };
 
 
 
@@ -79,6 +88,17 @@ export const GetRoleSummarys = async (payload) => {
 };
 
  
+export const GetScreens = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetScreen`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetScreen ERROR',error);
+  }
+};
+
 export const DeleteRoles = async (payload) => {
   try {
     const response = await axios.get(`${baseUrlWEB}DeleteRole`,{

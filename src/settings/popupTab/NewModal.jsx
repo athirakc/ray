@@ -40,7 +40,7 @@ import Swal from "sweetalert2";
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage';
 import AutoComplete2 from "../../Attendance/components/AutoComplete/AutoComplete2";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import { GetCompany, PostUsers } from "../../api/settingsApi";
+import { GetCompany, GetUserDetail, PostUsers } from "../../api/settingsApi";
 import GetRoleAutocomplete from "../autoComplete/GetRoleAutocomplete";
 
 
@@ -60,7 +60,7 @@ export default function NewModal({
     // overflowX: 'hidden', // Allow horizontal scrolling
     padding: '10px',
   };
-
+  console.log(formDataEdit, "formDataEdit-----------------------------------------------------------");
   const customFormControlLabelStyle = {
     '& .MuiCheckbox-root': {
       color: '#3f51b5', // Change checkbox color as needed
@@ -97,7 +97,11 @@ export default function NewModal({
 
 
   const [isOnline, setIsOnline] = useState(window.navigator.onLine);
-  const [formData, setFormData] = useState([]);
+  const [formData, setFormData] = useState({
+    Web: 0, // Initially set as 0
+    Mob: 0, // Initially set as 0
+    // Add more fields as needed
+  });
   const [open, setOpen] = React.useState(false); //loader
   const [mode1, setMode1] = useState("");
   const [warning, setWarning] = useState(false);
@@ -105,7 +109,7 @@ export default function NewModal({
 
   const [company, setCompany] = useState([])
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
-  console.log(company, "companmyyyyyyyyyyyyyyyyyyy")
+  const [EditUserDetails, setEditUserDetails] = useState([]);
 
   const modalStyle = {
     display: isOpen ? "block" : "none",
@@ -144,13 +148,38 @@ export default function NewModal({
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
-    console.log(name, value, "name ,value");
-
+    console.log(name, value, "name ,value-------------------------");
     setFormData((prevFormData) => ({
       ...prevFormData,
       [name]: value,
     }));
+   
   };
+
+
+
+
+  const handleItemToggle = (iId) => {
+    setSelectedCompanies((prevItems) => {
+      if (prevItems.includes(iId)) {
+        return prevItems.filter((id) => id !== iId); // Deselect if already selected
+      } else {
+        return [...prevItems, iId]; // Select if not selected
+      }
+    });
+  };
+
+
+  const handleUsertype = (e) => {
+    const { name, checked } = e.target;
+    const value = checked ? 1 : 0; // If checked, set value to 1, else set to 0
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value, // Update the value of the respective checkbox
+    }));
+  }
+
+
 
 
   const handleSaveAccount = async () => {
@@ -211,69 +240,114 @@ export default function NewModal({
       );
       return;
     }
-    // if (!formData.Phone) {
-    //   Swal.fire({
-    //     title: "Error!",
-    //     text: "Mobile is required",
-    //     icon: "error",
-    //     confirmButtonText: "Ok",
-    //     confirmButtonColor: secondaryColorTheme,
-    //   });
-    //   handleOpenAlert();
-    //   setMessage(
-    //     `Mobile is required`
-    //   );
-    //   return;
-    // }
-    // if (!formData.Email) {
-    //   Swal.fire({
-    //     title: "Error!",
-    //     text: "Email is required",
-    //     icon: "error",
-    //     confirmButtonText: "Ok",
-    //     confirmButtonColor: secondaryColorTheme,
-    //   });
-    //   handleOpenAlert();
-    //   setMessage(
-    //     `Email is required`
-    //   );
-    //   return;
-    // }
+    if (!formData.Phone) {
+      Swal.fire({
+        title: "Error!",
+        text: "Mobile is required",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      handleOpenAlert();
+      setMessage(
+        `Mobile is required`
+      );
+      return;
+    }
+    if (!formData.Email) {
+      Swal.fire({
+        title: "Error!",
+        text: "Email is required",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      handleOpenAlert();
+      setMessage(
+        `Email is required`
+      );
+      return;
+    }
 
-    console.log(formData, "form datasssssssssssssssssssssss");
-
-
-
+    const companies = selectedCompanies.join()
+    console.log(formData, companies, "form datasssssssssssssssssssssss");
     try {
       const res = await PostUsers({
         iId: 0,
-        UserName: "eeeeeee",
-        LoginName: "eeeeeeeeeefffffffffff",
-        Password: "ffffffff",
-        Email: "dddddddd",
-        Phone: "wwwwq",
-        Web: 0,
-        Mob: 0,
-        iUser: 0,
-        iRole: 0,
-        iEmployee: 0,
-        Company: "qqqqq"
+        UserName: formData.UserName,
+        LoginName: formData.LoginName,
+        Password: formData.Password,
+        Email: formData.Email,
+        Phone: formData.Phone,
+        Web: formData.Web,
+        Mob: formData.Mob,
+        iUser: iUser,
+        iRole: formData.iRole,
+        iEmployee: formData.iEmployee,
+        Company: companies
       })
       console.log(res, "resopnse ");
+
+
+      //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
+
+      if (res.Status == "Success") {
+        Swal.fire({
+          title: "Success!",
+          text: `${res.MessageDescription}`,
+          icon: "success",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        handleOpenAlert();
+        setMessage(
+          `Success`
+        );
+        return;
+      }
+      if (res.Status == "Error") {
+        Swal.fire({
+          title: "Error!",
+          text: `${res.MessageDescription}`,
+          icon: "error",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        handleOpenAlert();
+        setMessage(
+          `Error`
+        );
+        return;
+      }
+      if (res.Status == "Warning") {
+        Swal.fire({
+          title: "Warning!",
+          text: `${res.MessageDescription}`,
+          icon: "warning",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        handleOpenAlert();
+        setMessage(
+          `warning`
+        );
+        return;
+      }
+
+      handleNewClose()
     } catch (error) {
       console.log("handleSave Post Error", error);
     }
-
-
   }
+
+
+
   // GET COMPANY API CALLLL-----------------------------------------------------
   useEffect(() => {
     const GetCompanys = async () => {
       try {
         const res = await GetCompany()
-        const data=JSON.parse(res.ResultData)
-        console.log(data, "company .................");
-
+        const data = JSON.parse(res.ResultData)
         setCompany(data)
       } catch (error) {
         console.log(error);
@@ -282,16 +356,7 @@ export default function NewModal({
     GetCompanys()
   }, [])
 
-  const handlecheckChange = (event) => {
-    const companyName = event.target.name;
-    if (event.target.checked) {
-      // If checkbox is checked, add the company to selectedCompanies state
-      setSelectedCompanies([...selectedCompanies, companyName]);
-    } else {
-      // If checkbox is unchecked, remove the company from selectedCompanies state
-      setSelectedCompanies(selectedCompanies.filter(company => company !== companyName));
-    }
-  };
+
 
 
 
@@ -320,6 +385,54 @@ export default function NewModal({
 
 
 
+
+  useEffect(() => {
+    console.log(mode1, formDataEdit, "useefetc");
+    if (mode1 === "edit" && formDataEdit) {
+
+      const editData = Array.isArray(formDataEdit)
+        ? formDataEdit[0]
+        : formDataEdit;
+
+      if (typeof editData !== "object" || editData === null) {
+        console.error("editData is not an object:", editData);
+        return;
+      }
+
+      const GetUserDetails = async () => {
+        try {
+          const res = await GetUserDetail({
+            iId: editData.iId
+          })
+          const data = JSON.parse(res.ResultData).Table[0]
+          console.log(data, "responseeeeeeeeeeeeeeeeeeeeeeeeeee");
+          setFormData({
+            ...formData,
+            UserName: data.sUserName,
+            LoginName: data.sLoginName,
+            Password: data.sPassword,
+            Phone: data.sPhoneNo,
+            Email: data.sEmail,
+            iRole: data.iRole,
+            Web: data.bWeb,
+            Mob: data.bMob,
+            iEmployee: data.iEmployee
+          })
+
+
+        } catch (error) {
+          console.log(error);
+        }
+      }
+      GetUserDetails()
+    } else if (mode1 === "new") {
+
+      setFormData(getInitialFormData());
+    }
+  }, [mode1, formDataEdit]);
+
+
+
   return (
     <div><div
       className={`modal-backdrop fade ${isOpen ? "show" : ""}`}
@@ -341,39 +454,31 @@ export default function NewModal({
                 padding={1}
                 justifyContent="flex-end"
               >
-                {(mode1 === "new" || mode1 === "edit") && (
-                  <>
-                    <Button
-                      onClick={newButtonClick}
-                      variant="contained"
-                      startIcon={<AddIcon />}
-                      style={buttonStyle}
-                    >
-                      New
-                    </Button>
+                {/* {(mode1 === "new" || mode1 === "edit") && ( */}
+                <>
+                  <Button
+                    onClick={newButtonClick}
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    style={buttonStyle}
+                  >
+                    New
+                  </Button>
 
-                    <Button
-                      // type="submit"
-                      variant="contained"
-                      startIcon={<SaveIcon />}
-                      style={buttonStyle}
-                      onClick={handleSaveAccount}
-                    >
-                      Save
-                    </Button>
-                  </>
-                )}
-                {mode1 === "editProject" && (
                   <Button
                     // type="submit"
                     variant="contained"
                     startIcon={<SaveIcon />}
                     style={buttonStyle}
-                  // onClick={handleProjectUpdate}
+                    onClick={handleSaveAccount}
                   >
                     Save
                   </Button>
-                )}
+                </>
+                {/* )} */}
+
+
+
                 <Button
                   onClick={handleNewClose}
                   variant="contained"
@@ -393,152 +498,146 @@ export default function NewModal({
                   borderRadius: 2,
                 }}
               >
-                {mode1 !== "editProject" && (
-                  <div className="attendanceNewContainer">
-                    <MDBCol>
-                      <MDBInput
-                        required
-                        // value={formData.sSite}
-                        id="form6Example3"
-                        label="UserName"
-                        name="UserName"
-                        onChange={handleInputChange}
-                        maxLength={100}
-                      />
-                    </MDBCol>
-                    <MDBCol>
-                      <MDBInput
-                        required
-                        // value={formData.sSite}
-                        id="form6Example3"
-                        label="LoginName"
-                        name="LoginName"
-                        onChange={handleInputChange}
-                        maxLength={100}
-                      />
-                    </MDBCol>
-                    <MDBCol>
-                      <MDBInput
-                        required
-                        // value={formData.sSite}
-                        id="form6Example3"
-                        label="Password"
-                        name="Password"
-                        onChange={handleInputChange}
-                        maxLength={100}
-                      />
-                    </MDBCol>
-                    <MDBCol>
-                      <MDBInput
-                        required
-                        // value={formData.sSite}
-                        id="form6Example3"
-                        label="Mobile"
-                        name="Phone"
-                        onChange={handleInputChange}
-                        maxLength={100}
-                      />
-                    </MDBCol>
-                    <MDBCol>
-                      <MDBInput
-                        required
-                        // value={formData.sSite}
-                        id="form6Example3"
-                        label="Email"
-                        name="Email"
-                        onChange={handleInputChange}
-                        maxLength={100}
-                      />
-                    </MDBCol>
+                {/* {mode1 == "edit" && ( */}
+                <div className="attendanceNewContainer">
+                  <MDBCol>
+                    <MDBInput
+                      required
+                      // value={formData.sSite}
+                      id="form6Example3"
+                      label="UserName"
+                      name="UserName"
+                      value={formData.UserName}
+                      onChange={handleInputChange}
+                      maxLength={100}
+                    />
+                  </MDBCol>
+                  <MDBCol>
+                    <MDBInput
+                      required
+                      // value={formData.sSite}
+                      id="form6Example3"
+                      label="LoginName"
+                      name="LoginName"
+                      value={formData.LoginName}
 
+                      onChange={handleInputChange}
+                      maxLength={100}
+                    />
+                  </MDBCol>
+                  <MDBCol>
+                    <MDBInput
+                      required
+                      // value={formData.sSite}
+                      id="form6Example3"
+                      label="Password"
+                      name="Password"
+                      value={formData.Password}
+                      onChange={handleInputChange}
+                      maxLength={100}
+                    />
+                  </MDBCol>
+                  <MDBCol>
+                    <MDBInput
+                      required
+                      // value={formData.sSite}
+                      id="form6Example3"
+                      label="Mobile"
+                      name="Phone"
+                      value={formData.Phone}
 
+                      onChange={handleInputChange}
+                      maxLength={100}
+                    />
+                  </MDBCol>
+                  <MDBCol>
+                    <MDBInput
+                      required
+                      // value={formData.sSite}
+                      id="form6Example3"
+                      label="Email"
+                      name="Email"
+                      value={formData.Email}
+                      onChange={handleInputChange}
+                      maxLength={100}
+                    />
+                  </MDBCol>
+                  <MDBCol>
+                    <GetRoleAutocomplete
+                      formData={formData}
+                      setFormData={setFormData}
+                      autoId={`Role`}
+                      label={"Role"}
+                      apiKey={"GetRoles"}
+                      formDataName={"sRole"}
+                      formDataiId={"iRole"}
+                      value={formData.iRole}
+                    />
+                  </MDBCol>
 
-                    <MDBCol>
+                  <div>
+                    <Typography>
+                      User Type
+                    </Typography>
+                    <FormGroup>
+                      <FormControlLabel
+                        control={<Checkbox />}
+                        label="Web User"
+                        name="Web"
+                        // checked={formData.Web === 1} // Check if value is 1
+                        checked={Boolean(formData.Web)} // Convert to boolean
+
+                        onChange={handleUsertype}
+                        value={formData.Web}
+                      />
+                      <FormControlLabel
+                        control={<Checkbox />}
+                        label="Mobile User"
+                        name="Mob"
+                        // checked={formData.Mob === 1} // Check if value is 1
+                        checked={Boolean(formData.Mob)} // Convert to boolean
+
+                        onChange={handleUsertype}
+                        value={formData.Mob}
+                      />
+                    </FormGroup>
+                    <MDBCol sx={{ marginTop: "10px" }}>
                       <GetRoleAutocomplete
                         formData={formData}
                         setFormData={setFormData}
-                        autoId={`Role`}
-                        label={"Role"}
-                        apiKey={"GetRoles"}
-                        formDataName={"sRole"}
-                        formDataiId={"iRole"}
-                      />
-                    </MDBCol>
+                        autoId={`Supervisor/Employee`}
+                        label={"Supervisor/Employee"}
+                        apiKey={"GetAllEmployee"}
+                        formDataName={"sEmployee"}
+                        formDataiId={"iEmployee"}
+                        value={formData.iEmployee}
 
-                    <div>
-                      <Typography>
-                        User Type
-                      </Typography>
-                      <FormGroup style={customFormGroupStyle} label="FormGroup Labe0000000000000l">
-                        <FormControlLabel
-                          style={customFormControlLabelStyle}
-                          control={<Checkbox />}
-                          label="Web User"
-                          name="Web" // Set the name attribute
-                          onChange={handleInputChange}
-                        />
-                        <FormControlLabel
-                          style={customFormControlLabelStyle}
-                          control={<Checkbox />}
-                          label="Mobile User"
-                          name="Mob"
-                          onChange={handleInputChange}
-
-                        />
-                        {/* Add more checkboxes as needed */}
-                      </FormGroup>
-                      <MDBCol sx={{ marginTop: "10px" }}>
-                        <GetRoleAutocomplete
-                          formData={formData}
-                          setFormData={setFormData}
-                          autoId={`Supervisor/Employee`}
-                          label={"Supervisor/Employee"}
-                          apiKey={"GetAllEmployee"}
-                          formDataName={"sEmployee"}
-                          formDataiId={"iEmployee"}
-                        />
-                      </MDBCol>
-                    </div>
-                    <div>
-                      <Typography>
-                        Company
-                      </Typography>
-                      <FormGroup>
-                        {company && company.length > 0 && company.map((companyItem) => (
-                          <FormControlLabel
-                            key={companyItem.iId} // Use a unique key for each checkbox
-                            control={<Checkbox
-                              checked={selectedCompanies.includes(companyItem.sName)} // Check if company is selected
-                              onChange={handlecheckChange}
-                              name={companyItem.sName} // Set the name attribute as the company name
-                            />}
-                            label={companyItem.sName} // Display company name as label
-                          />
-                        ))}
-                      </FormGroup>
-                    </div>
-
-
-
-
-
-                  </div>
-                )}
-                {mode1 === "editProject" && (
-                  <div className="attendanceNewContainer">
-                    <MDBCol>
-                      <AutoComplete2
-                        formData={formData}
-                        setFormData={setFormData}
-                        autoId={`projects`}
-                        label={"Projects"}
-                        //    apiKey={`GetProject_User?iUser=${iUser}`}
-                        formDataName={"sProj"}
-                        formDataiId={"iProject"}
                       />
                     </MDBCol>
                   </div>
-                )}
+                  <div>
+                    <Typography>
+                      Company
+                    </Typography>
+
+
+                    <FormGroup>
+                      {company && company.length > 0 && company.map((companyItem) => (
+                        <FormControlLabel
+                          key={companyItem.iId}
+                          control={<Checkbox
+                            checked={selectedCompanies.includes(companyItem.iId.toString())} // Convert ID to string
+                            onChange={() => handleItemToggle(companyItem.iId.toString())} // Convert ID to string
+                            name={companyItem.sName}
+                          />}
+                          label={companyItem.sName}
+                        />
+                      ))}
+                    </FormGroup>
+                  </div>
+                </div>
+                {/* )} */}
+
               </Box>
             </div>
           </div>
