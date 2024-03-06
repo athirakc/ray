@@ -26,7 +26,7 @@ import { MDBCardHeader } from "mdb-react-ui-kit";
 
 function EnhancedTableHead(props) {
   const {
-    rows,
+    rows,setDisplay, display
   } = props;
 
   return (
@@ -40,6 +40,7 @@ function EnhancedTableHead(props) {
     >
       <TableRow>
         <TableCell
+         onClick={()=>setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
@@ -49,6 +50,7 @@ function EnhancedTableHead(props) {
           <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
         </TableCell>
         <TableCell
+         onClick={()=>setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
@@ -65,9 +67,10 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
+              onClick={()=>setDisplay(!display)}
                 sx={{ border: "1px solid #ddd" }}
                 key={index + header}
-                align="center" // Set the alignment to left
+                align="left" // Set the alignment to left
                 padding="normal"
               >
                 <TableSortLabel sx={{ color: "#fff" }}>{header?.slice(1)}</TableSortLabel>
@@ -92,6 +95,7 @@ export default function TBTTable4({ data, handleChildData }) {
   const [isNewPage, setIsNewPage] = React.useState(false);
   const [tableData, setTableData] = React.useState([]);
   const [rowIndex, setRowIndex] = React.useState(-1);
+  const [display, setDisplay] = React.useState(false);
 
   const fetchData = async () => {
     if (data <= 0) {
@@ -237,6 +241,8 @@ export default function TBTTable4({ data, handleChildData }) {
                   <EnhancedTableHead
                     rowCount={tableData.length}
                     rows={Object.keys(tableData[0])}
+                    setDisplay={setDisplay}
+                    display={display}
                   />
 
                   <TableBody>
@@ -347,21 +353,43 @@ export default function TBTTable4({ data, handleChildData }) {
                             ) {
                               return (
                                 <>
+                                {display? (
                                   <TableCell
-                                    sx={{
-                                      border: "1px solid #ddd",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                    key={row[column]}
-                                    component="th"
-                                    id={labelId}
-                                    scope="row"
-                                    padding="normal"
-                                    align="center"
-                                  >
-                                    {row[column]}
-                                  </TableCell>
-                                </>
+                                  sx={{
+                                    border: "1px solid #ddd",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                  key={row[column]}
+                                  component="th"
+                                  id={labelId}
+                                  scope="row"
+                                  padding="normal"
+                                  align="left"
+                                >
+                                  {row[column]}
+                                </TableCell>
+                                ):(
+                                 <TableCell
+                                 sx={{
+                                   border: "1px solid #ddd",
+                                   whiteSpace: "nowrap",
+                                   overflow: "hidden",
+                                   textOverflow: "ellipsis",
+                                   width: "calc(100% / 6)",
+                                   minWidth: "100px",
+                                   maxWidth: 150,
+                                 }}
+                                 key={row[column]}
+                                 component="th"
+                                 id={labelId}
+                                 scope="row"
+                                 padding="normal"
+                                 align="left"
+                               >
+                                 {row[column]}
+                               </TableCell>
+                                )}
+                               </>
                               );
                             }
                           })}

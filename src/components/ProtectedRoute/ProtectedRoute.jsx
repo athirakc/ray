@@ -12,7 +12,7 @@ const events = [
 const idleTime = 10 * 60 * 1000;
 
 const ProtectedRoute = (props) => {
-  const userId = localStorage.getItem("userId");
+  const userId = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const userName = localStorage.getItem("userName");
   const location = useLocation();
   const navigate = useNavigate();
@@ -102,7 +102,11 @@ const ProtectedRoute = (props) => {
     };
   }, [handleLogout, location.pathname, userId, userName]);
 
-  return userId ? props.children : <Navigate to={"/"} />;
+  if (localStorage.getItem("userId")) {
+    return props.children;
+  } else {
+    return <Navigate to={"/"} />;
+  }
 };
 
 export default ProtectedRoute;

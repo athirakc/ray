@@ -202,7 +202,7 @@ EnhancedTableToolbar.propTypes = {
 };
 
 export default function SummaryPage() {
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const location = useLocation();
   const details = location.state;
   const direction = useNavigate();

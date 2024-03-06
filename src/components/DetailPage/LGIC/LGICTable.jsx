@@ -242,7 +242,8 @@ export default function LGICTable({ data, handleChildData, name }) {
                                               whiteSpace: "nowrap",
                                               overflow: "hidden",
                                               textOverflow: "ellipsis",
-                                              minWidth: "200px",
+                                              width: 250,
+                                              minWidth:250
                                             }}
                                             key={row[column]}
                                             component="th"
@@ -316,8 +317,8 @@ export default function LGICTable({ data, handleChildData, name }) {
                                                   whiteSpace: "nowrap",
                                                   overflow: "hidden",
                                                   textOverflow: "ellipsis",
-                                                  minWidth: "50px",
-                                                  maxWidth: 150,
+                                                  width: 200,
+                                                  maxWidth:200
                                                 }}
                                                 key={row[column]}
                                                 onClick={() =>
@@ -339,6 +340,7 @@ export default function LGICTable({ data, handleChildData, name }) {
                                               sx={{
                                                 border: "1px solid #ddd",
                                                 whiteSpace: "nowrap",
+                                                
                                               }}
                                               key={row[column]}
                                               component="th"

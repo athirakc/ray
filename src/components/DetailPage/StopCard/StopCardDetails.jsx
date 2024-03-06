@@ -87,7 +87,7 @@ const readOnlyStyle = {
 
 export default function StopCardDetails({ id, action, apiName }) {
   const [open, setOpen] = React.useState(false);
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
   const [projectCode, setProjectCode] = useState("");

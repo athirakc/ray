@@ -96,7 +96,7 @@ export default function QHSEDetails({ id, action, apiName }) {
   const [open, setOpen] = React.useState(false);
   const [childData1, setChildData1] = useState([]);
   const [childData2, setChildData2] = useState([]);
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState();

@@ -90,7 +90,7 @@ export default function TBTDetails({ id, action, apiName }) {
   const [childData3, setChildData3] = useState([]);
   const [childData4, setChildData4] = useState([]);
   const [childData5, setChildData5] = useState([]);
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState();
   const [location, setLocation] = useState("");
