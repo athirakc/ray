@@ -111,5 +111,26 @@ export const DeleteRoles = async (payload) => {
 };
 
 
+export const PostRoles = async (payload) => {
+  console.log(payload,"payloaddddddddddddddd");
+  try {
+    const response = await axios.post(`${baseUrlWEB}PostRole`,payload);
+    console.log(response,"response------------------------------")
 
+    return response?.data;
+  } catch (error) {
+    console.log('PostRole ERROR',error);
+  }
+};
   
+
+export const GetEditRoleDetail = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetEditRoleDetails`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetEditRoleDetails ERROR',error);
+  }
+};

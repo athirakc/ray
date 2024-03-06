@@ -18,28 +18,28 @@ import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import {
-    Autocomplete,
-   
-    DialogActions,
-    DialogContent,
-    DialogContentText,
-    IconButton,
-    Popover,
-  } from "@mui/material";
+  Autocomplete,
+
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  IconButton,
+  Popover,
+} from "@mui/material";
 import {
-    MDBInput,
-    MDBCol,
-    MDBRow,
-    MDBCard,
-    MDBCardBody,
-  
-  } from "mdb-react-ui-kit";
-  import Swal from "sweetalert2";
+  MDBInput,
+  MDBCol,
+  MDBRow,
+  MDBCard,
+  MDBCardBody,
+
+} from "mdb-react-ui-kit";
+import Swal from "sweetalert2";
 
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { DeleteRoles, DeleteUsers, GetRoleSummarys } from '../api/settingsApi';
+import { DeleteRoles,  GetRoleSummarys } from '../api/settingsApi';
 
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
@@ -49,369 +49,413 @@ import RoleNwModal from './popupTab/RoleNwModal';
 
 
 const buttonStyle = {
-    textTransform: "none", // Set text transform to none for normal case
-    color: `${secondaryColorTheme}`, // Set text color
-    backgroundColor: `${buttonColors}`, // Set background color
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  textTransform: "none", // Set text transform to none for normal case
+  color: `${secondaryColorTheme}`, // Set text color
+  backgroundColor: `${buttonColors}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
 };
 
 
 
 
 function Role() {
-    const iUser = Number(localStorage.getItem("userId"));
+  const iUser = Number(localStorage.getItem("userId"));
 
-    const location = useLocation();
-    const navigates = useNavigate()
+  const location = useLocation();
+  const navigates = useNavigate()
 
-    const [displayLength, setdisplayLength] = useState(10);
-    const [displayStart, setdisplayStart] = useState(0);
-    const [sortCol, setsortCol] = useState(0);
-    const [sortDir, setsortDir] = useState(0); //asc or desc
-    const [searchKey, setsearchKey] = useState("");
-    const [newOpen, setnewOpen] = useState(false); //new modal
-    const [open, setOpen] = React.useState(false); //loader
-    const [changesTriggered, setchangesTriggered] = useState(false);
-    const [selectedDatas, setselectedDatas] = useState([]);
-    const [selectediIds, setselectediIds] = useState("");
-    const [anchorElDelete, setAnchorElDelete] = useState(null);
-    const [editOpen, seteditOpen] = useState(false);
-    const [mode, setMode] = useState("new");
-    const [warning, setWarning] = useState(false);
-    const [message, setMessage] = useState("");
+  const [displayLength, setdisplayLength] = useState(10);
+  const [displayStart, setdisplayStart] = useState(0);
+  const [sortCol, setsortCol] = useState(0);
+  const [sortDir, setsortDir] = useState(0); //asc or desc
+  const [searchKey, setsearchKey] = useState("");
+  const [newOpen, setnewOpen] = useState(false); //new modal
+  const [open, setOpen] = React.useState(false); //loader
+  const [changesTriggered, setchangesTriggered] = useState(false);
+  const [selectedDatas, setselectedDatas] = useState([]);
+  const [selectediIds, setselectediIds] = useState("");
+  const [anchorElDelete, setAnchorElDelete] = useState(null);
+  const [editOpen, seteditOpen] = useState(false);
+  const [mode, setMode] = useState("new");
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
 
-    const [data, setdata] = useState([]);
-    const [visibleHeaders, setVisibleHeaders] = useState([]);
+  const [data, setdata] = useState([]);
+  const [visibleHeaders, setVisibleHeaders] = useState([]);
 
-    const details = location.state;
-    const PageName = details.sName
+  const details = location.state;
+  const PageName = details.sName
 
-    //EXPORT TO EXCEL SHEET-----------------------------------------------------
-    const handleExportToExcel = () => {
-        if (data.length > 0) {
-            exportToExcel(data, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
-        }
-    };
+  //EXPORT TO EXCEL SHEET-----------------------------------------------------
+  // const handleExportToExcel = async() => {
+  //   try {
+  //     const res = await GetRoleSummarys({
+  //       DisplayLength: displayLength,
+  //       DisplayStart: displayStart,
+  //       Search: searchKey,
 
-    
- //API DATA CALLING USEEFECT----------------------------------------------
- useEffect(() => {
+  //     })
+  //     console.log(res,"responssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+  //     if (res.length > 0) {
+  //       exportToExcel(res, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
+  //     }
+  //   } catch (error) {
+  //     console.log(error, "GetRoleSummarys");
+  //   }
+   
+  // };
+
+
+  //API DATA CALLING USEEFECT----------------------------------------------
+  useEffect(() => {
     const GetRoleSummary = async () => {
-        try {
-            const res = await GetRoleSummarys({
-              DisplayLength:10,
-              DisplayStart:0,
-               
-        })
-        // const data = JSON.parse(res?.ResultData)
+      try {
+        const res = await GetRoleSummarys({
+          DisplayLength: displayLength,
+          DisplayStart: displayStart,
+          Search: searchKey,
 
-            setdata(res)
-        } catch (error) {
-            console.log(error, "GetRoleSummarys");
-        }
+        })
+        setdata(res)
+      } catch (error) {
+        console.log(error, "GetRoleSummarys");
+      }
     }
     GetRoleSummary()
-}, [])
-   
+  }, [changesTriggered, displayLength, displayStart, searchKey])
 
-    const handleDisplayLengthChange = (newDisplayLength) => {
-        setdisplayLength(newDisplayLength);
-    };
 
-    const handleDisplayStartChange = (newDisplayStart) => {
-        setdisplayStart(newDisplayStart);
-    };
-    const handleSortChange = (newSortCol, newSortDir) => {
-        setsortCol(newSortCol);
-        setsortDir(newSortDir);
-    };
-    const handleSearchKeyChange = (newSearchKey) => {
-        setsearchKey(newSearchKey);
+  const handleDisplayLengthChange = (newDisplayLength) => {
+    setdisplayLength(newDisplayLength);
+  };
+
+  const handleDisplayStartChange = (newDisplayStart) => {
+    setdisplayStart(newDisplayStart);
+  };
+  const handleSortChange = (newSortCol, newSortDir) => {
+    setsortCol(newSortCol);
+    setsortDir(newSortDir);
+  };
+  const handleSearchKeyChange = (newSearchKey) => {
+    setsearchKey(newSearchKey);
+  }
+  const resetChangesTrigger = () => {
+    setchangesTriggered(false);
+  };
+
+  const handleSelectedRowsChange = (selectedRowsData) => {
+    setselectedDatas(selectedRowsData);
+  };
+
+  const handleDeleteClick = (event) => {
+    const iIds = selectedDatas.map((row) => [
+      row.iId,
+    ]);
+    setselectediIds(iIds);
+    if (iIds.length === 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "Select Row To Delete",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    } else {
+      setAnchorElDelete(event.currentTarget);
     }
-    const resetChangesTrigger = () => {
-        setchangesTriggered(false);
-    };
-
-    const handleSelectedRowsChange = (selectedRowsData) => {
-        setselectedDatas(selectedRowsData);
-    };
-
-    const handleDeleteClick = (event) => {
-        const iIds = selectedDatas.map((row) => [
-         row.iId,
-        ]);
-        setselectediIds(iIds);
-        if (iIds.length === 0) {
-          Swal.fire({
-            title: "Error!",
-            text: "Select Row To Delete",
-            icon: "error",
-            confirmButtonText: "OK",
-          });
-        } else {
-          setAnchorElDelete(event.currentTarget);
-        }
-      };
-      const handleDeleteClose = () => {
-        setAnchorElDelete(null);
-      };
+  };
+  const handleDeleteClose = () => {
+    setAnchorElDelete(null);
+  };
 
 
-    const handleEdit = () => {
-        const iIds = selectedDatas.map((row) => [
-            row.iId,
-           ]);
-           console.log(iIds,"iIds------------------");
-        setselectediIds(iIds);
-        if (iIds.length === 0) {
-          Swal.fire({
-            title: "Error!",
-            text: "Select Row To Edit",
-            icon: "error",
-            confirmButtonText: "OK",
-          });
-        } else {
-            setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-          if (details.iScreenId !== 12) {
-            setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-          } else {
-            setMode("edit");
-          }
-          setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
-        }
-      };
-
-
-    const handleRowDoubleClick = (row) => {
-        if (row === null) {
-        } else {
-            setselectedDatas(row);
-            if (details.iScreenId !== 12) {
-                setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-            } else {
-                setMode("edit");
-            }
-            setnewOpen(true);
-        }
-    };
-
-    const handleCloseAlert = (event, reason) => {
-        if (reason === "clickaway") {
-          return;
-        }
-        setWarning(false);
-      };
-      
-
-    
-
-
-   
-
-
-    const handleDelete = async () => {
-        const stringWithComma = selectediIds.join(",");
-        const formDataDelete = {
-          iId: `${stringWithComma}`,
-          iUser: iUser,
-        };
-    console.log(formDataDelete,"formDataDelete");
-        try {
-          // Logic to delete selected rows
-          // This might involve calling an API or updating your data source
-    
-          const response = await DeleteRoles(formDataDelete);
-          console.log(response,"response from api");
-
-          setselectedDatas([]);
-          setselectediIds([]);
-          setchangesTriggered(true);
-          setAnchorElDelete(null);
-        } catch (error) {
-          console.log(error,"DeleteRole error");
-          setchangesTriggered(true);
-          setAnchorElDelete(null);
-        }
-      };
-
-      const handleClose = () => {
-        setOpen(false);
-      };
-      const handleOpen = () => {
-        setOpen(true);
-      };
-      const handleNewClick = () => {
-        setMode("new");
-        setnewOpen(true);
-      };
-
-    const handleNewClose = () => {
-        setnewOpen(false);
-        seteditOpen(false);
-        setchangesTriggered(true);
-      };
-     
-
-
-
-
-     
-    const clickClose = () => {
-        navigates("/home");
+  const handleEdit = () => {
+    const iIds = selectedDatas.map((row) => [
+      row.iId,
+    ]);
+    console.log(iIds, "iIds------------------");
+    setselectediIds(iIds);
+    if (iIds.length === 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "Select Row To Edit",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    } else {
+      setMode("edit");
+      setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
     }
-    
-    return (
-        <div>
-            <Header />
-            <Box
-                sx={{
-                    margin: 0,
-                    background: `${secondaryColorTheme}`,
-                    height: "200px",
-                    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
+  };
+
+
+  const handleRowDoubleClick = (row) => {
+    if (row === null) {
+    } else {
+      setselectedDatas(row);
+      setMode("edit");
+      setnewOpen(true);
+    }
+  };
+
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+
+
+
+
+
+
+
+  const handleDelete = async () => {
+    const stringWithComma = selectediIds.join(",");
+    const formDataDelete = {
+      iId: `${stringWithComma}`,
+      iUser: iUser,
+    };
+    console.log(formDataDelete, "formDataDelete");
+    try {
+      // Logic to delete selected rows
+      // This might involve calling an API or updating your data source
+
+      const response = await DeleteRoles(formDataDelete);
+      console.log(response, "response from api");
+
+      setselectedDatas([]);
+      setselectediIds([]);
+      setchangesTriggered(true);
+      setAnchorElDelete(null);
+      if (response.Status == "Success") {
+        Swal.fire({
+          title: "Success!",
+          text: `${response.MessageDescription}`,
+          icon: "success",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        setMessage(
+          `Success`
+        );
+        return;
+      }
+      if (response.Status == "Error") {
+        Swal.fire({
+          title: "Error!",
+          text: `${response.MessageDescription}`,
+          icon: "error",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        setMessage(
+          `Error`
+        );
+        return;
+      }
+      if (response.Status == "Failure") {
+        Swal.fire({
+          title: "Warning!",
+          text: `${response.MessageDescription}`,
+          icon: "warning",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        setMessage(
+          `warning`
+        );
+        return;
+      }
+
+
+
+    } catch (error) {
+      console.log(error, "DeleteRole error");
+      setchangesTriggered(true);
+      setAnchorElDelete(null);
+    }
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+  const handleNewClick = () => {
+    setMode("new");
+    setnewOpen(true);
+  };
+
+  const handleNewClose = () => {
+    setnewOpen(false);
+    seteditOpen(false);
+    setchangesTriggered(true);
+  };
+
+
+
+
+
+
+  const clickClose = () => {
+    navigates("/home");
+  }
+
+  return (
+    <div>
+      <Header />
+      <Box
+        sx={{
+          margin: 0,
+          background: `${secondaryColorTheme}`,
+          height: "200px",
+          boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
+        }}
+      >
+        <Box
+          sx={{
+            width: "auto",
+            paddingLeft: 2,
+            paddingRight: 2,
+            zIndex: 1,
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1}
+            padding={1}
+            justifyContent="space-between"
+          >
+            <Box >
+              <Typography
+                style={{
+                  color: `${buttonColors}`,
+                  margin: 3,
                 }}
+                sx={{
+                  fontSize: {
+                    xs: "0.875rem", // smaller font size on extra-small devices
+                    sm: "1.25rem", // default h6 font size on small devices and above
+                  },
+                }}
+                variant="h6"
+                component="h2"
+              >
+                {PageName}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', gap: '9px' }}>
+              <Button
+                variant="contained"
+                startIcon={<AddIcon />}
+                style={buttonStyle}
+                onClick={handleNewClick}
+                sx={{
+                  ...buttonStyle,
+                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                }}
+              >
+                New
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<EditIcon />}
+                style={buttonStyle}
+                onClick={handleEdit}
+                sx={{
+                  ...buttonStyle,
+                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                }}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<DeleteIcon />}
+                style={buttonStyle}
+                onClick={handleDeleteClick}
+                sx={{
+                  ...buttonStyle,
+                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                }}
+              >
+                Delete
+              </Button>
+              {/* <Button
+                variant="contained"
+                startIcon={<PrintIcon />}
+                style={buttonStyle}
+                onClick={handleExportToExcel}
+                sx={{
+                  ...buttonStyle,
+                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                }}
+              >
+                Excel
+              </Button> */}
+              <Button
+                variant="contained"
+                startIcon={<CloseIcon />}
+                style={buttonStyle}
+                onClick={clickClose}
+                sx={{
+                  ...buttonStyle,
+                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
+                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
+                }}
+              >
+                Close
+              </Button>
+            </Box>
+          </Stack>
+          <Paper
+            sx={{
+              width: "100%",
+              mb: 2,
+              boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+            }}
+          >
+            <MDBCard
+              style={{
+                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+                zIndex: 1,
+                marginTop: 20,
+              }}
             >
-                <Box
-                    sx={{
-                        width: "auto",
-                        paddingLeft: 2,
-                        paddingRight: 2,
-                        zIndex: 1,
-                    }}
-                >
-                    <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={1}
-                        padding={1}
-                        justifyContent="space-between"
-                    >
-                        <Box >
-                            <Typography
-                                style={{
-                                    color: `${buttonColors}`,
-                                    margin: 3,
-                                }}
-                                sx={{
-                                    fontSize: {
-                                        xs: "0.875rem", // smaller font size on extra-small devices
-                                        sm: "1.25rem", // default h6 font size on small devices and above
-                                    },
-                                }}
-                                variant="h6"
-                                component="h2"
-                            >
-                                {PageName}
-                            </Typography>
-                        </Box>
-                        <Box sx={{ display: 'flex', gap: '9px' }}>
-                            <Button
-                                variant="contained"
-                                startIcon={<AddIcon />}
-                                style={buttonStyle}
-                                  onClick={handleNewClick}
-                                sx={{
-                                    ...buttonStyle,
-                                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                                }}
-                            >
-                                New
-                            </Button>
-                            <Button
-                                variant="contained"
-                                startIcon={<EditIcon />}
-                                style={buttonStyle}
-                                onClick={handleEdit}
-                                sx={{
-                                    ...buttonStyle,
-                                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                                }}
-                            >
-                                Edit
-                            </Button>
-                            <Button
-                                variant="contained"
-                                startIcon={<DeleteIcon />}
-                                style={buttonStyle}
-                               onClick={handleDeleteClick}
-                                sx={{
-                                    ...buttonStyle,
-                                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                                }}
-                            >
-                                Delete
-                            </Button>
-                            <Button
-                                variant="contained"
-                                startIcon={<PrintIcon />}
-                                style={buttonStyle}
-                                onClick={handleExportToExcel}
-                                sx={{
-                                    ...buttonStyle,
-                                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                                }}
-                            >
-                                Excel
-                            </Button>
-                            <Button
-                                variant="contained"
-                                startIcon={<CloseIcon />}
-                                style={buttonStyle}
-                                onClick={clickClose}
-                                sx={{
-                                    ...buttonStyle,
-                                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                                }}
-                            >
-                                Close
-                            </Button>
-                        </Box>
-                    </Stack>
-                    <Paper
-                        sx={{
-                            width: "100%",
-                            mb: 2,
-                            boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-                        }}
-                    >
-                        <MDBCard
-                            style={{
-                                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
-                                zIndex: 1,
-                                marginTop: 20,
-                            }}
-                        >
-                            <Loader open={open} handleClose={handleClose} />
+              <Loader open={open} handleClose={handleClose} />
 
-                            <EnhancedTable
-                                key={details.iScreenId}
-                                rows={data}
-                                onDisplayLengthChange={handleDisplayLengthChange}
-                                onDisplayStartChange={handleDisplayStartChange}
-                                onSortChange={handleSortChange}
-                                onSearchKeyChange={handleSearchKeyChange}
-                                pageTitle={details.iScreenId}
-                                changesTriggered={changesTriggered}
-                                setchangesTriggered={resetChangesTrigger}
-                                onSelectedRowsChange={handleSelectedRowsChange}
-                                onRowDoubleClick={handleRowDoubleClick}
-                            />
-                        </MDBCard>
+              <EnhancedTable
+                key={details.iScreenId}
+                rows={data}
+                onDisplayLengthChange={handleDisplayLengthChange}
+                onDisplayStartChange={handleDisplayStartChange}
+                onSortChange={handleSortChange}
+                onSearchKeyChange={handleSearchKeyChange}
+                pageTitle={details.iScreenId}
+                changesTriggered={changesTriggered}
+                setchangesTriggered={resetChangesTrigger}
+                onSelectedRowsChange={handleSelectedRowsChange}
+                onRowDoubleClick={handleRowDoubleClick}
+              />
+            </MDBCard>
 
 
-                    </Paper>
-                </Box>
-                {newOpen && (
+          </Paper>
+        </Box>
+        {newOpen && (
           <RoleNwModal
             isOpen={newOpen}
             handleNewClose={handleNewClose}
             mode={mode}
             formDataEdit={
-              mode === "edit" || mode === "editProject" ? selectedDatas : null
+              mode === "edit" ? selectedDatas : null
             }
           />
         )}
@@ -457,14 +501,14 @@ function Role() {
           </DialogActions>
         </Popover>
         <ErrorMessage
-        open={warning}
-        handleClose={handleCloseAlert}
-        message={message}
-      />
-            </Box>
+          open={warning}
+          handleClose={handleCloseAlert}
+          message={message}
+        />
+      </Box>
 
-        </div>
-    )
+    </div>
+  )
 }
 
 export default Role

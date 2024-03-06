@@ -40,7 +40,7 @@ import Swal from "sweetalert2";
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage';
 import AutoComplete2 from "../../Attendance/components/AutoComplete/AutoComplete2";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import { GetCompany, GetScreens, PostUsers } from "../../api/settingsApi";
+import { GetCompany, GetEditRoleDetail, GetScreens, PostRoles, PostUsers } from "../../api/settingsApi";
 import GetRoleAutocomplete from "../autoComplete/GetRoleAutocomplete";
 
 
@@ -52,8 +52,6 @@ export default function RoleNwModal({
   formDataEdit,
   mode,
 }) {
-  console.log("helooo rolee");
-
   const customFormGroupStyle = {
     border: '1px solid #ccc',
     borderRadius: '10px',
@@ -82,7 +80,7 @@ export default function RoleNwModal({
       iUser: iUser,
       RoleDetails: [
         {
-          iScreenId:0
+          iScreenId: 0
         }
       ],
     }
@@ -136,26 +134,23 @@ export default function RoleNwModal({
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-
-    console.log(name, value, "name ,value-------------------------");
-
     setFormData((prevFormData) => ({
       ...prevFormData,
       [name]: value,
     }));
-
-    if (e.target.checked) {
-      // If checkbox is checked, add the company to selectedCompanies state
-      setSelectedCompanies([...selectedCompanies, name]);
-    } else {
-      // If checkbox is unchecked, remove the company from selectedCompanies state
-      setSelectedCompanies(selectedCompanies.filter(company => company !== name));
-    }
   };
 
+  const handleItemToggle = (iId) => {
+    setSelectedCompanies((prevItems) => {
+      if (prevItems.includes(iId)) {
+        return prevItems.filter((id) => id !== iId); // Deselect if already selected
+      } else {
+        return [...prevItems, iId]; // Select if not selected
+      }
+    });
+  };
 
   const handleSaveAccount = async () => {
-    console.log("helloo save");
     if (!isOnline) {
       Swal.fire({
         title: "Error!",
@@ -170,7 +165,7 @@ export default function RoleNwModal({
       );
       return; // Return early if offline
     }
-    if (!formData.UserName) {
+    if (!formData.sRoleName) {
       Swal.fire({
         title: "Error!",
         text: "UserName is required",
@@ -184,79 +179,66 @@ export default function RoleNwModal({
       );
       return;
     }
-    if (!formData.LoginName) {
-      Swal.fire({
-        title: "Error!",
-        text: "LoginName is required",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
-      handleOpenAlert();
-      setMessage(
-        `LoginName is required`
-      );
-      return;
-    }
-    if (!formData.Password) {
-      Swal.fire({
-        title: "Error!",
-        text: "Password is required",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
-      handleOpenAlert();
-      setMessage(
-        `Password is required`
-      );
-      return;
-    }
-    // if (!formData.Phone) {
-    //   Swal.fire({
-    //     title: "Error!",
-    //     text: "Mobile is required",
-    //     icon: "error",
-    //     confirmButtonText: "Ok",
-    //     confirmButtonColor: secondaryColorTheme,
-    //   });
-    //   handleOpenAlert();
-    //   setMessage(
-    //     `Mobile is required`
-    //   );
-    //   return;
-    // }
-    // if (!formData.Email) {
-    //   Swal.fire({
-    //     title: "Error!",
-    //     text: "Email is required",
-    //     icon: "error",
-    //     confirmButtonText: "Ok",
-    //     confirmButtonColor: secondaryColorTheme,
-    //   });
-    //   handleOpenAlert();
-    //   setMessage(
-    //     `Email is required`
-    //   );
-    //   return;
-    // }
 
-    console.log(formData, "form datasssssssssssssssssssssss");
-
-
-
+    const companies = selectedCompanies.join()
     try {
-      const res = await PostUsers({
-        sRoleName: "mmmm",
+      const res = await PostRoles({
+        sRoleName: formData.sRoleName,
         iRoleId: 0,
         iUser: iUser,
         RoleDetails: [
           {
-            iScreenId:0
+            iScreenId: companies
           }
         ],
       })
       console.log(res, "resopnse ");
+      //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
+
+      if (res.Status == "Success") {
+        Swal.fire({
+          title: "Success!",
+          text: `${res.MessageDescription}`,
+          icon: "success",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        handleOpenAlert();
+        setMessage(
+          `Success`
+        );
+        return;
+      }
+      if (res.Status == "Error") {
+        Swal.fire({
+          title: "Error!",
+          text: `${res.MessageDescription}`,
+          icon: "error",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        handleOpenAlert();
+        setMessage(
+          `Error`
+        );
+        return;
+      }
+      if (res.Status == "Warning") {
+        Swal.fire({
+          title: "Warning!",
+          text: `${res.MessageDescription}`,
+          icon: "warning",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        })
+        handleOpenAlert();
+        setMessage(
+          `warning`
+        );
+        return;
+      }
+
+      handleNewClose()
     } catch (error) {
       console.log("handleSave Post Error", error);
     }
@@ -269,8 +251,6 @@ export default function RoleNwModal({
       try {
         const res = await GetScreens()
         const data = JSON.parse(res.ResultData)
-        console.log(data, "role response");
-
         setCompany(data)
       } catch (error) {
         console.log(error);
@@ -306,6 +286,47 @@ export default function RoleNwModal({
   }, []);
 
 
+//EDITE CASE------------------------------------------------------
+useEffect(() => {
+  // console.log(mode1, formDataEdit, "useefetc");
+  if (mode1 === "edit" && formDataEdit) {
+
+    const editData = Array.isArray(formDataEdit)
+      ? formDataEdit[0]
+      : formDataEdit;
+
+    if (typeof editData !== "object" || editData === null) {
+      console.error("editData is not an object:", editData);
+      return;
+    }
+
+    const GetEditRoleDetails = async () => {
+      try {
+        const res = await GetEditRoleDetail({
+          iId: editData.iId
+        })
+        const data = JSON.parse(res.ResultData).Table[0]
+        console.log(data, "responseeeeeeeeeeeeeeeeeeeeeeeeeee");
+        setFormData({
+          ...formData,
+          sRoleName: data.sRoleName,
+          
+        })
+
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    GetEditRoleDetails()
+  } else if (mode1 === "new") {
+
+    setFormData(getInitialFormData());
+  }
+}, [mode1, formDataEdit]);
+
+
+
 
   return (
     <div><div
@@ -328,39 +349,29 @@ export default function RoleNwModal({
                 padding={1}
                 justifyContent="flex-end"
               >
-                {(mode1 === "new" || mode1 === "edit") && (
-                  <>
-                    <Button
-                      onClick={newButtonClick}
-                      variant="contained"
-                      startIcon={<AddIcon />}
-                      style={buttonStyle}
-                    >
-                      New
-                    </Button>
+                {/* {(mode1 === "new" || mode1 === "edit") && ( */}
+                <>
+                  <Button
+                    onClick={newButtonClick}
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    style={buttonStyle}
+                  >
+                    New
+                  </Button>
 
-                    <Button
-                      // type="submit"
-                      variant="contained"
-                      startIcon={<SaveIcon />}
-                      style={buttonStyle}
-                      onClick={handleSaveAccount}
-                    >
-                      Save
-                    </Button>
-                  </>
-                )}
-                {mode1 === "editProject" && (
                   <Button
                     // type="submit"
                     variant="contained"
                     startIcon={<SaveIcon />}
                     style={buttonStyle}
-                  // onClick={handleProjectUpdate}
+                    onClick={handleSaveAccount}
                   >
                     Save
                   </Button>
-                )}
+                </>
+                {/* )} */}
+
                 <Button
                   onClick={handleNewClose}
                   variant="contained"
@@ -380,90 +391,49 @@ export default function RoleNwModal({
                   borderRadius: 2,
                 }}
               >
-                {mode1 !== "editProject" && (
-                  <div className="attendanceNewContainer">
-                    <MDBCol>
-                      <MDBInput
-                        required
-                        // value={formData.sSite}
-                        id="form6Example3"
-                        label="Name"
-                        name="sRoleName"
-                        onChange={handleInputChange}
-                        maxLength={100}
-                      />
-                    </MDBCol>
+                {/* {mode1 !== "editProject" && ( */}
+                <div className="attendanceNewContainer">
+                  <MDBCol>
+                    <MDBInput
+                      required
+                      // value={formData.sSite}
+                      id="form6Example3"
+                      label="Name"
+                      name="sRoleName"
+                      value={formData.sRoleName}
+                      onChange={handleInputChange}
+                      maxLength={100}
+                    />
+                  </MDBCol>
 
 
 
 
-                    <div>
-                      <Typography>
-                        Screens
-                      </Typography>
-                      <FormGroup style={customFormGroupStyle}>
-                        {company && company.length > 0 && company.map((companyItem) => (
-                          <FormControlLabel
-                            key={companyItem.iId} // Use a unique key for each checkbox
-                            control={<Checkbox
-                              checked={selectedCompanies.includes(companyItem.sName)} // Check if company is selected
-                              onChange={handleInputChange}
-                              name={companyItem.iId} // Set the name attribute as the company name
-                              value={companyItem.iId} // Set the value attribute as the company iId
-
-                            />}
-                            label={companyItem.sName} // Display company name as label
-                          />
-                        ))}
-                      </FormGroup>
-                    </div>
-
-
-
-
-
-                  </div>
-                )}
-                {mode1 === "editProject" && (
-                  <div className="attendanceNewContainer">
-                    <MDBCol>
-                      <MDBInput
-                        required
-                        // value={formData.sSite}
-                        id="form6Example3"
-                        label="UserName"
-                        name="UserName"
-                        onChange={handleInputChange}
-                        maxLength={100}
-                      />
-                    </MDBCol>
-
-                    <div>
-                      <Typography>
-                        Screens
-                      </Typography>
-                      <FormGroup style={customFormGroupStyle}>
-                        {company && company.length > 0 && company.map((companyItem) => (
-                          <FormControlLabel
-                            key={companyItem.iId} // Use a unique key for each checkbox
-                            control={<Checkbox
-                              checked={selectedCompanies.includes(companyItem.sName)} // Check if company is selected
-                              onChange={handleInputChange}
-                              name={companyItem.iId} // Set the name attribute as the company name
-                            />}
-                            label={companyItem.sName} // Display company name as label
-                          />
-                        ))}
-                      </FormGroup>
-                    </div>
-
-
-
-
-
+                  <div>
+                    <Typography>
+                      Screens
+                    </Typography>
+                    <FormGroup style={customFormGroupStyle}>
+                      {company && company.length > 0 && company.map((companyItem) => (
+                        <FormControlLabel
+                          key={companyItem.iId}
+                          control={<Checkbox
+                            checked={selectedCompanies.includes(companyItem.iId.toString())} // Convert ID to string
+                            onChange={() => handleItemToggle(companyItem.iId.toString())} // Convert ID to string
+                            name={companyItem.sName}
+                          />}
+                          label={companyItem.sName}
+                        />
+                      ))}
+                    </FormGroup>
                   </div>
 
-                )}
+
+
+
+
+                </div>
+                {/* )} */}
               </Box>
             </div>
           </div>

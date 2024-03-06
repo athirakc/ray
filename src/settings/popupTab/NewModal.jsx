@@ -109,7 +109,6 @@ export default function NewModal({
 
   const [company, setCompany] = useState([])
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
-  const [EditUserDetails, setEditUserDetails] = useState([]);
 
   const modalStyle = {
     display: isOpen ? "block" : "none",
@@ -183,7 +182,6 @@ export default function NewModal({
 
 
   const handleSaveAccount = async () => {
-    console.log("helloo save");
     if (!isOnline) {
       Swal.fire({
         title: "Error!",
@@ -385,7 +383,7 @@ export default function NewModal({
 
 
 
-
+//EDITE CASE------------------------------------------------------
   useEffect(() => {
     console.log(mode1, formDataEdit, "useefetc");
     if (mode1 === "edit" && formDataEdit) {
