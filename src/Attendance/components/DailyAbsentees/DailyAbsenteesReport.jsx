@@ -102,7 +102,7 @@ function DailyAbsenteesReport() {
   const [exceliType, setexceliType] = useState(0)
 
 
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const location = useLocation();
   const pageTitle = location.state?.attendanceReport;
   

@@ -62,7 +62,7 @@ export default function AttendanceNew({
   formDataEdit,
   mode,
 }) {
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const getInitialFormData = () => {
     
     const today = dayjs().format("DD-MM-YYYY");
