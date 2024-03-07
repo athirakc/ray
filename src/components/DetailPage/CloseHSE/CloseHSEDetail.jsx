@@ -5,57 +5,34 @@ import {
   MDBRow,
   MDBCard,
   MDBCardBody,
-  MDBCardHeader,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBCheckbox,
-  MDBTextArea,
 } from "mdb-react-ui-kit";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Autocomplete,
   Box,
   Button,
   IconButton,
   Stack,
-  TextField,
   Tooltip,
   Typography,
   styled,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
-import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";
-import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
-import NoteAltIcon from "@mui/icons-material/NoteAlt";
-import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
-  PostHSE,
-  deleteSummary,
   fileUpload,
   getCloseHSEStatus,
   getDetails,
-  getEmployee,
-  getPrev_NextDocNo,
-  getProject,
   postCloseHSE,
 } from "../../../api/apiCall";
-import AutoComplete from "../../AutoComplete/AutoComplete";
-import AutoComplete3 from "../../AutoComplete/AutoComplete3";
 import Loader from "../../Loader/Loader";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
-import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
-import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
-import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import AutoComplete4 from "../../AutoComplete/AutoComplete4";
 import ImageModal from "../ImageViewer";
 import CloseHseTable from "./CloseHseTable";
@@ -153,7 +130,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
         );
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
-          console.log(myObject);
           setBody(myObject?.Table[0]);
           setProject(myObject?.Table1[0]?.sProject);
           setProjectDes(myObject?.Table1[0]?.sProjectDes);
@@ -169,7 +145,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
           if (myObject?.Table[0]?.CloseHseImages) {
             const imageArray = myObject?.Table[0]?.CloseHseImages.split(";");
             const fullImagePathArray = imageArray.map(
-              (image) => `${myObject?.Table[0]?.sPath}${image}`
+              (image) => `${myObject?.Table[0]?.sClosePath}${image}`
             );
             setSelectedImage(fullImagePathArray);
           }
@@ -231,17 +207,14 @@ export default function CloseHSEDetail({ id, action, apiName }) {
       Images: newFileName,
     };
     const formData = new FormData();
-
     formData.append("4", 4);
-    console.log(selectedFiles);
     if (selectedFiles && selectedFiles.length) {
       selectedFiles.forEach((file, index) => {
         formData.append(`imageFiles[${index}]`, file);
       });
     }
- 
-    try {
 
+    try {
       Swal.fire({
         title: "Are you sure?",
         text: "You want to Save this!",
@@ -304,59 +277,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     setChildData(data);
   };
 
-  const handleDelete = async () => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You want to delete this!",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes",
-    }).then(async (result) => {
-      if (result.value) {
-        handleOpen();
-        const response = await deleteSummary(
-          {
-            iTransId: transId,
-            UserId: iUser,
-          },
-          details?.sName
-        );
-        handleClose();
-        if (response?.Status === "Success") {
-          Swal.fire({
-            title: "Deleted",
-            text: "Your file has been deleted!",
-            icon: "success",
-            showConfirmButton: false,
-            timer: 1500,
-          }).then(() => {
-            handleClear();
-          });
-        } else {
-          Swal.fire({
-            icon: "error",
-            title: "Oops...",
-            text: "Something went wrong!",
-            confirmButtonColor: "#3085d6",
-          });
-        }
-      }
-    });
-  };
-
-  const handlePages = async (iType, iTransId) => {
-    handleOpen();
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 4 });
-    if (response?.Status === "Success") {
-      const myObject = JSON.parse(response?.ResultData);
-      setTransId(myObject[0]?.iTransId);
-    } else {
-      setTransId(0);
-    }
-    handleClose();
-  };
-
   const handleFileChange = (e) => {
     const files = e.target.files;
     const filesArray = Array.from(files);
@@ -405,37 +325,6 @@ export default function CloseHSEDetail({ id, action, apiName }) {
               style={buttonStyle}
             >
               Save
-            </Button>
-            <Button
-              onClick={handleDelete}
-              variant="contained"
-              startIcon={<DeleteIcon />}
-              style={buttonStyle}
-            >
-              Delete
-            </Button>
-            <Button
-              onClick={() => handlePages(1, transId)}
-              variant="contained"
-              startIcon={<ArrowCircleLeftIcon />}
-              style={buttonStyle}
-            >
-              Prev
-            </Button>
-            <Button
-              onClick={() => handlePages(2, transId)}
-              variant="contained"
-              startIcon={<ArrowCircleRightIcon />}
-              style={buttonStyle}
-            >
-              Next
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<PrintIcon />}
-              style={buttonStyle}
-            >
-              Print
             </Button>
             <Button
               onClick={action}
