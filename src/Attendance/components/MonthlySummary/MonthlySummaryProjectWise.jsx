@@ -99,7 +99,7 @@ function MonthlySummaryProjectWise() {
   const [mode, setMode] = useState("new");
 
 
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const location = useLocation();
   const pageTitle = location.state?.attendanceReport;
   
