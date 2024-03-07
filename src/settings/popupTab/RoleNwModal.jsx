@@ -69,8 +69,8 @@ export default function RoleNwModal({
       marginLeft: '5px', // Adjust label spacing
     },
   };
-  const iUser = Number(localStorage.getItem("userId"));
-
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
+  
   const getInitialFormData = () => {
 
 
