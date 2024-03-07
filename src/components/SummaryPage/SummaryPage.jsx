@@ -98,6 +98,7 @@ function EnhancedTableHead(props) {
             padding: "4px",
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            cursor:"pointer"
           }}
           padding="checkbox"
         >
@@ -125,7 +126,7 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell onClick={()=>setDisplay(!display)}
-                sx={{ border: "1px solid #ddd" }}
+                sx={{ border: "1px solid #ddd",  cursor:"pointer" }}
                 key={`${index}-${header}`}
                 align="left" // Set the alignment to left
                 padding="normal"

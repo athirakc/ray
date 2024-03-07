@@ -237,7 +237,7 @@ export default function TBTDetails({ id, action, apiName }) {
     const hasComplianceZero = Details.some((item) => item.Discussed === "");
     if (hasComplianceZero) {
       handleOpenAlert();
-      setMessage(` Fill Compliance Fully`);
+      setMessage(` Ensure complete compliance`);
       return;
     }
 

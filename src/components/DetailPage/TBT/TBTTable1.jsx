@@ -37,7 +37,7 @@ function EnhancedTableHead(props) {
         background: `${secondaryColorTheme}`,
         top: 0,
         position: "sticky",
-        zIndex:1
+        zIndex: 1,
       }}
     >
       <TableRow>
@@ -60,15 +60,18 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-                sx={{ border: "1px solid #ddd"}}
+                sx={{
+                  border: "1px solid #ddd",
+                  whiteSpace: "nowrap",
+                  color: "white",
+                  cursor: "pointer",
+                }}
                 key={index + header}
                 align="center" // Set the alignment to left
                 padding="normal"
                 scope="row"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>
                   {header === "iDiscussed" ? "Compliance" : header?.slice(1)}
-                </TableSortLabel>
               </TableCell>
             );
           }
@@ -216,7 +219,6 @@ export default function TBTTable1({ data, handleChildData }) {
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                         
                                             align="center"
                                           >
                                             <FormControl>
@@ -253,7 +255,7 @@ export default function TBTTable1({ data, handleChildData }) {
                                           <TableCell
                                             sx={{
                                               padding: 0,
-                                              paddingLeft:3,
+                                              paddingLeft: 3,
                                               border: " 1px solid #ddd",
                                               whiteSpace: "nowrap",
                                               overflow: "hidden",
@@ -265,7 +267,6 @@ export default function TBTTable1({ data, handleChildData }) {
                                             component="th"
                                             id={labelId}
                                             scope="row"
-                                          
                                             align="justify"
                                           >
                                             <img
@@ -290,7 +291,6 @@ export default function TBTTable1({ data, handleChildData }) {
                                               whiteSpace: "nowrap",
                                               overflow: "hidden",
                                               textOverflow: "ellipsis",
-                                            
                                             }}
                                             key={row[column]}
                                             component="th"

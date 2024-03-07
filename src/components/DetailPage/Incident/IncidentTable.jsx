@@ -42,27 +42,32 @@ function EnhancedTableHead(props) {
     >
       <TableRow>
         <TableCell
-             onClick={()=>setDisplay(!display)}
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor: "pointer",
           }}
           align="center" // Set the alignment to left
+          padding="normal"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
+          Sl No
         </TableCell>
         <TableCell
-             onClick={()=>setDisplay(!display)}
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Conditions</TableSortLabel>
+          Conditions
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -75,15 +80,18 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-              onClick={()=>setDisplay(!display)}
-                sx={{ border: "1px solid #ddd" }}
+                onClick={() => setDisplay(!display)}
+                sx={{
+                  border: "1px solid #ddd",
+                  whiteSpace: "nowrap",
+                  color: "white",
+                  cursor: "pointer",
+                }}
                 key={index + header}
                 align="left" // Set the alignment to left
                 padding="normal"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>
-                  {header === "sAction_Des" ? "Action Des" : header}
-                </TableSortLabel>
+                {header === "sAction_Des" ? "Action Des" : header}
               </TableCell>
             );
           }

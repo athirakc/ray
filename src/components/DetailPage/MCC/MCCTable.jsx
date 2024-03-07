@@ -60,7 +60,12 @@ function EnhancedTableHead(props) {
             return (
               <TableCell
                 onClick={() => setDisplay(!display)}
-                sx={{ border: "1px solid #ddd" }}
+                sx={{
+                  border: "1px solid #ddd",
+                  whiteSpace: "nowrap",
+                  color: "white",
+                  cursor: "pointer",
+                }}
                 key={index + header}
                 align={
                   header === "iCompliance" || header === "iSLNo"
@@ -70,9 +75,7 @@ function EnhancedTableHead(props) {
                 padding="normal"
                 scope="row"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>
-                  {header?.slice(1)}
-                </TableSortLabel>
+                {header?.slice(1)}
               </TableCell>
             );
           }
@@ -349,7 +352,7 @@ export default function MCCTable({ data, handleChildData, name }) {
                                                   overflow: "hidden",
                                                   textOverflow: "ellipsis",
                                                   width: 150,
-                                                  maxWidth:150
+                                                  maxWidth: 150,
                                                 }}
                                                 key={row[column]}
                                                 onClick={() =>
@@ -393,7 +396,7 @@ export default function MCCTable({ data, handleChildData, name }) {
                                                   overflow: "hidden",
                                                   textOverflow: "ellipsis",
                                                   width: 150,
-                                                  maxWidth:150
+                                                  maxWidth: 150,
                                                 }}
                                                 key={row[column]}
                                                 onClick={() =>

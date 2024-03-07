@@ -69,23 +69,28 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor:"pointer"
           }}
+          
           align="center" // Set the alignment to left
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
+        Sl No
         </TableCell>
         <TableCell
           onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor:"pointer"
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Conditions</TableSortLabel>
+          Conditions
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -100,15 +105,15 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-                sx={{ border: "1px solid #ddd" }}
+                sx={{ border: "1px solid #ddd", color: "white",   whiteSpace: "nowrap", cursor:"pointer" }}
                 key={index + header}
                 align="left" // Set the alignment to left
                 padding="normal"
                 onClick={() => setDisplay(!display)}
               >
-                <TableSortLabel sx={{ color: "#fff" }}>
+           
                   {header === "TargetDate" ? header : header?.slice(1)}
-                </TableSortLabel>
+             
               </TableCell>
             );
           }

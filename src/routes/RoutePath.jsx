@@ -8,11 +8,12 @@ import Attendance from "../Attendance/Attendance";
 import AttendanceReport from "../Attendance/AttendanceReport";
 import Summury from "../settings/Summury";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
+import PublicRoute from "../components/PublicRoute/PublicRoute";
 
 export default function RoutesPath() {
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
+      <Route path="/" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
       <Route path="/summary" element={<ProtectedRoute><SummaryPage /></ProtectedRoute>} />
 

@@ -41,95 +41,97 @@ function EnhancedTableHead(props) {
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            paddingLeft:4
+            color: "white",
+            cursor: "pointer",
           }}
           align="center" // Set the alignment to left
+          padding="normal"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
+          Sl No
         </TableCell>
         <TableCell
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            paddingLeft:4
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>
-            Image
-          </TableSortLabel>
+          Image
         </TableCell>
         <TableCell
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            paddingLeft:4
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>
-            Observations / Findings
-          </TableSortLabel>
+          Observations / Findings
         </TableCell>
         <TableCell
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            paddingLeft:4
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Risk Level</TableSortLabel>
+          Risk Level
         </TableCell>
         <TableCell
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            paddingLeft:4
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>
-            Action Required
-          </TableSortLabel>
+          Action Required
         </TableCell>
         <TableCell
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            paddingLeft:4
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Action By</TableSortLabel>
+          Action By
         </TableCell>
         <TableCell
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            paddingLeft:4
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Date</TableSortLabel>
+          Date
         </TableCell>
       </TableRow>
     </TableHead>
@@ -152,7 +154,6 @@ export default function CloseHseTable({ data, handleChildData }) {
   const [sign, setSign] = React.useState("");
 
   const handleImageClickSign = (path) => {
-
     setSign(path);
     setIsImageModalOpenSign(true);
   };
@@ -233,24 +234,21 @@ export default function CloseHseTable({ data, handleChildData }) {
                           }}
                           align="center"
                         >
-                          <>
-                            1
-                          </>
+                          <>1</>
                         </TableCell>
                         <TableCell
                           sx={{
-                            padding:0,
-                                    
-                                      border: " 1px solid #ddd",
-                                      minWidth: "100px",
-                                      whiteSpace: "nowrap",
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
+                            padding: 0,
+
+                            border: " 1px solid #ddd",
+                            minWidth: "100px",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
                           }}
                           align="center"
                         >
                           <>
-                      
                             <IconButton
                               onClick={() =>
                                 handleImageClickSign(

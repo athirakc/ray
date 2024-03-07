@@ -259,7 +259,7 @@ export default function MCCDetails({ id, action, apiName }) {
     );
     if (hasComplianceZero) {
       handleOpenAlert();
-      setMessage(` Fill Compliance Fully`);
+      setMessage(`Ensure complete compliance`);
       return;
     }
     let fileNames = "";

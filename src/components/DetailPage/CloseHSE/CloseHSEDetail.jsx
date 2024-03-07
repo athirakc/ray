@@ -153,6 +153,7 @@ export default function CloseHSEDetail({ id, action, apiName }) {
         );
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
+          console.log(myObject);
           setBody(myObject?.Table[0]);
           setProject(myObject?.Table1[0]?.sProject);
           setProjectDes(myObject?.Table1[0]?.sProjectDes);
@@ -232,13 +233,13 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     const formData = new FormData();
 
     formData.append("4", 4);
-
+    console.log(selectedFiles);
     if (selectedFiles && selectedFiles.length) {
       selectedFiles.forEach((file, index) => {
         formData.append(`imageFiles[${index}]`, file);
       });
     }
-
+ 
     try {
 
       Swal.fire({
@@ -252,12 +253,10 @@ export default function CloseHSEDetail({ id, action, apiName }) {
         if (result.value) {
           handleOpen();
           const response = await postCloseHSE(updatedData);
-    
           let response2;
           if (selectedFiles && selectedFiles.length) {
             response2 = await fileUpload(formData);
           }
-    
           handleClose();
           if (response?.Status === "Success") {
             Swal.fire({
