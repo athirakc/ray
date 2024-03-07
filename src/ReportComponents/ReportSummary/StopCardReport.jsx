@@ -733,8 +733,8 @@ const handleChangeRowsPerPage = (event) => {
                         {filteredRows && filteredRows.length > 0 ? (
                           <TableRow>
                             {Object.keys(filteredRows[0])
-                              .filter((key) => key !== "totalRows" && key !== "sPath") // Exclude sPath from the keys
-                              .map((key) => (
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key!=="iTransId") // Exclude sPath from the keys
+                                    .map((key) => (
                                 <TableCell
                                   key={key}
                                   align={"left"}
@@ -787,7 +787,7 @@ const handleChangeRowsPerPage = (event) => {
                               >
                                 {
                                   Object.keys(row)
-                                    .filter((key) => key !== "totalRows" && key !== "sPath") // Exclude sPath from the keys
+                                    .filter((key) => key !== "totalRows" && key !== "sPath" && key!=="iTransId") // Exclude sPath from the keys
                                     .map((key, idx) => (
 
                                       <TableCell

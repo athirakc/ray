@@ -59,8 +59,8 @@ const buttonStyle = {
 
 
 function Role() {
-  const iUser = Number(localStorage.getItem("userId"));
-
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
+  
   const location = useLocation();
   const navigates = useNavigate()
 
