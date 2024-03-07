@@ -57,7 +57,7 @@ export default function RoleNwModal({
     borderRadius: '10px',
     maxHeight: '150px', // Adjust as needed
     overflowY: 'auto', // Hide vertical overflow
-    overflowX: 'auto', // Allow horizontal scrolling
+    // overflowX: 'hiden', // Allow horizontal scrolling
     padding: '10px',
   };
 
@@ -93,10 +93,11 @@ export default function RoleNwModal({
   const [open, setOpen] = React.useState(false); //loader
   const [mode1, setMode1] = useState("");
   const [warning, setWarning] = useState(false);
-  const [message, setMessage] = useState("");
+  // const [message, setMessage] = useState("");
 
   const [company, setCompany] = useState([])
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
+  const [searchTerm, setSearchTerm] = useState('');
 
   const modalStyle = {
     display: isOpen ? "block" : "none",
@@ -150,6 +151,19 @@ export default function RoleNwModal({
     });
   };
 
+  const handleSelectAll = () => {
+    if (selectedCompanies.length === company.length) {
+      setSelectedCompanies([]);
+    } else {
+      const allCompanyIds = company.map((companyItem) => companyItem.iId.toString());
+      setSelectedCompanies(allCompanyIds);
+    }
+  };
+
+  const handleSearchChange = (event) => {
+    setSearchTerm(event.target.value);
+  };
+
   const handleSaveAccount = async () => {
     if (!isOnline) {
       Swal.fire({
@@ -160,9 +174,9 @@ export default function RoleNwModal({
         confirmButtonColor: secondaryColorTheme,
       });
       handleOpenAlert();
-      setMessage(
-        `No Internet Connection`
-      );
+      // setMessage(
+      //   `No Internet Connection`
+      // );
       return; // Return early if offline
     }
     if (!formData.sRoleName) {
@@ -174,13 +188,30 @@ export default function RoleNwModal({
         confirmButtonColor: secondaryColorTheme,
       });
       handleOpenAlert();
-      setMessage(
-        `UserName is required`
-      );
+      // setMessage(
+      //   `UserName is required`
+      // );
       return;
     }
 
     const companies = selectedCompanies.join()
+
+     // Function to check if at least one checkbox is selected
+     const isCompanySelected = () => {
+      return companies
+    };
+    if (!isCompanySelected()) {
+      // If neither Web User nor Mobile User checkbox is selected
+      Swal.fire({
+        title: "Error!",
+        text: "Please select a companies",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return; // Prevent form submission
+    }
+
     try {
       const res = await PostRoles({
         sRoleName: formData.sRoleName,
@@ -197,44 +228,44 @@ export default function RoleNwModal({
 
       if (res.Status == "Success") {
         Swal.fire({
-          title: "Success!",
+          // title: "Success!",
           text: `${res.MessageDescription}`,
-          icon: "success",
+          // icon: "success",
           confirmButtonText: "Ok",
           confirmButtonColor: secondaryColorTheme,
         })
         handleOpenAlert();
-        setMessage(
-          `Success`
-        );
+        // setMessage(
+        //   `Success`
+        // );
         return;
       }
       if (res.Status == "Error") {
         Swal.fire({
-          title: "Error!",
+          // title: "Error!",
           text: `${res.MessageDescription}`,
-          icon: "error",
+          // icon: "error",
           confirmButtonText: "Ok",
           confirmButtonColor: secondaryColorTheme,
         })
         handleOpenAlert();
-        setMessage(
-          `Error`
-        );
+        // setMessage(
+        //   `Error`
+        // );
         return;
       }
       if (res.Status == "Warning") {
         Swal.fire({
-          title: "Warning!",
+          // title: "Warning!",
           text: `${res.MessageDescription}`,
-          icon: "warning",
+          // icon: "warning",
           confirmButtonText: "Ok",
           confirmButtonColor: secondaryColorTheme,
         })
         handleOpenAlert();
-        setMessage(
-          `warning`
-        );
+        // setMessage(
+        //   `warning`
+        // );
         return;
       }
 
@@ -409,22 +440,53 @@ useEffect(() => {
 
 
 
-                  <div>
+                  <div style={customFormGroupStyle}>
                     <Typography>
                       Screens
                     </Typography>
-                    <FormGroup style={customFormGroupStyle}>
-                      {company && company.length > 0 && company.map((companyItem) => (
-                        <FormControlLabel
-                          key={companyItem.iId}
-                          control={<Checkbox
-                            checked={selectedCompanies.includes(companyItem.iId.toString())} // Convert ID to string
-                            onChange={() => handleItemToggle(companyItem.iId.toString())} // Convert ID to string
-                            name={companyItem.sName}
-                          />}
-                          label={companyItem.sName}
+                    <input
+                      placeholder="Search"
+                      variant="outlined"
+                      value={searchTerm}
+                      onChange={handleSearchChange}
+                      style={{  width: '100px',height: '20px', }} // Adjust width and height as needed
+                      sx={{  paddingBottom: '50px' }} // sx prop for further customization
+                    />
+                    <br />
+
+                    {/* Select All Checkbox */}
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={selectedCompanies.length === company.length}
+                          onChange={handleSelectAll}
+                          name="select-all"
                         />
-                      ))}
+                      }
+                      label="Select All"
+                    />
+                    <FormGroup  >
+
+                    {company
+                        .filter((companyItem) =>
+                          companyItem.sName.toLowerCase().includes(searchTerm.toLowerCase())
+                        )
+                        .map((companyItem) => (
+                          <FormControlLabel
+                            key={companyItem.iId}
+                            control={
+                              <Checkbox
+                                checked={selectedCompanies.includes(companyItem.iId.toString())}
+                                onChange={() => handleItemToggle(companyItem.iId.toString())}
+                                name={companyItem.sName}
+                                value={formData.company}
+
+                              />
+                            }
+                            label={companyItem.sName}
+                          />
+                        ))}
+
                     </FormGroup>
                   </div>
 
@@ -440,11 +502,11 @@ useEffect(() => {
         </div>
 
       </Zoom>
-      <ErrorMessage
+      {/* <ErrorMessage
         open={warning}
         handleClose={handleCloseAlert}
         message={message}
-      />
+      /> */}
 
     </div>
   )
