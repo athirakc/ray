@@ -239,11 +239,11 @@ function StopCardReport({ data }) {
         iProject: iProjects,
         iType:riskLevel,
         initiatedBy: intiate,
-        Search: "",
+        Search: searchQuery,
     }
     handleClose()
     fetchData(newFormdata)
-  }, [displayLength,displayStart])
+  }, [displayLength,displayStart,searchQuery])
 
   //handle-CLEAR FUNCTION----------------------
   const handleClear = () => {
@@ -331,7 +331,7 @@ function StopCardReport({ data }) {
         iProject: iProjects,
         iType: riskLevel,
         initiatedBy: intiate,
-        Search: ""
+        Search:searchQuery
       });
       setProjectLists(res);
       handleClose()
@@ -712,14 +712,10 @@ const handleChangeRowsPerPage = (event) => {
                     onChange={handleSearch}
                     sx={{
                       '& input': {
-                        padding: '3px 4px', // Adjust padding for input text
+                        padding: '7px 10px', // Adjust padding for input text
                       },
                     }}
-                    InputProps={{
-                      startAdornment: (
-                        <SearchIcon sx={{ marginRight: '8px', color: 'grey' }} />
-                      ),
-                    }}
+                   
                   />
                 </div>
                 <Paper sx={{ width: "100%", mb: 2 }}>

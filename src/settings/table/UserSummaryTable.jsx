@@ -127,7 +127,14 @@ function EnhancedTableHead(props) {
                   color: "white",
                 }}
               >
-                {key}
+                {key === "sLoginName" ? "Login Name" :
+                                      key === "sUserName" ? "User Name" :
+                                        key === "sPhoneNo" ? "Phone No" :
+                                        key === "sEmail" ? "Email" :
+                                        key === "sRoleName" ? "Role Name" :
+                                        key === "sCreatedBy" ? "Created By" :
+                                        key === "sCreatedDate" ? "Created Date" :
+                                          key}
               </TableCell>
             ))}
         </TableRow>
@@ -415,6 +422,7 @@ export default function EnhancedTable(props) {
                           }}
                           key={idx}
                         >
+                          
                           {key === "sImages" ? (
                             row[key] ? (
                               <Button sx={{ padding: "0px" }} onClick={() => handleOpenImages(row)}>

@@ -334,7 +334,6 @@ useEffect(() => {
           iId: editData.iId
         })
         const data = JSON.parse(res.ResultData).Table[0]
-        console.log(data, "responseeeeeeeeeeeeeeeeeeeeeeeeeee");
         setFormData({
           ...formData,
           sRoleName: data.sRoleName,
