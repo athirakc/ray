@@ -132,10 +132,11 @@ function StopCardReport({ data }) {
   };
 
   const handleOpenImages = (images) => {
-    if (images && images.sImage && images.sPath) {
-      const Image = images.sImage;
+    // console.log(images,"images--------");
+    if (images && images.sImages && images.sPath) {
+      const Image = images.sImages;
       const Path = images.sPath;
-      const imageArray = images.sImage.split(";");
+      const imageArray = images.sImages.split(";");
       const imageUrlArray = imageArray.map(image => Path + image);
       setImages(imageUrlArray);
       setOpenModal(true);

@@ -105,7 +105,7 @@ export default function NewModal({
   const [open, setOpen] = React.useState(false); //loader
   const [mode1, setMode1] = useState("");
   const [warning, setWarning] = useState(false);
-  // const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("");
 
   const [company, setCompany] = useState([])
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
@@ -376,45 +376,40 @@ export default function NewModal({
       //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
 
       if (res.Status == "Success") {
-        Swal.fire({
-          // title: "Success!",
-          text: `${res.MessageDescription}`,
-          // icon: "success",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
-        })
+        // Swal.fire({
+        //   // title: "Success!",
+        //   text: `${res.MessageDescription}`,
+        //   // icon: "success",
+        //   confirmButtonText: "Ok",
+        //   confirmButtonColor: secondaryColorTheme,
+        // })
         handleOpenAlert();
-        // setMessage(
-        //   `Success`
-        // );
+        setMessage(`${res.MessageDescription}`);
         return;
       }
       if (res.Status == "Error") {
-        Swal.fire({
-          // title: "Error!",
-          text: `${res.MessageDescription}`,
-          // icon: "error",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
-        })
+        // Swal.fire({
+        //   // title: "Error!",
+        //   text: `${res.MessageDescription}`,
+        //   // icon: "error",
+        //   confirmButtonText: "Ok",
+        //   confirmButtonColor: secondaryColorTheme,
+        // })
         handleOpenAlert();
-        // setMessage(
-        //   `Error`
-        // );
+        setMessage(`${res.MessageDescription}`);
         return;
       }
       if (res.Status == "Warning") {
-        Swal.fire({
-          // title: "Warning!",
-          text: `${res.MessageDescription}`,
-          // icon: "warning",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
-        })
+        // Swal.fire({
+        //   // title: "Warning!",
+        //   text: `${res.MessageDescription}`,
+        //   // icon: "warning",
+        //   confirmButtonText: "Ok",
+        //   confirmButtonColor: secondaryColorTheme,
+        // })
         handleOpenAlert();
-        // setMessage(
-        //   `warning`
-        // );
+                setMessage(`${res.MessageDescription}`);
+
         return;
       }
 
@@ -661,9 +656,8 @@ export default function NewModal({
                     />
                   </MDBCol>
 
-                  <div  >
-                    <div style={customFormGroupStyle}  >
-                    <Typography>
+                  <div  style={customFormGroupStyle}>
+                    <Typography sx={{ fontSize: '14px' }}>
                       User Type
                     </Typography>
                     <FormGroup  sx={{  paddingBottom: '80px' }}  >
@@ -683,30 +677,19 @@ export default function NewModal({
                         name="Mob"
                         // checked={formData.Mob === 1} // Check if value is 1
                         checked={Boolean(formData.Mob)} // Convert to boolean
-
+                        style={{ fontSize: '10px', }} 
                         onChange={handleUsertype}
                         value={formData.Mob}
                       />
                     </FormGroup>
-                    </div>
                     
-                    <MDBCol sx={{ marginTop: "10px" }}>
-                      <GetRoleAutocomplete
-                        formData={formData}
-                        setFormData={setFormData}
-                        autoId={`Supervisor/Employee`}
-                        label={"Supervisor/Employee"}
-                        apiKey={"GetAllEmployee"}
-                        formDataName={"sEmployee"}
-                        formDataiId={"iEmployee"}
-                        value={formData.iEmployee}
-
-                      />
-                    </MDBCol>
+                   
                   </div>
                  
+                 
+
                   <div style={customFormGroupStyle}>
-                    <Typography>
+                  <Typography sx={{ fontSize: '14px' }}>
                       Company
                     </Typography>
                     <input
@@ -714,8 +697,8 @@ export default function NewModal({
                       variant="outlined"
                       value={searchTerm}
                       onChange={handleSearchChange}
-                      style={{  width: '100px',height: '20px', }} // Adjust width and height as needed
-                      sx={{  paddingBottom: '50px' }} // sx prop for further customization
+                      style={{  width: '100px',height: '20px',fontSize: '12px', }} // Adjust width and height as needed
+                      sx={{  paddingBottom: '50px' ,}} // sx prop for further customization
                     />
                     <br />
 
@@ -726,6 +709,7 @@ export default function NewModal({
                           checked={selectedCompanies.length === company.length}
                           onChange={handleSelectAll}
                           name="select-all"
+                          style={{ fontSize: '12px' }} 
                         />
                       }
                       label="Select All"
@@ -746,6 +730,7 @@ export default function NewModal({
                                 onChange={() => handleItemToggle(companyItem.iId.toString())}
                                 name={companyItem.sName}
                                 value={formData.company}
+                                style={{ fontSize: '12px' }} 
 
                               />
                             }
@@ -755,6 +740,19 @@ export default function NewModal({
 
                     </FormGroup>
                   </div>
+                  <MDBCol sx={{ marginTop: "10px" }}>
+                      <GetRoleAutocomplete
+                        formData={formData}
+                        setFormData={setFormData}
+                        autoId={`Supervisor/Employee`}
+                        label={"Supervisor/Employee"}
+                        apiKey={"GetAllEmployee"}
+                        formDataName={"sEmployee"}
+                        formDataiId={"iEmployee"}
+                        value={formData.iEmployee}
+
+                      />
+                    </MDBCol>
                 </div>
                 {/* )} */}
 
@@ -764,11 +762,11 @@ export default function NewModal({
         </div>
 
       </Zoom>
-      {/* <ErrorMessage
+      <ErrorMessage
         open={warning}
         handleClose={handleCloseAlert}
         message={message}
-      /> */}
+      />
 
     </div>
   )
