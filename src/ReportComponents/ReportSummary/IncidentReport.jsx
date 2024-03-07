@@ -250,11 +250,11 @@ function IncidentReport({ data }) {
       iProject: iProjects,
       initiatedBy: intiate,
       iRisklevel: riskLevel,
-      Search: "",
+      Search: searchQuery,
     }
     handleClose()
     fetchData(newFormdata)
-  }, [displayLength, displayStart])
+  }, [displayLength, displayStart,searchQuery])
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -342,7 +342,7 @@ function IncidentReport({ data }) {
         iProject: iProjects,
         initiatedBy: intiate,
         iRisklevel: riskLevel,
-        Search: ""
+        Search: searchQuery
       });
       setProjectLists(res);
       handleClose()

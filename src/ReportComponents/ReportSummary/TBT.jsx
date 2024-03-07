@@ -225,11 +225,11 @@ function TBT({ data, name }) {
       ToDate: TODate,
       iProject: iProjects,
       iSupervisor: intiate,
-      Search: "",
+      Search: searchQuery,
     }
     handleClose()
     fetchData(newFormdata)
-  }, [displayLength, displayStart])
+  }, [displayLength, displayStart,searchQuery])
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -316,7 +316,7 @@ function TBT({ data, name }) {
         ToDate: TODate,
         iProject: iProjects,
         iSupervisor: intiate,
-        Search: "",
+        Search: searchQuery,
       });
       setProjectLists(res);
       handleClose()

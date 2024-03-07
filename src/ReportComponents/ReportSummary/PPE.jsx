@@ -227,11 +227,11 @@ function PPE({ data, name }) {
         ToDate: TODate,
         iProject: iProjects,
         iSiteincharge: intiate,
-        Search: "",
+        Search: searchQuery,
     }
     handleClose()
     fetchData(newFormdata)
-  }, [displayLength,displayStart])
+  }, [displayLength,displayStart,searchQuery])
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -316,7 +316,7 @@ function PPE({ data, name }) {
         ToDate: TODate,
         iProject: iProjects,
         iSiteincharge: intiate,
-        Search: "",
+        Search: searchQuery,
       });
       setProjectLists(res);
       handleClose()
