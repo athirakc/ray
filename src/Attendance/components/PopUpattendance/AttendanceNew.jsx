@@ -389,7 +389,7 @@ export default function AttendanceNew({
   
       // Check if the dates are valid before proceeding
       if (!startTime.isValid() || !endTime.isValid()) {
-        console.error("Invalid date format");
+        //console.error("Invalid date format");
         setFormData((prevFormData) => ({
           ...prevFormData,
           sHrs: "0", // Reset hours if invalid
@@ -458,9 +458,8 @@ export default function AttendanceNew({
         sHrs: "0",
       });
     } else if (mode1 === "editProject" && formDataEdit) {
-      const editData = Array.isArray(formDataEdit)
-        ? formDataEdit
-        : formDataEdit;
+      
+      const editData = Array.isArray(formDataEdit) ? formDataEdit : [formDataEdit];
 
       if (typeof editData !== "object" || editData === null) {
         console.error("editData is not an object:", editData);
@@ -479,13 +478,14 @@ export default function AttendanceNew({
         iId: stringWithComma,
         iUser: iUser,
         iProject: 0,
-        sProject: "",
+        sProject: editData[0].sProject,
       });
     } else if(mode1 === "new") {
       
       setFormData(getInitialFormData());
     }
   }, [mode1, formDataEdit]);
+
 
   return (
     <div>
@@ -574,6 +574,7 @@ export default function AttendanceNew({
                           apiKey={"GetAllEmployee?"}
                           formDataName={"sEmployee"}
                           formDataiId={"iEmployee"}
+                          required={true}
                         />
                       )}
                       {mode1 === "edit" && (
@@ -585,6 +586,7 @@ export default function AttendanceNew({
                           name="sEmployee"
                           disabled
                           maxLength={100}
+                         
                         />
                       )}
                     </MDBCol>
@@ -598,6 +600,7 @@ export default function AttendanceNew({
                         apiKey={"GetProject?iStatus=1"}
                         formDataName={"sProject"}
                         formDataiId={"iProject"}
+                        required={true}
                       />
                     </MDBCol>
 
@@ -673,8 +676,9 @@ export default function AttendanceNew({
                        autoId={`projects`}
                        label={"Projects"}
                        apiKey={`GetProject_User?iUser=${iUser}`}
-                       formDataName={"sProj"}
+                       formDataName={"sProject"}
                        formDataiId={"iProject"}
+                       required={true}
                      />
                     </MDBCol>
                   </div>

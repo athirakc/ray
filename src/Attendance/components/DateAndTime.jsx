@@ -87,7 +87,7 @@ export default function BasicDateTimePicker({
 
     // Check if the parsed dates are valid Dayjs objects
     if (!parsedCheckInDateTime.isValid()) {
-      console.error("Invalid date format in formData", formData);
+      //console.error("Invalid date format in formData", formData);
       return; // Don't proceed if the dates are invalid
     }
 
