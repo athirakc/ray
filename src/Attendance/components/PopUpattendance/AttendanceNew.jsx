@@ -477,7 +477,7 @@ export default function AttendanceNew({
 
         iId: stringWithComma,
         iUser: iUser,
-        iProject: 0,
+        iProject: editData[0].iProject,
         sProject: editData[0].sProject,
       });
     } else if(mode1 === "new") {
