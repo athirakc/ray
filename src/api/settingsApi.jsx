@@ -49,6 +49,16 @@ export const GetUserSummary = async (payload) => {
     }
   };
 
+
+  export const GetAllEmployee = async ({apiKey, searchkey}) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}${apiKey}?sSearch=${searchkey}`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetAllEmployee ERROR',error);
+    }
+  };
+
   export const GetCompany = async (payload) => {
     try {
       const response = await axios.get(`${baseUrlWEB}GetCompany`,{
