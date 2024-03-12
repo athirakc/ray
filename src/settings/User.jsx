@@ -233,8 +233,8 @@ function User() {
           title: "Success!",
           text: `${response.MessageDescription}`,
           icon: "success",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
+          showConfirmButton: false,
+          timer: 1500,
         })
         setMessage(
           `Success`

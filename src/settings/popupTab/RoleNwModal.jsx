@@ -114,10 +114,9 @@ export default function RoleNwModal({
     setWarning(true);
   };
   const newButtonClick = () => {
-    setFormData({
-      // Spread to fill in any missing fields with defaults
-      ...getInitialFormData(),
-    });
+    setFormData(
+      getInitialFormData());
+      setSelectedCompanies([])
     setMode1("new");
   };
   const handleClose = () => {
@@ -180,10 +179,6 @@ export default function RoleNwModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      // handleOpenAlert();
-      // setMessage(
-      //   `UserName is required`
-      // );
       return;
     }
 
@@ -205,28 +200,34 @@ export default function RoleNwModal({
       });
       return; // Prevent form submission
     }
-
+console.log(formData,"formData----------------");
     try {
       const res = await PostRoles({
         sRoleName: formData.sRoleName,
-        iRoleId: 0,
+        iRoleId: formData.iRoleId,
         iUser: iUser,
         RoleDetails: datta
       })
-      console.log(res, "resopnse ");
+      console.log(res.ResultData, "resopnse      126666666666666666666666666666666");
       //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
 
       if (res.Status === "Success") {
         if (res.MessageDescription === "Inserted successfully" || res.MessageDescription === "Updated successfully") {
-            handleOpenAlert();
-            setMessage(`${res.MessageDescription}`);
-            // return;
+          Swal.fire({
+            title: "Success!",
+            text: `${res.MessageDescription}`,
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          });
+
         } else {
-            handleOpenAlert();
-            setMessage(`${res.MessageDescription}`);
-            return;
+          handleOpenAlert();
+          setMessage(`${res.MessageDescription}`);
+          return;
         }
-    }
+      }
+
 
       handleNewClose()
     } catch (error) {
@@ -297,10 +298,11 @@ export default function RoleNwModal({
           const data = JSON.parse(res.ResultData).Table[0]
           const data1 = JSON.parse(res.ResultData).Table1
 
-          console.log("response---------------", data1);
+          console.log(data,"data--------------data1-", data1);
           setFormData({
             ...formData,
             sRoleName: data.sRoleName,
+            iRoleId:editData.iId
 
           })
           const extractedIds = data1.map(item => item.iId);
@@ -315,12 +317,11 @@ export default function RoleNwModal({
       }
       GetEditRoleDetails()
     } else if (mode1 === "new") {
-
       setFormData(getInitialFormData());
     }
   }, [mode1, formDataEdit]);
 
-
+console.log(formData);
 
   return (
     <div><div

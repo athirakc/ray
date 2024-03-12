@@ -128,10 +128,9 @@ export default function NewModal({
     setWarning(true);
   };
   const newButtonClick = () => {
-    setFormData({
-      // Spread to fill in any missing fields with defaults
-      ...getInitialFormData(),
-    });
+    setFormData(
+      getInitialFormData());
+      setSelectedCompanies([])
     setMode1("new");
   };
   const handleClose = () => {
