@@ -599,6 +599,7 @@ function Attendance() {
                       apiKey={"GetAllEmployee?"}
                       formDataName={"sEmp"}
                       formDataiId={"iEmployee"}
+                      required={false}
                     />
                   </div>
                 </MDBCol>
@@ -613,6 +614,7 @@ function Attendance() {
                       apiKey={"GetProject?iStatus=1"}
                       formDataName={"sProj"}
                       formDataiId={"iProject"}
+                      required={false}
                     />
                   </div>
                 </MDBCol>
@@ -628,6 +630,7 @@ function Attendance() {
                        apiKey={`GetProject_User?iUser=${iUser}`}
                        formDataName={"sProj"}
                        formDataiId={"iProject"}
+                       required={false}
                      />
                    </div>
                  </MDBCol>

@@ -18,10 +18,17 @@ const AutoComplete2 = ({
   autoId,
   formDataName,
   formDataiId,
+  required
 }) => {
   const [iTypeF2, setiTypeF2] = useState(1);
   const [searchkey, setsearchkey] = useState("");
   const [Menu, setMenu] = useState([]);
+  
+
+  // Effect to sync state with prop changes
+useEffect(() => {
+  setsearchkey(formData[formDataName] || '');
+}, [formData, formDataName]);
 
   const handleAutocompleteChange = (event, newValue) => {
     const updatedFormData = {
@@ -130,7 +137,7 @@ const AutoComplete2 = ({
       )}
       renderInput={(params) => (
         <TextField
-          required
+          required={required}
           label={label}
           {...params}
           inputProps={{
