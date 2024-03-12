@@ -6,9 +6,7 @@ import {
   ListSubheader,
   Paper,
 } from "@mui/material";
-import axios from "axios";
-// import { getSupervisor_attendance } from "../../../api/apiHelper";
-import {  GetRoles_GetAllEmployee } from "../../api/settingsApi";
+import { GetRoles_GetAllEmployee } from "../../api/settingsApi";
 import { colourTheme } from "../../config";
 
 const GetRoleAutocomplete = ({
@@ -23,6 +21,11 @@ const GetRoleAutocomplete = ({
   const [iTypeF2, setiTypeF2] = useState(1);
   const [searchkey, setsearchkey] = useState("");
   const [Menu, setMenu] = useState([]);
+
+  // Effect to sync state with prop changes
+  useEffect(() => {
+    setsearchkey(formData[formDataName] || '');
+  }, [formData, formDataName]);
 
   const handleAutocompleteChange = (event, newValue) => {
     const updatedFormData = {
@@ -42,10 +45,10 @@ const GetRoleAutocomplete = ({
             "Content-Type": "application/json",
           },
         };
-
-        const response = await GetRoles_GetAllEmployee ({ apiKey, searchkey });
-
+        const response = await GetRoles_GetAllEmployee({ apiKey, searchkey });
+        console.log(response, "53");
         setMenu(JSON.parse(response.ResultData));
+
       } catch (error) {
         console.log(error);
       }
@@ -78,8 +81,8 @@ const GetRoleAutocomplete = ({
     <Autocomplete
       size="small"
       PaperComponent={({ children }) => (
-        <Paper style={{ width: 'auto', minWidth: '150px', maxWidth: '600px'  }}>{children}</Paper>
-      )} 
+        <Paper style={{ width: 'auto', minWidth: '150px', maxWidth: '600px' }}>{children}</Paper>
+      )}
       id={autoId}
       options={Menu}
       getOptionLabel={(option) => option.sName}

@@ -69,8 +69,8 @@ export default function RoleNwModal({
       marginLeft: '5px', // Adjust label spacing
     },
   };
-  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
-  
+  const iUser = localStorage.getItem("userId") ? Number(localStorage.getItem("userId")) : ""
+
   const getInitialFormData = () => {
 
 
@@ -93,7 +93,7 @@ export default function RoleNwModal({
   const [open, setOpen] = React.useState(false); //loader
   const [mode1, setMode1] = useState("");
   const [warning, setWarning] = useState(false);
-  // const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("");
 
   const [company, setCompany] = useState([])
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
@@ -142,11 +142,16 @@ export default function RoleNwModal({
   };
 
   const handleItemToggle = (iId) => {
+    console.log(iId, "select");
     setSelectedCompanies((prevItems) => {
-      if (prevItems.includes(iId)) {
-        return prevItems.filter((id) => id !== iId); // Deselect if already selected
+      if (Array.isArray(prevItems)) { // Check if prevItems is an array
+        if (prevItems.includes(iId)) {
+          return prevItems.filter((id) => id !== iId); // Deselect if already selected
+        } else {
+          return [...prevItems, iId]; // Select if not selected
+        }
       } else {
-        return [...prevItems, iId]; // Select if not selected
+        return [iId]; // If it's not an array, initialize with iId
       }
     });
   };
@@ -164,21 +169,9 @@ export default function RoleNwModal({
     setSearchTerm(event.target.value);
   };
 
+
   const handleSaveAccount = async () => {
-    if (!isOnline) {
-      Swal.fire({
-        title: "Error!",
-        text: "No Internet Connection",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
-      handleOpenAlert();
-      // setMessage(
-      //   `No Internet Connection`
-      // );
-      return; // Return early if offline
-    }
+   
     if (!formData.sRoleName) {
       Swal.fire({
         title: "Error!",
@@ -187,24 +180,25 @@ export default function RoleNwModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
+      // handleOpenAlert();
       // setMessage(
       //   `UserName is required`
       // );
       return;
     }
 
-    const companies = selectedCompanies.join()
 
-     // Function to check if at least one checkbox is selected
-     const isCompanySelected = () => {
-      return companies
+    const datta = selectedCompanies.map(companyId => ({ iScreenId: companyId }))
+
+    // Function to check if at least one checkbox is selected
+    const isCompanySelected = () => {
+      return datta
     };
     if (!isCompanySelected()) {
       // If neither Web User nor Mobile User checkbox is selected
       Swal.fire({
         title: "Error!",
-        text: "Please select a companies",
+        text: "Please select a Screens",
         icon: "error",
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
@@ -217,54 +211,22 @@ export default function RoleNwModal({
         sRoleName: formData.sRoleName,
         iRoleId: 0,
         iUser: iUser,
-        RoleDetails: [
-          {
-            iScreenId: companies
-          }
-        ],
+        RoleDetails: datta
       })
       console.log(res, "resopnse ");
       //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
 
-      if (res.Status == "Success") {
-        // Swal.fire({
-        //   // title: "Success!",
-        //   text: `${res.MessageDescription}`,
-        //   // icon: "success",
-        //   confirmButtonText: "Ok",
-        //   confirmButtonColor: secondaryColorTheme,
-        // })
-        handleOpenAlert();
-        setMessage(`${res.MessageDescription}`);
-
-        return;
-      }
-      if (res.Status == "Error") {
-        // Swal.fire({
-        //   // title: "Error!",
-        //   text: `${res.MessageDescription}`,
-        //   // icon: "error",
-        //   confirmButtonText: "Ok",
-        //   confirmButtonColor: secondaryColorTheme,
-        // })
-        handleOpenAlert();
-        setMessage(`${res.MessageDescription}`);
-
-        return;
-      }
-      if (res.Status == "Warning") {
-        // Swal.fire({
-        //   // title: "Warning!",
-        //   text: `${res.MessageDescription}`,
-        //   // icon: "warning",
-        //   confirmButtonText: "Ok",
-        //   confirmButtonColor: secondaryColorTheme,
-        // })
-        handleOpenAlert();
-        setMessage(`${res.MessageDescription}`);
-
-        return;
-      }
+      if (res.Status === "Success") {
+        if (res.MessageDescription === "Inserted successfully" || res.MessageDescription === "Updated successfully") {
+            handleOpenAlert();
+            setMessage(`${res.MessageDescription}`);
+            // return;
+        } else {
+            handleOpenAlert();
+            setMessage(`${res.MessageDescription}`);
+            return;
+        }
+    }
 
       handleNewClose()
     } catch (error) {
@@ -314,44 +276,49 @@ export default function RoleNwModal({
   }, []);
 
 
-//EDITE CASE------------------------------------------------------
-useEffect(() => {
-  // console.log(mode1, formDataEdit, "useefetc");
-  if (mode1 === "edit" && formDataEdit) {
+  //EDITE CASE------------------------------------------------------
+  useEffect(() => {
+    if (mode1 === "edit" && formDataEdit) {
 
-    const editData = Array.isArray(formDataEdit)
-      ? formDataEdit[0]
-      : formDataEdit;
+      const editData = Array.isArray(formDataEdit)
+        ? formDataEdit[0]
+        : formDataEdit;
 
-    if (typeof editData !== "object" || editData === null) {
-      console.error("editData is not an object:", editData);
-      return;
-    }
-
-    const GetEditRoleDetails = async () => {
-      try {
-        const res = await GetEditRoleDetail({
-          iId: editData.iId
-        })
-        const data = JSON.parse(res.ResultData).Table[0]
-        setFormData({
-          ...formData,
-          sRoleName: data.sRoleName,
-          
-        })
-
-
-      } catch (error) {
-        console.log(error);
+      if (typeof editData !== "object" || editData === null) {
+        console.error("editData is not an object:", editData);
+        return;
       }
+
+      const GetEditRoleDetails = async () => {
+        try {
+          const res = await GetEditRoleDetail({
+            iId: editData.iId
+          })
+          const data = JSON.parse(res.ResultData).Table[0]
+          const data1 = JSON.parse(res.ResultData).Table1
+
+          console.log("response---------------", data1);
+          setFormData({
+            ...formData,
+            sRoleName: data.sRoleName,
+
+          })
+          const extractedIds = data1.map(item => item.iId);
+          console.log(extractedIds, "extractedIds---------------");
+
+          setSelectedCompanies(extractedIds)
+
+
+        } catch (error) {
+          console.log(error);
+        }
+      }
+      GetEditRoleDetails()
+    } else if (mode1 === "new") {
+
+      setFormData(getInitialFormData());
     }
-    GetEditRoleDetails()
-  } else if (mode1 === "new") {
-
-    setFormData(getInitialFormData());
-  }
-}, [mode1, formDataEdit]);
-
+  }, [mode1, formDataEdit]);
 
 
 
@@ -368,7 +335,7 @@ useEffect(() => {
           className={`modal ${isOpen ? "modal-open" : ""}`}
           style={modalStyle}
         >
-          <div style={{ marginTop: "10%" }} className="modal-dialog  modal-md">
+          <div style={{ marginTop: "10%", width: "50%", marginLeft: "300px" }} >
             <div className="modal-content">
               <Stack
                 direction="row"
@@ -437,33 +404,37 @@ useEffect(() => {
 
 
                   <div style={customFormGroupStyle}>
-                    <Typography sx={{ fontSize: '14px' }}>
+                    <Typography sx={{ fontSize: '16px', paddingBottom: '10px' }}>
                       Screens
                     </Typography>
-                    <input
-                      placeholder="Search"
-                      variant="outlined"
-                      value={searchTerm}
-                      onChange={handleSearchChange}
-                      style={{  width: '100px',height: '20px',fontSize: '12px', }} // Adjust width and height as needed
-                      sx={{  paddingBottom: '50px' }} // sx prop for further customization
-                    />
-                    <br />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'start', }} >
+                      <input
+                        placeholder="Search"
+                        variant="outlined"
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                        style={{ width: '100px', height: '20px', fontSize: '12px', }} // Adjust width and height as needed
+                        sx={{ paddingBottom: '50px', }} // sx prop for further customization
+                      />
 
-                    {/* Select All Checkbox */}
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={selectedCompanies.length === company.length}
-                          onChange={handleSelectAll}
-                          name="select-all"
-                        />
-                      }
-                      label="Select All"
-                    />
-                    <FormGroup  >
+                      {/* Select All Checkbox */}
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={selectedCompanies.length === company.length}
+                            onChange={handleSelectAll}
+                            name="select-all"
+                            style={{ fontSize: '9px', marginLeft: "25px" }}
+                          />
+                        }
+                        label="Select All"
+                      />
+                    </div>
 
-                    {company
+                    {/* <div style={customFormGroupStyle}> */}
+                    <FormGroup >
+
+                      {company
                         .filter((companyItem) =>
                           companyItem.sName.toLowerCase().includes(searchTerm.toLowerCase())
                         )
@@ -472,10 +443,11 @@ useEffect(() => {
                             key={companyItem.iId}
                             control={
                               <Checkbox
-                                checked={selectedCompanies.includes(companyItem.iId.toString())}
-                                onChange={() => handleItemToggle(companyItem.iId.toString())}
+                                checked={Array.isArray(selectedCompanies) && selectedCompanies.includes(companyItem.iId)}
+                                onChange={() => handleItemToggle(companyItem.iId)}
                                 name={companyItem.sName}
-                                value={formData.company}
+                                // value={selectedCompanies.companyItem}
+                                sx={{ height: "10px" }}
 
                               />
                             }
@@ -484,6 +456,7 @@ useEffect(() => {
                         ))}
 
                     </FormGroup>
+                    {/* </div> */}
                   </div>
 
 
@@ -495,16 +468,16 @@ useEffect(() => {
               </Box>
             </div>
           </div>
-        </div>
+        </div >
 
-      </Zoom>
-      {/* <ErrorMessage
+      </Zoom >
+      <ErrorMessage
         open={warning}
         handleClose={handleCloseAlert}
         message={message}
-      /> */}
+      />
 
-    </div>
+    </div >
   )
 }
 

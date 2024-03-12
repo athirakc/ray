@@ -55,12 +55,21 @@ export default function NewModal({
   const customFormGroupStyle = {
     border: '1px solid #ccc',
     borderRadius: '10px',
-    maxHeight: '150px', // Adjust as needed
+    maxHeight: '200px', // Adjust as needed
     overflowY: 'auto', // Hide vertical overflow
-    // overflowX: 'hidden', // Allow horizontal scrolling
+    overflowX: 'auto', // Allow horizontal scrolling
     padding: '10px',
   };
-  console.log(formDataEdit, "formDataEdit-----------------------------------------------------------");
+
+  const customFormGroupStyle1 = {
+    border: '1px solid #ccc',
+    borderRadius: '10px',
+    maxHeight: '150px', // Adjust as needed
+    overflowY: 'auto', // Hide vertical overflow
+    overflowX: 'auto', // Allow horizontal scrolling
+    padding: '10px',
+  };
+
   const customFormControlLabelStyle = {
     '& .MuiCheckbox-root': {
       color: '#3f51b5', // Change checkbox color as needed
@@ -69,15 +78,9 @@ export default function NewModal({
       marginLeft: '5px', // Adjust label spacing
     },
   };
-  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
-  
+  const iUser = localStorage.getItem("userId") ? Number(localStorage.getItem("userId")) : ""
+
   const getInitialFormData = () => {
-
-    const today = dayjs().format("DD-MM-YYYY");
-
-    // Current time in HH:mm:ss format
-    const nowTime = dayjs().format("HH:mm:ss");
-
     return {
       iId: 0,
       UserName: "",
@@ -93,7 +96,6 @@ export default function NewModal({
       Company: ""
     }
   };
-
 
 
   const [isOnline, setIsOnline] = useState(window.navigator.onLine);
@@ -155,18 +157,24 @@ export default function NewModal({
   };
 
 
-
-
   const handleItemToggle = (iId) => {
     setSelectedCompanies((prevItems) => {
-      if (prevItems.includes(iId)) {
-        return prevItems.filter((id) => id !== iId); // Deselect if already selected
+      if (Array.isArray(prevItems)) { // Check if prevItems is an array
+        if (prevItems.includes(iId)) {
+          return prevItems.filter((id) => id !== iId); // Deselect if already selected
+        } else {
+          return [...prevItems, iId]; // Select if not selected
+        }
       } else {
-        return [...prevItems, iId]; // Select if not selected
+        return [iId]; // If it's not an array, initialize with iId
       }
     });
   };
 
+// // Effect to sync state with prop changes
+// useEffect(() => {
+//   setsearchkey(formData[ ] || '');
+// }, [formData, ]);
 
   const handleUsertype = (e) => {
     const { name, checked } = e.target;
@@ -176,6 +184,7 @@ export default function NewModal({
       [name]: value, // Update the value of the respective checkbox
     }));
   }
+
 
   const handleSelectAll = () => {
     if (selectedCompanies.length === company.length) {
@@ -192,20 +201,6 @@ export default function NewModal({
 
 
   const handleSaveAccount = async () => {
-    if (!isOnline) {
-      Swal.fire({
-        title: "Error!",
-        text: "No Internet Connection",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
-      handleOpenAlert();
-      // setMessage(
-      //   `No Internet Connection`
-      // );
-      return; // Return early if offline
-    }
     if (!formData.UserName) {
       Swal.fire({
         title: "Error!",
@@ -214,10 +209,6 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
-      // setMessage(
-      //   `UserName is required`
-      // );
       return;
     }
     if (!formData.LoginName) {
@@ -228,10 +219,6 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
-      // setMessage(
-      //   `LoginName is required`
-      // );
       return;
     }
     if (!formData.Password) {
@@ -242,26 +229,9 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
-      // setMessage(
-      //   `Password is required`
-      // );
       return;
     }
-    if (!formData.Phone) {
-      Swal.fire({
-        title: "Error!",
-        text: "Mobile is required",
-        icon: "error",
-        confirmButtonText: "Ok",
-        confirmButtonColor: secondaryColorTheme,
-      });
-      handleOpenAlert();
-      // setMessage(
-      //   `Mobile is required`
-      // );
-      return;
-    }
+
     // Regular expression for email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -274,7 +244,7 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
+      // handleOpenAlert();
       // setMessage(`Email is required`);
       return;
     } else if (!emailRegex.test(formData.Email)) {
@@ -286,7 +256,7 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
+      // handleOpenAlert();
       // setMessage(`Invalid email format`);
       return;
     }
@@ -298,10 +268,6 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
-      // setMessage(
-      //   `Password is required`
-      // );
       return;
     }
     if (!formData.iEmployee) {
@@ -312,10 +278,6 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      handleOpenAlert();
-      // setMessage(
-      //   `Password is required`
-      // );
       return;
     }
 
@@ -336,7 +298,6 @@ export default function NewModal({
     }
 
     const companies = selectedCompanies.join()
-    console.log(formData, companies, "form datasssssssssssssssssssssss");
 
 
     // Function to check if at least one checkbox is selected
@@ -357,7 +318,7 @@ export default function NewModal({
 
     try {
       const res = await PostUsers({
-        iId: 0,
+        iId: formData.iId,
         UserName: formData.UserName,
         LoginName: formData.LoginName,
         Password: formData.Password,
@@ -370,47 +331,22 @@ export default function NewModal({
         iEmployee: formData.iEmployee,
         Company: companies
       })
-      console.log(res, "resopnse ");
-
-
       //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
+      if (res.Status === "Success") {
+        if (res.MessageDescription === "Inserted successfully" || res.MessageDescription === "Updated successfully") {
+          Swal.fire({
+            title: "Success!",
+            text: `${res.MessageDescription}`,
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          });
 
-      if (res.Status == "Success") {
-        // Swal.fire({
-        //   // title: "Success!",
-        //   text: `${res.MessageDescription}`,
-        //   // icon: "success",
-        //   confirmButtonText: "Ok",
-        //   confirmButtonColor: secondaryColorTheme,
-        // })
-        handleOpenAlert();
-        setMessage(`${res.MessageDescription}`);
-        return;
-      }
-      if (res.Status == "Error") {
-        // Swal.fire({
-        //   // title: "Error!",
-        //   text: `${res.MessageDescription}`,
-        //   // icon: "error",
-        //   confirmButtonText: "Ok",
-        //   confirmButtonColor: secondaryColorTheme,
-        // })
-        handleOpenAlert();
-        setMessage(`${res.MessageDescription}`);
-        return;
-      }
-      if (res.Status == "Warning") {
-        // Swal.fire({
-        //   // title: "Warning!",
-        //   text: `${res.MessageDescription}`,
-        //   // icon: "warning",
-        //   confirmButtonText: "Ok",
-        //   confirmButtonColor: secondaryColorTheme,
-        // })
-        handleOpenAlert();
-                setMessage(`${res.MessageDescription}`);
-
-        return;
+        } else {
+          handleOpenAlert();
+          setMessage(`${res.MessageDescription}`);
+          return;
+        }
       }
 
 
@@ -419,7 +355,6 @@ export default function NewModal({
       console.log("handleSave Post Error", error);
     }
   }
-
 
 
   // GET COMPANY API CALLLL-----------------------------------------------------
@@ -467,7 +402,6 @@ export default function NewModal({
 
   //EDITE CASE------------------------------------------------------
   useEffect(() => {
-    console.log(mode1, formDataEdit, "useefetc");
     if (mode1 === "edit" && formDataEdit) {
 
       const editData = Array.isArray(formDataEdit)
@@ -485,9 +419,10 @@ export default function NewModal({
             iId: editData.iId
           })
           const data = JSON.parse(res.ResultData).Table[0]
-          console.log(data, "responseeeeeeeeeeeeeeeeeeeeeeeeeee");
+          console.log(data, "=============================================================");
           setFormData({
             ...formData,
+            iId: data.iId,
             UserName: data.sUserName,
             LoginName: data.sLoginName,
             Password: data.sPassword,
@@ -496,9 +431,11 @@ export default function NewModal({
             iRole: data.iRole,
             Web: data.bWeb,
             Mob: data.bMob,
-            iEmployee: data.iEmployee
-            // Company:data.company
+            iEmployee: data.iEmployee,
+            sEmployee: data.sEmployee
           })
+          const slctcompany = [...data.sCompany];
+          setSelectedCompanies(slctcompany)
 
 
         } catch (error) {
@@ -511,9 +448,7 @@ export default function NewModal({
       setFormData(getInitialFormData());
     }
   }, [mode1, formDataEdit]);
-
-
-
+console.log(formData.Web,"---------" ,formData.Mob);
   return (
     <div><div
       className={`modal-backdrop fade ${isOpen ? "show" : ""}`}
@@ -527,7 +462,7 @@ export default function NewModal({
           className={`modal ${isOpen ? "modal-open" : ""}`}
           style={modalStyle}
         >
-          <div style={{ marginTop: "10%" }} className="modal-dialog  modal-md">
+          <div style={{ marginTop: "10%", width: "50%", marginLeft: "300px" }} >
             <div className="modal-content">
               <Stack
                 direction="row"
@@ -579,12 +514,10 @@ export default function NewModal({
                   borderRadius: 2,
                 }}
               >
-                {/* {mode1 == "edit" && ( */}
                 <div className="attendanceNewContainer">
                   <MDBCol>
                     <MDBInput
                       required
-                      // value={formData.sSite}
                       id="form6Example3"
                       label="UserName"
                       name="UserName"
@@ -596,12 +529,10 @@ export default function NewModal({
                   <MDBCol>
                     <MDBInput
                       required
-                      // value={formData.sSite}
                       id="form6Example3"
                       label="LoginName"
                       name="LoginName"
                       value={formData.LoginName}
-
                       onChange={handleInputChange}
                       maxLength={100}
                     />
@@ -609,7 +540,6 @@ export default function NewModal({
                   <MDBCol>
                     <MDBInput
                       required
-                      // value={formData.sSite}
                       id="form6Example3"
                       label="Password"
                       name="Password"
@@ -621,7 +551,6 @@ export default function NewModal({
                   <MDBCol>
                     <MDBInput
                       required
-                      // value={formData.sSite}
                       id="form6Example3"
                       label="Mobile"
                       name="Phone"
@@ -634,7 +563,6 @@ export default function NewModal({
                   <MDBCol>
                     <MDBInput
                       required
-                      // value={formData.sSite}
                       id="form6Example3"
                       label="Email"
                       name="Email"
@@ -652,15 +580,14 @@ export default function NewModal({
                       apiKey={"GetRoles"}
                       formDataName={"sRole"}
                       formDataiId={"iRole"}
-                      value={formData.iRole}
                     />
                   </MDBCol>
 
-                  <div  style={customFormGroupStyle}>
-                    <Typography sx={{ fontSize: '14px' }}>
+                  <div style={customFormGroupStyle1}>
+                    <Typography sx={{ fontSize: '16px', paddingBottom: '10px' }}>
                       User Type
                     </Typography>
-                    <FormGroup  sx={{  paddingBottom: '80px' }}  >
+                    <FormGroup sx={{ paddingBottom: '80px' }}  >
                       <FormControlLabel
                         control={<Checkbox />}
                         label="Web User"
@@ -677,44 +604,47 @@ export default function NewModal({
                         name="Mob"
                         // checked={formData.Mob === 1} // Check if value is 1
                         checked={Boolean(formData.Mob)} // Convert to boolean
-                        style={{ fontSize: '10px', }} 
+                        style={{ fontSize: '10px', }}
                         onChange={handleUsertype}
                         value={formData.Mob}
                       />
                     </FormGroup>
-                    
-                   
+
+
                   </div>
-                 
-                 
+
+
 
                   <div style={customFormGroupStyle}>
-                  <Typography sx={{ fontSize: '14px' }}>
+                    <Typography sx={{ fontSize: '16px', paddingBottom: '10px' }}>
                       Company
                     </Typography>
-                    <input
-                      placeholder="Search"
-                      variant="outlined"
-                      value={searchTerm}
-                      onChange={handleSearchChange}
-                      style={{  width: '100px',height: '20px',fontSize: '12px', }} // Adjust width and height as needed
-                      sx={{  paddingBottom: '50px' ,}} // sx prop for further customization
-                    />
-                    <br />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'start', }} >
+                      <input
+                        placeholder="Search"
+                        variant="outlined"
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                        style={{ width: '100px', height: '20px', fontSize: '12px', }} // Adjust width and height as needed
+                        sx={{ paddingBottom: '50px', }} // sx prop for further customization
+                      />
+                      <br />
 
-                    {/* Select All Checkbox */}
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={selectedCompanies.length === company.length}
-                          onChange={handleSelectAll}
-                          name="select-all"
-                          style={{ fontSize: '12px' }} 
-                        />
-                      }
-                      label="Select All"
-                    />
+                      {/* Select All Checkbox */}
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={selectedCompanies.length === company.length}
+                            onChange={handleSelectAll}
+                            name="select-all"
+                            style={{ fontSize: '9px', marginLeft: "25px" }}
+                          />
+                        }
+                        label="Select All"
+                      />
+                    </div>
 
+                    {/* <div style={customFormGroupStyle}> */}
                     <FormGroup >
 
                       {company
@@ -726,11 +656,11 @@ export default function NewModal({
                             key={companyItem.iId}
                             control={
                               <Checkbox
-                                checked={selectedCompanies.includes(companyItem.iId.toString())}
+                                checked={Array.isArray(selectedCompanies) && selectedCompanies.includes(companyItem.iId.toString())}
                                 onChange={() => handleItemToggle(companyItem.iId.toString())}
                                 name={companyItem.sName}
-                                value={formData.company}
-                                style={{ fontSize: '12px' }} 
+                                // value={selectedCompanies.companyItem}
+                                sx={{ height: "10px" }}
 
                               />
                             }
@@ -739,23 +669,21 @@ export default function NewModal({
                         ))}
 
                     </FormGroup>
+                    {/* </div> */}
                   </div>
-                  <MDBCol sx={{ marginTop: "10px" }}>
-                      <GetRoleAutocomplete
-                        formData={formData}
-                        setFormData={setFormData}
-                        autoId={`Supervisor/Employee`}
-                        label={"Supervisor/Employee"}
-                        apiKey={"GetAllEmployee"}
-                        formDataName={"sEmployee"}
-                        formDataiId={"iEmployee"}
-                        value={formData.iEmployee}
 
-                      />
-                    </MDBCol>
                 </div>
-                {/* )} */}
-
+                <MDBCol style={{ marginLeft: "25px", width: "46%" }} >
+                  <GetRoleAutocomplete
+                    formData={formData}
+                    setFormData={setFormData}
+                    autoId={`Supervisor/Employee`}
+                    label={"Supervisor/Employee"}
+                    apiKey={"GetAllEmployee"}
+                    formDataName={"sEmployee"}
+                    formDataiId={"iEmployee"}
+                  />
+                </MDBCol>
               </Box>
             </div>
           </div>
