@@ -128,10 +128,9 @@ export default function NewModal({
     setWarning(true);
   };
   const newButtonClick = () => {
-    setFormData({
-      // Spread to fill in any missing fields with defaults
-      ...getInitialFormData(),
-    });
+    setFormData(
+      getInitialFormData());
+      setSelectedCompanies([])
     setMode1("new");
   };
   const handleClose = () => {
@@ -429,8 +428,8 @@ export default function NewModal({
             Phone: data.sPhoneNo,
             Email: data.sEmail,
             iRole: data.iRole,
-            Web: data.bWeb,
-            Mob: data.bMob,
+            Web: data.bWeb==true?1:0,
+            Mob: data.bMob==true?1:0,
             iEmployee: data.iEmployee,
             sEmployee: data.sEmployee
           })
@@ -592,9 +591,8 @@ console.log(formData.Web,"---------" ,formData.Mob);
                         control={<Checkbox />}
                         label="Web User"
                         name="Web"
-                        // checked={formData.Web === 1} // Check if value is 1
-                        checked={Boolean(formData.Web)} // Convert to boolean
-
+                        checked={formData.Web === 1} // Check if value is 1
+                        // checked={Boolean(formData.Web)} // Convert to boolean
                         onChange={handleUsertype}
                         value={formData.Web}
                       />
@@ -602,8 +600,8 @@ console.log(formData.Web,"---------" ,formData.Mob);
                         control={<Checkbox />}
                         label="Mobile User"
                         name="Mob"
-                        // checked={formData.Mob === 1} // Check if value is 1
-                        checked={Boolean(formData.Mob)} // Convert to boolean
+                        checked={formData.Mob === 1} // Check if value is 1
+                        // checked={Boolean(formData.Mob)} // Convert to boolean
                         style={{ fontSize: '10px', }}
                         onChange={handleUsertype}
                         value={formData.Mob}
