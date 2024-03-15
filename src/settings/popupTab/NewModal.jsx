@@ -298,6 +298,7 @@ export default function NewModal({
 
     const companies = selectedCompanies.join()
 
+    console.log(companies,"data    188");
 
     // Function to check if at least one checkbox is selected
     const isCompanySelected = () => {
