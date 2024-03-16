@@ -286,11 +286,11 @@ export default function EnhancedTable(props) {
         )
       );
       const transformedRows = transformData(filteredData);
-      setFilteredRows(transformedRows);
-    } else {
+      setFilteredRows(filteredData);
+          } else {
       const transformedRows = transformData(rows);
-      setFilteredRows(transformedRows);
-    }
+      setFilteredRows(rows);
+          }
   }, [searchTerm, rows]);
 
   React.useEffect(() => {
@@ -423,27 +423,9 @@ export default function EnhancedTable(props) {
                           key={idx}
                         >
                           
-                          {key === "sImages" ? (
-                            row[key] ? (
-                              <Button sx={{ padding: "0px" }} onClick={() => handleOpenImages(row)}>
-                                <ImageIcon sx={{ padding: "0px" }} />
-                              </Button>
-                            ) : (
-                              <><BrokenImageIcon sx={{ color: secondaryColorTheme, padding: "0px" }} /><span>No image</span></>// Display text if sPhoto is null or empty
-
-                            )
-
-                          ) : key === "iTransId" ? (
-                            <Button sx={{ padding: "0px" }} onClick={() => handleopenpdf(row[key])} >
-                              <PictureAsPdfIcon sx={{ padding: "0px" }} />
-                            </Button>
-                          ) : key === "iTransDtId" ? (
-                            <Button sx={{ padding: "0px" }} onClick={() => handleClosedpdf(row[key])}>
-                              <PictureAsPdfIcon sx={{ padding: "0px" }} />
-                            </Button>
-                          ) : (
+                          {
                             row[key]
-                          )}
+                          }
                         </TableCell>
                       ))}
                   </TableRow>

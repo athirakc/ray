@@ -46,7 +46,6 @@ const GetRoleAutocomplete = ({
           },
         };
         const response = await GetRoles_GetAllEmployee({ apiKey, searchkey });
-        console.log(response, "53");
         setMenu(JSON.parse(response.ResultData));
 
       } catch (error) {

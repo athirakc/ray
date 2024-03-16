@@ -203,7 +203,7 @@ export default function NewModal({
     if (!formData.UserName) {
       Swal.fire({
         title: "Error!",
-        text: "UserName is required",
+        text: "Name is required",
         icon: "error",
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
@@ -213,7 +213,7 @@ export default function NewModal({
     if (!formData.LoginName) {
       Swal.fire({
         title: "Error!",
-        text: "LoginName is required",
+        text: "Login Name is required",
         icon: "error",
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
@@ -315,6 +315,8 @@ export default function NewModal({
       });
       return; // Prevent form submission
     }
+
+console.log(formData,"formData.Phone");
 
     try {
       const res = await PostUsers({
@@ -419,7 +421,9 @@ export default function NewModal({
             iId: editData.iId
           })
           const data = JSON.parse(res.ResultData).Table[0]
-          console.log(data, "=============================================================");
+
+          console.log(data.sPhoneNo,"--------------------------------------------");
+
           setFormData({
             ...formData,
             iId: data.iId,
@@ -448,7 +452,6 @@ export default function NewModal({
       setFormData(getInitialFormData());
     }
   }, [mode1, formDataEdit]);
-console.log(formData.Web,"---------" ,formData.Mob);
   return (
     <div><div
       className={`modal-backdrop fade ${isOpen ? "show" : ""}`}
@@ -555,7 +558,7 @@ console.log(formData.Web,"---------" ,formData.Mob);
                       label="Mobile"
                       name="Phone"
                       value={formData.Phone}
-
+                      type="number"
                       onChange={handleInputChange}
                       maxLength={100}
                     />
