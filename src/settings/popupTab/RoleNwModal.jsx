@@ -116,7 +116,7 @@ export default function RoleNwModal({
   const newButtonClick = () => {
     setFormData(
       getInitialFormData());
-      setSelectedCompanies([])
+    setSelectedCompanies([])
     setMode1("new");
   };
   const handleClose = () => {
@@ -159,10 +159,11 @@ export default function RoleNwModal({
     if (selectedCompanies.length === company.length) {
       setSelectedCompanies([]);
     } else {
-      const allCompanyIds = company.map((companyItem) => companyItem.iId.toString());
+      const allCompanyIds = company.map((companyItem) => companyItem.iId);
       setSelectedCompanies(allCompanyIds);
     }
   };
+
 
   const handleSearchChange = (event) => {
     setSearchTerm(event.target.value);
@@ -170,7 +171,7 @@ export default function RoleNwModal({
 
 
   const handleSaveAccount = async () => {
-   
+
     if (!formData.sRoleName) {
       Swal.fire({
         title: "Error!",
@@ -184,10 +185,10 @@ export default function RoleNwModal({
 
 
     const datta = selectedCompanies.map(companyId => ({ iScreenId: companyId }))
-
+    
     // Function to check if at least one checkbox is selected
     const isCompanySelected = () => {
-      return datta
+      return datta.length > 0; 
     };
     if (!isCompanySelected()) {
       // If neither Web User nor Mobile User checkbox is selected
@@ -200,7 +201,7 @@ export default function RoleNwModal({
       });
       return; // Prevent form submission
     }
-console.log(formData,"formData----------------");
+    console.log(formData, "formData----------------");
     try {
       const res = await PostRoles({
         sRoleName: formData.sRoleName,
@@ -298,11 +299,11 @@ console.log(formData,"formData----------------");
           const data = JSON.parse(res.ResultData).Table[0]
           const data1 = JSON.parse(res.ResultData).Table1
 
-          console.log(data,"data--------------data1-", data1);
+          console.log(data, "data--------------data1-", data1);
           setFormData({
             ...formData,
             sRoleName: data.sRoleName,
-            iRoleId:editData.iId
+            iRoleId: editData.iId
 
           })
           const extractedIds = data1.map(item => item.iId);
@@ -321,7 +322,7 @@ console.log(formData,"formData----------------");
     }
   }, [mode1, formDataEdit]);
 
-console.log(formData);
+  console.log(formData);
 
   return (
     <div><div
