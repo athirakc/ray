@@ -69,3 +69,12 @@ export const getProjectSummary = async (payload) => {
       console.log('GetCompany',error);
     }
   };
+
+  export const postProject = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}PostProject`, payload);
+      return response?.data;
+    } catch (error) {
+      console.log('PostProject',error);
+    }
+  };

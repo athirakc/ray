@@ -18,6 +18,9 @@ import {
   Autocomplete,
   Box,
   Button,
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
   IconButton,
   Stack,
   Typography,
@@ -50,13 +53,16 @@ import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import {
   getCompany,
   getPayGroup,
+  getProjectDelete,
   getProjectDetails,
   getSupervisor,
+  postProject,
 } from "../../api/projectApi";
 import AutoComplete4 from "../AutoComplete/AutoComplete4";
 import AutoComplete5 from "../AutoComplete/AutoComplete5";
 import AutoComplete3 from "../AutoComplete/AutoComplete3";
 import ProjectMap from "./ProjectMap";
+import MapComponent from "./ProjectMap";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -92,6 +98,7 @@ export default function ProjectDetails({ id, action }) {
   const [appDate, setAppDate] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const [checked, setChecked] = useState(false)
   const [status, setStatus] = useState("");
   const [client, setClient] = useState("");
   const [transId, setTransId] = useState(id);
@@ -111,43 +118,48 @@ export default function ProjectDetails({ id, action }) {
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
-      const response = await getProjectDetails({ iId: transId });
-      if (response.Status === "Success") {
-        const myObject = JSON.parse(response.ResultData);
-        console.log(myObject);
-        setName(myObject?.Table[0]?.sCompany);
-        setCode(myObject?.Table[0]?.sCode);
-        setDescription(myObject?.Table[0]?.sDescription);
-        setPayGroup(
-          myObject?.Table[0]?.iPayGroup
-            ? {
-                sName: myObject?.Table[0]?.sPayGroup,
-                iId: myObject?.Table[0]?.iPayGroup,
-              }
-            : ""
-        );
-        setSupervisor(
-          myObject?.Table[0]?.iSupervisor
-            ? {
-                sName: myObject?.Table[0]?.sSupervisor,
-                iId: myObject?.Table[0]?.iSupervisor,
-              }
-            : ""
-        );
-        setAppDate(formatDate(myObject?.Table[0]?.sApplicabledate));
-        setEmail(myObject?.Table[0]?.sEmail);
-        setCompany(
-          myObject?.Table[0]?.iCompany
-            ? {
-                sName: myObject?.Table[0]?.sCompany,
-                iId: myObject?.Table[0]?.iCompany,
-              }
-            : ""
-        );
-        setStatus({ iId: myObject?.Table[0]?.iStatus });
-        setClient(myObject?.Table[0]?.sClient);
-        setMapLocation(myObject?.Table[0]?.Lat_Long || null);
+      if(id){
+        const response = await getProjectDetails({ iId: transId });
+        if (response.Status === "Success") {
+          const myObject = JSON.parse(response.ResultData);
+          console.log(myObject);
+          setName(myObject?.Table[0]?.sCompany);
+          setCode(myObject?.Table[0]?.sCode);
+          setDescription(myObject?.Table[0]?.sDescription);
+          setPayGroup(
+            myObject?.Table[0]?.iPayGroup
+              ? {
+                  sName: myObject?.Table[0]?.sPayGroup,
+                  iId: myObject?.Table[0]?.iPayGroup,
+                }
+              : ""
+          );
+          setSupervisor(
+            myObject?.Table[0]?.iSupervisor
+              ? {
+                  sName: myObject?.Table[0]?.sSupervisor,
+                  iId: myObject?.Table[0]?.iSupervisor,
+                }
+              : ""
+          );
+          setAppDate(formatDate(myObject?.Table[0]?.sApplicabledate));
+          setEmail(myObject?.Table[0]?.sEmail);
+          setCompany(
+            myObject?.Table[0]?.iCompany
+              ? {
+                  sName: myObject?.Table[0]?.sCompany,
+                  iId: myObject?.Table[0]?.iCompany,
+                }
+              : ""
+          );
+          setStatus({ iId: myObject?.Table[0]?.iStatus });
+          setClient(myObject?.Table[0]?.sClient);
+          setMapLocation(myObject?.Table[0]?.Lat_Long || null);
+        }
+      }else{
+        handleClear()
       }
+     
 
       handleClose();
     };
@@ -178,34 +190,32 @@ export default function ProjectDetails({ id, action }) {
   const handleOpenAlert = () => {
     setWarning(true);
   };
+  const handleCheckboxChange = (event) => {
+    // Update state based on checkbox status
+    setChecked(event.target.checked);
+  };
+
 
   const handleSave = async (e) => {
     e.preventDefault();
-    const emptyFields = [];
-    if (!childData.length) emptyFields.push("Add General Conditions");
 
-    if (emptyFields.length > 0) {
-      handleOpenAlert();
-      setMessage(` ${emptyFields.join(", ")}.`);
-      return;
-    }
-
-    const updatedData = {};
-    // Create FormData
-    const formData = new FormData();
-
-    // Append JSON data to FormData
-    formData.append("data", JSON.stringify(updatedData));
-
-    // Append files to FormData
-    updatedChildData.forEach((obj, index) => {
-      if (Array.isArray(obj?.imageFiles) && obj?.imageFiles.length > 0) {
-        // If imageFiles is an array of File objects and not empty
-        obj.imageFiles.forEach((file, fileIndex) => {
-          formData.append(`imageFiles[${index}][${fileIndex}]`, file);
-        });
-      }
-    });
+    const updatedData = {
+      iId: transId,
+      sName:name,
+      sCode:code,
+      sDescription:description,
+      iStatus:status?.iId,
+      icompany:company?.iId,
+      iUser,
+      iSupervisor:supervisor?.iId,
+      sEmail:email,
+      sApplicableDate:appDate,
+      iChecked:checked,
+      sClient:client,
+      iPayGroup:payGroup?.iId,
+      Lan_Long:`${childData}`
+    };
+    console.log(updatedData);
     try {
       Swal.fire({
         title: "Are you sure?",
@@ -216,7 +226,8 @@ export default function ProjectDetails({ id, action }) {
         confirmButtonText: "Yes",
       }).then(async (result) => {
         if (result.value) {
-          const response = await PostHSE(formData);
+          const response = await postProject(updatedData);
+          console.log(response);
           if (response?.Status === "Success") {
             Swal.fire({
               title: "Saved",
@@ -228,12 +239,8 @@ export default function ProjectDetails({ id, action }) {
               handleClear();
             });
           } else {
-            Swal.fire({
-              icon: "error",
-              title: "Oops...",
-              text: "Something went wrong!",
-              confirmButtonColor: "#3085d6",
-            });
+         setMessage(response?.MessageDescription)
+         handleOpenAlert()
           }
         }
       });
@@ -277,13 +284,14 @@ export default function ProjectDetails({ id, action }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
-        const response = await deleteSummary(
+        const response = await getProjectDelete(
           {
-            iTransId: transId,
-            UserId: iUser,
+            iId: transId,
+            iUser,
           },
           details?.sName
         );
+        console.log(response);
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -291,16 +299,11 @@ export default function ProjectDetails({ id, action }) {
             icon: "success",
             showConfirmButton: false,
             timer: 1500,
-          }).then(() => {
-            handleClear();
           });
+          setSelected([]);
         } else {
-          Swal.fire({
-            icon: "error",
-            title: "Oops...",
-            text: "Something went wrong!",
-            confirmButtonColor: "#3085d6",
-          });
+          setMessage(response?.MessageDescription);
+          handleOpenAlert();
         }
       }
     });
@@ -325,7 +328,6 @@ export default function ProjectDetails({ id, action }) {
       handleOpenAlert();
       setMessage("Can't Reach");
     }
-    ha;
     handleClose();
   };
 
@@ -463,7 +465,7 @@ export default function ProjectDetails({ id, action }) {
                             type="text"
                             autoComplete="off"
                             label="Description *"
-                            maxLength={80}
+                            maxLength={100}
                             size="small"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
@@ -495,10 +497,10 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
+                     
                       <MDBCol lg="3" md="4" sm="6" xs="12">
                         <div className="mb-3">
                           <MDBInput
-                            required
                             id={`form3Example`}
                             type="date"
                             autoComplete="off"
@@ -516,7 +518,6 @@ export default function ProjectDetails({ id, action }) {
                       <MDBCol lg="3" md="4" sm="6" xs="12">
                         <div className="mb-3">
                           <MDBInput
-                            required
                             id={`form3Example`}
                             type="email"
                             autoComplete="off"
@@ -555,12 +556,11 @@ export default function ProjectDetails({ id, action }) {
                       <MDBCol lg="3" md="4" sm="6" xs="12">
                         <div className="mb-3">
                           <MDBInput
-                            required
                             id={`form3Example`}
                             type="text"
                             autoComplete="off"
                             label="Client *"
-                            maxLength={80}
+                            maxLength={100}
                             size="small"
                             value={client}
                             onChange={(e) => setClient(e.target.value)}
@@ -569,6 +569,24 @@ export default function ProjectDetails({ id, action }) {
                             }}
                           />
                         </div>
+                      </MDBCol>
+                      <MDBCol
+                        lg="3"
+                        md="4"
+                        sm="6"
+                        xs="12"
+                        style={{
+                          display: "flex",
+                          justifyContent: "center", // Use camelCase for CSS properties
+                        }}
+                      >
+                        <FormGroup>
+                          <FormControlLabel  style={{ color: "gray" }}
+                        
+                            control={<Checkbox checked={checked} onChange={handleCheckboxChange} />}
+                            label="Do you want to change email"
+                          />
+                        </FormGroup>
                       </MDBCol>
                     </MDBRow>
                   </MDBCardBody>
@@ -580,7 +598,7 @@ export default function ProjectDetails({ id, action }) {
 
         <Loader open={open} handleClose={handleClose} />
       </form>
-      <ProjectMap location={mapLocation} />
+      <MapComponent location={mapLocation} handleLocation={handleChildData} />
       <ErrorMessage
         open={warning}
         handleClose={handleCloseAlert}

@@ -256,6 +256,7 @@ export default function ProjectSummary() {
     let response = await getProjectSummary({
       DisplayLength: rowsPerPage,
       DisplayStart: displayStart,
+      Search:searchQuery
     });
     setData(response);
     handleClose();
@@ -263,8 +264,7 @@ export default function ProjectSummary() {
 
   React.useEffect(() => {
     fetchData(); // Initial data fetch
-    setSearchQuery("");
-  }, [details, rowsPerPage, displayStart]);
+  }, [details, rowsPerPage, displayStart,searchQuery]);
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === "asc";
@@ -319,10 +319,10 @@ export default function ProjectSummary() {
   const filteredRows = data.filter((row) =>
     Object.values(row).some((value) => {
       if (typeof value === "string") {
-        return value.toLowerCase().includes(searchQuery.toLowerCase());
+        return value.toLowerCase();
       }
       if (typeof value === "number") {
-        return value.toString().includes(searchQuery.toLowerCase());
+        return value.toString();
       }
       return false; // Ignore other types
     })
