@@ -46,6 +46,12 @@ export default function AutoComplete3({
     { sName: "Preventive", iId: 2 },
   ];
 
+  const status = [
+    { sName: "Active", iId: 1 },
+    { sName: "InActive", iId: 2 },
+  ];
+
+
   const newCompany = [{ iId: 3, sName: "Subcontract", sCode: "3" }];
 
   const fetchData = async () => {
@@ -67,6 +73,8 @@ export default function AutoComplete3({
       setSuggestion(potentialRates);
     } else if (label === "Type") {
       setSuggestion(type);
+    } else if (label === "Status") {
+      setSuggestion(status);
     } else if (label === "Company") {
       if (employeeDet?.iId === 2552) {
         setSuggestion(newCompany);

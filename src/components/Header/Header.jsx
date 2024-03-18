@@ -96,6 +96,8 @@ function Header() {
       navigate("/Attendance", { state: { attendancePage: menu } });
     } else if (menu.iType == "100") {
       navigate("/Settings", { state: menu });
+    } else if (menu.iType == "101") {
+      navigate("/projectSummary", { state: menu });
     } else {
       navigate("/Home");
     }

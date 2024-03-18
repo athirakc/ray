@@ -9,6 +9,7 @@ import AttendanceReport from "../Attendance/AttendanceReport";
 import Summury from "../settings/Summury";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import PublicRoute from "../components/PublicRoute/PublicRoute";
+import ProjectSummary from "../components/MasterProject/Project";
 
 export default function RoutesPath() {
   return (
@@ -16,7 +17,7 @@ export default function RoutesPath() {
       <Route path="/" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
       <Route path="/summary" element={<ProtectedRoute><SummaryPage /></ProtectedRoute>} />
-
+      <Route path="/projectSummary" element={<ProtectedRoute><ProjectSummary /></ProtectedRoute>} />
       {/* ------------------REPORTS----------------------------------- */}
 
       <Route path="/Reportsummary" element={<ProtectedRoute><ReportSummaryPage /></ProtectedRoute>} />
