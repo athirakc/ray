@@ -175,7 +175,7 @@ export default function RoleNwModal({
     if (!formData.sRoleName) {
       Swal.fire({
         title: "Error!",
-        text: "UserName is required",
+        text: "Name is required",
         icon: "error",
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
