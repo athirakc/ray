@@ -8,7 +8,6 @@ import {
 } from "react-leaflet";
 import { Box } from "@mui/material";
 import "leaflet/dist/leaflet.css";
-import Loader from "../Loader/Loader";
 
 function ClickHandler({ setPosition }) {
   useMapEvents({
@@ -22,7 +21,6 @@ function ClickHandler({ setPosition }) {
 
 const ProjectMap = ({ location, handleLocation }) => {
   const [position, setPosition] = useState([]); // Set default state value to null
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (typeof location === "string") {

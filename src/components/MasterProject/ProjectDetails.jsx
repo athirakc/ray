@@ -5,51 +5,29 @@ import {
   MDBRow,
   MDBCard,
   MDBCardBody,
-  MDBCardHeader,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBCheckbox,
 } from "mdb-react-ui-kit";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Autocomplete,
   Box,
   Button,
   Checkbox,
   FormControlLabel,
   FormGroup,
-  IconButton,
   Stack,
   Typography,
   Grid, // Import Grid from Material-UI
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
-import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
-import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Loader from "../Loader/Loader";
 import SaveIcon from "@mui/icons-material/Save";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import {
-  PostHSE,
-  crystalPrint,
-  deleteSummary,
-  getDetails,
-  getPrev_NextDocNo,
-  getProject,
-} from "../../api/apiCall";
-import AutoComplete from "../AutoComplete/AutoComplete";
-import NoteAltIcon from "@mui/icons-material/NoteAlt";
-import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
-import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
-import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import {
   getCompany,
@@ -62,7 +40,6 @@ import {
 import AutoComplete4 from "../AutoComplete/AutoComplete4";
 import AutoComplete5 from "../AutoComplete/AutoComplete5";
 import AutoComplete3 from "../AutoComplete/AutoComplete3";
-import ProjectMap from "./ProjectMap";
 import MapComponent from "./ProjectMap";
 
 const buttonStyle = {

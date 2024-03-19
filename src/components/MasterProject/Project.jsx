@@ -8,7 +8,6 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
-import TableSortLabel from "@mui/material/TableSortLabel";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
@@ -18,24 +17,13 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
-import { visuallyHidden } from "@mui/utils";
 import Loader from "../Loader/Loader";
 import { Button, IconButton, TextField } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
-import DetailPage from "../DetailPage/DetailPage";
-import { deleteSummary, getSummary } from "../../api/apiCall";
+import Swal from "sweetalert2";;
 import Header from "../Header/Header";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import IncidentDetailPage from "../DetailPage/Incident/IncidentDetailPage";
-import StopCardDetails from "../DetailPage/StopCard/StopCardDetails";
-import CloseHSEDetail from "../DetailPage/CloseHSE/CloseHSEDetail";
-import LGICDetails from "../DetailPage/LGIC/LGICDetails";
-import QHSEDetails from "../DetailPage/QHSE/QHSEDetails";
-import PPEDetails from "../DetailPage/PPE/PPEDetails";
-import MCCDetails from "../DetailPage/MCC/MCCDetails";
-import TBTDetails from "../DetailPage/TBT/TBTDetails";
 import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
@@ -54,24 +42,6 @@ function descendingComparator(a, b, orderBy) {
   return 0;
 }
 
-function getComparator(order, orderBy) {
-  return order === "desc"
-    ? (a, b) => descendingComparator(a, b, orderBy)
-    : (a, b) => -descendingComparator(a, b, orderBy);
-}
-
-function stableSort(array, comparator) {
-  const stabilizedThis = array.map((el, index) => [el, index]);
-  stabilizedThis.sort((a, b) => {
-    const order = comparator(a[0], b[0]);
-    if (order !== 0) {
-      return order;
-    }
-    return a[1] - b[1];
-  });
-  return stabilizedThis.map((el) => el[0]);
-}
-
 function EnhancedTableHead(props) {
   const {
     onSelectAllClick,
@@ -84,9 +54,7 @@ function EnhancedTableHead(props) {
     setDisplay,
     display,
   } = props;
-  const createSortHandler = (property) => (event) => {
-    onRequestSort(event, property);
-  };
+
 
   return (
     <TableHead
@@ -439,14 +407,14 @@ export default function ProjectSummary() {
                 >
                   Delete
                 </Button>
-                <Button
+                {/* <Button
                   onClick={handleExcel}
                   variant="contained"
                   startIcon={<PrintIcon />}
                   style={buttonStyle}
                 >
                   Excel
-                </Button>
+                </Button> */}
                 <Button
                   onClick={() => direction("/home")}
                   variant="contained"
