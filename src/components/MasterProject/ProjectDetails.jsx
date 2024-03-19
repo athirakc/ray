@@ -24,6 +24,7 @@ import {
   IconButton,
   Stack,
   Typography,
+  Grid, // Import Grid from Material-UI
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import EditIcon from "@mui/icons-material/Edit";
@@ -65,9 +66,9 @@ import ProjectMap from "./ProjectMap";
 import MapComponent from "./ProjectMap";
 
 const buttonStyle = {
-  textTransform: "none", // Set text transform to none for normal case
-  color: `${secondaryColorTheme}`, // Set text color
-  backgroundColor: `${buttonColors}`, // Set background color
+  textTransform: "none",
+  color: `${secondaryColorTheme}`,
+  backgroundColor: `${buttonColors}`,
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   margin: 3,
   fontSize: "12px",
@@ -75,9 +76,9 @@ const buttonStyle = {
 };
 
 const buttonStyle2 = {
-  textTransform: "none", // Set text transform to none for normal case
-  color: ` ${buttonColors}`, // Set text color
-  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  textTransform: "none",
+  color: ` ${buttonColors}`,
+  backgroundColor: `${secondaryColorTheme}`,
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   fontSize: "12px",
   margin: 3,
@@ -98,13 +99,13 @@ export default function ProjectDetails({ id, action }) {
   const [appDate, setAppDate] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [checked, setChecked] = useState(false)
+  const [checked, setChecked] = useState(false);
   const [status, setStatus] = useState("");
   const [client, setClient] = useState("");
   const [transId, setTransId] = useState(id);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
-  const [mapLocation, setMapLocation] = useState(null);
+  const [mapLocation, setMapLocation] = useState([]);
   const locations = useLocation();
   const details = locations?.state;
 
@@ -118,11 +119,10 @@ export default function ProjectDetails({ id, action }) {
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
-      if(id){
+      if (id) {
         const response = await getProjectDetails({ iId: transId });
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
           setName(myObject?.Table[0]?.sCompany);
           setCode(myObject?.Table[0]?.sCode);
           setDescription(myObject?.Table[0]?.sDescription);
@@ -154,12 +154,11 @@ export default function ProjectDetails({ id, action }) {
           );
           setStatus({ iId: myObject?.Table[0]?.iStatus });
           setClient(myObject?.Table[0]?.sClient);
-          setMapLocation(myObject?.Table[0]?.Lat_Long || null);
+          setMapLocation(myObject?.Table[0]?.Lat_Long || []);
         }
-      }else{
-        handleClear()
+      } else {
+        handleClear();
       }
-     
 
       handleClose();
     };
@@ -195,27 +194,25 @@ export default function ProjectDetails({ id, action }) {
     setChecked(event.target.checked);
   };
 
-
   const handleSave = async (e) => {
     e.preventDefault();
 
     const updatedData = {
       iId: transId,
-      sName:name,
-      sCode:code,
-      sDescription:description,
-      iStatus:status?.iId,
-      icompany:company?.iId,
+      sName: name,
+      sCode: code,
+      sDescription: description,
+      iStatus: status?.iId,
+      icompany: company?.iId,
       iUser,
-      iSupervisor:supervisor?.iId,
-      sEmail:email,
-      sApplicableDate:appDate,
-      iChecked:checked,
-      sClient:client,
-      iPayGroup:payGroup?.iId,
-      Lan_Long:`${childData}`
+      iSupervisor: supervisor?.iId,
+      sEmail: email,
+      sApplicableDate: appDate ? appDate : null,
+      iChecked: checked ? 1 : 0,
+      sClient: client,
+      iPayGroup: payGroup?.iId,
+      Lan_Long: `${childData}`,
     };
-    console.log(updatedData);
     try {
       Swal.fire({
         title: "Are you sure?",
@@ -227,7 +224,6 @@ export default function ProjectDetails({ id, action }) {
       }).then(async (result) => {
         if (result.value) {
           const response = await postProject(updatedData);
-          console.log(response);
           if (response?.Status === "Success") {
             Swal.fire({
               title: "Saved",
@@ -239,8 +235,8 @@ export default function ProjectDetails({ id, action }) {
               handleClear();
             });
           } else {
-         setMessage(response?.MessageDescription)
-         handleOpenAlert()
+            setMessage(response?.MessageDescription? response?.MessageDescription : "Something went wrong" );
+            handleOpenAlert();
           }
         }
       });
@@ -250,7 +246,6 @@ export default function ProjectDetails({ id, action }) {
   };
 
   const handleClear = async () => {
-    handleOpen();
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
@@ -267,7 +262,7 @@ export default function ProjectDetails({ id, action }) {
     setStatus("");
     setClient("");
     setTransId(0);
-    setMapLocation(null);
+    setMapLocation([]);
   };
 
   const handleChildData = (data) => {
@@ -291,7 +286,6 @@ export default function ProjectDetails({ id, action }) {
           },
           details?.sName
         );
-        console.log(response);
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -307,28 +301,6 @@ export default function ProjectDetails({ id, action }) {
         }
       }
     });
-  };
-
-  const handlePages = async (iType, iTransId) => {
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 1 });
-    if (response.Status === "Success") {
-      const myObject = JSON.parse(response.ResultData);
-      setTransId(myObject[0]?.iTransId);
-    } else {
-      setTransId(0);
-    }
-  };
-
-  const handlePrint = async (id) => {
-    const response = await crystalPrint({ iTransId: id, iFormtype: 1 });
-    handleOpen();
-    if (response.Status === "Success") {
-      window.open(response?.ResultData, "_blank");
-    } else {
-      handleOpenAlert();
-      setMessage("Can't Reach");
-    }
-    handleClose();
   };
 
   return (
@@ -368,31 +340,7 @@ export default function ProjectDetails({ id, action }) {
             >
               Delete
             </Button>
-            <Button
-              onClick={() => handlePages(1, transId)}
-              variant="contained"
-              startIcon={<ArrowCircleLeftIcon />}
-              style={buttonStyle}
-            >
-              Prev
-            </Button>
-            <Button
-              onClick={() => handlePages(2, transId)}
-              variant="contained"
-              startIcon={<ArrowCircleRightIcon />}
-              style={buttonStyle}
-            >
-              Next
-            </Button>
-            <Button
-              disabled={transId === 0}
-              onClick={() => handlePrint(transId)}
-              variant="contained"
-              startIcon={<PrintIcon />}
-              style={transId !== 0 ? buttonStyle : buttonStyle2}
-            >
-              Print
-            </Button>
+
             <Button
               onClick={action}
               variant="contained"
@@ -403,12 +351,13 @@ export default function ProjectDetails({ id, action }) {
             </Button>
           </Box>
         </Stack>
-        <MDBCard
-          className="text-center"
-          style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
-        >
-          <>
-            <div>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={6}>
+            {/* First Column */}
+            <MDBCard
+              className="text-center"
+              style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
+            >
               <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
                 <AccordionSummary
                   sx={{ paddingBottom: 0, marginLeft: 1 }}
@@ -421,7 +370,7 @@ export default function ProjectDetails({ id, action }) {
                 <AccordionDetails style={{ padding: 0, margin: 0 }}>
                   <MDBCardBody>
                     <MDBRow className="g-2">
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <MDBInput
                             required
@@ -439,7 +388,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <MDBInput
                             required
@@ -457,7 +406,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <MDBInput
                             required
@@ -475,7 +424,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <AutoComplete5
                             id="form6Example4"
@@ -486,7 +435,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <AutoComplete5
                             id="form6Example4"
@@ -497,8 +446,8 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                     
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <MDBInput
                             id={`form3Example`}
@@ -515,7 +464,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <MDBInput
                             id={`form3Example`}
@@ -533,7 +482,7 @@ export default function ProjectDetails({ id, action }) {
                         </div>
                       </MDBCol>
 
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <AutoComplete4
                             id="form6Example4"
@@ -544,7 +493,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <AutoComplete3
                             label="Status"
@@ -553,7 +502,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <MDBInput
                             id={`form3Example`}
@@ -571,19 +520,18 @@ export default function ProjectDetails({ id, action }) {
                         </div>
                       </MDBCol>
                       <MDBCol
-                        lg="3"
-                        md="4"
-                        sm="6"
-                        xs="12"
-                        style={{
-                          display: "flex",
-                          justifyContent: "center", // Use camelCase for CSS properties
-                        }}
+                      lg="6" md="6" sm="12" xs="12"
+                       
                       >
                         <FormGroup>
-                          <FormControlLabel  style={{ color: "gray" }}
-                        
-                            control={<Checkbox checked={checked} onChange={handleCheckboxChange} />}
+                          <FormControlLabel
+                            style={{ color: "gray" }}
+                            control={
+                              <Checkbox
+                                checked={checked}
+                                onChange={handleCheckboxChange}
+                              />
+                            }
                             label="Do you want to change email"
                           />
                         </FormGroup>
@@ -592,13 +540,15 @@ export default function ProjectDetails({ id, action }) {
                   </MDBCardBody>
                 </AccordionDetails>
               </Accordion>
-            </div>
-          </>
-        </MDBCard>
-
+            </MDBCard>
+          </Grid>
+          <Grid item xs={12} md={6}>
+            {/* Second Column */}
+            <MapComponent location={mapLocation} handleLocation={handleChildData} />
+          </Grid>
+        </Grid>
         <Loader open={open} handleClose={handleClose} />
       </form>
-      <MapComponent location={mapLocation} handleLocation={handleChildData} />
       <ErrorMessage
         open={warning}
         handleClose={handleCloseAlert}

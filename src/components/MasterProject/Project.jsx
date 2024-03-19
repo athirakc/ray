@@ -330,7 +330,6 @@ export default function ProjectSummary() {
 
   const handleDelete = async () => {
     const ids = selected.join();
-    console.log(ids);
     Swal.fire({
       title: "Are you sure?",
       text: "You want to delete this!",
@@ -347,7 +346,6 @@ export default function ProjectSummary() {
           },
           details?.sName
         );
-        console.log(response);
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
