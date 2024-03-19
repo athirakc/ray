@@ -82,7 +82,7 @@ export default function ProjectDetails({ id, action }) {
   const [transId, setTransId] = useState(id);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
-  const [mapLocation, setMapLocation] = useState([]);
+  const [mapLocation, setMapLocation] = useState(null);
   const locations = useLocation();
   const details = locations?.state;
 
@@ -131,7 +131,7 @@ export default function ProjectDetails({ id, action }) {
           );
           setStatus({ iId: myObject?.Table[0]?.iStatus });
           setClient(myObject?.Table[0]?.sClient);
-          setMapLocation(myObject?.Table[0]?.Lat_Long || []);
+          setMapLocation(myObject?.Table[0]?.Lat_Long || null);
         }
       } else {
         handleClear();
@@ -188,7 +188,7 @@ export default function ProjectDetails({ id, action }) {
       iChecked: checked ? 1 : 0,
       sClient: client,
       iPayGroup: payGroup?.iId,
-      Lan_Long: `${childData}`,
+      Lan_Long: mapLocation,
     };
     try {
       Swal.fire({
@@ -239,11 +239,11 @@ export default function ProjectDetails({ id, action }) {
     setStatus("");
     setClient("");
     setTransId(0);
-    setMapLocation([]);
+    setMapLocation(null);
   };
 
   const handleChildData = (data) => {
-    setChildData(data);
+   setMapLocation(`${data}`)
   };
 
   const handleDelete = async () => {
@@ -490,6 +490,23 @@ export default function ProjectDetails({ id, action }) {
                             size="small"
                             value={client}
                             onChange={(e) => setClient(e.target.value)}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            id={`form3Example`}
+                            type="text"
+                            autoComplete="off"
+                            label="Lat-Lan"
+                            maxLength={80}
+                            size="small"
+                            value={mapLocation? mapLocation : ''}
+                            onChange={(e) => setMapLocation(e.target.value)}
                             labelStyle={{
                               fontSize: "15px",
                             }}

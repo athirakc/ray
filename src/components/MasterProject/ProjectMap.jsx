@@ -51,7 +51,7 @@ const ProjectMap = ({ location, handleLocation }) => {
         center={[0, 0]} // Fallback to default center if neither liveLocation nor position is available
         zoom={position && position.length? 13 : 2}
         style={{
-          height: "450px",
+          height: "455px",
           width: "100%",
           borderRadius: 5,
           overflow: "hidden",
