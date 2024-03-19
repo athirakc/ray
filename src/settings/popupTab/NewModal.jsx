@@ -203,7 +203,7 @@ export default function NewModal({
     if (!formData.UserName) {
       Swal.fire({
         title: "Error!",
-        text: "Name is required",
+        text: "UserName is required",
         icon: "error",
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
