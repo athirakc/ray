@@ -97,7 +97,11 @@ function Header() {
     } else if (menu.iType == "100") {
       navigate("/Settings", { state: menu });
     } else if (menu.iType == "101") {
-      navigate("/projectSummary", { state: menu });
+      if (menu.iScreenId == "3") {
+        navigate("/projectSummary", { state: menu });
+      } else if (menu.iScreenId == "39") {
+        navigate("/employeeSummary", { state: menu });
+      }
     } else {
       navigate("/Home");
     }
@@ -108,7 +112,6 @@ function Header() {
   const handleMobMenu = (id) => {
     if (id === 25) {
       navigate("/home");
-      
     } else {
       setActiveSubMenuId(id);
     }

@@ -86,7 +86,7 @@ function EnhancedTableHead(props) {
         </TableCell>
         {rows.map((header, index) => {
           if (
-            header !== "Id" &&
+            header !== "iId" &&
             header !== "totalRows" &&
             header !== "sDescription" &&
             header !== "iDeleteSts"
@@ -506,7 +506,7 @@ export default function ProjectSummary() {
                               </TableCell>
                               {Object.keys(data[0]).map((column, index) => {
                                 if (
-                                  column !== "Id" &&
+                                  column !== "iId" &&
                                   column !== "totalRows" &&
                                   column !== "sDescription" &&
                                   column !== "iDeleteSts"

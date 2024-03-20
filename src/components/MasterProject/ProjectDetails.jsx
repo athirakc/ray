@@ -100,7 +100,7 @@ export default function ProjectDetails({ id, action }) {
         const response = await getProjectDetails({ iId: transId });
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          setName(myObject?.Table[0]?.sCompany);
+          setName(myObject?.Table[0]?.sName);
           setCode(myObject?.Table[0]?.sCode);
           setDescription(myObject?.Table[0]?.sDescription);
           setPayGroup(
@@ -212,7 +212,11 @@ export default function ProjectDetails({ id, action }) {
               handleClear();
             });
           } else {
-            setMessage(response?.MessageDescription? response?.MessageDescription : "Something went wrong" );
+            setMessage(
+              response?.MessageDescription
+                ? response?.MessageDescription
+                : "Something went wrong"
+            );
             handleOpenAlert();
           }
         }
@@ -243,7 +247,7 @@ export default function ProjectDetails({ id, action }) {
   };
 
   const handleChildData = (data) => {
-   setMapLocation(`${data}`)
+    setMapLocation(`${data}`);
   };
 
   const handleDelete = async () => {
@@ -347,7 +351,7 @@ export default function ProjectDetails({ id, action }) {
                 <AccordionDetails style={{ padding: 0, margin: 0 }}>
                   <MDBCardBody>
                     <MDBRow className="g-2">
-                    <MDBCol lg="6" md="6" sm="12" xs="12">
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <div className="mb-3">
                           <MDBInput
                             required
@@ -505,7 +509,7 @@ export default function ProjectDetails({ id, action }) {
                             label="Lat-Lan"
                             maxLength={80}
                             size="small"
-                            value={mapLocation? mapLocation : ''}
+                            value={mapLocation ? mapLocation : ""}
                             onChange={(e) => setMapLocation(e.target.value)}
                             labelStyle={{
                               fontSize: "15px",
@@ -513,10 +517,7 @@ export default function ProjectDetails({ id, action }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol
-                      lg="6" md="6" sm="12" xs="12"
-                       
-                      >
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
                         <FormGroup>
                           <FormControlLabel
                             style={{ color: "gray" }}
@@ -538,7 +539,10 @@ export default function ProjectDetails({ id, action }) {
           </Grid>
           <Grid item xs={12} md={6}>
             {/* Second Column */}
-            <MapComponent location={mapLocation} handleLocation={handleChildData} />
+            <MapComponent
+              location={mapLocation}
+              handleLocation={handleChildData}
+            />
           </Grid>
         </Grid>
         <Loader open={open} handleClose={handleClose} />

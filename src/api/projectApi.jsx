@@ -14,6 +14,17 @@ export const getProjectSummary = async (payload) => {
     }
   };
 
+  export const getEmployeeSummary = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}EmployeeSummary`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetEmployeeSummary',error);
+    }
+  };
+
   export const getProjectDelete = async (payload) => {
     try {
       const response = await axios.get(`${baseUrlWEB}DeleteProject`, {
@@ -36,6 +47,18 @@ export const getProjectSummary = async (payload) => {
       console.log('GetProjectDetails',error);
     }
   };
+
+  export const getEmployeeDetails = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}EmployeeDetails`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetEmployeeDetails',error);
+    }
+  };
+
 
   export const getPayGroup = async (payload) => {
     try {
@@ -76,5 +99,14 @@ export const getProjectSummary = async (payload) => {
       return response?.data;
     } catch (error) {
       console.log('PostProject',error);
+    }
+  };
+
+  export const postUpdateEmployee = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}UpdateEmployee`, payload);
+      return response?.data;
+    } catch (error) {
+      console.log('UpdateEmployee',error);
     }
   };
