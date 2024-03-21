@@ -36,8 +36,8 @@ import Loader from "../Loader/Loader";
 import { useForm } from "react-hook-form";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import { getEmployeeDetails, postUpdateEmployee } from "../../api/projectApi";
-import QRCode from "qrcode.react";
-import html2canvas from "html2canvas";
+import QRCode from "qrcode.react"; // Importing QRCode once
+
 import Swal from "sweetalert2";
 
 const radioButtonStyle = {
@@ -65,7 +65,6 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
   const [open, setOpen] = React.useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
-
 
   const handleCloseAlert = (event, reason) => {
     if (reason === "clickaway") {
@@ -132,8 +131,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
   const handleSave = () => {
     const saveData = {
       iId: data,
-      bHOT: checkedHot,
-      bOT: checkedOt,
+      bHOT: checkedHot? 1 : 0,
+      bOT: checkedOt? 1 : 0,
       iUser,
       IsSupervisor: supervisor,
     };
@@ -157,7 +156,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
             showConfirmButton: false,
             timer: 1500,
           }).then(() => {
-            handleClear();
+            handleAllClear()
           });
         }
       }
@@ -172,21 +171,18 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
   };
 
   const downloadQRCode = () => {
-    const qrCodeElement = document.getElementById("qr-code");
-    if (!qrCodeElement) return;
-
-    html2canvas(qrCodeElement, { scale: 10 }) // Increase scale for larger image
-      .then((canvas) => {
-        const url = canvas.toDataURL();
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "qr-code.png";
-        link.click();
-      })
-      .catch((error) => {
-        console.error("Error generating QR code image:", error);
-      });
+    const qrCodeURL = document
+      .getElementById("qrCodeEl")
+      .toDataURL("image/png")
+      .replace("image/png", "image/octet-stream");
+    let aEl = document.createElement("a");
+    aEl.href = qrCodeURL;
+    aEl.download = "QR_Code.png";
+    document.body.appendChild(aEl);
+    aEl.click();
+    document.body.removeChild(aEl);
   };
+
   return (
     <div>
       <div
@@ -369,8 +365,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
                   </MDBRow>
                   <MDBRow className="justify-content-center mb-1">
                     <MDBCol>
-                      <div className="d-flex justify-content-center">
-                        <QRCode id="qr-code" value={text} size={150} />{" "}
+                      <div className="App d-flex justify-content-center">
+                        <QRCode id="qrCodeEl" size={200} value={text} />
                       </div>
                       <Button
                         onClick={downloadQRCode}

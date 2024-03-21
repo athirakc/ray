@@ -220,6 +220,7 @@ export default function EmployeeSummary() {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
+    fetchData()
   };
 
   const handleCloseAlert = (event, reason) => {

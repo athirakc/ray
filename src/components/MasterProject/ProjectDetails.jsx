@@ -73,7 +73,7 @@ export default function ProjectDetails({ id, action }) {
   const [description, setDescription] = useState("");
   const [payGroup, setPayGroup] = useState("");
   const [supervisor, setSupervisor] = useState("");
-  const [appDate, setAppDate] = useState("");
+  const [appDate, setAppDate] = useState(null);
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [checked, setChecked] = useState(false);
@@ -210,6 +210,7 @@ export default function ProjectDetails({ id, action }) {
               timer: 1500,
             }).then(() => {
               handleClear();
+              action()
             });
           } else {
             setMessage(
@@ -237,7 +238,7 @@ export default function ProjectDetails({ id, action }) {
     setDescription("");
     setPayGroup("");
     setSupervisor("");
-    setAppDate(formattedDate);
+    setAppDate(null);
     setEmail("");
     setCompany("");
     setStatus("");
@@ -293,7 +294,18 @@ export default function ProjectDetails({ id, action }) {
           padding={1}
           justifyContent="space-between"
         >
-          <Box></Box>
+        <Box>
+            <Typography
+              style={{
+                color: `${buttonColors}`,
+                margin: 3,
+              }}
+              variant="h6"
+              component="h2"
+            >
+          
+            </Typography>
+          </Box>
           <Box>
             {/* Buttons */}
             <Button

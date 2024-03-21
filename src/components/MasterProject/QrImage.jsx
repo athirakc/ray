@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { Dialog, DialogContent, IconButton } from "@mui/material";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import QRCode from "qrcode.react";
+import QRCode from "qrcode.react"; // Importing QRCode once
 import DownloadIcon from "@mui/icons-material/Download";
-import html2canvas from "html2canvas";
 
 const QrImage = ({ isOpen, imageUrl, handleCloseImagePopup }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -16,21 +15,19 @@ const QrImage = ({ isOpen, imageUrl, handleCloseImagePopup }) => {
     setIsHovered(false);
   };
 
-  const downloadQRCode = () => {
-    const qrCodeElement = document.getElementById("qr-code");
-    if (!qrCodeElement) return;
 
-    html2canvas(qrCodeElement, { scale: 3, logging: false }) // Adjust scale for better clarity
-      .then((canvas) => {
-        const url = canvas.toDataURL("image/png", 10.0);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "qr-code.png";
-        link.click();
-      })
-      .catch((error) => {
-        console.error("Error generating QR code image:", error);
-      });
+
+  const downloadQRCode = () => {
+    const qrCodeURL = document
+      .getElementById("qrCodeEl")
+      .toDataURL("image/png")
+      .replace("image/png", "image/octet-stream");
+    let aEl = document.createElement("a");
+    aEl.href = qrCodeURL;
+    aEl.download = "QR_Code.png";
+    document.body.appendChild(aEl);
+    aEl.click();
+    document.body.removeChild(aEl);
   };
 
   return (
@@ -38,9 +35,12 @@ const QrImage = ({ isOpen, imageUrl, handleCloseImagePopup }) => {
       <DialogContent
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        style={{ position: "relative", width: "fit-content" }} // Ensure width is set to fit the QR code size
+        style={{ position: "relative", width: "fit-content" }}
       >
-        <QRCode id="qr-code" value={imageUrl} size={500} /> {/* Adjust size as needed */}
+        <div className="App">
+          <QRCode id="qrCodeEl" size={500} value={imageUrl} />
+    
+        </div>
         {isHovered && (
           <IconButton
             style={{
