@@ -339,9 +339,11 @@ export default function ProjectSummary() {
     setSelected([]);
     setNavigate(true);
   };
+
   const handleEditClose = () => {
     setSelected([]);
     setNavigate(false);
+    setSearchQuery("")
     fetchData();
   };
 
