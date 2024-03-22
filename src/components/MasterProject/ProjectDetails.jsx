@@ -463,7 +463,7 @@ export default function ProjectDetails({ id, action }) {
                             id={`form3Example`}
                             type="email"
                             autoComplete="off"
-                            label="Email *"
+                            label="Email"
                             maxLength={80}
                             size="small"
                             value={email}
@@ -501,7 +501,7 @@ export default function ProjectDetails({ id, action }) {
                             id={`form3Example`}
                             type="text"
                             autoComplete="off"
-                            label="Client *"
+                            label="Client"
                             maxLength={100}
                             size="small"
                             value={client}

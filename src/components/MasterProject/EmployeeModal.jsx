@@ -54,7 +54,7 @@ const Alert = React.forwardRef(function Alert(props, ref) {
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
 });
 
-export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
+export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSubmit }) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [text, setText] = useState("");
@@ -106,6 +106,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
         setCheckedOt(myObject?.Table[0]?.bOT);
         setSupervisor(myObject?.Table[0]?.iIsSupervisor);
       }
+    }else{
+      handleClear()
     }
     handleClose();
   };
@@ -121,7 +123,14 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
     boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
   };
 
-  const handleClear = () => {};
+  const handleClear = () => {
+    setName("");
+    setCode("");
+    setText("");
+    setCheckedHot(false);
+    setCheckedOt(false);
+    setSupervisor(null);
+  };
 
   const handleAllClear = () => {
     handleCloseModal();
@@ -156,6 +165,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal }) {
             showConfirmButton: false,
             timer: 1500,
           }).then(() => {
+            handleSubmit()
             handleAllClear()
           });
         }

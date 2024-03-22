@@ -101,6 +101,8 @@ function Header() {
         navigate("/projectSummary", { state: menu });
       } else if (menu.iScreenId == "39") {
         navigate("/employeeSummary", { state: menu });
+      } else if (menu.iScreenId == "8") {
+        navigate("/payGroupSummary", { state: menu });
       }
     } else {
       navigate("/Home");

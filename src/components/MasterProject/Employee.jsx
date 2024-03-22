@@ -13,6 +13,7 @@ import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import Checkbox from "@mui/material/Checkbox";
 import EditIcon from "@mui/icons-material/Edit";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -29,7 +30,11 @@ import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import Footer from "../Footer/Footer";
-import { getEmployeeSummary, getProjectDelete } from "../../api/projectApi";
+import {
+  getEmployeeSummary,
+  getProjectDelete,
+  refreshEmployee,
+} from "../../api/projectApi";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import EmployeeModal from "./EmployeeModal";
 import { createRoot } from "react-dom";
@@ -177,7 +182,7 @@ export default function EmployeeSummary() {
   const [id, setId] = React.useState(0);
 
   const [isImageModalOpen, setIsImageModalOpen] = React.useState(false);
-  const [qrcode, setQrcode] = React.useState("")
+  const [qrcode, setQrcode] = React.useState("");
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -204,23 +209,13 @@ export default function EmployeeSummary() {
     setOpen(true);
   };
 
-  const handleOpenModal = () => {
-    setId(0);
-    setIsModalOpen(true);
-  };
-
   const handleEdit = async () => {
     setId(selected[0]);
     setIsModalOpen(true);
   };
 
-  //   const handleNewPage = () => {
-  //     setIsModalOpen(true);
-  //   };
-
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    fetchData()
   };
 
   const handleCloseAlert = (event, reason) => {
@@ -360,18 +355,33 @@ export default function EmployeeSummary() {
   };
 
   const handleImageClick = (text) => {
-    setQrcode(text)
+    setQrcode(text);
     setIsImageModalOpen(true);
     setSelected([]);
   };
 
-  const handleCloseImagePopup = () => {;
-    setQrcode('')
+  const handleCloseImagePopup = () => {
+    setQrcode("");
     setIsImageModalOpen(false);
     setSelected([]);
   };
 
-  
+  const handleSubmit = () => {
+    fetchData();
+  };
+
+  const handleRefresh = async () => {
+    const response = await refreshEmployee();
+    if (response?.Status === "Success") {
+      Swal.fire({
+        icon: "success",
+        title: `${response?.MessageDescription}`,
+        showConfirmButton: false,
+        timer: 1500,
+      });
+    }
+  };
+
   return (
     <>
       <Header />
@@ -400,16 +410,14 @@ export default function EmployeeSummary() {
               padding={1}
               justifyContent="flex-end"
             >
-              {details?.iScreenId === 7 ? null : (
-                <Button
-                  onClick={handleOpenModal}
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  style={buttonStyle}
-                >
-                  New
-                </Button>
-              )}
+              <Button
+                onClick={handleRefresh}
+                variant="contained"
+                startIcon={<RefreshIcon />}
+                style={buttonStyle}
+              >
+                Refresh
+              </Button>
 
               <Button
                 onClick={handleEdit}
@@ -553,15 +561,22 @@ export default function EmployeeSummary() {
                                         {column !== "sBarcode" ? (
                                           `${row[column]}`
                                         ) : (
-                                          <div >
-                                          
-                                          <IconButton
-                                            onClick={() => handleImageClick(`${row[column]}`)}
-                                            sx={{ padding: 0, margin: 0 }}
-                                          >
-                                        <QRCode id="qr-code" value={row[column]} size={10} />
-                                          </IconButton>
-                                        </div>
+                                          <div>
+                                            <IconButton
+                                              onClick={() =>
+                                                handleImageClick(
+                                                  `${row[column]}`
+                                                )
+                                              }
+                                              sx={{ padding: 0, margin: 0 }}
+                                            >
+                                              <QRCode
+                                                id="qr-code"
+                                                value={row[column]}
+                                                size={10}
+                                              />
+                                            </IconButton>
+                                          </div>
                                         )}
                                       </TableCell>
                                     ) : (
@@ -590,15 +605,22 @@ export default function EmployeeSummary() {
                                         {column !== "sBarcode" ? (
                                           `${row[column]}`
                                         ) : (
-                                          <div >
-                                          
-                                          <IconButton
-                                            onClick={() => handleImageClick(`${row[column]}`)}
-                                            sx={{ padding: 0, margin: 0 }}
-                                          >
-                                        <QRCode id="qr-code" value={row[column]} size={20} />
-                                          </IconButton>
-                                        </div>
+                                          <div>
+                                            <IconButton
+                                              onClick={() =>
+                                                handleImageClick(
+                                                  `${row[column]}`
+                                                )
+                                              }
+                                              sx={{ padding: 0, margin: 0 }}
+                                            >
+                                              <QRCode
+                                                id="qr-code"
+                                                value={row[column]}
+                                                size={20}
+                                              />
+                                            </IconButton>
+                                          </div>
                                         )}
                                       </TableCell>
                                     )}
@@ -670,8 +692,9 @@ export default function EmployeeSummary() {
         isOpen={isModalOpen}
         data={id}
         handleCloseModal={handleCloseModal}
+        handleSubmit={handleSubmit}
       />
-        <QrImage
+      <QrImage
         isOpen={isImageModalOpen}
         imageUrl={qrcode}
         handleCloseImagePopup={handleCloseImagePopup}

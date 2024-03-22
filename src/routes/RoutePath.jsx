@@ -11,6 +11,7 @@ import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import PublicRoute from "../components/PublicRoute/PublicRoute";
 import ProjectSummary from "../components/MasterProject/Project";
 import EmployeeSummary from "../components/MasterProject/Employee";
+import PayGroupSummary from "../components/MasterProject/PayGroup/PayGroupSummary";
 
 export default function RoutesPath() {
   return (
@@ -20,6 +21,7 @@ export default function RoutesPath() {
       <Route path="/summary" element={<ProtectedRoute><SummaryPage /></ProtectedRoute>} />
       <Route path="/projectSummary" element={<ProtectedRoute><ProjectSummary /></ProtectedRoute>} />
       <Route path="/employeeSummary" element={<ProtectedRoute><EmployeeSummary /></ProtectedRoute>} />
+      <Route path="/payGroupSummary" element={<ProtectedRoute><PayGroupSummary /></ProtectedRoute>} />
       {/* ------------------REPORTS----------------------------------- */}
 
       <Route path="/Reportsummary" element={<ProtectedRoute><ReportSummaryPage /></ProtectedRoute>} />
