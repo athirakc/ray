@@ -20,7 +20,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import Loader from "../Loader/Loader";
-import { Button, IconButton, TextField } from "@mui/material";
+import { Button, CircularProgress, IconButton, TextField } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -180,6 +180,7 @@ export default function EmployeeSummary() {
   const [warning, setWarning] = React.useState(false);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [id, setId] = React.useState(0);
+  const [loading, setloading] = React.useState(false);
 
   const [isImageModalOpen, setIsImageModalOpen] = React.useState(false);
   const [qrcode, setQrcode] = React.useState("");
@@ -230,7 +231,7 @@ export default function EmployeeSummary() {
   };
 
   const fetchData = async () => {
-    handleOpen();
+   setloading(true)
     setSelected([]);
     let response = await getEmployeeSummary({
       DisplayLength: rowsPerPage,
@@ -238,7 +239,7 @@ export default function EmployeeSummary() {
       Search: searchQuery,
     });
     setData(response);
-    handleClose();
+  setloading(false)
   };
 
   React.useEffect(() => {
@@ -699,6 +700,7 @@ export default function EmployeeSummary() {
         imageUrl={qrcode}
         handleCloseImagePopup={handleCloseImagePopup}
       />
+      {loading && <CircularIndeterminate />}
       <Footer />
     </>
   );
@@ -767,3 +769,22 @@ const TablePaginationActions = (props) => {
     </div>
   );
 };
+
+function CircularIndeterminate() {
+  return (
+    <Box
+      sx={{
+        position: "fixed",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  );
+}

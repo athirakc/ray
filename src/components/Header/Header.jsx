@@ -86,6 +86,7 @@ function Header() {
   };
   const screenIdsAttendance = ["16", "42", "23", "38", "40", "17"]; //menu.iType===2
   const handleClickEvent = async (menu) => {
+    console.log(menu);
     if (menu.iType == "1") {
       navigate("/summary", { state: menu });
     } else if (screenIdsAttendance.includes(menu.iScreenId.toString())) {
@@ -103,6 +104,12 @@ function Header() {
         navigate("/employeeSummary", { state: menu });
       } else if (menu.iScreenId == "8") {
         navigate("/payGroupSummary", { state: menu });
+      }else if(menu.iScreenId == "24"){
+        navigate("/publicHolidaySummary", { state: menu });
+      }else if(menu.iScreenId == "41"){
+        navigate("/formDesSummary", { state: menu });
+      }else{
+        navigate("/Home");
       }
     } else {
       navigate("/Home");

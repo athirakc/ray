@@ -49,6 +49,18 @@ export const getProjectSummary = async (payload) => {
     }
   };
 
+  export const deleteP_Holiday = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}DeleteP_Holiday`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('DeleteP_Holiday',error);
+      return error?.response?.data
+    }
+  };
+
   export const getProjectDetails = async (payload) => {
     try {
       const response = await axios.get(`${baseUrlWEB}ProjectDetails`, {
@@ -79,6 +91,28 @@ export const getProjectSummary = async (payload) => {
       return response?.data;
     } catch (error) {
       console.log('PayGroupDetails',error);
+    }
+  };
+
+  export const publicHolidayDetails = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}P_HolidayDetails`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('P_HolidayDetails',error);
+    }
+  };
+
+  export const formDataDetails = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}FormDataDetails`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('FormDataDetails',error);
     }
   };
 
@@ -126,6 +160,28 @@ export const getProjectSummary = async (payload) => {
     }
   };
 
+  export const publicHolidaySummary = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}P_HolidaySummary`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('P_HolidaySummary',error);
+    }
+  };
+
+  export const formDataSummary = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}FormDataSummary`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('FormDataSummary',error);
+    }
+  };
+
   export const postProject = async (payload) => {
     try {
       const response = await axios.post(`${baseUrlWEB}PostProject`, payload);
@@ -153,6 +209,24 @@ export const getProjectSummary = async (payload) => {
     }
   };
 
+  export const postP_Holiday = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}PostP_Holiday`, payload);
+      return response?.data;
+    } catch (error) {
+      console.log('PostP_Holiday',error);
+    }
+  };
+
+  export const postFormData = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}PostFormData`, payload);
+      return response?.data;
+    } catch (error) {
+      console.log('PostFormData',error);
+    }
+  };
+
   export const refreshEmployee = async (payload) => {
     try {
       const response = await axios.get(`${baseUrlWEB}RefreshEmployee`, {
@@ -161,5 +235,27 @@ export const getProjectSummary = async (payload) => {
       return response?.data;
     } catch (error) {
       console.log('RefreshEmployee',error);
+    }
+  };
+
+  export const getForms = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetForms`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetForms',error);
+    }
+  };
+
+  export const getFormsType = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetFormsType`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetFormsType',error);
     }
   };

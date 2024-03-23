@@ -98,7 +98,6 @@ export default function AutoComplete5({
                 borderColor: "#ddd",
                 borderRadius: "10px",
                 fontSize: "15px",
-
                 height: "20px",
                 paddingLeft: "6px",
               },

@@ -17,7 +17,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import Loader from "../../Loader/Loader";
-import { Button, IconButton, TextField } from "@mui/material";
+import { Button, CircularProgress, IconButton, TextField } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -163,6 +163,7 @@ export default function PayGroupSummary() {
   const [warning, setWarning] = React.useState(false);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [id, setId] = React.useState(0);
+  const [loading, setloading] = React.useState(false);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -201,7 +202,7 @@ export default function PayGroupSummary() {
   };
 
   const fetchData = async () => {
-    handleOpen();
+   setloading(true)
     setNavigate(false);
     setSelected([]);
     let response = await payGroupSummary({
@@ -210,7 +211,7 @@ export default function PayGroupSummary() {
       Search: searchQuery,
     });
     setData(response);
-    handleClose();
+   setloading(false)
   };
 
   React.useEffect(() => {
@@ -594,6 +595,7 @@ export default function PayGroupSummary() {
           handleClose={handleCloseAlert}
           message={message}
         />
+        {loading && <CircularIndeterminate />}
       </Box>
       <Footer />
     </>
@@ -663,3 +665,22 @@ const TablePaginationActions = (props) => {
     </div>
   );
 };
+
+function CircularIndeterminate() {
+    return (
+      <Box
+        sx={{
+          position: "fixed",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
