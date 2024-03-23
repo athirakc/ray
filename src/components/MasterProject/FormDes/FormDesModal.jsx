@@ -14,7 +14,8 @@ import {
   postFormData,
 } from "../../../api/projectApi";
 import AutoComplete6 from "../../AutoComplete/AutoComplete6";
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { fileUpload } from "../../../api/apiCall";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -39,7 +40,9 @@ export default function FormDesModal({
   const [type, setType] = useState("");
   const [slNo, setSlNo] = useState("");
   const [description, setDescription] = useState("");
-  const [image, setImage] = useState([]);
+  const [file, setFile] = useState(null);
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageName, setImageName] = useState("");
   const [open, setOpen] = React.useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
@@ -68,19 +71,25 @@ export default function FormDesModal({
 
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
-        console.log(myObject);
         setId(data);
         setForm({
           sName: myObject?.Table[0]?.sForm,
           iId: myObject?.Table[0]?.iForm,
         });
         setType({
-          sName: myObject?.Table[0]?.sForm,
+          sName: myObject?.Table[0]?.sType,
           iId: myObject?.Table[0]?.iType,
         });
         setSlNo(myObject?.Table[0]?.iSiNo);
         setDescription(myObject?.Table[0]?.sDescription);
-        setImage(myObject?.Table[0]);
+        if (myObject?.Table[0]?.sImage) {
+          const urlSegments = myObject?.Table[0]?.sImage.split("/");
+          const imageName = urlSegments[urlSegments.length - 1];
+          setImageName(imageName);
+        } else {
+          setImageName("");
+        }
+        setImageUrl(myObject?.Table[0]?.sImage);
       }
     } else {
       handleClear();
@@ -105,6 +114,8 @@ export default function FormDesModal({
     setType("");
     setSlNo("");
     setDescription("");
+    setFile(null);
+    setImageUrl("");
   };
 
   const handleAllClear = () => {
@@ -120,9 +131,9 @@ export default function FormDesModal({
       iType: type?.iId,
       iSiNo: slNo,
       sDescription: description,
-      sImage: null,
+      sImage: imageName,
     };
-    console.log(saveData);
+    let formData = new FormData();
     Swal.fire({
       title: "Are you sure?",
       text: "You want to Save this!",
@@ -134,8 +145,16 @@ export default function FormDesModal({
       if (result.value) {
         handleOpen();
         const response = await postFormData(saveData);
+        let response2
+        if (file) {
+          formData.append("10", 10);
+          formData.append(`imageFiles`, file);
+           response2 = await fileUpload(formData);
+        }else{
+            response2={Status: 'Success'}
+        }
         handleClose();
-        if (response?.Status === "Success") {
+        if (response?.Status === "Success" && response2?.Status === "Success") {
           Swal.fire({
             title: "Saved",
             text: "Your file has been Saved!",
@@ -146,6 +165,9 @@ export default function FormDesModal({
             handleSubmit();
             handleAllClear();
           });
+        } else {
+          setMessage(response?.MessageDescription);
+          handleOpenAlert();
         }
       }
     });
@@ -156,6 +178,23 @@ export default function FormDesModal({
   };
   const handleOpen = () => {
     setOpen(true);
+  };
+
+  const handleFileChange = (event) => {
+    const uploadedFile = event.target.files[0];
+    setImageName(uploadedFile.name)
+    setFile(uploadedFile);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImageUrl(reader.result);
+    };
+    reader.readAsDataURL(uploadedFile);
+  };
+
+  const handleClearImage = () => {
+    setFile(null);
+    setImageUrl("");
+    setImageName("")
   };
 
   return (
@@ -234,7 +273,7 @@ export default function FormDesModal({
                         value={slNo}
                         id="form6Example3"
                         type="number"
-                        label="Name"
+                        label="SL.NO"
                         onChange={(e) => setSlNo(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
@@ -270,33 +309,45 @@ export default function FormDesModal({
                     </MDBCol>
                   </MDBRow>
                   {form.iId === 9 ? (
-                    <MDBRow className="mb-4">
-                      <div
-                        className="file-upload-container"
-                        style={{
-                          textAlign: "center",
-                          border: "3px dashed rgb(210, 227, 244)",
-                          padding: "0.2rem",
-                          position: "relative",
-                          cursor: "pointer",
-                          borderRadius: 10,
-                          height: "50px",
-                          width: "70px",
-                          paddingLeft: "0.2rem",
-                          marginLeft: 10,
-                        }}
-                      >
-                        <Button component="label">
-                          <div>
-                            <AddAPhotoIcon style={{ color: "#adacac" }} />
-                          </div>
+                    <MDBRow className="mb-4" style={{ textAlign: "center" }}>
+                      {imageUrl && (
+                        <div
+                          className="mb-2"
+                          style={{ display: "inline-block" }}
+                        >
+                          <img
+                            src={imageUrl}
+                            alt="Uploaded Image"
+                            style={{ maxWidth: "100px", maxHeight: "70px" }}
+                          />
+                        </div>
+                      )}
+                      {imageUrl !== "" ? (
+                        <Button
+                          component="label"
+                          role={undefined}
+                          variant="contained"
+                          sx={{ textTransform: "none" }}
+                          tabIndex={-1}
+                          onClick={handleClearImage}
+                        >
+                          Clear
+                        </Button>
+                      ) : (
+                        <Button
+                          component="label"
+                          role={undefined}
+                          variant="contained"
+                          sx={{ textTransform: "none" }}
+                          tabIndex={-1}
+                        >
+                          Choose File
                           <VisuallyHiddenInput
                             type="file"
-
-                            // onChange={(e) => handleFileChange(e)}
+                            onChange={handleFileChange}
                           />
                         </Button>
-                      </div>
+                      )}
                     </MDBRow>
                   ) : null}
                 </Box>

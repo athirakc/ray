@@ -61,6 +61,18 @@ export const getProjectSummary = async (payload) => {
     }
   };
 
+  export const deleteFormData = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}DeleteFormData`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('DeleteFormData',error);
+      return error?.response?.data
+    }
+  };
+
   export const getProjectDetails = async (payload) => {
     try {
       const response = await axios.get(`${baseUrlWEB}ProjectDetails`, {

@@ -22,17 +22,14 @@ import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Header from "../../Header/Header";
-import FirstPageIcon from "@mui/icons-material/FirstPage";
-import LastPageIcon from "@mui/icons-material/LastPage";
 import Footer from "../../Footer/Footer";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
-  deletePayGroup,
+  deleteFormData,
   formDataSummary,
   getForms,
   getFormsType,
-  payGroupSummary,
 } from "../../../api/projectApi";
 import AutoComplete6 from "../../AutoComplete/AutoComplete6";
 import FormDesModal from "./FormDesModal";
@@ -246,7 +243,6 @@ export default function FormDesSummary() {
     });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
-      console.log(myObject);
       setData(myObject.Table);
     } else {
       setData([]);
@@ -330,7 +326,7 @@ export default function FormDesSummary() {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
-        const response = await deletePayGroup(
+        const response = await deleteFormData(
           {
             iId: ids,
             iUser,
@@ -374,9 +370,7 @@ export default function FormDesSummary() {
   };
 
   React.useEffect(() => {
-    if (!form?.iId) {
-      setFormType("");
-    }
+    setFormType("")
   }, [form]);
 
   return (
