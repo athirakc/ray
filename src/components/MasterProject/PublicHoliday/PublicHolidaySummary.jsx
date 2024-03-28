@@ -158,7 +158,7 @@ function EnhancedTableToolbar(props) {
               value={year}
               label="Year"
               sx={{
-                fontSize: '0.875rem', // Adjust the font size
+                fontSize: "0.875rem", // Adjust the font size
               }}
               onChange={handleChange}
             >
@@ -250,9 +250,8 @@ export default function PublicHolidaySummary() {
   };
 
   const fetchData = async () => {
-   setloading(true)
+    setloading(true);
     setNavigate(false);
-    setSelected([]);
     let response = await publicHolidaySummary({
       DisplayLength: rowsPerPage,
       DisplayStart: displayStart,
@@ -260,7 +259,7 @@ export default function PublicHolidaySummary() {
       iYear: year,
     });
     setData(response);
-setloading(false)
+    setloading(false);
   };
 
   React.useEffect(() => {
@@ -431,9 +430,10 @@ setloading(false)
               </Button>
               <Button
                 onClick={handleDelete}
+                disabled={selected.length !== 1}
                 variant="contained"
                 startIcon={<DeleteIcon />}
-                style={selected.length !== 0 ? buttonStyle : buttonStyle2}
+                style={selected.length === 1 ? buttonStyle : buttonStyle2}
               >
                 Delete
               </Button>
@@ -716,20 +716,20 @@ const TablePaginationActions = (props) => {
 };
 
 function CircularIndeterminate() {
-    return (
-      <Box
-        sx={{
-          position: "fixed",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-        }}
-      >
-        <CircularProgress />
-      </Box>
-    );
-  }
+  return (
+    <Box
+      sx={{
+        position: "fixed",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  );
+}

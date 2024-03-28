@@ -221,7 +221,6 @@ export default function ProjectSummary() {
   const fetchData = async () => {
     setloading(true)
     setNavigate(false);
-    setSelected([]);
     let response = await getProjectSummary({
       DisplayLength: rowsPerPage,
       DisplayStart: displayStart,
@@ -403,10 +402,11 @@ export default function ProjectSummary() {
                   Edit
                 </Button>
                 <Button
+                  disabled={selected.length !== 1}
                   onClick={handleDelete}
                   variant="contained"
                   startIcon={<DeleteIcon />}
-                  style={selected.length !== 0 ? buttonStyle : buttonStyle2}
+                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
                 >
                   Delete
                 </Button>

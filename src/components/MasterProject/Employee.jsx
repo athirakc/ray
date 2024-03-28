@@ -232,7 +232,6 @@ export default function EmployeeSummary() {
 
   const fetchData = async () => {
    setloading(true)
-    setSelected([]);
     let response = await getEmployeeSummary({
       DisplayLength: rowsPerPage,
       DisplayStart: displayStart,
@@ -335,6 +334,7 @@ export default function EmployeeSummary() {
             timer: 1500,
           });
           setSelected([]);
+          
         } else {
           setMessage(response?.MessageDescription);
           handleOpenAlert();
@@ -431,9 +431,10 @@ export default function EmployeeSummary() {
               </Button>
               <Button
                 onClick={handleDelete}
+                disabled={selected.length !== 1}
                 variant="contained"
                 startIcon={<DeleteIcon />}
-                style={selected.length !== 0 ? buttonStyle : buttonStyle2}
+                style={selected.length === 1 ? buttonStyle : buttonStyle2}
               >
                 Delete
               </Button>

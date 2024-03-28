@@ -86,7 +86,7 @@ function EnhancedTableHead(props) {
                 padding="normal"
                 sortDirection={orderBy === header ? order : false}
               >
-                {header?.slice(1)}
+                {header === "fMin_hr_HalfDay"? "MinHrHalfDay" :header?.slice(1)}
               </TableCell>
             );
           }
@@ -204,7 +204,6 @@ export default function PayGroupSummary() {
   const fetchData = async () => {
    setloading(true)
     setNavigate(false);
-    setSelected([]);
     let response = await payGroupSummary({
       DisplayLength: rowsPerPage,
       DisplayStart: displayStart,
@@ -384,9 +383,10 @@ export default function PayGroupSummary() {
               </Button>
               <Button
                 onClick={handleDelete}
+                disabled={selected.length !== 1}
                 variant="contained"
                 startIcon={<DeleteIcon />}
-                style={selected.length !== 0 ? buttonStyle : buttonStyle2}
+                style={selected.length === 1 ? buttonStyle : buttonStyle2}
               >
                 Delete
               </Button>

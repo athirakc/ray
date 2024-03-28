@@ -43,29 +43,20 @@ const SearchBox = React.memo(({ initialItems, selected, params, handleChild }) =
     setItems(newItems);
   }, [initialItems, selected]);
 
-  //give filtereditems instead of initialitem if select all needed to check all filtereditems only
   const handleSelectAll = () => {
-    if (selectAll) {
-      setItems((prevItems) => {
-        const updatedItems = { ...prevItems };
-        for (const item of initialItems) {
-          updatedItems[item.iId] = false;
-        }
-        return updatedItems;
-      });
-    } else {
-      setItems((prevItems) => {
-        const updatedItems = { ...prevItems };
-        for (const item of initialItems) {
-          updatedItems[item.iId] = true;
-        }
-        return updatedItems;
-      });
-    }
+    // Toggle select all
     setSelectAll(!selectAll);
+    setItems((prevItems) => {
+      const updatedItems = { ...prevItems };
+      for (const item of initialItems) {
+        updatedItems[item.iId] = !selectAll;
+      }
+      return updatedItems;
+    });
   };
 
   const handleItemToggle = (iId) => {
+    // Toggle the state of a single item
     setItems((prevItems) => {
       const updatedItems = { ...prevItems };
       updatedItems[iId] = !prevItems[iId];
@@ -74,36 +65,12 @@ const SearchBox = React.memo(({ initialItems, selected, params, handleChild }) =
   };
 
   useEffect(() => {
-    if (filteredItems.length > 0) {
-      const allSelected = initialItems.every((item) => items[item.iId]);
-      setSelectAll(allSelected);
-    } else {
-      setSelectAll(false);
-    }
-    handleChild(items)
-  }, [filteredItems, items]);
+    // Check if all items are selected
+    const allSelected = initialItems.every((item) => items[item.iId]);
+    setSelectAll(allSelected);
+    handleChild(items); // Call the handler with updated items
+  }, [items]); // Remove unnecessary dependency to avoid infinite loop
 
-  useEffect(() => {
-    // Create an array of selected item IDs
-    const selectediId = Object.keys(items).filter((iId) => items[iId]);
-
-    const selectediIdString = Object.keys(items)
-      .filter((iId) => items[iId])
-      .map(String);
-    // Create an array of titles for the selected items
-    const selectedTitles = initialItems
-      .filter((item) => selectediIdString.includes(String(item.iId)))
-      .map((item) => item.title);
-
-    // Pass the selected IDs, params, and selected titles to the handler
-  }, [items, params]);
-
-  // useEffect(() => {
-  //   if (searchTerm === "") {
-  //     setfilteredItems(initialItems);
-  //     setDisplayLimit("50")
-  //   }
-  // }, [searchTerm, displayLimit, initialItems]);
   return (
     <Root>
       <InputWrapper id="inputwrapperSB">
@@ -150,7 +117,6 @@ const SearchBox = React.memo(({ initialItems, selected, params, handleChild }) =
             <IconButton
               onClick={() => {
                 setDisplayLimit((prevLimit) => prevLimit + 50); // Increase the display limit
-                // Display the next set of items
               }}
             >
               +

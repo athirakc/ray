@@ -276,7 +276,8 @@ export default function ProjectDetails({ id, action }) {
             showConfirmButton: false,
             timer: 1500,
           });
-          setSelected([]);
+          handleClear();
+          action()
         } else {
           setMessage(response?.MessageDescription);
           handleOpenAlert();

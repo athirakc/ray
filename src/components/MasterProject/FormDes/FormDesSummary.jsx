@@ -235,7 +235,6 @@ export default function FormDesSummary() {
   };
   const fetchData = async () => {
     setNavigate(false);
-    setSelected([]);
     setloading(true);
     let response = await formDataSummary({
       iForm: form?.iId ? form?.iId : 0,
@@ -421,9 +420,10 @@ export default function FormDesSummary() {
               </Button>
               <Button
                 onClick={handleDelete}
+                disabled={selected.length !== 1}
                 variant="contained"
                 startIcon={<DeleteIcon />}
-                style={selected.length !== 0 ? buttonStyle : buttonStyle2}
+                style={selected.length === 1 ? buttonStyle : buttonStyle2}
               >
                 Delete
               </Button>
