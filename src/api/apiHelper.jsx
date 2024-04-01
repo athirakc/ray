@@ -114,3 +114,31 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
       console.log('GenerateExcelReport',error);
     }
   };
+  //BestEmployeeSummary
+  export const BestEmployeeSummary = async ({displayLength,displayStart,Month,year,iEmployee,M_Y_Type,Category,searchKey}) => {
+      try {
+        const response = await axios.get(`${baseUrlWEB}BestEmployeeSummary?iMonth=${Month}&iYear=${year}&iEmployee=${iEmployee}&iM_Y_Type=${M_Y_Type}&iCategory=${Category}&DisplayLength=${displayLength}&DisplayStart=${displayStart}&Search=${searchKey}`);
+        return response?.data;
+      } catch (error) {
+        console.log('BestEmployeeSummary',error);
+      }
+  };
+    //DeleteBestEmployee
+    export const DeleteBestEmployee = async ({iIds,iUser}) => {
+      try {
+        const response = await axios.get(`${baseUrlWEB}DeleteBestEmployee?iId=${iIds}&iUser=${iUser}`);
+        return response?.data;
+      } catch (error) {
+        console.log('DeleteBestEmployee',error);
+      }
+  };
+   //PostBestEmployee
+   export const PostBestEmployee = async (formData) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}PostBestEmployee`,formData);
+      return response?.data;
+    } catch (error) {
+      console.log('PostBestEmployee',error);
+    }
+};
+
