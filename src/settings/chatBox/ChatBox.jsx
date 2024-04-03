@@ -35,7 +35,7 @@ import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
-import { buttonColors, secondaryColorTheme } from "../../../../src/config";
+
 import NoteAltIcon from "@mui/icons-material/NoteAlt";
 import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
@@ -58,6 +58,7 @@ import {
 import Loader from "../../components/Loader/Loader";
 import CheckBox from "./CheckBox/CheckBox";
 import DownloadIcon from "@mui/icons-material/Download";
+import { buttonColors, secondaryColorTheme } from "../../config";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
