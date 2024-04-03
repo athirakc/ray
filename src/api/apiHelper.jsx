@@ -1,5 +1,5 @@
 import axios from "axios"
-import { baseUrlWEB } from "../config";
+import { baseUrl, baseUrlWEB } from "../config";
 
 
 export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
@@ -114,3 +114,94 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
       console.log('GenerateExcelReport',error);
     }
   };
+  //BestEmployeeSummary
+  export const BestEmployeeSummary = async ({displayLength,displayStart,Month,year,iEmployee,M_Y_Type,Category,searchKey}) => {
+      try {
+        const response = await axios.get(`${baseUrlWEB}BestEmployeeSummary?iMonth=${Month}&iYear=${year}&iEmployee=${iEmployee}&iM_Y_Type=${M_Y_Type}&iCategory=${Category}&DisplayLength=${displayLength}&DisplayStart=${displayStart}&Search=${searchKey}`);
+        return response?.data;
+      } catch (error) {
+        console.log('BestEmployeeSummary',error);
+      }
+  };
+    //DeleteBestEmployee
+    export const DeleteBestEmployee = async ({iIds,iUser}) => {
+      try {
+        const response = await axios.get(`${baseUrlWEB}DeleteBestEmployee?iId=${iIds}&iUser=${iUser}`);
+        return response?.data;
+      } catch (error) {
+        console.log('DeleteBestEmployee',error);
+      }
+  };
+   //PostBestEmployee
+   export const PostBestEmployee = async (formData) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}PostBestEmployee`,formData);
+      return response?.data;
+    } catch (error) {
+      console.log('PostBestEmployee',error);
+    }
+};
+
+ //ChatBox_GetUser or Receivers
+ export const ChatBox_GetUser = async (search) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetUser?sSearch=${search}`);
+    return response?.data;
+  } catch (error) {
+    console.log('ChatBox_GetUser',error);
+  }
+};
+ //PostChat
+ export const PostChat = async (formData) => {
+  try {
+    const response = await axios.post(`${baseUrlWEB}PostChat`,formData);
+    return response?.data;
+  } catch (error) {
+    console.log('PostChat',error);
+  }
+};
+
+//FileUploadChatBox
+export const FileUploadChatBox = async (formData) => {
+  try {
+    const config = {
+      headers: { "Content-Type": "multipart/form-data" },
+  };
+    const response = await axios.post(`${baseUrl}FileUpload`,formData,config);
+    return response?.data;
+  } catch (error) {
+    console.log('FileUploadChatBox',error);
+  }
+};
+
+//ChatSummary
+export const ChatSummary = async ( {displayLength,
+  displayStart,
+  searchKey}) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}ChatSummary?DisplayLength=${displayLength}&DisplayStart=${displayStart}&Search=${searchKey}`);
+    return response?.data;
+  } catch (error) {
+    console.log('ChatSummary',error);
+  }
+};
+
+ //DeleteChat
+ export const DeleteChat = async ({iIds,iUser}) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}DeleteChat?iId=${iIds}&iUser=${iUser}`);
+    return response?.data;
+  } catch (error) {
+    console.log('DeleteChat',error);
+  }
+};
+
+ //ChatDetails
+ export const ChatDetails = async ({iId}) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}ChatDetails?iId=${iId}`);
+    return response?.data;
+  } catch (error) {
+    console.log('ChatDetails',error);
+  }
+};
