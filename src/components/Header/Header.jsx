@@ -190,7 +190,7 @@ function Header() {
             <img
               alt="Logo"
               src={sangImage}
-              style={{  width: 50, height: 50 }}
+              style={{  width: 45, height: 50 }}
             />
 
             <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>

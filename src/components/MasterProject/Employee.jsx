@@ -307,42 +307,6 @@ export default function EmployeeSummary() {
     })
   );
 
-  const handleDelete = async () => {
-    const ids = selected.join();
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You want to delete this!",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes",
-    }).then(async (result) => {
-      if (result.value) {
-        const response = await getProjectDelete(
-          {
-            iId: ids,
-            iUser,
-          },
-          details?.sName
-        );
-        if (response?.Status === "Success") {
-          Swal.fire({
-            title: "Deleted",
-            text: "Your file has been deleted!",
-            icon: "success",
-            showConfirmButton: false,
-            timer: 1500,
-          });
-          setSelected([]);
-          
-        } else {
-          setMessage(response?.MessageDescription);
-          handleOpenAlert();
-        }
-        fetchData();
-      }
-    });
-  };
 
   const handleExcel = async () => {
     const Id = ["iId"];
@@ -429,15 +393,7 @@ export default function EmployeeSummary() {
               >
                 Edit
               </Button>
-              <Button
-                onClick={handleDelete}
-                disabled={selected.length !== 1}
-                variant="contained"
-                startIcon={<DeleteIcon />}
-                style={selected.length === 1 ? buttonStyle : buttonStyle2}
-              >
-                Delete
-              </Button>
+             
               <Button
                 onClick={handleExcel}
                 variant="contained"

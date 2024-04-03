@@ -8,6 +8,7 @@ import {
 } from "react-leaflet";
 import { Box } from "@mui/material";
 import "leaflet/dist/leaflet.css";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
 
 function ClickHandler({ setPosition }) {
   useMapEvents({
@@ -49,7 +50,7 @@ const ProjectMap = ({ location, handleLocation }) => {
     >
       <MapContainer
         center={[0, 0]} // Fallback to default center if neither liveLocation nor position is available
-        zoom={position && position.length? 13 : 2}
+        zoom={position && position.length ? 13 : 2}
         style={{
           height: "455px",
           width: "100%",
