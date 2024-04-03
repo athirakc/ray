@@ -34,7 +34,7 @@ import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
-import { buttonColors, secondaryColorTheme } from "../../../../src/config";
+
 import NoteAltIcon from "@mui/icons-material/NoteAlt";
 import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
@@ -47,6 +47,7 @@ import AutoComplete2 from "./AutoComplete2";
 import EnhancedTable from "./BestEmployeeTable";
 import { BestEmployeeSummary, DeleteBestEmployee, PostBestEmployee } from "../../api/apiHelper";
 import Loader from "../../components/Loader/Loader";
+import { buttonColors, secondaryColorTheme } from "../../config";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
