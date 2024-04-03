@@ -125,9 +125,11 @@ function ChatBox() {
   const [mode, setMode] = useState("new");
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const [existingFiles, setexistingFiles] = useState([])
   const [files, setFiles] = useState([]);
   const [fileNames, setFileNames] = useState([]);
   const [receiverListExist, setreceiverListExist] = useState([])
+  const [allFiles, setAllFiles] = useState([]);
 
   
 
@@ -158,14 +160,27 @@ function ChatBox() {
     
     if (fileToAdd) {
       const timestamp = new Date().toISOString().replace(/[^0-9]/g, ""); // Create a timestamp
-      const modifiedName = `${iUser}_${timestamp}_${fileToAdd.name}`;
+      
+      const nameParts = fileToAdd.name.split('.'); // Split the file name to separate the extension
+      const extension = nameParts.pop().toLowerCase(); // Remove the last part (extension)
+      const baseName = nameParts.join('.'); // Rejoin the remaining parts in case the name contained periods
+      const modifiedName = `${baseName}__${iUser}_${timestamp}.${extension}`; // Construct the modified name
+
       formData1.append("iType",11);
-    formData1.append("imageFiles", fileToAdd);
+    formData1.append("imageFiles", fileToAdd,modifiedName);
     const response = await FileUploadChatBox(formData1);
     
     if(response?.Status =="Success"){
       setFiles((prevFiles) => [...prevFiles, fileToAdd]);
-      setFileNames((prevNames) => [...prevNames, fileToAdd.name]);
+      setAllFiles(prevFiles => [
+        ...prevFiles,
+        {
+            url: null, // URL to access the uploaded file
+            file: fileToAdd, // File object
+            name: modifiedName // Name of the file
+        }
+    ]);
+    setFileNames(prevNames => [...prevNames, modifiedName]);
       newFileRef.current = null; // Clear the ref
   
       if (fileInput) {
@@ -198,6 +213,30 @@ function ChatBox() {
       console.log(error);
   }
   };
+
+  const handleDownload = (fileObj) => {
+    if (fileObj.url) {
+      // It's an existing file, download it from the URL
+      const link = document.createElement('a');
+      link.href = fileObj.url;
+      link.download = fileObj.name;
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else if (fileObj.file) {
+      // It's a newly uploaded file, create a URL and download it
+      const url = window.URL.createObjectURL(fileObj.file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileObj.name;
+      document.body.appendChild(link);
+      link.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+    }
+  };
+  
   // Handler for the Download button click
   const handleDownloadFile = (file, index) => {
     // Create a URL for the file
@@ -213,12 +252,34 @@ function ChatBox() {
     a.remove();
   };
 
+  //download if existing file
+  const handleDownloadFile_ExistingFile = async(url, filename) => {
+    
+  
+  try {
+    const link = document.createElement('a');
+  link.href = url;
+  link.download = filename; // Set the download attribute with a filename
+  link.target = '_blank'; // Optional: if you want to open it in a new tab first
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  } catch (error) {
+    console.error('Fetch error:', error);
+  }
+  };
+
+  // const handleDeleteFile = (index) => {
+  //   const updatedFiles = allFiles.filter((_, i) => i !== index);
+  //   setAllFiles(updatedFiles);
+  // };
   // Handler for the Delete button click
   const handleDeleteFile = (index) => {
     // Filter out the file at the specific index
-    const newFiles = files.filter((_, i) => i !== index);
+    const newFiles = allFiles.filter((_, i) => i !== index);
     const newFileNames = fileNames.filter((_, i) => i !== index);
-    setFiles(newFiles);
+    setAllFiles(newFiles);
+    setFiles([]);
     setFileNames(newFileNames);
   };
   const setcheckBoxData =(data) => {
@@ -270,7 +331,9 @@ function ChatBox() {
     setdisplayStart(0);
     setsearchKey("");
     setchangesTriggered(true);
-
+    setFileNames([])
+    setFiles([])
+    setAllFiles([])
     // As we want to fetch data only when pageTitle changes,
     // we call the fetchData function directly in this effect.
     fetchData(resetFormData);
@@ -298,7 +361,7 @@ function ChatBox() {
         return
       }
       const response = await ChatDetails({iId})
-      
+     
       const resultData = JSON.parse(response.ResultData).Table[0]
       const resultData1 = JSON.parse(response.ResultData).Table1
       const dateParts = resultData.sStartDate.split("-");
@@ -307,6 +370,23 @@ function ChatBox() {
       const formattedEndDate = `${endDateParts[2]}-${endDateParts[1]}-${endDateParts[0]}`;
       const iUserString = resultData1.map(item => item.iUser).join(',');
       setreceiverListExist(iUserString)
+
+      //handling attachments
+      
+      const basePath = resultData.sPath;
+      const attachmentNames = resultData.sAttachment ? resultData.sAttachment.split(';') : [];
+      const attachmentUrls = attachmentNames.map(name => ({ 
+        url: basePath + name,
+        file: null, // Existing files do not have a File object initially
+        name
+      }));
+      setAllFiles([...attachmentUrls, ...files.map(file => ({ url: null, file, name: file.name }))]);
+
+
+    
+    // setexistingFiles(attachmentUrls)
+    setFileNames(prevNames => [...prevNames, ...attachmentNames]); // Set file names as the attachments names
+
       const newData = {
         iId: resultData.iId,
         iUser: iUser,
@@ -315,7 +395,7 @@ function ChatBox() {
         sSubject: resultData?.sSubject ?? "",
         sMessage: resultData?.sMessage ?? "",
         ChatDetails:resultData1,
-        sAttachment:resultData.sAttachment
+        sAttachment:resultData?.sAttachment ?? ""
       };
       setFormData(newData);
     } catch (error) {
@@ -503,7 +583,7 @@ function ChatBox() {
         sSubject: formData.sSubject,
         sMessage: formData.sMessage,
         ChatDetails:formData.ChatDetails,
-        sAttachment:fileNames.join(';')
+        sAttachment: fileNames.length > 1 ? fileNames.join(';') : fileNames[0] || ''
       };
       const response = await PostChat(updatedFormData);
       
@@ -561,7 +641,9 @@ function ChatBox() {
       setdisplayStart(0);
       setsearchKey("");
       setchangesTriggered(true);
-
+      setFileNames([])
+      setFiles([])
+     
       // As we want to fetch data only when pageTitle changes,
       // we call the fetchData function directly in this effect.
       //fetchData(resetFormData);
@@ -800,7 +882,6 @@ function ChatBox() {
                       changesTriggeredCheck={changesTriggered}
                       setchangesTriggeredCheck={resetChangesTrigger}
                       companyListExist={receiverListExist}
-                      
                     />
                   </div>
                 </MDBCol>
@@ -829,31 +910,47 @@ function ChatBox() {
                 </MDBCol>
                 <MDBCol lg="6" md="6" sm="12" xs="12">
                   <div className="mb-3">
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <table
+                      style={{ width: "100%", borderCollapse: "collapse" }}
+                    >
                       <thead>
                         <tr>
-                          <th style={tableHeaderStyle}><Typography>Sl.No</Typography></th>
-                          <th style={tableHeaderStyle}><Typography>FileName</Typography></th>
-                          <th style={tableHeaderStyle}><Typography>Download</Typography></th>
-                          <th style={tableHeaderStyle}><Typography>Delete</Typography></th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>Sl.No</Typography>
+                          </th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>FileName</Typography>
+                          </th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>Download</Typography>
+                          </th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>Delete</Typography>
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
-                        {files.map((file, index) => (
+                        {allFiles.map((fileObj, index) => (
                           <tr key={index}>
                             <td style={tableBodyStyle}>{index + 1}</td>
-                            <td style={tableBodyStyle}>{fileNames[index]}</td>
+                            <td style={tableBodyStyle}>{fileObj.name}</td>
                             <td style={tableBodyStyle}>
-                              <DownloadIcon sx={{color:secondaryColorTheme,cursor:"pointer"}}
-                                onClick={() => handleDownloadFile(file, index)}
+                              <DownloadIcon
+                                sx={{
+                                  color: secondaryColorTheme,
+                                  cursor: "pointer",
+                                }}
+                                onClick={() => handleDownload(fileObj)}
                               />
-                               
-                              
                             </td>
                             <td style={tableBodyStyle}>
-                            <DeleteIcon sx={{color:secondaryColorTheme,cursor:"pointer"}}
-                            onClick={() => handleDeleteFile(index)}/>
-                             
+                              <DeleteIcon
+                                sx={{
+                                  color: secondaryColorTheme,
+                                  cursor: "pointer",
+                                }}
+                                onClick={() => handleDeleteFile(index)}
+                              />
                             </td>
                           </tr>
                         ))}
