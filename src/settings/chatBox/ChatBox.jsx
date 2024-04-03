@@ -164,7 +164,7 @@ function ChatBox() {
       const nameParts = fileToAdd.name.split('.'); // Split the file name to separate the extension
       const extension = nameParts.pop().toLowerCase(); // Remove the last part (extension)
       const baseName = nameParts.join('.'); // Rejoin the remaining parts in case the name contained periods
-      const modifiedName = `${baseName}__${iUser}_${timestamp}.${extension}`; // Construct the modified name
+      const modifiedName = `${fileToAdd.name}__${iUser}_${timestamp}.${extension}`; // Construct the modified name
 
       formData1.append("iType",11);
     formData1.append("imageFiles", fileToAdd,modifiedName);
@@ -336,7 +336,7 @@ function ChatBox() {
     setAllFiles([])
     // As we want to fetch data only when pageTitle changes,
     // we call the fetchData function directly in this effect.
-    fetchData(resetFormData);
+    fetchData();
   };
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
@@ -615,8 +615,9 @@ function ChatBox() {
           showConfirmButton: false,
           timer: 1500,
         });
+        handleClear();
       }
-      setchangesTriggered(true);
+     
     } catch (error) {
       console.log(error);
       setchangesTriggered(true);
@@ -629,26 +630,7 @@ function ChatBox() {
     }
   }, [pageTitle, navigate]);
 
-  useEffect(() => {
-    // Check if pageTitle has changed
-    if (pageTitle && prevPageTitleRef.current !== pageTitle) {
-      prevPageTitleRef.current = pageTitle; // Update the ref to the current title
-
-      // Reset formData
-      const resetFormData = getInitialFormData();
-      setFormData(resetFormData);
-      setdisplayLength(10);
-      setdisplayStart(0);
-      setsearchKey("");
-      setchangesTriggered(true);
-      setFileNames([])
-      setFiles([])
-     
-      // As we want to fetch data only when pageTitle changes,
-      // we call the fetchData function directly in this effect.
-      //fetchData(resetFormData);
-    }
-  }, [pageTitle]);
+  
 
   const fetchData = async () => {
     // handleOpen(); // Show loader
@@ -676,7 +658,7 @@ function ChatBox() {
 
   useEffect(() => {
     
-    fetchData(formData);
+    fetchData();
   }, [
     displayLength,
     displayStart,
@@ -930,10 +912,12 @@ function ChatBox() {
                         </tr>
                       </thead>
                       <tbody>
-                        {allFiles.map((fileObj, index) => (
-                          <tr key={index}>
+                        {allFiles.map((fileObj, index) => {
+                          const displayName = fileObj.name.split('__')[0];
+                          return (
+                            <tr key={index}>
                             <td style={tableBodyStyle}>{index + 1}</td>
-                            <td style={tableBodyStyle}>{fileObj.name}</td>
+                            <td style={tableBodyStyle}>{displayName}</td>
                             <td style={tableBodyStyle}>
                               <DownloadIcon
                                 sx={{
@@ -953,7 +937,10 @@ function ChatBox() {
                               />
                             </td>
                           </tr>
-                        ))}
+                          )
+                        }
+                         
+                        )}
                       </tbody>
                     </table>
                   </div>
