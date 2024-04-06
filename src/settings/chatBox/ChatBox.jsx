@@ -216,6 +216,21 @@ function ChatBox() {
 
   const handleDownload = (fileObj) => {
     if (fileObj.url) {
+      const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+      const fileNameParts = fileObj.name.split('.');
+      const extension = fileNameParts[fileNameParts.length - 1].toLowerCase();
+  
+      if (imageExtensions.includes(extension)) {
+        // Handle images: display in a new tab
+        const htmlContent = `<html>
+                               <head><title>Image Viewer</title></head>
+                               <body><img src="${fileObj.url}" style="max-width: 100%; height: auto;"></body>
+                             </html>`;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+      } 
+      else{
       // It's an existing file, download it from the URL
       const link = document.createElement('a');
       link.href = fileObj.url;
@@ -224,6 +239,7 @@ function ChatBox() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    }
     } else if (fileObj.file) {
       // It's a newly uploaded file, create a URL and download it
       const url = window.URL.createObjectURL(fileObj.file);
