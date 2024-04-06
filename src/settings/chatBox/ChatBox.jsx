@@ -520,34 +520,50 @@ function ChatBox() {
       return; // Return early if offline
     }
     const fromDate = new Date(formData.sStartDate);
-    const toDate = new Date(formData.sEndDate);
-    const timeDiff = toDate.getTime() - fromDate.getTime();
-    const dayDiff = timeDiff / (1000 * 3600 * 24);
-  
-    const today = new Date();
-    today.setHours(23, 59, 59, 999); // Set to the last moment of today
-  
-  
-  
-    if (!formData.sStartDate|| !formData.sEndDate) {
-      Swal.fire({
-        title: "Error!",
-        text: "Please Enter Start Date & End Date",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-      return; // Stop execution if the date range is invalid
-    }
-    // Check if ToDate is before FromDate
-    if (dayDiff < 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "End Date should be greater than or equal to Start Date",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-      return; // Stop execution if the date range is invalid
-    }
+const toDate = new Date(formData.sEndDate);
+
+// Normalize fromDate and toDate to start of the day for accurate comparison
+fromDate.setHours(0, 0, 0, 0);
+toDate.setHours(0, 0, 0, 0);
+
+const today = new Date();
+// Normalize today to the start of the day
+today.setHours(0, 0, 0, 0);
+
+const timeDiff = toDate - fromDate;
+const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+if (!formData.sStartDate || !formData.sEndDate) {
+  Swal.fire({
+    title: "Error!",
+    text: "Please Enter Start Date & End Date",
+    icon: "error",
+    confirmButtonText: "OK",
+  });
+  return; // Stop execution if the date range is invalid
+}
+
+// Check if fromDate is a past date
+if (fromDate < today) {
+  Swal.fire({
+    title: "Error!",
+    text: "Invalid StartDate",
+    icon: "error",
+    confirmButtonText: "OK",
+  });
+  return; // Stop execution if the start date is in the past
+}
+
+// Check if toDate is before fromDate
+if (dayDiff < 0) {
+  Swal.fire({
+    title: "Error!",
+    text: "End Date should be greater than or equal to Start Date",
+    icon: "error",
+    confirmButtonText: "OK",
+  });
+  return; // Stop execution if the date range is invalid
+}
     if (formData.sSubject === "") {
       Swal.fire({
         title: "Error!",
