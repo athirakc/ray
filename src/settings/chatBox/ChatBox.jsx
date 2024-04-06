@@ -164,7 +164,7 @@ function ChatBox() {
       const nameParts = fileToAdd.name.split('.'); // Split the file name to separate the extension
       const extension = nameParts.pop().toLowerCase(); // Remove the last part (extension)
       const baseName = nameParts.join('.'); // Rejoin the remaining parts in case the name contained periods
-      const modifiedName = `${fileToAdd.name}__${iUser}_${timestamp}.${extension}`; // Construct the modified name
+      const modifiedName = `${baseName}__${iUser}_${timestamp}.${extension}`; // Construct the modified name
 
       formData1.append("iType",11);
     formData1.append("imageFiles", fileToAdd,modifiedName);
@@ -913,7 +913,8 @@ function ChatBox() {
                       </thead>
                       <tbody>
                         {allFiles.map((fileObj, index) => {
-                          const displayName = fileObj.name.split('__')[0];
+                           const displayNameParts = fileObj.name.split('__');
+                           const displayName = displayNameParts[0] + '.' + displayNameParts.pop().split('.').pop();
                           return (
                             <tr key={index}>
                             <td style={tableBodyStyle}>{index + 1}</td>
