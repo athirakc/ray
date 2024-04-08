@@ -11,18 +11,59 @@ const events = [
 ];
 const idleTime = 10 * 60 * 1000;
 
+// Placeholder for a custom dialog component
+const TimedDialog = ({ onTimeout, onConfirm, isVisible }) => {
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const timer = setTimeout(() => {
+      onTimeout();
+    }, 10000); // close after 10 seconds
+
+    return () => clearTimeout(timer);
+  }, [isVisible, onTimeout]);
+
+  if (!isVisible) return null;
+
+  return (
+    <div style={{ display:"flex",flexDirection:"row",width:"100%",alignItems:"center",justifyContent:"center",position: 'fixed', top: '0%',textAlign:"center", padding: '10px', zIndex: 1000 }}>
+      <div  style={{ color:"white",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"center",position: 'fixed', top: '0%',textAlign:"center", backgroundColor: 'red', padding: '10px', zIndex: 1000 }}>
+      You've been idle. Click OK to continue.
+      <button style={{border:"none",marginLeft:"5px", borderRadius:"20%"}} onClick={onConfirm}>OK</button>
+      </div>
+     
+    </div>
+  );
+};
+
 const ProtectedRoute = (props) => {
   const userId = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const userName = localStorage.getItem("userName");
   const location = useLocation();
   const navigate = useNavigate();
   const [isOnline, setIsOnline] = useState(window.navigator.onLine);
+  const [showDialog, setShowDialog] = useState(false);
+
   const handleLogout = useCallback(() => {
+    // Changes here: instead of using confirm, we show the dialog
+    setShowDialog(true);
+  }, []);
+
+  const handleDialogTimeout = () => {
+    // Logic to remove user and navigate
     if (userId && userName) {
       localStorage.removeItem("userId");
       localStorage.removeItem("userName");
     }
-  }, [userId, userName]);
+    navigate("/");
+  };
+  const handleDialogConfirm = () => {
+    setShowDialog(false); // Hide dialog
+    // Set new timestamp to extend session
+    const currentTime = new Date().getTime();
+    const expirationTime = currentTime + idleTime;
+    localStorage.setItem("timeStamp", expirationTime.toString());
+  };
 
   //network errror
   useEffect(() => {
@@ -49,64 +90,49 @@ const ProtectedRoute = (props) => {
     };
   }, []);
 
-  const onClickLog = () => {
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userName");
-    navigate("/");
-  };
-
-  useEffect(() => {
+   // Automatic logout on missing userId
+   useEffect(() => {
     if (!userId) {
-      onClickLog();
+      navigate("/");
     }
-  }, [userId]);
+  }, [userId, navigate]);
 
   useEffect(() => {
     if (location.pathname === "/") {
       return; // Avoid logout action if the path is "/"
     }
 
-    const data = localStorage.getItem("timeStamp");
+    
 
-    if (data && userName && userId > 0) {
-      const currentTimestamp = new Date().getTime();
-      const expirationTimestamp = parseInt(data, 10);
-
-      if (currentTimestamp > expirationTimestamp) {
-        handleLogout();
-      }
-    }
-
-    const currentTime = new Date().getTime();
-    const expirationTime = currentTime + idleTime;
-    localStorage.setItem("timeStamp", expirationTime);
+    
 
     let timer = setTimeout(handleLogout, idleTime);
 
     const resetTimer = () => {
       clearTimeout(timer);
-    };
-
-    const handleActivity = () => {
-      resetTimer();
       timer = setTimeout(handleLogout, idleTime);
     };
 
-    events.forEach((event) => window.addEventListener(event, handleActivity));
+    events.forEach((event) => window.addEventListener(event, resetTimer));
 
     return () => {
       clearTimeout(timer);
-      events.forEach((event) =>
-        window.removeEventListener(event, handleActivity)
-      );
+      events.forEach((event) => window.removeEventListener(event, resetTimer));
     };
-  }, [handleLogout, location.pathname, userId, userName]);
+  }, [handleLogout, location.pathname]);
 
-  if (localStorage.getItem("userId")) {
-    return props.children;
-  } else {
-    return <Navigate to={"/"} />;
-  }
+  return (
+    <>
+      {showDialog && (
+        <TimedDialog
+          isVisible={showDialog}
+          onTimeout={handleDialogTimeout}
+          onConfirm={handleDialogConfirm}
+        />
+      )}
+      {userId ? props.children : <Navigate to="/" />}
+    </>
+  );
 };
 
 export default ProtectedRoute;
