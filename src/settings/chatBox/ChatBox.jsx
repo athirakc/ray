@@ -128,7 +128,7 @@ function ChatBox() {
   const [existingFiles, setexistingFiles] = useState([])
   const [files, setFiles] = useState([]);
   const [fileNames, setFileNames] = useState([]);
-  const [receiverListExist, setreceiverListExist] = useState([])
+  const [receiverListExist, setreceiverListExist] = useState("")
   const [allFiles, setAllFiles] = useState([]);
 
   
@@ -253,37 +253,9 @@ function ChatBox() {
     }
   };
   
-  // Handler for the Download button click
-  const handleDownloadFile = (file, index) => {
-    // Create a URL for the file
-    const url = window.URL.createObjectURL(file);
-    // Create a temporary <a> element and trigger the download
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileNames[index];
-    document.body.appendChild(a);
-    a.click();
-    // Clean up the URL and remove the element
-    window.URL.revokeObjectURL(url);
-    a.remove();
-  };
 
-  //download if existing file
-  const handleDownloadFile_ExistingFile = async(url, filename) => {
-    
-  
-  try {
-    const link = document.createElement('a');
-  link.href = url;
-  link.download = filename; // Set the download attribute with a filename
-  link.target = '_blank'; // Optional: if you want to open it in a new tab first
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  } catch (error) {
-    console.error('Fetch error:', error);
-  }
-  };
+
+ 
 
   // const handleDeleteFile = (index) => {
   //   const updatedFiles = allFiles.filter((_, i) => i !== index);
@@ -331,6 +303,7 @@ function ChatBox() {
 
   const resetChangesTrigger = () => {
     setchangesTriggered(false);
+    setreceiverListExist("")
   };
 
   const handleClose = () => {
@@ -341,6 +314,12 @@ function ChatBox() {
   };
 
   const handleClear = () => {
+    const fileInput = document.getElementById('chatboxfiles');
+    if (fileInput) {
+      
+      newFileRef.current = ''; // Clear the file input field
+      fileInput.value = ''
+    }
     const resetFormData = getInitialFormData();
     setFormData(resetFormData);
     setdisplayLength(10);
@@ -376,6 +355,14 @@ function ChatBox() {
         handleClear()
         return
       }
+    
+      const fileInput = document.getElementById('chatboxfiles');
+    if (fileInput) {
+      
+      newFileRef.current = ''; // Clear the file input field
+      fileInput.value = ''
+    }
+     
       const response = await ChatDetails({iId})
      
       const resultData = JSON.parse(response.ResultData).Table[0]
@@ -385,6 +372,7 @@ function ChatBox() {
       const endDateParts = resultData.sEndDate.split("-");
       const formattedEndDate = `${endDateParts[2]}-${endDateParts[1]}-${endDateParts[0]}`;
       const iUserString = resultData1.map(item => item.iUser).join(',');
+    
       setreceiverListExist(iUserString)
 
       //handling attachments
@@ -396,12 +384,12 @@ function ChatBox() {
         file: null, // Existing files do not have a File object initially
         name
       }));
-      setAllFiles([...attachmentUrls, ...files.map(file => ({ url: null, file, name: file.name }))]);
+      setAllFiles([...attachmentUrls]);
 
-
+      
     
     // setexistingFiles(attachmentUrls)
-    setFileNames(prevNames => [...prevNames, ...attachmentNames]); // Set file names as the attachments names
+    setFileNames(prevNames => [...attachmentNames]); // Set file names as the attachments names
 
       const newData = {
         iId: resultData.iId,
@@ -418,6 +406,7 @@ function ChatBox() {
       console.log(error);
     }
   }
+  
   const handleRowDoubleClick = async(row) => {
     if (row === null) {
     } else {
@@ -617,6 +606,15 @@ if (dayDiff < 0) {
         ChatDetails:formData.ChatDetails,
         sAttachment: fileNames.length > 1 ? fileNames.join(';') : fileNames[0] || ''
       };
+      if (updatedFormData.sAttachment.length > 1000) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'File upload limit exceeded',
+            icon: 'warning',
+            confirmButtonText: 'OK'
+        });
+        return; // Stop the function execution here
+      }
       const response = await PostChat(updatedFormData);
       
       if (response.MessageDescription === "Inserted successfully") {
@@ -867,6 +865,11 @@ if (dayDiff < 0) {
                       onChange={handleInputChange}
                       maxLength={100}
                     />
+                    {/* {formData.sSubject.length === 100 && (
+      <div style={{ color: '#ff0000', fontSize: '0.75rem' }}>
+        Maximum characters reached.
+      </div>
+    )} */}
                   </div>
                 </MDBCol>
                 <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -883,6 +886,11 @@ if (dayDiff < 0) {
                       rows="3"
                       // style={{ fontSize:"14px" }}
                     />
+                    {/* {formData.sMessage.length === 500 && (
+      <div style={{ color: '#ff0000', fontSize: '0.75rem' }}>
+        Maximum characters reached.
+      </div>
+    )} */}
                   </div>
                 </MDBCol>
                 <MDBCol lg="3" md="4" sm="6" xs="12">
