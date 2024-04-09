@@ -468,7 +468,7 @@ export default function EnhancedTable(props) {
                           )
                         ) : column.id === "Details" ? (
                           row.sMonth === 0 ? (
-                            `Best Performer of other year - ${row.iYear}`
+                            `Best Performer of the year - ${row.iYear}`
                           ) : (
                             `${row.sMonth}-${row.iYear}`
                           )

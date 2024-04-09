@@ -193,7 +193,15 @@ function BestEmployee() {
         icon: "error",
         confirmButtonText: "OK",
       });
-    } else {
+    } 
+    else if (selectedDatas.length > 1) {
+      Swal.fire({
+        title: "Error!",
+        text: "Only One Entry Can Be Edited",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    }else {
        
        const newData ={
         ...formData,
@@ -538,7 +546,17 @@ function BestEmployee() {
       window.removeEventListener("offline", goOffline);
     };
   }, []);
-      
+  
+  useEffect(() => {
+   if(formData.M_Y_Type==2)
+   {
+    setFormData({
+      ...formData,
+      Month:0
+    })
+   }
+  }, [formData.M_Y_Type])
+  
   return pageTitle ? (
     <>
       <Header />
@@ -713,6 +731,7 @@ function BestEmployee() {
                   <Select
                     labelId="type-select-label"
                     id="monthSelect"
+                    disabled={formData.M_Y_Type==2}
                     value={formData.Month}
                     label="Type"
                     onChange={(e) => setFormData({ ...formData, Month: e.target.value })}
@@ -739,6 +758,7 @@ function BestEmployee() {
                         },
                     }}
                   >
+                    <MenuItem value={0}>All</MenuItem>
                     <MenuItem value={1}>Jan</MenuItem>
                     <MenuItem value={2}>Feb</MenuItem>
                     <MenuItem value={3}>Mar</MenuItem>
