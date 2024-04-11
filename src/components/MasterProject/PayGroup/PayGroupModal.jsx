@@ -98,13 +98,11 @@ export default function PayGroupModal({
   };
 
   const handleSave = () => {
-  
     let emptyFields = []
     if (!name) emptyFields.push("Name");
     if (!halfDay) emptyFields.push("Min. Hrs for half day");
     if (!dayLimit) emptyFields.push("Day Limit");
     if (!child.length) emptyFields.push("Weekly Off");
-
     if (emptyFields.length > 0) {
       handleOpenAlert();
       setMessage(`Please fill : ${emptyFields.join(", ")}.`);
@@ -133,6 +131,7 @@ export default function PayGroupModal({
       if (result.value) {
         handleOpen();
         const response = await postPayGroup(saveData);
+        console.log(response);
         handleClose();
         if (response?.Status === "Success") {
           Swal.fire({
@@ -145,6 +144,9 @@ export default function PayGroupModal({
             handleSubmit();
             handleAllClear();
           });
+        }else{
+          setMessage(response?.MessageDescription? response?.MessageDescription : "Something went wrong" )
+          handleOpenAlert()
         }
       }
     });
