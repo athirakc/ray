@@ -199,7 +199,7 @@ export const ChatSummary = async ( {displayLength,
  //ChatDetails
  export const ChatDetails = async ({iId}) => {
   try {
-    const response = await axios.get(`${baseUrlWEB}ChatDetails?iId=${iId}`);
+    const response = await axios.get(`${baseUrlWEB}ChatDetailsReact?iId=${iId}`);
     return response?.data;
   } catch (error) {
     console.log('ChatDetails',error);

@@ -216,12 +216,18 @@ export default function EnhancedTable(props) {
       : [];
 
   const handleSearch = (event) => {
+    event.preventDefault()
     setSearchTerm(event.target.value);
     setPage(0);
-    props.onDisplayStartChange(0);
-    props.onSearchKeyChange(event.target.value);
+    
+    
   };
-
+  React.useEffect(() => {
+    props.onSearchKeyChange(searchTerm);
+    props.onDisplayStartChange(0);
+  }, [searchTerm])
+  
+ 
   const handleRequestSort = (event, property) => {
     //     const isAsc = orderBy === property && order === "asc";
     //     const newSortDir = isAsc ? "desc" : "asc";
@@ -343,6 +349,8 @@ export default function EnhancedTable(props) {
     props.onDisplayStartChange(0); // Call the callback function with 0 if needed
     props.setchangesTriggered(false);
     setSelected([]);
+    setSearchTerm("")
+   
   }, [props.changesTriggered]);
 
   React.useEffect(() => {

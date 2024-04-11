@@ -125,9 +125,11 @@ function ChatBox() {
   const [mode, setMode] = useState("new");
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const [existingFiles, setexistingFiles] = useState([])
   const [files, setFiles] = useState([]);
   const [fileNames, setFileNames] = useState([]);
-  const [receiverListExist, setreceiverListExist] = useState([])
+  const [receiverListExist, setreceiverListExist] = useState("")
+  const [allFiles, setAllFiles] = useState([]);
 
   
 
@@ -158,14 +160,27 @@ function ChatBox() {
     
     if (fileToAdd) {
       const timestamp = new Date().toISOString().replace(/[^0-9]/g, ""); // Create a timestamp
-      const modifiedName = `${iUser}_${timestamp}_${fileToAdd.name}`;
+      
+      const nameParts = fileToAdd.name.split('.'); // Split the file name to separate the extension
+      const extension = nameParts.pop().toLowerCase(); // Remove the last part (extension)
+      const baseName = nameParts.join('.'); // Rejoin the remaining parts in case the name contained periods
+      const modifiedName = `${baseName}__${iUser}_${timestamp}.${extension}`; // Construct the modified name
+
       formData1.append("iType",11);
-    formData1.append("imageFiles", fileToAdd);
+    formData1.append("imageFiles", fileToAdd,modifiedName);
     const response = await FileUploadChatBox(formData1);
     
     if(response?.Status =="Success"){
       setFiles((prevFiles) => [...prevFiles, fileToAdd]);
-      setFileNames((prevNames) => [...prevNames, fileToAdd.name]);
+      setAllFiles(prevFiles => [
+        ...prevFiles,
+        {
+            url: null, // URL to access the uploaded file
+            file: fileToAdd, // File object
+            name: modifiedName // Name of the file
+        }
+    ]);
+    setFileNames(prevNames => [...prevNames, modifiedName]);
       newFileRef.current = null; // Clear the ref
   
       if (fileInput) {
@@ -198,27 +213,61 @@ function ChatBox() {
       console.log(error);
   }
   };
-  // Handler for the Download button click
-  const handleDownloadFile = (file, index) => {
-    // Create a URL for the file
-    const url = window.URL.createObjectURL(file);
-    // Create a temporary <a> element and trigger the download
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileNames[index];
-    document.body.appendChild(a);
-    a.click();
-    // Clean up the URL and remove the element
-    window.URL.revokeObjectURL(url);
-    a.remove();
-  };
 
+  const handleDownload = (fileObj) => {
+    if (fileObj.url) {
+      const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+      const fileNameParts = fileObj.name.split('.');
+      const extension = fileNameParts[fileNameParts.length - 1].toLowerCase();
+  
+      if (imageExtensions.includes(extension)) {
+        // Handle images: display in a new tab
+        const htmlContent = `<html>
+                               <head><title>Image Viewer</title></head>
+                               <body><img src="${fileObj.url}" style="max-width: 100%; height: auto;"></body>
+                             </html>`;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+      } 
+      else{
+      // It's an existing file, download it from the URL
+      const link = document.createElement('a');
+      link.href = fileObj.url;
+      link.download = fileObj.name;
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    } else if (fileObj.file) {
+      // It's a newly uploaded file, create a URL and download it
+      const url = window.URL.createObjectURL(fileObj.file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileObj.name;
+      document.body.appendChild(link);
+      link.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+    }
+  };
+  
+
+
+ 
+
+  // const handleDeleteFile = (index) => {
+  //   const updatedFiles = allFiles.filter((_, i) => i !== index);
+  //   setAllFiles(updatedFiles);
+  // };
   // Handler for the Delete button click
   const handleDeleteFile = (index) => {
     // Filter out the file at the specific index
-    const newFiles = files.filter((_, i) => i !== index);
+    const newFiles = allFiles.filter((_, i) => i !== index);
     const newFileNames = fileNames.filter((_, i) => i !== index);
-    setFiles(newFiles);
+    setAllFiles(newFiles);
+    setFiles([]);
     setFileNames(newFileNames);
   };
   const setcheckBoxData =(data) => {
@@ -254,6 +303,7 @@ function ChatBox() {
 
   const resetChangesTrigger = () => {
     setchangesTriggered(false);
+    setreceiverListExist("")
   };
 
   const handleClose = () => {
@@ -264,16 +314,24 @@ function ChatBox() {
   };
 
   const handleClear = () => {
+    const fileInput = document.getElementById('chatboxfiles');
+    if (fileInput) {
+      
+      newFileRef.current = ''; // Clear the file input field
+      fileInput.value = ''
+    }
     const resetFormData = getInitialFormData();
     setFormData(resetFormData);
     setdisplayLength(10);
     setdisplayStart(0);
     setsearchKey("");
     setchangesTriggered(true);
-
+    setFileNames([])
+    setFiles([])
+    setAllFiles([])
     // As we want to fetch data only when pageTitle changes,
     // we call the fetchData function directly in this effect.
-    fetchData(resetFormData);
+    fetchData();
   };
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
@@ -297,8 +355,16 @@ function ChatBox() {
         handleClear()
         return
       }
-      const response = await ChatDetails({iId})
+    
+      const fileInput = document.getElementById('chatboxfiles');
+    if (fileInput) {
       
+      newFileRef.current = ''; // Clear the file input field
+      fileInput.value = ''
+    }
+     
+      const response = await ChatDetails({iId})
+     
       const resultData = JSON.parse(response.ResultData).Table[0]
       const resultData1 = JSON.parse(response.ResultData).Table1
       const dateParts = resultData.sStartDate.split("-");
@@ -306,7 +372,25 @@ function ChatBox() {
       const endDateParts = resultData.sEndDate.split("-");
       const formattedEndDate = `${endDateParts[2]}-${endDateParts[1]}-${endDateParts[0]}`;
       const iUserString = resultData1.map(item => item.iUser).join(',');
+    
       setreceiverListExist(iUserString)
+
+      //handling attachments
+      
+      const basePath = resultData.sPath;
+      const attachmentNames = resultData.sAttachment ? resultData.sAttachment.split(';') : [];
+      const attachmentUrls = attachmentNames.map(name => ({ 
+        url: basePath + name,
+        file: null, // Existing files do not have a File object initially
+        name
+      }));
+      setAllFiles([...attachmentUrls]);
+
+      
+    
+    // setexistingFiles(attachmentUrls)
+    setFileNames(prevNames => [...attachmentNames]); // Set file names as the attachments names
+
       const newData = {
         iId: resultData.iId,
         iUser: iUser,
@@ -315,13 +399,14 @@ function ChatBox() {
         sSubject: resultData?.sSubject ?? "",
         sMessage: resultData?.sMessage ?? "",
         ChatDetails:resultData1,
-        sAttachment:resultData.sAttachment
+        sAttachment:resultData?.sAttachment ?? ""
       };
       setFormData(newData);
     } catch (error) {
       console.log(error);
     }
   }
+  
   const handleRowDoubleClick = async(row) => {
     if (row === null) {
     } else {
@@ -424,34 +509,50 @@ function ChatBox() {
       return; // Return early if offline
     }
     const fromDate = new Date(formData.sStartDate);
-    const toDate = new Date(formData.sEndDate);
-    const timeDiff = toDate.getTime() - fromDate.getTime();
-    const dayDiff = timeDiff / (1000 * 3600 * 24);
-  
-    const today = new Date();
-    today.setHours(23, 59, 59, 999); // Set to the last moment of today
-  
-  
-  
-    if (!formData.sStartDate|| !formData.sEndDate) {
-      Swal.fire({
-        title: "Error!",
-        text: "Please Enter Start Date & End Date",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-      return; // Stop execution if the date range is invalid
-    }
-    // Check if ToDate is before FromDate
-    if (dayDiff < 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "End Date should be greater than or equal to Start Date",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-      return; // Stop execution if the date range is invalid
-    }
+const toDate = new Date(formData.sEndDate);
+
+// Normalize fromDate and toDate to start of the day for accurate comparison
+fromDate.setHours(0, 0, 0, 0);
+toDate.setHours(0, 0, 0, 0);
+
+const today = new Date();
+// Normalize today to the start of the day
+today.setHours(0, 0, 0, 0);
+
+const timeDiff = toDate - fromDate;
+const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+if (!formData.sStartDate || !formData.sEndDate) {
+  Swal.fire({
+    title: "Error!",
+    text: "Please Enter Start Date & End Date",
+    icon: "error",
+    confirmButtonText: "OK",
+  });
+  return; // Stop execution if the date range is invalid
+}
+
+// Check if fromDate is a past date
+if (fromDate < today) {
+  Swal.fire({
+    title: "Error!",
+    text: "Invalid StartDate",
+    icon: "error",
+    confirmButtonText: "OK",
+  });
+  return; // Stop execution if the start date is in the past
+}
+
+// Check if toDate is before fromDate
+if (dayDiff < 0) {
+  Swal.fire({
+    title: "Error!",
+    text: "End Date should be greater than or equal to Start Date",
+    icon: "error",
+    confirmButtonText: "OK",
+  });
+  return; // Stop execution if the date range is invalid
+}
     if (formData.sSubject === "") {
       Swal.fire({
         title: "Error!",
@@ -503,8 +604,17 @@ function ChatBox() {
         sSubject: formData.sSubject,
         sMessage: formData.sMessage,
         ChatDetails:formData.ChatDetails,
-        sAttachment:fileNames.join(';')
+        sAttachment: fileNames.length > 1 ? fileNames.join(';') : fileNames[0] || ''
       };
+      if (updatedFormData.sAttachment.length > 1000) {
+        Swal.fire({
+            title: 'Warning!',
+            text: 'File upload limit exceeded',
+            icon: 'warning',
+            confirmButtonText: 'OK'
+        });
+        return; // Stop the function execution here
+      }
       const response = await PostChat(updatedFormData);
       
       if (response.MessageDescription === "Inserted successfully") {
@@ -535,8 +645,9 @@ function ChatBox() {
           showConfirmButton: false,
           timer: 1500,
         });
+        handleClear();
       }
-      setchangesTriggered(true);
+     
     } catch (error) {
       console.log(error);
       setchangesTriggered(true);
@@ -549,24 +660,7 @@ function ChatBox() {
     }
   }, [pageTitle, navigate]);
 
-  useEffect(() => {
-    // Check if pageTitle has changed
-    if (pageTitle && prevPageTitleRef.current !== pageTitle) {
-      prevPageTitleRef.current = pageTitle; // Update the ref to the current title
-
-      // Reset formData
-      const resetFormData = getInitialFormData();
-      setFormData(resetFormData);
-      setdisplayLength(10);
-      setdisplayStart(0);
-      setsearchKey("");
-      setchangesTriggered(true);
-
-      // As we want to fetch data only when pageTitle changes,
-      // we call the fetchData function directly in this effect.
-      //fetchData(resetFormData);
-    }
-  }, [pageTitle]);
+  
 
   const fetchData = async () => {
     // handleOpen(); // Show loader
@@ -594,7 +688,7 @@ function ChatBox() {
 
   useEffect(() => {
     
-    fetchData(formData);
+    fetchData();
   }, [
     displayLength,
     displayStart,
@@ -771,6 +865,11 @@ function ChatBox() {
                       onChange={handleInputChange}
                       maxLength={100}
                     />
+                    {/* {formData.sSubject.length === 100 && (
+      <div style={{ color: '#ff0000', fontSize: '0.75rem' }}>
+        Maximum characters reached.
+      </div>
+    )} */}
                   </div>
                 </MDBCol>
                 <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -787,6 +886,11 @@ function ChatBox() {
                       rows="3"
                       // style={{ fontSize:"14px" }}
                     />
+                    {/* {formData.sMessage.length === 500 && (
+      <div style={{ color: '#ff0000', fontSize: '0.75rem' }}>
+        Maximum characters reached.
+      </div>
+    )} */}
                   </div>
                 </MDBCol>
                 <MDBCol lg="3" md="4" sm="6" xs="12">
@@ -800,7 +904,6 @@ function ChatBox() {
                       changesTriggeredCheck={changesTriggered}
                       setchangesTriggeredCheck={resetChangesTrigger}
                       companyListExist={receiverListExist}
-                      
                     />
                   </div>
                 </MDBCol>
@@ -829,34 +932,56 @@ function ChatBox() {
                 </MDBCol>
                 <MDBCol lg="6" md="6" sm="12" xs="12">
                   <div className="mb-3">
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <table
+                      style={{ width: "100%", borderCollapse: "collapse" }}
+                    >
                       <thead>
                         <tr>
-                          <th style={tableHeaderStyle}><Typography>Sl.No</Typography></th>
-                          <th style={tableHeaderStyle}><Typography>FileName</Typography></th>
-                          <th style={tableHeaderStyle}><Typography>Download</Typography></th>
-                          <th style={tableHeaderStyle}><Typography>Delete</Typography></th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>Sl.No</Typography>
+                          </th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>FileName</Typography>
+                          </th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>Download</Typography>
+                          </th>
+                          <th style={tableHeaderStyle}>
+                            <Typography>Delete</Typography>
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
-                        {files.map((file, index) => (
-                          <tr key={index}>
+                        {allFiles.map((fileObj, index) => {
+                           const displayNameParts = fileObj.name.split('__');
+                           const displayName = displayNameParts[0] + '.' + displayNameParts.pop().split('.').pop();
+                          return (
+                            <tr key={index}>
                             <td style={tableBodyStyle}>{index + 1}</td>
-                            <td style={tableBodyStyle}>{fileNames[index]}</td>
+                            <td style={tableBodyStyle}>{displayName}</td>
                             <td style={tableBodyStyle}>
-                              <DownloadIcon sx={{color:secondaryColorTheme,cursor:"pointer"}}
-                                onClick={() => handleDownloadFile(file, index)}
+                              <DownloadIcon
+                                sx={{
+                                  color: secondaryColorTheme,
+                                  cursor: "pointer",
+                                }}
+                                onClick={() => handleDownload(fileObj)}
                               />
-                               
-                              
                             </td>
                             <td style={tableBodyStyle}>
-                            <DeleteIcon sx={{color:secondaryColorTheme,cursor:"pointer"}}
-                            onClick={() => handleDeleteFile(index)}/>
-                             
+                              <DeleteIcon
+                                sx={{
+                                  color: secondaryColorTheme,
+                                  cursor: "pointer",
+                                }}
+                                onClick={() => handleDeleteFile(index)}
+                              />
                             </td>
                           </tr>
-                        ))}
+                          )
+                        }
+                         
+                        )}
                       </tbody>
                     </table>
                   </div>
