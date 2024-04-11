@@ -84,6 +84,15 @@ export default function PublicHolidayModal({
   };
 
   const handleSave = () => {
+    let emptyFields = []
+    if (!name) emptyFields.push("Name");
+    if (!date) emptyFields.push("Date");
+
+    if (emptyFields.length > 0) {
+      handleOpenAlert();
+      setMessage(`Please fill : ${emptyFields.join(", ")}.`);
+      return;
+    }
     const saveData = {
       iId: id,
       iUser,

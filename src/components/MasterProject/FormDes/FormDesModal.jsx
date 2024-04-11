@@ -124,6 +124,17 @@ export default function FormDesModal({
   };
 
   const handleSave = () => {
+    let emptyFields = []
+    if (!form) emptyFields.push("Form");
+    if (!type) emptyFields.push("Type");
+    if (!slNo) emptyFields.push("Sl No");
+    if (!description) emptyFields.push("Description");
+
+    if (emptyFields.length > 0) {
+      handleOpenAlert();
+      setMessage(`Please fill : ${emptyFields.join(", ")}.`);
+      return;
+    }
     const saveData = {
       iId: id,
       iUser,

@@ -98,6 +98,18 @@ export default function PayGroupModal({
   };
 
   const handleSave = () => {
+  
+    let emptyFields = []
+    if (!name) emptyFields.push("Name");
+    if (!halfDay) emptyFields.push("Min. Hrs for half day");
+    if (!dayLimit) emptyFields.push("Day Limit");
+    if (!child.length) emptyFields.push("Weekly Off");
+
+    if (emptyFields.length > 0) {
+      handleOpenAlert();
+      setMessage(`Please fill : ${emptyFields.join(", ")}.`);
+      return;
+    }
     const saveData = {
       iId: id,
       iUser,
