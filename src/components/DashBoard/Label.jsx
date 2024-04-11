@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { GetCountGraph } from "../../api/dashboardApi";
 import { barTable } from "../../config";
 import { MDBCard } from "mdb-react-ui-kit";
@@ -32,6 +32,10 @@ export default function Label() {
   const handleOpen = () => {
     setOpen(true);
   };
+
+  useEffect(()=>{
+    handleButtonClick(9, 'PIE')
+  },[])
 
   const handleButtonClick = async (value, type) => {
     try {
