@@ -2,16 +2,14 @@ import React, { useEffect, useState } from "react";
 import {
   Circle,
   MapContainer,
-
   Marker,
-
   Popup,
   TileLayer,
   useMapEvents,
 } from "react-leaflet";
 import { Box } from "@mui/material";
 import "leaflet/dist/leaflet.css";
-import LocationOnIcon from '@mui/icons-material/LocationOn';
+import LocationOnIcon from "@mui/icons-material/LocationOn";
 
 function ClickHandler({ setPosition }) {
   useMapEvents({
@@ -68,18 +66,18 @@ const ProjectMap = ({ location, handleLocation }) => {
         />
 
         {position && position.length === 2 && (
-          <Marker alt={<LocationOnIcon />} position={position}>
-              <Circle
-            center={position}
-            pathOptions={{ fillColor: 'blue' }}
-            radius={200}
-          />
-          <Circle
-            center={position}
-            pathOptions={{ fillColor: 'red' }}
-            radius={100}
-            stroke={false}
-          />
+          <Marker position={position}>
+            <Circle
+              center={position}
+              pathOptions={{ fillColor: "blue" }}
+              radius={200}
+            />
+            <Circle
+              center={position}
+              pathOptions={{ fillColor: "red" }}
+              radius={100}
+              stroke={false}
+            />
             <Popup>
               Latitude: {position[0]}
               <br />
