@@ -66,24 +66,25 @@ const ProjectMap = ({ location, handleLocation }) => {
         />
 
         {position && position.length === 2 && (
-          <Marker position={position}>
-            <Circle
-              center={position}
-              pathOptions={{ fillColor: "blue" }}
-              radius={200}
-            />
-            <Circle
-              center={position}
-              pathOptions={{ fillColor: "red" }}
-              radius={100}
-              stroke={false}
-            />
-            <Popup>
-              Latitude: {position[0]}
-              <br />
-              Longitude: {position[1]}
-            </Popup>
-          </Marker>
+          <Circle
+            center={position}
+            pathOptions={{ fillColor: "blue" }}
+            radius={200}
+          >
+            <Marker position={position}>
+              <Circle
+                center={position}
+                pathOptions={{ fillColor: "red" }}
+                radius={100}
+                stroke={false}
+              />
+              <Popup>
+                Latitude: {position[0]}
+                <br />
+                Longitude: {position[1]}
+              </Popup>
+            </Marker>
+          </Circle>
         )}
         <ClickHandler setPosition={setPosition} />
       </MapContainer>
