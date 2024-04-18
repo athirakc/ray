@@ -130,7 +130,7 @@ export default function NewModal({
   const newButtonClick = () => {
     setFormData(
       getInitialFormData());
-      setSelectedCompanies([])
+    setSelectedCompanies([])
     setMode1("new");
   };
   const handleClose = () => {
@@ -173,10 +173,10 @@ export default function NewModal({
 
   const handleUsertype = (e) => {
     const { name, checked } = e.target;
-    const value = checked ? 1 : 0; 
+    const value = checked ? 1 : 0;
     setFormData((prevData) => ({
       ...prevData,
-      [name]: value, 
+      [name]: value,
     }));
   }
 
@@ -219,7 +219,21 @@ export default function NewModal({
     if (!formData.Password) {
       Swal.fire({
         title: "Error!",
-        text: "Password is required",
+        text: "Password is required.",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      return;
+    } else if (
+      !/^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{6,}$/.test(
+        formData.Password
+      )
+    ) {
+      Swal.fire({
+        title: "Error!",
+        text:
+          "Password must be at least 6 characters long and include at least one letter, one number, and one special character.",
         icon: "error",
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
@@ -227,11 +241,11 @@ export default function NewModal({
       return;
     }
 
+
     // Regular expression for email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
     if (!formData.Email) {
-      // If email is empty
       Swal.fire({
         title: "Error!",
         text: "Email is required",
@@ -239,10 +253,8 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-    
       return;
     } else if (!emailRegex.test(formData.Email)) {
-      // If email is not in the correct format
       Swal.fire({
         title: "Error!",
         text: "Invalid email format",
@@ -262,6 +274,7 @@ export default function NewModal({
       });
       return;
     }
+
     if (!formData.iEmployee) {
       Swal.fire({
         title: "Error!",
@@ -291,7 +304,7 @@ export default function NewModal({
 
     const companies = selectedCompanies.join()
 
-    console.log(companies,"data    188");
+    console.log(companies, "data    188");
 
     // Function to check if at least one checkbox is selected
     const isCompanySelected = () => {
@@ -309,7 +322,7 @@ export default function NewModal({
       return; // Prevent form submission
     }
 
-console.log(formData,"formData.Phone");
+    console.log(formData, "formData.Phone");
 
     try {
       const res = await PostUsers({
@@ -414,7 +427,7 @@ console.log(formData,"formData.Phone");
           })
           const data = JSON.parse(res.ResultData).Table[0]
 
-          console.log(data.sPhoneNo,"--------------------------------------------");
+          console.log(data.sPhoneNo, "--------------------------------------------");
 
           setFormData({
             ...formData,
@@ -425,8 +438,8 @@ console.log(formData,"formData.Phone");
             Phone: data.sPhoneNo,
             Email: data.sEmail,
             iRole: data.iRole,
-            Web: data.bWeb==true?1:0,
-            Mob: data.bMob==true?1:0,
+            Web: data.bWeb == true ? 1 : 0,
+            Mob: data.bMob == true ? 1 : 0,
             iEmployee: data.iEmployee,
             sEmployee: data.sEmployee
           })
@@ -457,7 +470,7 @@ console.log(formData,"formData.Phone");
           className={`modal ${isOpen ? "modal-open" : ""}`}
           style={modalStyle}
         >
-          <div style={{ marginTop: "10%", width: "50%", marginLeft: "300px" }} >
+          <div style={{ marginTop: "10%", width: "50%", marginLeft: "350px" }} >
             <div className="modal-content">
               <Stack
                 direction="row"
@@ -465,7 +478,7 @@ console.log(formData,"formData.Phone");
                 padding={1}
                 justifyContent="flex-end"
               >
-                                <>
+                <>
                   <Button
                     onClick={newButtonClick}
                     variant="contained"
@@ -511,7 +524,12 @@ console.log(formData,"formData.Phone");
                     <MDBInput
                       required
                       id="form6Example3"
-                      label="UserName"
+                      label={(
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span style={{ fontSize: '15px' }}>User Name</span>
+                          <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
+                        </div>
+                      )}
                       name="UserName"
                       value={formData.UserName}
                       onChange={handleInputChange}
@@ -522,7 +540,12 @@ console.log(formData,"formData.Phone");
                     <MDBInput
                       required
                       id="form6Example3"
-                      label="LoginName"
+                      label={(
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span style={{ fontSize: '15px' }}>Login Name</span>
+                          <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
+                        </div>
+                      )}
                       name="LoginName"
                       value={formData.LoginName}
                       onChange={handleInputChange}
@@ -533,8 +556,12 @@ console.log(formData,"formData.Phone");
                     <MDBInput
                       required
                       id="form6Example3"
-                      label="Password"
-                      name="Password"
+                      label={(
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span style={{ fontSize: '15px' }}>Password</span>
+                          <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
+                        </div>
+                      )} name="Password"
                       value={formData.Password}
                       onChange={handleInputChange}
                       maxLength={100}
@@ -556,8 +583,12 @@ console.log(formData,"formData.Phone");
                     <MDBInput
                       required
                       id="form6Example3"
-                      label="Email"
-                      name="Email"
+                      label={(
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span style={{ fontSize: '15px' }}>Email</span>
+                          <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
+                        </div>
+                      )} name="Email"
                       value={formData.Email}
                       onChange={handleInputChange}
                       maxLength={100}
@@ -577,7 +608,7 @@ console.log(formData,"formData.Phone");
 
                   <div style={customFormGroupStyle1}>
                     <Typography sx={{ fontSize: '16px', paddingBottom: '10px' }}>
-                      User Type
+                      User Type <span style={{ color: '#1976D2', marginLeft: '1px' }}>*</span>
                     </Typography>
                     <FormGroup sx={{ paddingBottom: '80px' }}  >
                       <FormControlLabel
@@ -607,7 +638,7 @@ console.log(formData,"formData.Phone");
 
                   <div style={customFormGroupStyle}>
                     <Typography sx={{ fontSize: '16px', paddingBottom: '10px' }}>
-                      Company
+                      Company <span style={{ color: '#1976D2', marginLeft: '1px' }}>*</span>
                     </Typography>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'start', }} >
                       <input
