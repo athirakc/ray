@@ -190,6 +190,7 @@ export default function ProjectDetails({ id, action }) {
       iPayGroup: payGroup?.iId,
       Lan_Long: mapLocation,
     };
+  
     try {
       Swal.fire({
         title: "Are you sure?",
@@ -448,10 +449,14 @@ export default function ProjectDetails({ id, action }) {
                             type="date"
                             autoComplete="off"
                             label="Applicable Date *"
-                            maxLength={80}
                             size="small"
                             value={appDate}
-                            onChange={(e) => setAppDate(e.target.value)}
+                            onChange={(e) => {
+                              // Ensure that the year input does not exceed four digits
+                              if (e.target.value.length <= 10) {
+                                setAppDate(e.target.value);
+                              }
+                            }}
                             labelStyle={{
                               fontSize: "15px",
                             }}

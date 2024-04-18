@@ -37,7 +37,7 @@ const BarChart = ({ data, id }) => {
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const [titleName, setTitleName] = useState("");
-
+  
   const handleClose = () => setOpen(false);
   const handleOpen = () => setOpen(true);
 
@@ -183,13 +183,13 @@ const BarChart = ({ data, id }) => {
           categories: chartLabels,
           labels: {
             style: {
-              fontSize: "12px",
+              fontSize: "10px",
             },
           },
         },
         plotOptions: {
           bar: {
-            columnWidth: "45%",
+            columnWidth: "80%",
             distributed: true,
           },
         },

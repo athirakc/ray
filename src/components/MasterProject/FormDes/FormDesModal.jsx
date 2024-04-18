@@ -68,7 +68,6 @@ export default function FormDesModal({
     handleOpen();
     if (data !== 0) {
       const response = await formDataDetails({ iId: data });
-
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
         setId(data);
@@ -126,7 +125,7 @@ export default function FormDesModal({
   const handleSave = () => {
     let emptyFields = []
     if (!form) emptyFields.push("Form");
-    if (!type) emptyFields.push("Type");
+  
     if (!slNo) emptyFields.push("Sl No");
     if (!description) emptyFields.push("Description");
 
@@ -274,7 +273,7 @@ export default function FormDesModal({
                         apiName={getFormsType}
                         setValue={setType}
                         field="Type"
-                        payload={{ iForm: form?.iId ? form?.iId : 0 }}
+                        payload={{ iForm: form?.iId || 0 }}
                       />
                     </MDBCol>
                   </MDBRow>
@@ -319,7 +318,7 @@ export default function FormDesModal({
                       />
                     </MDBCol>
                   </MDBRow>
-                  {form.iId === 9 ? (
+                  {form && form.iId === 9 ? (
                     <MDBRow className="mb-4" style={{ textAlign: "center" }}>
                       {imageUrl && (
                         <div
