@@ -170,17 +170,13 @@ export default function NewModal({
     });
   };
 
-// // Effect to sync state with prop changes
-// useEffect(() => {
-//   setsearchkey(formData[ ] || '');
-// }, [formData, ]);
 
   const handleUsertype = (e) => {
     const { name, checked } = e.target;
-    const value = checked ? 1 : 0; // If checked, set value to 1, else set to 0
+    const value = checked ? 1 : 0; 
     setFormData((prevData) => ({
       ...prevData,
-      [name]: value, // Update the value of the respective checkbox
+      [name]: value, 
     }));
   }
 
@@ -243,8 +239,7 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      // handleOpenAlert();
-      // setMessage(`Email is required`);
+    
       return;
     } else if (!emailRegex.test(formData.Email)) {
       // If email is not in the correct format
@@ -255,8 +250,6 @@ export default function NewModal({
         confirmButtonText: "Ok",
         confirmButtonColor: secondaryColorTheme,
       });
-      // handleOpenAlert();
-      // setMessage(`Invalid email format`);
       return;
     }
     if (!formData.iRole) {
@@ -333,7 +326,6 @@ console.log(formData,"formData.Phone");
         iEmployee: formData.iEmployee,
         Company: companies
       })
-      //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
       if (res.Status === "Success") {
         if (res.MessageDescription === "Inserted successfully" || res.MessageDescription === "Updated successfully") {
           Swal.fire({
@@ -473,8 +465,7 @@ console.log(formData,"formData.Phone");
                 padding={1}
                 justifyContent="flex-end"
               >
-                {/* {(mode1 === "new" || mode1 === "edit") && ( */}
-                <>
+                                <>
                   <Button
                     onClick={newButtonClick}
                     variant="contained"
@@ -485,7 +476,6 @@ console.log(formData,"formData.Phone");
                   </Button>
 
                   <Button
-                    // type="submit"
                     variant="contained"
                     startIcon={<SaveIcon />}
                     style={buttonStyle}
@@ -494,7 +484,6 @@ console.log(formData,"formData.Phone");
                     Save
                   </Button>
                 </>
-                {/* )} */}
 
 
 
@@ -605,7 +594,6 @@ console.log(formData,"formData.Phone");
                         label="Mobile User"
                         name="Mob"
                         checked={formData.Mob === 1} // Check if value is 1
-                        // checked={Boolean(formData.Mob)} // Convert to boolean
                         style={{ fontSize: '10px', }}
                         onChange={handleUsertype}
                         value={formData.Mob}
@@ -631,8 +619,6 @@ console.log(formData,"formData.Phone");
                         sx={{ paddingBottom: '50px', }} // sx prop for further customization
                       />
                       <br />
-
-                      {/* Select All Checkbox */}
                       <FormControlLabel
                         control={
                           <Checkbox
@@ -645,8 +631,6 @@ console.log(formData,"formData.Phone");
                         label="Select All"
                       />
                     </div>
-
-                    {/* <div style={customFormGroupStyle}> */}
                     <FormGroup >
 
                       {company
@@ -661,7 +645,6 @@ console.log(formData,"formData.Phone");
                                 checked={Array.isArray(selectedCompanies) && selectedCompanies.includes(companyItem.iId.toString())}
                                 onChange={() => handleItemToggle(companyItem.iId.toString())}
                                 name={companyItem.sName}
-                                // value={selectedCompanies.companyItem}
                                 sx={{ height: "10px" }}
 
                               />
