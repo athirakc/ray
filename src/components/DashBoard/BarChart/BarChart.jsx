@@ -48,8 +48,8 @@ const BarChart = ({ data, id }) => {
     setWarning(false);
   };
 
-  const handleOpenAlert = () => setWarning(true);
-
+  const handleOpenAlert = () =>  setWarning(true);
+ 
   const handleAction = async (value, graphKey) => {
     try {
       const commonParams = {

@@ -27,7 +27,7 @@ export default function AutoComplete4({
   }, []);
 
   const handleClose = () => {
-    setOpen(false);
+    setOpen(false)
   };
   const handleOpen = () => {
     setOpen(true);

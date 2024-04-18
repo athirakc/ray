@@ -68,7 +68,7 @@ export default function Modal({
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const [type, setType] = useState(0);
-  const [newRowIndex, setNewRowIndex] = useState(0)
+  const [newRowIndex, setNewRowIndex] = useState(0);
   const { register, handleSubmit, reset } = useForm();
   const handleImageClick = (index, types) => {
     ``;
@@ -108,7 +108,7 @@ export default function Modal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
-      setNewRowIndex(rowIndex)
+      setNewRowIndex(rowIndex);
       const result = suggestionRistLevel.find(
         (item) => item.iId === data?.iRiskLevel
       );
@@ -162,9 +162,9 @@ export default function Modal({
       return "";
     }
   };
-   
+
   const handleClear = () => {
-    setNewRowIndex(-1)
+    setNewRowIndex(-1);
     setRiskLevel("");
     setObservation("");
     setActionBy({});
@@ -315,7 +315,6 @@ export default function Modal({
                   padding={2}
                   justifyContent="flex-end"
                 >
-                  
                   <Button
                     onClick={handleClear}
                     variant="contained"
