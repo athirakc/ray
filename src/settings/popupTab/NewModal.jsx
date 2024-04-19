@@ -576,6 +576,8 @@ export default function NewModal({
                         value={formData.Password}
                         onChange={handleInputChange}
                         maxLength={100}
+                        icon={null} // Remove default eye icon
+
                       />
                       <div
                         onClick={() => setShowPassword(!showPassword)}

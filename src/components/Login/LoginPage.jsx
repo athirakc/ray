@@ -12,6 +12,8 @@ import Loader from "../Loader/Loader";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import { getLogin } from "../../api/apiCall";
 import { colourTheme } from "../../config";
+import LockIcon from '@mui/icons-material/Lock';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
 const idleTime = 10 * 60 * 1000;
 
 
@@ -26,6 +28,13 @@ export default function Login() {
   const [open, setOpen] = React.useState(false);
   const [message, setMessage] = React.useState();
   const [loader, setLoader] = useState(false)
+  const [showPassword, setShowPassword] = useState(false); // State to manage password visibility
+
+  const handleTogglePasswordVisibility = () => {
+    console.log("hello");
+    setShowPassword((prevShowPassword) => !prevShowPassword);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     // Check if email is not present or is falsy
@@ -132,7 +141,7 @@ export default function Login() {
               component="form"
               noValidate
               onSubmit={handleSubmit}
-              sx={{ mt: 1 }}
+              sx={{ mt: 1 ,width:"100%"}}
             >
               <TextField
                 error={email}
@@ -146,6 +155,7 @@ export default function Login() {
                 helperText=""
                 autoFocus
               />
+              <div style={{ position: 'relative' }}>
               <TextField
                 error={password}
                 onChange={(e) => setSPassword(e.target.value)}
@@ -154,11 +164,24 @@ export default function Login() {
                 fullWidth
                 name="password"
                 label="Password"
-                type="password"
+                type={showPassword ? 'text' : 'password'} // Toggle type based on showPassword state
                 id="password"
                 autoComplete="current-password"
                 onKeyDown={handleKeyPress}
               />
+               <div
+                        onClick={() => setShowPassword(!showPassword)}
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          right: '10px',
+                          transform: 'translateY(-50%)',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {showPassword ? <LockOpenIcon /> : <LockIcon />}
+                      </div>
+                      </div>
               {/* <FormControlLabel
                 control={<Checkbox value="remember" color="primary" />}
                 label="Remember me"
