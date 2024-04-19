@@ -60,7 +60,6 @@ const buttonStyle = {
 
 function Role() {
   const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
-  console.log(iUser,"user");
   const location = useLocation();
   const navigates = useNavigate()
 
@@ -86,24 +85,7 @@ function Role() {
   const details = location.state;
   const PageName = details.sName
 
-  //EXPORT TO EXCEL SHEET-----------------------------------------------------
-  // const handleExportToExcel = async() => {
-  //   try {
-  //     const res = await GetRoleSummarys({
-  //       DisplayLength: displayLength,
-  //       DisplayStart: displayStart,
-  //       Search: searchKey,
 
-  //     })
-  //     console.log(res,"responssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
-  //     if (res.length > 0) {
-  //       exportToExcel(res, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
-  //     }
-  //   } catch (error) {
-  //     console.log(error, "GetRoleSummarys");
-  //   }
-   
-  // };
 
 
   //API DATA CALLING USEEFECT----------------------------------------------
@@ -172,7 +154,6 @@ function Role() {
     const iIds = selectedDatas.map((row) => [
       row.iId,
     ]);
-    console.log(iIds, "iIds------------------");
     setselectediIds(iIds);
     if (iIds.length === 0) {
       Swal.fire({
@@ -217,13 +198,11 @@ function Role() {
       iId: `${stringWithComma}`,
       iUser: iUser,
     };
-    console.log(formDataDelete, "formDataDelete");
     try {
       // Logic to delete selected rows
       // This might involve calling an API or updating your data source
 
       const response = await DeleteRoles(formDataDelete);
-      console.log(response, "response from api");
 
       setselectedDatas([]);
       setselectediIds([]);

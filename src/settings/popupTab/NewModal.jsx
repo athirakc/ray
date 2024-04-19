@@ -182,6 +182,8 @@ export default function NewModal({
 
 
   const handleSelectAll = () => {
+  
+
     if (selectedCompanies.length === company.length) {
       setSelectedCompanies([]);
     } else {
@@ -304,7 +306,6 @@ export default function NewModal({
 
     const companies = selectedCompanies.join()
 
-    console.log(companies, "data    188");
 
     // Function to check if at least one checkbox is selected
     const isCompanySelected = () => {
@@ -322,7 +323,6 @@ export default function NewModal({
       return; // Prevent form submission
     }
 
-    console.log(formData, "formData.Phone");
 
     try {
       const res = await PostUsers({
@@ -427,7 +427,6 @@ export default function NewModal({
           })
           const data = JSON.parse(res.ResultData).Table[0]
 
-          console.log(data.sPhoneNo, "--------------------------------------------");
 
           setFormData({
             ...formData,
@@ -443,7 +442,9 @@ export default function NewModal({
             iEmployee: data.iEmployee,
             sEmployee: data.sEmployee
           })
-          const slctcompany = [...data.sCompany];
+          // const slctcompany = [...data.sCompany];
+const slctcompany = data.sCompany.split(',');
+
           setSelectedCompanies(slctcompany)
 
 
@@ -561,7 +562,9 @@ export default function NewModal({
                           <span style={{ fontSize: '15px' }}>Password</span>
                           <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
                         </div>
-                      )} name="Password"
+                      )}
+                      type="password"
+                       name="Password"
                       value={formData.Password}
                       onChange={handleInputChange}
                       maxLength={100}

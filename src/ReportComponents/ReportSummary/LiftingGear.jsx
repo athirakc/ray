@@ -134,7 +134,6 @@ function LiftingGear({ data, name }) {
   };
 
   const handleOpenImages = (images) => {
-    console.log(images,"imagesssssssssssssssssssssssssssssssssssssssssssssssssss");
 
     if (images && images.sImage && images.sPath) {
       const Image = images.sImage;
@@ -278,7 +277,6 @@ function LiftingGear({ data, name }) {
   
     // Check if dates are in the future
     if (fromDate > today || toDate > today) {
-      console.log("hi");
       Swal.fire({
         title: "Error!",
         text: "Dates cannot be in the future",
@@ -491,6 +489,10 @@ const handleChangeRowsPerPage = (event) => {
                           label="From Date"
                           value={FromDate}
                           onChange={(e) => setFromDate(e.target.value)}
+                          onKeyDown={(e) => e.preventDefault()}
+                          onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                          onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+    
                           labelStyle={{
                             fontSize: '15px',
                           }}
@@ -507,6 +509,10 @@ const handleChangeRowsPerPage = (event) => {
                           label=" To Date"
                           value={TODate}
                           onChange={(e) => setTodate(e.target.value)}
+                          onKeyDown={(e) => e.preventDefault()}
+                          onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                          onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+    
                           labelStyle={{
                             fontSize: '15px',
                           }}

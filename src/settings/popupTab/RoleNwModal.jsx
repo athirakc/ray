@@ -141,7 +141,6 @@ export default function RoleNwModal({
   };
 
   const handleItemToggle = (iId) => {
-    console.log(iId, "select");
     setSelectedCompanies((prevItems) => {
       if (Array.isArray(prevItems)) { // Check if prevItems is an array
         if (prevItems.includes(iId)) {
@@ -201,7 +200,6 @@ export default function RoleNwModal({
       });
       return; // Prevent form submission
     }
-    console.log(formData, "formData----------------");
     try {
       const res = await PostRoles({
         sRoleName: formData.sRoleName,
@@ -209,7 +207,6 @@ export default function RoleNwModal({
         iUser: iUser,
         RoleDetails: datta
       })
-      console.log(res.ResultData, "resopnse      126666666666666666666666666666666");
       //SWAL-ALERT MESSAGES--------------------------------------------------------------------------------
 
       if (res.Status === "Success") {
@@ -299,7 +296,6 @@ export default function RoleNwModal({
           const data = JSON.parse(res.ResultData).Table[0]
           const data1 = JSON.parse(res.ResultData).Table1
 
-          console.log(data, "data--------------data1-", data1);
           setFormData({
             ...formData,
             sRoleName: data.sRoleName,
@@ -307,7 +303,6 @@ export default function RoleNwModal({
 
           })
           const extractedIds = data1.map(item => item.iId);
-          console.log(extractedIds, "extractedIds---------------");
 
           setSelectedCompanies(extractedIds)
 
@@ -322,7 +317,6 @@ export default function RoleNwModal({
     }
   }, [mode1, formDataEdit]);
 
-  console.log(formData);
 
   return (
     <div><div
