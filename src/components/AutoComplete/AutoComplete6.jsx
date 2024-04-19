@@ -9,6 +9,7 @@ export default function AutoComplete6({
   setValue,
   field,
   payload,
+  required
 }) {
   const [suggestion, setSuggestion] = React.useState([]);
   const [loading, setLoading] = React.useState(true); // State for loading indicator
@@ -74,6 +75,7 @@ export default function AutoComplete6({
         )}
         renderInput={(params) => (
           <TextField
+          required={required}
             label={field}
             {...params}
             inputProps={{

@@ -269,6 +269,7 @@ export default function FormDesModal({
                         apiName={getForms}
                         setValue={setForm}
                         field="Form"
+                        required={true}
                       />
                     </MDBCol>
                     <MDBCol>
@@ -278,6 +279,7 @@ export default function FormDesModal({
                         setValue={setType}
                         field="Type"
                         payload={{ iForm: form?.iId || 0 }}
+                        required={form?.iId === 5 ? true : form?.iId === 6 ? true : false}
                       />
                     </MDBCol>
                   </MDBRow>
@@ -287,7 +289,7 @@ export default function FormDesModal({
                         value={slNo}
                         id="form6Example3"
                         type="number"
-                        label="SL.NO"
+                        label="SL.NO *"
                         onChange={(e) => setSlNo(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
@@ -306,7 +308,7 @@ export default function FormDesModal({
                       <MDBInput
                         value={description}
                         id="form6Example3"
-                        label="Description"
+                        label="Description *"
                         onChange={(e) => setDescription(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
