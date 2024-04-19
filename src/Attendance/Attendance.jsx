@@ -567,6 +567,9 @@ function Attendance() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                      onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
                     />
                   </div>
                 </MDBCol>
@@ -585,7 +588,9 @@ function Attendance() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
-                      
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()} 
+                      onFocus={(e) => e.target.showPicker?.()} 
                     />
                   </div>
                 </MDBCol>

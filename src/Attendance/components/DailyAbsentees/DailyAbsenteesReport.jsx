@@ -435,6 +435,9 @@ function DailyAbsenteesReport() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()} 
+                      onFocus={(e) => e.target.showPicker?.()} 
                     />
                   </div>
                 </MDBCol>
@@ -453,6 +456,9 @@ function DailyAbsenteesReport() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()} 
+                      onFocus={(e) => e.target.showPicker?.()} 
                     />
                   </div>
                 </MDBCol>
