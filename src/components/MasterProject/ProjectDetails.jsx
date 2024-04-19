@@ -78,7 +78,7 @@ export default function ProjectDetails({ id, action }) {
   const [company, setCompany] = useState("");
   const [checked, setChecked] = useState(false);
   const [status, setStatus] = useState("");
-  const [client, setClient] = useState("");
+  const [client, setClient] = useState(" ");
   const [transId, setTransId] = useState(id);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
@@ -130,7 +130,7 @@ export default function ProjectDetails({ id, action }) {
               : ""
           );
           setStatus({ iId: myObject?.Table[0]?.iStatus });
-          setClient(myObject?.Table[0]?.sClient);
+          setClient(myObject?.Table[0]?.sClient || " ");
           setMapLocation(myObject?.Table[0]?.Lat_Long || null);
         }
       } else {
@@ -203,7 +203,7 @@ export default function ProjectDetails({ id, action }) {
       iPayGroup: payGroup?.iId,
       Lan_Long: mapLocation,
     };
-
+    console.log(updatedData);
     try {
       Swal.fire({
         title: "Are you sure?",
@@ -256,7 +256,7 @@ export default function ProjectDetails({ id, action }) {
     setEmail("");
     setCompany("");
     setStatus("");
-    setClient("");
+    setClient(" ");
     setTransId(0);
     setMapLocation(null);
   };

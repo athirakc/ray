@@ -125,7 +125,12 @@ export default function FormDesModal({
   const handleSave = () => {
     let emptyFields = [];
     if (!form) emptyFields.push("Form");
-    if (form?.iId === 5 && !type || form?.iId === 6 && !type ) emptyFields.push("Type");
+    if (
+      (form?.iId === 5 && !type) ||
+      (form?.iId === 6 && !type) ||
+      (form?.iId === 9 && !type)
+    )
+      emptyFields.push("Type");
     if (!slNo) emptyFields.push("Sl No");
     if (!description) emptyFields.push("Description");
 
@@ -279,7 +284,15 @@ export default function FormDesModal({
                         setValue={setType}
                         field="Type"
                         payload={{ iForm: form?.iId || 0 }}
-                        required={form?.iId === 5 ? true : form?.iId === 6 ? true : false}
+                        required={
+                          form?.iId === 5
+                            ? true
+                            : form?.iId === 6
+                            ? true
+                            : form?.iId === 9
+                            ? true
+                            : false
+                        }
                       />
                     </MDBCol>
                   </MDBRow>
