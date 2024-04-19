@@ -25,6 +25,7 @@ import { getRoleDetails } from "../../api/apiCall";
 import { colourTheme, secondaryColorTheme } from "../../config";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import sangImage from "../../assets/images/sangsolution.png";
+import Loader from "../Loader/Loader";
 
 function Header() {
   const navigate = useNavigate();
@@ -32,6 +33,7 @@ function Header() {
   const iUser = localStorage.getItem("userId");
   const [anchorElNav, setAnchorElNav] = React.useState(null);
   const [anchorElUser, setAnchorElUser] = React.useState(null);
+  const [open, setOpen] = React.useState(false);
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [menu, setMenu] = React.useState([]);
   const [menuId, setMenuId] = React.useState(0);
@@ -124,6 +126,13 @@ function Header() {
     } else {
       setActiveSubMenuId(id);
     }
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
   };
 
   let menuItems;
@@ -345,6 +354,7 @@ function Header() {
           </Popover>
         </Container>
       </AppBar>
+      <Loader open={open} handleClose={handleClose} />
     </>
   );
 }
