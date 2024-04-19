@@ -90,7 +90,6 @@ function HSEreport({ data }) {
 
 
   const handleDisplayStartChange = (newDisplayStart) => {
-    console.log(newDisplayStart,"newDisplayStart");
     setdisplayStart(newDisplayStart);
   };
   const handleDisplayLengthChange = (newDisplayLength) => {

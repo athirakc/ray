@@ -132,7 +132,6 @@ function StopCardReport({ data }) {
   };
 
   const handleOpenImages = (images) => {
-    // console.log(images,"images--------");
     if (images && images.sImages && images.sPath) {
       const Image = images.sImages;
       const Path = images.sPath;
@@ -521,6 +520,10 @@ const handleChangeRowsPerPage = (event) => {
                         label="From Date"
                         value={FromDate}
                         onChange={(e) => setFromDate(e.target.value)}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+  
                         labelStyle={{
                           fontSize: '15px',
                         }}
@@ -537,6 +540,10 @@ const handleChangeRowsPerPage = (event) => {
                         label=" To Date"
                         value={TODate}
                         onChange={(e) => setTodate(e.target.value)}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+  
                         labelStyle={{
                           fontSize: '15px',
                         }}

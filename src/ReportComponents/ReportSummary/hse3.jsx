@@ -310,8 +310,6 @@ function hse3({ data }) {
 
     }
 
-    console.log(filteredRows,"filteredRows");
-    console.log(page ,rowsPerPage);
     return (
         <div> <Box>
             <MDBCard

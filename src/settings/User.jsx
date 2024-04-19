@@ -94,7 +94,6 @@ function User() {
         DisplayStart: 0,
         Search: searchKey,
       })
-      console.log(res,"responssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
       if (res.length > 0) {
         exportToExcel(res, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
       }
@@ -215,7 +214,6 @@ function User() {
       iId: `${stringWithComma}`,
       iUser: iUser,
     };
-    console.log(formDataDelete, "formDataDelete");
     try {
       // Logic to delete selected rows
       // This might involve calling an API or updating your data source
@@ -226,7 +224,6 @@ function User() {
       setselectediIds([]);
       setchangesTriggered(true);
       setAnchorElDelete(null);
-      console.log(response, "response from api");
 
       if (response.Status == "Success") {
         Swal.fire({

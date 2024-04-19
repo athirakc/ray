@@ -27,13 +27,9 @@ export const GetUserSummary = async (payload) => {
   };
 
   export const PostUsers = async (payload) => {
-    console.log(payload,"payloaddddddddddddddd");
     try {
-      console.log(payload,"payloaddddddddddddddd");
 
       const response = await axios.post(`${baseUrlWEB}PostUser`,payload);
-      console.log(response,"response------------------------------")
-
       return response?.data;
     } catch (error) {
       console.log('PostUser ERROR',error);
@@ -122,11 +118,8 @@ export const DeleteRoles = async (payload) => {
 
 
 export const PostRoles = async (payload) => {
-  console.log(payload,"payloaddddddddddddddd");
   try {
     const response = await axios.post(`${baseUrlWEB}PostRole`,payload);
-    console.log(response,"response------------------------------")
-
     return response?.data;
   } catch (error) {
     console.log('PostRole ERROR',error);

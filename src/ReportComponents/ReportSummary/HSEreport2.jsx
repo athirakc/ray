@@ -336,10 +336,8 @@ function HSEreport({ data }) {
     const today = new Date();
     today.setHours(23, 59, 59, 999); // Set to the last moment of today
 
-    console.log(fromDate, toDate, "-------------------------", today);
     // Check if dates are in the future
     if (fromDate > today || toDate > today) {
-      console.log("hi");
       Swal.fire({
         title: "Error!",
         text: "Dates cannot be in the future",
@@ -587,6 +585,10 @@ function HSEreport({ data }) {
                           label="From Date"
                           value={FromDate}
                           onChange={(e) => setFromDate(e.target.value)}
+                          onKeyDown={(e) => e.preventDefault()}
+                          onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                          onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+    
                           labelStyle={{
                             fontSize: '15px',
                           }}
@@ -602,6 +604,10 @@ function HSEreport({ data }) {
                           label=" To Date"
                           value={TODate}
                           onChange={(e) => setTodate(e.target.value)}
+                          onKeyDown={(e) => e.preventDefault()}
+                          onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                          onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+    
                           labelStyle={{
                             fontSize: '15px',
                           }}

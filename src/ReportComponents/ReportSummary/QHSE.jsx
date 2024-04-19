@@ -255,7 +255,6 @@ function QHSE({ data, name }) {
         iSiteincharge: initialData.iSiteincharge,
         Search: ""
       });
-      console.log(res, "incidentn--------------------------");
       setProjectLists(res);
       handleClose()
     } catch (error) {
@@ -393,12 +392,10 @@ function QHSE({ data, name }) {
   }
   //PDF FUNCTIONSS------------------------------------------------------------------
   const handleopenpdf = async (iTransId) => {
-    console.log(iTransId, "transeeeeeeeeeeeeeeeee");
     const crystalRes = await CrystalPrint({
       iTransId: iTransId,
       iFormtype: 6,
     });
-    console.log(crystalRes.ResultData, "crystalRes.ResultData----------");
     window.open(crystalRes.ResultData, "_blank")
   }
   return (
@@ -495,6 +492,10 @@ function QHSE({ data, name }) {
                           label="From Date"
                           value={FromDate}
                           onChange={(e) => setFromDate(e.target.value)}
+                          onKeyDown={(e) => e.preventDefault()}
+                          onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                          onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+    
                           labelStyle={{
                             fontSize: '15px',
                           }}
@@ -511,6 +512,10 @@ function QHSE({ data, name }) {
                           label=" To Date"
                           value={TODate}
                           onChange={(e) => setTodate(e.target.value)}
+                          onKeyDown={(e) => e.preventDefault()}
+                          onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                          onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
+    
                           labelStyle={{
                             fontSize: '15px',
                           }}
