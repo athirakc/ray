@@ -131,7 +131,6 @@ export default function PayGroupModal({
       if (result.value) {
         handleOpen();
         const response = await postPayGroup(saveData);
-        console.log(response);
         handleClose();
         if (response?.Status === "Success") {
           Swal.fire({

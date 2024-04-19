@@ -173,7 +173,20 @@ export default function ProjectDetails({ id, action }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if(email){
+      const emailRegex =
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
+    let emptyFields = [];
+    if (!emailRegex.test(email)) emptyFields.push("Invalid Email");
+
+    if (emptyFields.length > 0) {
+      handleOpenAlert();
+      setMessage(`${emptyFields.join(", ")}.`);
+      return;
+    }
+    }
+  
     const updatedData = {
       iId: transId,
       sName: name,
@@ -190,7 +203,7 @@ export default function ProjectDetails({ id, action }) {
       iPayGroup: payGroup?.iId,
       Lan_Long: mapLocation,
     };
-  
+
     try {
       Swal.fire({
         title: "Are you sure?",
@@ -211,7 +224,7 @@ export default function ProjectDetails({ id, action }) {
               timer: 1500,
             }).then(() => {
               handleClear();
-              action()
+              action();
             });
           } else {
             setMessage(
@@ -278,7 +291,7 @@ export default function ProjectDetails({ id, action }) {
             timer: 1500,
           });
           handleClear();
-          action()
+          action();
         } else {
           setMessage(response?.MessageDescription);
           handleOpenAlert();
@@ -296,7 +309,7 @@ export default function ProjectDetails({ id, action }) {
           padding={1}
           justifyContent="space-between"
         >
-        <Box>
+          <Box>
             <Typography
               style={{
                 color: `${buttonColors}`,
@@ -304,9 +317,7 @@ export default function ProjectDetails({ id, action }) {
               }}
               variant="h6"
               component="h2"
-            >
-          
-            </Typography>
+            ></Typography>
           </Box>
           <Box>
             {/* Buttons */}
@@ -460,6 +471,9 @@ export default function ProjectDetails({ id, action }) {
                             labelStyle={{
                               fontSize: "15px",
                             }}
+                            onKeyDown={(e) => e.preventDefault()}
+                            onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                            onFocus={(e) => e.target.showPicker?.()}
                           />
                         </div>
                       </MDBCol>
@@ -467,7 +481,7 @@ export default function ProjectDetails({ id, action }) {
                         <div className="mb-3">
                           <MDBInput
                             id={`form3Example`}
-                            type="email"
+                            type="text"
                             autoComplete="off"
                             label="Email"
                             maxLength={80}

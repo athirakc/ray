@@ -11,6 +11,16 @@ import { Box } from "@mui/material";
 import "leaflet/dist/leaflet.css";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 
+import customIconUrl from "../../assets/images/location.png";
+
+// Create a new icon instance
+const customIcon = new L.Icon({
+  iconUrl: customIconUrl,
+  iconSize: [35, 35], // Size of the icon
+  iconAnchor: [17, 35], // Point of the icon which will correspond to marker's location
+  popupAnchor: [0, -35], // Point from which the popup should open relative to the iconAnchor
+});
+
 function ClickHandler({ setPosition }) {
   useMapEvents({
     click(e) {
@@ -25,16 +35,16 @@ const ProjectMap = ({ location, handleLocation }) => {
   const [position, setPosition] = useState([]); // Set default state value to null
 
   useEffect(() => {
-    if (typeof location === "string") {
-      setPosition(location.split(","));
+    if (typeof location === "string" && location.split(",").length === 2) {
+      const [lat, lng] = location.split(",").map(Number); // Ensure conversion to number
+      setPosition([lat, lng]);
     } else {
       setPosition([]);
     }
   }, [location]);
 
   useEffect(() => {
-    if (position && position.length !== 0) {
-      // Check if position is not null before calling handleLocation
+    if (position && position.length === 2) {
       handleLocation(position);
     }
   }, [position]);
@@ -50,8 +60,8 @@ const ProjectMap = ({ location, handleLocation }) => {
       }}
     >
       <MapContainer
-        center={[0, 0]} // Fallback to default center if neither liveLocation nor position is available
-        zoom={position && position.length ? 13 : 2}
+        center={position.length === 2 ? position : [0, 0]}
+        zoom={position.length === 2 ? 13 : 2}
         style={{
           height: "455px",
           width: "100%",
@@ -65,19 +75,19 @@ const ProjectMap = ({ location, handleLocation }) => {
           attribution="&copy; "
         />
 
-        {position && position.length === 2 && (
+        {position.length === 2 && (
           <Circle
             center={position}
             pathOptions={{ fillColor: "blue" }}
             radius={200}
           >
-            <Marker position={position}>
-              <Circle
+            <Marker position={position} icon={customIcon}>
+            <Circle
                 center={position}
                 pathOptions={{ fillColor: "red" }}
                 radius={100}
                 stroke={false}
-              />
+              /> 
               <Popup>
                 Latitude: {position[0]}
                 <br />

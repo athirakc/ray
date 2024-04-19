@@ -237,6 +237,9 @@ export default function PublicHolidayModal({
                           border: "none",
                           borderBottom: "1px solid #ced4da",
                         }}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </MDBCol>
                   </MDBRow>

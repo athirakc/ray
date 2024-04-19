@@ -420,6 +420,9 @@ export default function CloseHSEDetail({ id, action, apiName }) {
                         }}
                         readonly
                         style={readOnlyStyle}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </div>
                   </MDBCol>

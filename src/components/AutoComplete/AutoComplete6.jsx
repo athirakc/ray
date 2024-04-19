@@ -8,7 +8,7 @@ export default function AutoComplete6({
   apiName,
   setValue,
   field,
-  payload
+  payload,
 }) {
   const [suggestion, setSuggestion] = React.useState([]);
   const [loading, setLoading] = React.useState(true); // State for loading indicator

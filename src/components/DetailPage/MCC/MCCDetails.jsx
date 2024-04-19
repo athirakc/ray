@@ -694,6 +694,9 @@ export default function MCCDetails({ id, action, apiName }) {
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </div>
                   </MDBCol>
@@ -767,6 +770,9 @@ export default function MCCDetails({ id, action, apiName }) {
                           fontSize: "15px",
                         }}
                         min={getCurrentDate()}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </div>
                   </MDBCol>

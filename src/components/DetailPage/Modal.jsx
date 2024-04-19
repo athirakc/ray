@@ -486,6 +486,9 @@ export default function Modal({
                           fontSize: "15px",
                         }}
                         autoComplete="off"
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </MDBCol>
                   </MDBRow>

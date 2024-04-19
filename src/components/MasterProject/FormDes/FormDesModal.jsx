@@ -123,9 +123,9 @@ export default function FormDesModal({
   };
 
   const handleSave = () => {
-    let emptyFields = []
+    let emptyFields = [];
     if (!form) emptyFields.push("Form");
-  
+    if (form?.iId === 5 && !type || form?.iId === 6 && !type ) emptyFields.push("Type");
     if (!slNo) emptyFields.push("Sl No");
     if (!description) emptyFields.push("Description");
 
@@ -155,13 +155,13 @@ export default function FormDesModal({
       if (result.value) {
         handleOpen();
         const response = await postFormData(saveData);
-        let response2
+        let response2;
         if (file) {
           formData.append("10", 10);
           formData.append(`imageFiles`, file);
-           response2 = await fileUpload(formData);
-        }else{
-            response2={Status: 'Success'}
+          response2 = await fileUpload(formData);
+        } else {
+          response2 = { Status: "Success" };
         }
         handleClose();
         if (response?.Status === "Success" && response2?.Status === "Success") {
@@ -192,7 +192,7 @@ export default function FormDesModal({
 
   const handleFileChange = (event) => {
     const uploadedFile = event.target.files[0];
-    setImageName(uploadedFile.name)
+    setImageName(uploadedFile.name);
     setFile(uploadedFile);
     const reader = new FileReader();
     reader.onload = () => {
@@ -204,8 +204,12 @@ export default function FormDesModal({
   const handleClearImage = () => {
     setFile(null);
     setImageUrl("");
-    setImageName("")
+    setImageName("");
   };
+
+  useEffect(() => {
+    setType("");
+  }, [form]);
 
   return (
     <div>
