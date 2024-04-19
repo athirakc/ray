@@ -5,6 +5,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import LockIcon from '@mui/icons-material/Lock';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
 import {
   Autocomplete,
   Box,
@@ -101,7 +103,8 @@ export default function NewModal({
   const [isOnline, setIsOnline] = useState(window.navigator.onLine);
   const [formData, setFormData] = useState({
     Web: 0, // Initially set as 0
-    Mob: 0, // Initially set as 0
+    Mob: 0,
+    Password: '',
     // Add more fields as needed
   });
   const [open, setOpen] = React.useState(false); //loader
@@ -112,7 +115,7 @@ export default function NewModal({
   const [company, setCompany] = useState([])
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
   const [searchTerm, setSearchTerm] = useState('');
-
+  const [showPassword, setShowPassword] = useState(false); // State to manage password visibility
   const modalStyle = {
     display: isOpen ? "block" : "none",
     position: "absolute"
@@ -155,6 +158,10 @@ export default function NewModal({
 
   };
 
+  const handleTogglePasswordVisibility = () => {
+    console.log("hello");
+    setShowPassword((prevShowPassword) => !prevShowPassword);
+  };
 
   const handleItemToggle = (iId) => {
     setSelectedCompanies((prevItems) => {
@@ -182,7 +189,7 @@ export default function NewModal({
 
 
   const handleSelectAll = () => {
-  
+
 
     if (selectedCompanies.length === company.length) {
       setSelectedCompanies([]);
@@ -443,7 +450,7 @@ export default function NewModal({
             sEmployee: data.sEmployee
           })
           // const slctcompany = [...data.sCompany];
-const slctcompany = data.sCompany.split(',');
+          const slctcompany = data.sCompany.split(',');
 
           setSelectedCompanies(slctcompany)
 
@@ -554,21 +561,36 @@ const slctcompany = data.sCompany.split(',');
                     />
                   </MDBCol>
                   <MDBCol>
-                    <MDBInput
-                      required
-                      id="form6Example3"
-                      label={(
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                          <span style={{ fontSize: '15px' }}>Password</span>
-                          <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
-                        </div>
-                      )}
-                      type="password"
-                       name="Password"
-                      value={formData.Password}
-                      onChange={handleInputChange}
-                      maxLength={100}
-                    />
+                    <div style={{ position: 'relative' }}>
+                      <MDBInput
+                        required
+                        id="form6Example3"
+                        label={(
+                          <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <span style={{ fontSize: '15px' }}>Password</span>
+                            <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
+                          </div>
+                        )}
+                        type={showPassword ? 'text' : 'password'} // Toggle type based on showPassword state
+                        name="Password"
+                        value={formData.Password}
+                        onChange={handleInputChange}
+                        maxLength={100}
+                      />
+                      <div
+                        onClick={() => setShowPassword(!showPassword)}
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          right: '10px',
+                          transform: 'translateY(-50%)',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {showPassword ? <LockOpenIcon /> : <LockIcon />}
+                      </div>
+                    </div>
+                    
                   </MDBCol>
                   <MDBCol>
                     <MDBInput
