@@ -159,7 +159,6 @@ export default function NewModal({
   };
 
   const handleTogglePasswordVisibility = () => {
-    console.log("hello");
     setShowPassword((prevShowPassword) => !prevShowPassword);
   };
 
@@ -579,18 +578,21 @@ export default function NewModal({
                         icon={null} // Remove default eye icon
 
                       />
-                      <div
-                        onClick={() => setShowPassword(!showPassword)}
-                        style={{
-                          position: 'absolute',
-                          top: '50%',
-                          right: '10px',
-                          transform: 'translateY(-50%)',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {showPassword ? <LockOpenIcon /> : <LockIcon />}
-                      </div>
+                        {mode1 !== 'edit' && (
+    <div
+      onClick={() => setShowPassword(!showPassword)}
+      style={{
+        position: 'absolute',
+        top: '50%',
+        right: '10px',
+        transform: 'translateY(-50%)',
+        cursor: 'pointer',
+      }}
+    >
+      {showPassword ? <LockOpenIcon /> : <LockIcon />}
+    </div>
+  )}
+
                     </div>
                     
                   </MDBCol>
