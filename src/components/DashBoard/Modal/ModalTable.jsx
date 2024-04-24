@@ -73,7 +73,6 @@ function EnhancedTableHead(props) {
 
     onRequestSort,
     rows,
-
   } = props;
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
@@ -104,7 +103,6 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-         
                 sx={{ border: "1px solid #ddd" }}
                 key={`${index}-${header}`}
                 align="left" // Set the alignment to left
@@ -159,9 +157,7 @@ function EnhancedTableToolbar(props) {
         variant="h6"
         id="tableTitle"
         component="div"
-      >
-
-      </Typography>
+      ></Typography>
 
       <TextField
         id="search"
@@ -175,8 +171,7 @@ function EnhancedTableToolbar(props) {
   );
 }
 
-EnhancedTableToolbar.propTypes = {
-};
+EnhancedTableToolbar.propTypes = {};
 
 export default function ModalTable({
   isOpen,
@@ -205,22 +200,29 @@ export default function ModalTable({
     setPage(0);
   }, [data]);
 
-  const filteredRows = tableData && tableData.filter((row) =>
-  Object.values(row).some((value) => {
-    if (typeof value === "string") {
-      return value.includes(searchQuery.toLowerCase());
-    }
-    if (typeof value === "number") {
-      return value.toString().includes(searchQuery.toLowerCase());
-    }
-    return false; // Ignore other types
-  })
-);
+  const filteredRows =
+    tableData &&
+    tableData.filter((row) =>
+      Object.values(row).some((value) => {
+        if (typeof value === "string") {
+          return value.includes(searchQuery.toLowerCase());
+        }
+        if (typeof value === "number") {
+          return value.toString().includes(searchQuery.toLowerCase());
+        }
+        return false; // Ignore other types
+      })
+    );
   const visibleRows = React.useMemo(() => {
-    const sortedRows = stableSort(filteredRows || [], getComparator(order, orderBy));
-    return sortedRows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+    const sortedRows = stableSort(
+      filteredRows || [],
+      getComparator(order, orderBy)
+    );
+    return sortedRows.slice(
+      page * rowsPerPage,
+      page * rowsPerPage + rowsPerPage
+    );
   }, [order, orderBy, page, rowsPerPage, filteredRows]);
-  
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -394,7 +396,6 @@ export default function ModalTable({
                     <EnhancedTableToolbar
                       values={searchQuery}
                       changes={handleSearch}
-         
                     />
 
                     {tableData && tableData.length > 0 && (
@@ -419,7 +420,6 @@ export default function ModalTable({
                             onRequestSort={handleRequestSort}
                             rowCount={tableData.length}
                             rows={Object.keys(tableData[0])}
-                    
                           />
 
                           <TableBody>
@@ -435,29 +435,31 @@ export default function ModalTable({
                                   key={row.iTransId}
                                   sx={{ cursor: "pointer" }}
                                 >
-                                  {Object.keys(tableData[0]).map((column, index) => {
-                                    if (column !== "id") {
-                                      return (
-                                        <>
-                                          <TableCell
-                                            sx={{
-                                              padding: "4px",
-                                              border: "1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="normal"
-                                            align="left"
-                                          >
-                                            {row[column]}
-                                          </TableCell>
-                                        </>
-                                      );
+                                  {Object.keys(tableData[0]).map(
+                                    (column, index) => {
+                                      if (column !== "id") {
+                                        return (
+                                          <>
+                                            <TableCell
+                                              sx={{
+                                                padding: "4px",
+                                                border: "1px solid #ddd",
+                                                whiteSpace: "nowrap",
+                                              }}
+                                              key={row[column]}
+                                              component="th"
+                                              id={labelId}
+                                              scope="row"
+                                              padding="normal"
+                                              align="left"
+                                            >
+                                              {row[column]}
+                                            </TableCell>
+                                          </>
+                                        );
+                                      }
                                     }
-                                  })}
+                                  )}
                                 </TableRow>
                               );
                             })}

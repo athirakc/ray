@@ -57,7 +57,6 @@ export default function AutoComplete({
         value={value || ""}
         onChange={(event, newValue) => {
           onChangeName(newValue);
-       ;
         }}
         options={suggestion.map((data) => ({
           sName: data?.sName,
@@ -97,8 +96,8 @@ export default function AutoComplete({
         )}
         renderInput={(params) => (
           <TextField
-          required
-          label={`Project`}
+            required
+            label={`Project`}
             {...params}
             inputProps={{
               ...params.inputProps,

@@ -37,7 +37,7 @@ const BarChart = ({ data, id }) => {
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const [titleName, setTitleName] = useState("");
-  
+
   const handleClose = () => setOpen(false);
   const handleOpen = () => setOpen(true);
 
@@ -48,8 +48,8 @@ const BarChart = ({ data, id }) => {
     setWarning(false);
   };
 
-  const handleOpenAlert = () =>  setWarning(true);
- 
+  const handleOpenAlert = () => setWarning(true);
+
   const handleAction = async (value, graphKey) => {
     try {
       const commonParams = {
@@ -115,14 +115,13 @@ const BarChart = ({ data, id }) => {
         (item) => item?.sEmployee || item?.sProject
       );
 
-      const countName =
-        key.includes("M_")
-          ? foundData.M_countName
-          : key.includes("Y_")
-          ? foundData.Y_countName
-          : key.includes("A_")
-          ? foundData.A_countName
-          : null;
+      const countName = key.includes("M_")
+        ? foundData.M_countName
+        : key.includes("Y_")
+        ? foundData.Y_countName
+        : key.includes("A_")
+        ? foundData.A_countName
+        : null;
 
       const chartValues = chartData.map((item) => {
         if (item && item[countName] !== undefined) {

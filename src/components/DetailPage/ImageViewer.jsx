@@ -16,7 +16,6 @@ const ImageModal = ({ isOpen, imageUrl, handleCloseImagePopup }) => {
       <DialogContent>
         {imageUrl ? (
           <>
-           
             <img
               src={imageUrl}
               alt="Not accessible"

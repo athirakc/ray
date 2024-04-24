@@ -33,9 +33,9 @@ export default function Label() {
     setOpen(true);
   };
 
-  useEffect(()=>{
-    handleButtonClick(9, 'PIE')
-  },[])
+  useEffect(() => {
+    handleButtonClick(9, "PIE");
+  }, []);
 
   const handleButtonClick = async (value, type) => {
     try {
@@ -75,11 +75,11 @@ export default function Label() {
                   height: "40px",
                   width: "150px",
                   textTransform: "none",
-                  backgroundColor:`${barData?.colorBg}`,
-                  color:"white",
+                  backgroundColor: `${barData?.colorBg}`,
+                  color: "white",
                 }}
                 hoverStyle={{
-                  backgroundColor: `${barData?.hoverColor || 'white'}`, // Define a hover color or use a default color
+                  backgroundColor: `${barData?.hoverColor || "white"}`, // Define a hover color or use a default color
                 }}
               >
                 {barData.chartName}
@@ -87,7 +87,7 @@ export default function Label() {
             ))}
         </div>
       </div>
-      <div className="chart-container" style={{ minHeight: "auto"}}>
+      <div className="chart-container" style={{ minHeight: "auto" }}>
         {chartType === "PIE" && data ? (
           <PieChart id={id} data={data} />
         ) : chartType === "BAR" && data ? (

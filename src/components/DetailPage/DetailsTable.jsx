@@ -70,12 +70,11 @@ function EnhancedTableHead(props) {
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
             color: "white",
-            cursor:"pointer"
+            cursor: "pointer",
           }}
-          
           align="center" // Set the alignment to left
         >
-        Sl No
+          Sl No
         </TableCell>
         <TableCell
           onClick={() => setDisplay(!display)}
@@ -83,7 +82,7 @@ function EnhancedTableHead(props) {
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
             color: "white",
-            cursor:"pointer"
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
@@ -105,15 +104,18 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-                sx={{ border: "1px solid #ddd", color: "white",   whiteSpace: "nowrap", cursor:"pointer" }}
+                sx={{
+                  border: "1px solid #ddd",
+                  color: "white",
+                  whiteSpace: "nowrap",
+                  cursor: "pointer",
+                }}
                 key={index + header}
                 align="left" // Set the alignment to left
                 padding="normal"
                 onClick={() => setDisplay(!display)}
               >
-           
-                  {header === "TargetDate" ? header : header?.slice(1)}
-             
+                {header === "TargetDate" ? header : header?.slice(1)}
               </TableCell>
             );
           }

@@ -2,27 +2,20 @@ import { Autocomplete, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import Loader from "../Loader/Loader";
 
-export default function AutoComplete5({
-  value,
-  apiName,
-  setValue,
-  field,
-}) {
+export default function AutoComplete5({ value, apiName, setValue, field }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
-  const [search, setSearch] = useState("")
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
-
-      const response = await apiName({sSearch:search});
+      const response = await apiName({ sSearch: search });
       if (response?.Status === "Success") {
         const myObject = JSON.parse(response?.ResultData);
         setSuggestion(myObject);
       } else {
         setSuggestion([]);
       }
-
     };
     fetchData();
   }, [search]);
@@ -34,7 +27,6 @@ export default function AutoComplete5({
     setOpen(true);
   };
 
-
   return (
     <>
       <Autocomplete
@@ -42,12 +34,12 @@ export default function AutoComplete5({
         size="small"
         value={value || null}
         onChange={(event, newValue) => {
-            setValue(newValue)
+          setValue(newValue);
         }}
         onInputChange={(event) => {
-            if (event && event.target) {
-                setSearch(event.target.value);
-              }
+          if (event && event.target) {
+            setSearch(event.target.value);
+          }
         }}
         options={suggestion.map((data) => ({
           sName: data?.sName,

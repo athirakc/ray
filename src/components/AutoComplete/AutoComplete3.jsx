@@ -51,7 +51,6 @@ export default function AutoComplete3({
     { sName: "InActive", iId: 2 },
   ];
 
-
   const newCompany = [{ iId: 3, sName: "Subcontract", sCode: "3" }];
 
   const fetchData = async () => {
@@ -110,7 +109,6 @@ export default function AutoComplete3({
             option.sName.toLowerCase().startsWith(inputLowerCase)
           );
         }}
-        
         autoHighlight
         getOptionLabel={(option) =>
           option && option.sName ? option.sName : ""

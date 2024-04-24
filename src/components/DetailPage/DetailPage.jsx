@@ -74,7 +74,9 @@ export default function DetailPage({ id, action, apiName }) {
   const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
-  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : "";
+  const iUser = localStorage.getItem("userId")
+    ? Number(localStorage.getItem("userId"))
+    : "";
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState("");
   const [date, setDate] = useState("");
@@ -335,15 +337,15 @@ export default function DetailPage({ id, action, apiName }) {
 
   const handlePrint = async (id) => {
     const response = await crystalPrint({ iTransId: id, iFormtype: 1 });
-    handleOpen()
+    handleOpen();
     if (response.Status === "Success") {
       window.open(response?.ResultData, "_blank");
-    }else{
-      handleOpenAlert()
-      setMessage("Can't Reach")
+    } else {
+      handleOpenAlert();
+      setMessage("Can't Reach");
     }
-    ha
-    handleClose()
+    ha;
+    handleClose();
   };
 
   return (
@@ -403,7 +405,6 @@ export default function DetailPage({ id, action, apiName }) {
               Prev
             </Button>
             <Button
-            
               onClick={() => handlePages(2, transId)}
               variant="contained"
               startIcon={<ArrowCircleRightIcon />}
