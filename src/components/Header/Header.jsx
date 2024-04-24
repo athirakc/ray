@@ -24,7 +24,7 @@ import {
 import { getRoleDetails } from "../../api/apiCall";
 import { colourTheme, secondaryColorTheme } from "../../config";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import sangImage from "../../assets/images/sangsolution.png";
+import { imageIcon } from "../../config";
 import Loader from "../Loader/Loader";
 
 function Header() {
@@ -198,7 +198,7 @@ function Header() {
           <Toolbar disableGutters>
             <img
               alt="Logo"
-              src={sangImage}
+              src={imageIcon}
               style={{  width: 45, height: 50 }}
             />
 

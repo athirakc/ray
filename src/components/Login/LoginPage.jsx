@@ -7,7 +7,7 @@ import Grid from "@mui/material/Grid";;
 import Typography from "@mui/material/Typography";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
-import sangImage from "../../assets/images/sangsolution.png";
+import { imageIcon } from "../../config";
 import Loader from "../Loader/Loader";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import { getLogin } from "../../api/apiCall";
@@ -132,7 +132,7 @@ export default function Login() {
               alignItems: "center",
             }}
           >
-            <img src={sangImage} style={{ width: "80px" }} />
+            <img src={imageIcon} style={{ width: "80px" }} />
 
             <Typography component="h1" variant="h5">
               LOGIN

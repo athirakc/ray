@@ -1,14 +1,25 @@
-export let baseUrl = "http://103.120.178.195/Sang.Ray.Mob.Api/Ray/"
+
+
+
+export let baseUrl = null
 export let colourTheme = "#1b77e9"
 export let secondaryColorTheme = "#1b77e9"
 export let buttonColors = "#ffff"
 export let inputButtonColor = "#0133c1"
-
+export let imageIcon= null
 
 
 
 //WEB URL
-export let baseUrlWEB = "http://103.120.178.195/Sang.Ray.Web.Api/Ray/"
+export let baseUrlWEB = null
+let config
+export const loadConfig = async () => {
+  const response = await fetch('/config.json');
+  config = await response.json();
+  baseUrl = config.baseUrl;
+  baseUrlWEB = config.baseUrlWEB
+  imageIcon = config.loginLogo;
+}
 
 
 export const barTable = [
