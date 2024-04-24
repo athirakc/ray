@@ -57,8 +57,9 @@ export default function RoleNwModal({
     borderRadius: '10px',
     maxHeight: '150px', // Adjust as needed
     overflowY: 'auto', // Hide vertical overflow
-    // overflowX: 'hiden', // Allow horizontal scrolling
+    overflowX: 'scroll', // Allow horizontal scrolling
     padding: '10px',
+    width:'100%'
   };
 
   const customFormControlLabelStyle = {
@@ -331,7 +332,7 @@ export default function RoleNwModal({
           className={`modal ${isOpen ? "modal-open" : ""}`}
           style={modalStyle}
         >
-          <div style={{ marginTop: "10%", width: "50%", marginLeft: "300px" }} >
+          <div style={{ marginTop: "10%", width: "70%", marginLeft: "200px" }} >
             <div className="modal-content">
               <Stack
                 direction="row"
@@ -409,7 +410,7 @@ export default function RoleNwModal({
                         variant="outlined"
                         value={searchTerm}
                         onChange={handleSearchChange}
-                        style={{ width: '100px', height: '20px', fontSize: '12px', }} // Adjust width and height as needed
+                        style={{ width: '100px', height: '20px', fontSize: '10px', }} // Adjust width and height as needed
                         sx={{ paddingBottom: '50px', }} // sx prop for further customization
                       />
 
