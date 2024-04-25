@@ -28,10 +28,8 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
   };
 
   export const PostAttendance = async (updatedFormData) => {
-    console.log(updatedFormData)
     try {
       const response = await axios.post(`${baseUrlWEB}PostAttendance`,updatedFormData);
-      console.log(response)
       return response?.data;
     } catch (error) {
       console.log('Attendance Post',error);
@@ -39,13 +37,11 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
   };
 
   export const DeleteAttendance = async (payload) => {
-    console.log(payload)
     try {
       
       const response = await axios.get(`${baseUrlWEB}DeleteAttendance`,{
         params: payload,
       });
-      console.log(response)
       return response?.data;
     } catch (error) {
       console.log('Attendance Post',error);
@@ -53,10 +49,8 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
   };
 
   export const UpdateAttendanceProject = async (updatedFormData) => {
-    console.log(updatedFormData)
     try {
       const response = await axios.post(`${baseUrlWEB}UpdateAttendanceProject`,updatedFormData);
-      console.log(response)
       return response?.data;
     } catch (error) {
       console.log('Attendance Post',error);

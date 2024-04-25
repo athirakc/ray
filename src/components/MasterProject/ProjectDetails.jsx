@@ -203,7 +203,6 @@ export default function ProjectDetails({ id, action }) {
       iPayGroup: payGroup?.iId,
       Lan_Long: mapLocation,
     };
-    console.log(updatedData);
     try {
       Swal.fire({
         title: "Are you sure?",
