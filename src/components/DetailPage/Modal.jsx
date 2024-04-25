@@ -68,6 +68,7 @@ export default function Modal({
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const [type, setType] = useState(0);
+  const [newRowIndex, setNewRowIndex] = useState(0);
   const { register, handleSubmit, reset } = useForm();
   const handleImageClick = (index, types) => {
     ``;
@@ -107,6 +108,7 @@ export default function Modal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
+      setNewRowIndex(rowIndex);
       const result = suggestionRistLevel.find(
         (item) => item.iId === data?.iRiskLevel
       );
@@ -162,6 +164,7 @@ export default function Modal({
   };
 
   const handleClear = () => {
+    setNewRowIndex(-1);
     setRiskLevel("");
     setObservation("");
     setActionBy({});
@@ -254,7 +257,7 @@ export default function Modal({
         imageFiles: selectedFiles,
       };
 
-      handleRowData(saveData, rowIndex);
+      handleRowData(saveData, newRowIndex);
       handleAllClear();
     })();
   };
@@ -312,7 +315,6 @@ export default function Modal({
                   padding={2}
                   justifyContent="flex-end"
                 >
-                  
                   <Button
                     onClick={handleClear}
                     variant="contained"
@@ -484,6 +486,9 @@ export default function Modal({
                           fontSize: "15px",
                         }}
                         autoComplete="off"
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </MDBCol>
                   </MDBRow>

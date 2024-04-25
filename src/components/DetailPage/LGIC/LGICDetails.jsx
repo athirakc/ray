@@ -97,7 +97,7 @@ export default function LGICDetails({ id, action, apiName }) {
   const [open, setOpen] = React.useState(false);
   const [childData1, setChildData1] = useState([]);
   const [childData2, setChildData2] = useState([]);
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState();
@@ -260,7 +260,7 @@ export default function LGICDetails({ id, action, apiName }) {
     );
     if (hasComplianceZero) {
       handleOpenAlert();
-      setMessage(` Fill Compliance Fully`);
+      setMessage(`Ensure complete compliance`);
       return;
     }
 
@@ -690,6 +690,9 @@ export default function LGICDetails({ id, action, apiName }) {
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </div>
                   </MDBCol>

@@ -23,14 +23,27 @@ export const exportToExcel = async ({ReportName,filteredRows, formData,headers})
       }
       return columnLetter;
     }
+    
+
+
+    
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     
+    let sheet = null;
+    let currentRowCount = 0;
+    const rowsPerSheet = 1000000; // Maximum rows per sheet
+    let sheetNumber = 0; // To increment sheet names if necessary
   // Create a new ExcelJS workbook
   const workbook = new ExcelJS.Workbook();
 
   // Add a sheet for the data
-  const sheet = workbook.addWorksheet(ReportName);
-
+  const createNewSheet = () => {
+    sheetNumber++;
+    sheet = workbook.addWorksheet(`${ReportName} - ${sheetNumber}`);
+    currentRowCount = 0; // Reset row count for the new sheet
+    headers.forEach((header, index) => {
+      sheet.getColumn(index + 1).width = 20;
+  });
   const lastColumnLetter = columnIndexToLetter(headers.length);
   // Add the first two rows as in the image
   sheet.addRow([ReportName]);
@@ -43,11 +56,13 @@ export const exportToExcel = async ({ReportName,filteredRows, formData,headers})
     const fromDateFormatted = formatDate(formData.FromDate);
     const toDateFormatted = formatDate(formData.ToDate);
     sheet.addRow([`From Date: ${fromDateFormatted} To Date: ${toDateFormatted}`]);
+    currentRowCount += 2;
   }
   if(formData.Month){
     const monthName = monthNames[formData.Month - 1];
     // Add a row to the sheet with the month name and year
     sheet.addRow([`Month: ${monthName} Year: ${formData.year}`]);
+    currentRowCount += 2;
   }
  
   sheet.mergeCells(`A2:${lastColumnLetter}2`); // Merge cells for the from date
@@ -55,48 +70,31 @@ export const exportToExcel = async ({ReportName,filteredRows, formData,headers})
   sheet.getCell('A2').alignment = { horizontal: "left" };
   // Style the headers
 
+  
   const headerRow = sheet.addRow(headers);
+  
   headerRow.eachCell((cell) => {
     cell.font = { bold: true };
    
   });
+  currentRowCount++;
+  }
 
+  createNewSheet();
+  
   // Add the data
   filteredRows.forEach((row) => {
-    const rowData = headers.map(header => row[header]);
+    if (currentRowCount >= rowsPerSheet) {
+      
+      createNewSheet();
+      
+    }
+    const rowData = headers.map(header => row[header]) || '';
     sheet.addRow(rowData);
+    currentRowCount++;
   });
 
- // Function to dynamically set column widths
- const setDynamicColumnWidths = (sheet, filteredRows, headers) => {
-  let maxContentLength = {};
 
-  // Initialize max content length for headers
-  headers.forEach(header => {
-    maxContentLength[header] = header.length;
-  });
-
-  // Calculate max content length from data
-  filteredRows.forEach(row => {
-    headers.forEach(header => {
-      const contentLength = row[header]?.toString().length || 0;
-      if (contentLength > maxContentLength[header]) {
-        maxContentLength[header] = contentLength;
-      }
-    });
-  });
-
-  // Set column widths based on content length
-  headers.forEach((header, index) => {
-    const columnIndex = index + 1;
-    const contentLength = maxContentLength[header];
-    let width = contentLength < 20 ? 20 : 30; // Use 100px for content length < 15, else 200px
-    sheet.getColumn(columnIndex).width = width;
-  });
-};
-
-// Dynamically set column widths after adding all data
-setDynamicColumnWidths(sheet, filteredRows, headers);
   // ... rest of your existing code to save the workbook
 
   // Write to a buffer and then save using FileSaver

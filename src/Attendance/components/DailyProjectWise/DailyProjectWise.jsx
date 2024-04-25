@@ -93,8 +93,12 @@ function DailyProjectWiseReport() {
   const [editOpen, seteditOpen] = useState(false);
   const [mode, setMode] = useState("new");
   const [excelData, setexcelData] = useState([])
+  const [excelFromDate, setexcelFromDate] = useState('')
+  const [excelToDate, setexcelToDate] = useState('')
+  const [exceliEmployee, setexceliEmployee] = useState(0)
+  const [exceliProject, setexceliProject] = useState(0)
 
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const location = useLocation();
   const pageTitle = location.state?.attendanceReport;
   
@@ -218,6 +222,10 @@ function DailyProjectWiseReport() {
       const ToDate = formData.ToDate;
       const iEmployee = formData.iEmployee;
       const iProject = formData.iProject;
+      setexcelFromDate(formData.FromDate)//forExcel
+      setexcelToDate(formData.ToDate)//forExcel
+      setexceliEmployee(iEmployee)
+      setexceliProject(iProject)
 
       const response = await DailyProjectReport({
         displayLength,
@@ -275,6 +283,10 @@ function DailyProjectWiseReport() {
       const ToDate = formDataToUse.ToDate;
       const iEmployee = formDataToUse.iEmployee;
       const iProject = formDataToUse.iProject;
+      setexcelFromDate(formDataToUse.FromDate)//forExcel
+      setexcelToDate(formDataToUse.ToDate)//forExcel
+      setexceliEmployee(iEmployee)
+      setexceliProject(iProject)
 
       const response = await DailyProjectReport({
         displayLength,
@@ -302,9 +314,30 @@ function DailyProjectWiseReport() {
   
   const handleExcelExport = async () => {
     try {
+      let updatedData = excelData;
+      if(formData.FromDate != excelFromDate || formData.ToDate != excelToDate || formData.iEmployee != exceliEmployee || formData.iProject != exceliProject){
+        const FromDate = formData.FromDate;
+        const ToDate = formData.ToDate;
+        const iEmployee = formData.iEmployee;
+        const iProject = formData.iProject;
+        
+        
+  
+        const response = await DailyProjectReport({
+          displayLength,
+          displayStart,
+          FromDate,
+          ToDate,
+          iEmployee,
+          iProject,
+          searchKey,
+        });
+        const resultTable = JSON.parse(response.ResultData).Table;
+        updatedData = resultTable.map(({ ...rest }) => rest);
+      }
       const report_name = `${pageTitle.sName}`
       handleOpen(); // Assuming you use this state to show some loading indicator
-      await exportToExcel({ReportName:report_name,filteredRows:excelData, formData:formData,headers:excelHeaders});
+      await exportToExcel({ReportName:report_name,filteredRows:updatedData, formData:formData,headers:excelHeaders});
     } catch (error) {
       console.error("Error exporting to Excel:", error);
       // Handle error scenario, maybe show a message to the user
@@ -408,6 +441,9 @@ function DailyProjectWiseReport() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()} 
+                      onFocus={(e) => e.target.showPicker?.()} 
                     />
                   </div>
                 </MDBCol>
@@ -426,6 +462,9 @@ function DailyProjectWiseReport() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()} 
+                      onFocus={(e) => e.target.showPicker?.()} 
                     />
                   </div>
                 </MDBCol>

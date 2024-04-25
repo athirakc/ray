@@ -39,6 +39,7 @@ export default function IncidentModal({
   const [open, setOpen] = React.useState(false);
   const [corrective, setCorrective] = useState("");
   const [warning, setWarning] = useState(false);
+  const [newRowIndex, setNewRowIndex] = useState(0)
   const [message, setMessage] = useState("");
 
   const modalStyle = {
@@ -50,6 +51,7 @@ export default function IncidentModal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
+      setNewRowIndex(rowIndex)
       setTransId(data?.iTransId || 0);
       setActionBy(
         {
@@ -76,6 +78,7 @@ export default function IncidentModal({
   };
 
   const handleClear = () => {
+    setNewRowIndex(-1)
     setTransId(0);
     setActionBy("");
     setEmployeeCode("");
@@ -119,7 +122,7 @@ export default function IncidentModal({
       sAction_Des: corrective,
       
     };
-    handleRowData(saveData, rowIndex);
+    handleRowData(saveData, newRowIndex);
     handleAllClear();
   };
 

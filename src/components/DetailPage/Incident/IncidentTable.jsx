@@ -29,7 +29,7 @@ import IncidentModal from "./IncidentModal";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 
 function EnhancedTableHead(props) {
-  const { rows } = props;
+  const { rows, setDisplay, display } = props;
 
   return (
     <TableHead
@@ -42,25 +42,32 @@ function EnhancedTableHead(props) {
     >
       <TableRow>
         <TableCell
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor: "pointer",
           }}
           align="center" // Set the alignment to left
+          padding="normal"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
+          Sl No
         </TableCell>
         <TableCell
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Action</TableSortLabel>
+          Conditions
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -73,12 +80,18 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-                sx={{ border: "1px solid #ddd" }}
+                onClick={() => setDisplay(!display)}
+                sx={{
+                  border: "1px solid #ddd",
+                  whiteSpace: "nowrap",
+                  color: "white",
+                  cursor: "pointer",
+                }}
                 key={index + header}
-                align="center" // Set the alignment to left
+                align="left" // Set the alignment to left
                 padding="normal"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>{header}</TableSortLabel>
+                {header === "sAction_Des" ? "Action Des" : header}
               </TableCell>
             );
           }
@@ -100,6 +113,7 @@ export default function IncidentTable({ data, handleChildData }) {
   const [isNewPage, setIsNewPage] = React.useState(false);
   const [tableData, setTableData] = React.useState([]);
   const [rowIndex, setRowIndex] = React.useState(-1);
+  const [display, setDisplay] = React.useState(false);
 
   const fetchData = async () => {
     if (data <= 0) {
@@ -246,6 +260,8 @@ export default function IncidentTable({ data, handleChildData }) {
                       <EnhancedTableHead
                         rowCount={tableData.length}
                         rows={Object.keys(tableData[0])}
+                        setDisplay={setDisplay}
+                        display={display}
                       />
 
                       <TableBody>
@@ -272,13 +288,15 @@ export default function IncidentTable({ data, handleChildData }) {
                               </TableCell>
                               <TableCell
                                 sx={{
-                                  padding:0,
-                                    
-                                      border: " 1px solid #ddd",
-                                      minWidth: "100px",
-                                      whiteSpace: "nowrap",
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
+                                  padding: 0.5,
+                                  border: "1px solid #ddd",
+                                  minWidth: "100px",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center", // Center horizontally
                                 }}
                                 align="center"
                               >
@@ -342,7 +360,6 @@ export default function IncidentTable({ data, handleChildData }) {
                                       bgcolor: ` ${secondaryColorTheme}`,
                                       width: 25,
                                       height: 25,
-                                      marginLeft:8
                                     }}
                                   >
                                     <SettingsIcon
@@ -365,20 +382,42 @@ export default function IncidentTable({ data, handleChildData }) {
                                   ) {
                                     return (
                                       <>
-                                        <TableCell
-                                          sx={{
-                                            border: "1px solid #ddd",
-                                            whiteSpace: "nowrap",
-                                          }}
-                                          key={row[column]}
-                                          component="th"
-                                          id={labelId}
-                                          scope="row"
-                                          padding="normal"
-                                          align="center"
-                                        >
-                                          {row[column]}
-                                        </TableCell>
+                                        {display ? (
+                                          <TableCell
+                                            sx={{
+                                              border: "1px solid #ddd",
+                                              whiteSpace: "nowrap",
+                                            }}
+                                            key={row[column]}
+                                            component="th"
+                                            id={labelId}
+                                            scope="row"
+                                            padding="normal"
+                                            align="left"
+                                          >
+                                            {row[column]}
+                                          </TableCell>
+                                        ) : (
+                                          <TableCell
+                                            sx={{
+                                              border: "1px solid #ddd",
+                                              whiteSpace: "nowrap",
+                                              overflow: "hidden",
+                                              textOverflow: "ellipsis",
+                                              width: "calc(100% / 6)",
+                                              minWidth: "100px",
+                                              maxWidth: 150,
+                                            }}
+                                            key={row[column]}
+                                            component="th"
+                                            id={labelId}
+                                            scope="row"
+                                            padding="normal"
+                                            align="left"
+                                          >
+                                            {row[column]}
+                                          </TableCell>
+                                        )}
                                       </>
                                     );
                                   }
@@ -432,7 +471,6 @@ export default function IncidentTable({ data, handleChildData }) {
         handleRowData={handleRowData}
         rowIndex={rowIndex}
       />
- 
     </>
   );
 }

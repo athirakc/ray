@@ -99,7 +99,7 @@ function MonthlySummaryProjectWise() {
   const [mode, setMode] = useState("new");
 
 
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const location = useLocation();
   const pageTitle = location.state?.attendanceReport;
   
@@ -108,8 +108,8 @@ function MonthlySummaryProjectWise() {
     { id: 'sProject', label: 'Project' },
     { id: 'sEmployee', label: 'Employee' },
     { id: 'sEmployeeCode', label: 'EmployeeCode' },
-    { id: 'mydaypresent', label: 'DaysPresent' },
-    { id: 'mydayabsent', label: 'DaysAbsent' },
+    { id: 'sDaysPresent', label: 'DaysPresent' },
+    { id: 'sDaysAbsent', label: 'DaysAbsent' },
     { id: 'sOT', label: 'OT' },
     { id: 'sHOT', label: 'HOT' },
     { id: 'sHOT_OT', label: 'HOT+OT' },

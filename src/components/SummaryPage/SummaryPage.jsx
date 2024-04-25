@@ -98,6 +98,7 @@ function EnhancedTableHead(props) {
             padding: "4px",
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            cursor:"pointer"
           }}
           padding="checkbox"
         >
@@ -125,7 +126,7 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell onClick={()=>setDisplay(!display)}
-                sx={{ border: "1px solid #ddd" }}
+                sx={{ border: "1px solid #ddd",  cursor:"pointer" }}
                 key={`${index}-${header}`}
                 align="left" // Set the alignment to left
                 padding="normal"
@@ -202,7 +203,7 @@ EnhancedTableToolbar.propTypes = {
 };
 
 export default function SummaryPage() {
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const location = useLocation();
   const details = location.state;
   const direction = useNavigate();
@@ -426,7 +427,7 @@ export default function SummaryPage() {
             width: "auto",
             paddingLeft: 2,
             paddingRight: 2,
-            paddingBottom:5,
+            paddingBottom:8,
             zIndex: 1,
             minHeight:"590px"
           }}

@@ -24,7 +24,7 @@ import { useLocation } from "react-router-dom";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import DeleteIcon from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";;
+import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import Swal from "sweetalert2";
@@ -87,7 +87,9 @@ const readOnlyStyle = {
 
 export default function StopCardDetails({ id, action, apiName }) {
   const [open, setOpen] = React.useState(false);
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")
+    ? Number(localStorage.getItem("userId"))
+    : "";
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
   const [projectCode, setProjectCode] = useState("");
@@ -213,6 +215,13 @@ export default function StopCardDetails({ id, action, apiName }) {
         (fileNames && filenamesString
           ? ";" + filenamesString
           : filenamesString);
+      const currentDate = new Date();
+      const year = currentDate.getFullYear();
+      const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Adding 1 because month index starts from 0
+      const day = String(currentDate.getDate()).padStart(2, "0");
+
+      const formattedDate = `${year}-${month}-${day}`;
+
       const updatedData = {
         iTransId: transId,
         Project: project?.iId,
@@ -225,7 +234,7 @@ export default function StopCardDetails({ id, action, apiName }) {
         iObserver: observer?.iId,
         Images: newFileName,
         iType: type?.iId,
-        DocDate: "2024-02-15",
+        DocDate: formattedDate,
       };
       const formData = new FormData();
 
@@ -247,9 +256,9 @@ export default function StopCardDetails({ id, action, apiName }) {
           confirmButtonText: "Yes",
         }).then(async (result) => {
           if (result.value) {
-            handleOpen()
+            handleOpen();
             const response = await postStopCard(formData);
-            handleClose()
+            handleClose();
             if (response?.Status === "Success") {
               Swal.fire({
                 title: "Saved",
@@ -297,7 +306,7 @@ export default function StopCardDetails({ id, action, apiName }) {
   };
 
   const handleClear = async () => {
-    handleOpen()
+    handleOpen();
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
@@ -319,7 +328,7 @@ export default function StopCardDetails({ id, action, apiName }) {
     setSelectedFiles([]);
     setSelectedImage([]);
     setTestUser(iUser);
-    handleClose()
+    handleClose();
   };
 
   const handleDelete = async () => {
@@ -333,7 +342,7 @@ export default function StopCardDetails({ id, action, apiName }) {
         confirmButtonText: "Yes",
       }).then(async (result) => {
         if (result.value) {
-          handleOpen()
+          handleOpen();
           const response = await deleteSummary(
             {
               iTransId: transId,
@@ -341,7 +350,7 @@ export default function StopCardDetails({ id, action, apiName }) {
             },
             details?.sName
           );
-          handleClose()
+          handleClose();
           if (response?.Status === "Success") {
             Swal.fire({
               title: "Deleted",
@@ -373,7 +382,7 @@ export default function StopCardDetails({ id, action, apiName }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    handleOpen()
+    handleOpen();
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 3 });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
@@ -381,7 +390,7 @@ export default function StopCardDetails({ id, action, apiName }) {
     } else {
       setTransId(0);
     }
-    handleClose()
+    handleClose();
   };
 
   const HtmlTooltip = styled((props) => (
@@ -415,7 +424,6 @@ export default function StopCardDetails({ id, action, apiName }) {
             </Typography>
           </Box>
           <Box>
-
             <Button
               onClick={handleClear}
               variant="contained"

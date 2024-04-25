@@ -33,7 +33,7 @@ import TBTTable5Modal from "./TBTTable5Modal";
 import { MDBCardHeader } from "mdb-react-ui-kit";
 
 function EnhancedTableHead(props) {
-  const { rows } = props;
+  const { rows, setDisplay, display } = props;
 
   return (
     <TableHead
@@ -46,25 +46,31 @@ function EnhancedTableHead(props) {
     >
       <TableRow>
         <TableCell
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor:"pointer"
           }}
           align="center" // Set the alignment to left
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
+          Sl No
         </TableCell>
         <TableCell
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor:"pointer"
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Action</TableSortLabel>
+          Conditions
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -79,14 +85,18 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-                sx={{ border: "1px solid #ddd" }}
+                onClick={() => setDisplay(!display)}
+                sx={{
+                  border: "1px solid #ddd",
+                  whiteSpace: "nowrap",
+                  color: "white",
+                  cursor: "pointer",
+                }}
                 key={index + header}
-                align="center" // Set the alignment to left
+                align={header === "sSignature" ? "center" : "left"} 
                 padding="normal"
               >
-                <TableSortLabel sx={{ color: "#fff" }}>
-                  {header?.slice(1)}
-                </TableSortLabel>
+                {header?.slice(1)} 
               </TableCell>
             );
           }
@@ -109,6 +119,7 @@ export default function TBTTable5({ data, handleChildData }) {
   const [tableData, setTableData] = React.useState([]);
   const [rowIndex, setRowIndex] = React.useState(-1);
   const [isImageModalOpenSign, setIsImageModalOpenSign] = React.useState(false);
+  const [display, setDisplay] = React.useState(false);
   const [sign, setSign] = React.useState("");
 
   const fetchData = async () => {
@@ -264,6 +275,8 @@ export default function TBTTable5({ data, handleChildData }) {
                       <EnhancedTableHead
                         rowCount={tableData.length}
                         rows={Object.keys(tableData[0])}
+                        setDisplay={setDisplay}
+                        display={display}
                       />
 
                       <TableBody>
@@ -290,13 +303,15 @@ export default function TBTTable5({ data, handleChildData }) {
                               </TableCell>
                               <TableCell
                                 sx={{
-                                  padding: 0,
-
-                                  border: " 1px solid #ddd",
+                                  padding: 0.5,
+                                  border: "1px solid #ddd",
                                   minWidth: "100px",
                                   whiteSpace: "nowrap",
                                   overflow: "hidden",
                                   textOverflow: "ellipsis",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center", // Center horizontally
                                 }}
                                 align="center"
                               >
@@ -360,7 +375,6 @@ export default function TBTTable5({ data, handleChildData }) {
                                       bgcolor: ` ${secondaryColorTheme}`,
                                       width: 25,
                                       height: 25,
-                                      marginLeft:8
                                     }}
                                   >
                                     <SettingsIcon
@@ -403,7 +417,7 @@ export default function TBTTable5({ data, handleChildData }) {
                                             align="center"
                                           >
                                             {row[column] ? (
-                                              <IconButton 
+                                              <IconButton
                                                 onClick={() =>
                                                   handleImageClickSign(
                                                     row["SignaturePath"] +
@@ -411,7 +425,10 @@ export default function TBTTable5({ data, handleChildData }) {
                                                   )
                                                 }
                                                 aria-label="signature"
-                                                style={{padding:0, margin:0}}
+                                                style={{
+                                                  padding: 0,
+                                                  margin: 0,
+                                                }}
                                               >
                                                 <NoteAltIcon
                                                   style={{
@@ -423,20 +440,44 @@ export default function TBTTable5({ data, handleChildData }) {
                                             ) : null}
                                           </TableCell>
                                         ) : (
-                                          <TableCell
-                                            sx={{
-                                              border: "1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="normal"
-                                            align="center"
-                                          >
-                                            {row[column]}
-                                          </TableCell>
+                                          <>
+                                            {display ? (
+                                              <TableCell
+                                                sx={{
+                                                  border: "1px solid #ddd",
+                                                  whiteSpace: "nowrap",
+                                                }}
+                                                key={row[column]}
+                                                component="th"
+                                                id={labelId}
+                                                scope="row"
+                                                padding="normal"
+                                                align="left"
+                                              >
+                                                {row[column]}
+                                              </TableCell>
+                                            ) : (
+                                              <TableCell
+                                                sx={{
+                                                  border: "1px solid #ddd",
+                                                  whiteSpace: "nowrap",
+                                                  overflow: "hidden",
+                                                  textOverflow: "ellipsis",
+                                                  width: "calc(100% / 7)",
+                                                  minWidth: "100px",
+                                                  maxWidth: 150,
+                                                }}
+                                                key={row[column]}
+                                                component="th"
+                                                id={labelId}
+                                                scope="row"
+                                                padding="normal"
+                                                align="left"
+                                              >
+                                                {row[column]}
+                                              </TableCell>
+                                            )}
+                                          </>
                                         )}
                                       </>
                                     );

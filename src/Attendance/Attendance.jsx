@@ -50,7 +50,7 @@ import EnhancedTable from "./components/Tables/AttendanceTable";
 import AttendanceNew from "./components/PopUpattendance/AttendanceNew";
 import EnhancedTableLog from "./components/Tables/AttendanceLogTable";
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
-import Footer from '../components/Footer/Footer';
+import Footer from "../components/Footer/Footer";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -96,14 +96,15 @@ function Attendance() {
   const [openAlert, setOpenAlert] = React.useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
-  
 
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")
+    ? Number(localStorage.getItem("userId"))
+    : "";
   const location = useLocation();
   const pageTitle = location.state?.attendancePage;
 
   const prevPageTitleRef = useRef(pageTitle?.iScreenId);
-  
+
   const navigate = useNavigate();
 
   const handleCloseAlert = (event, reason) => {
@@ -201,13 +202,11 @@ function Attendance() {
   };
 
   const handleDateChange = (field, value) => {
-
     setFormData({
       ...formData,
       [field]: value,
     });
-  
-  }; 
+  };
   const handleClose = () => {
     setOpen(false);
   };
@@ -226,12 +225,12 @@ function Attendance() {
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
-      setFormData(resetFormData);
-      
-      setchangesTriggered(true)
-      // As we want to fetch data only when pageTitle changes,
-      // we call the fetchData function directly in this effect.
-      fetchData(resetFormData);
+    setFormData(resetFormData);
+
+    setchangesTriggered(true);
+    // As we want to fetch data only when pageTitle changes,
+    // we call the fetchData function directly in this effect.
+    fetchData(resetFormData);
   };
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
@@ -252,61 +251,61 @@ function Attendance() {
 
   const handleSearch = async () => {
     const fromDate = new Date(formData.FromDate);
-  const toDate = new Date(formData.ToDate);
-  const timeDiff = toDate.getTime() - fromDate.getTime();
-  const dayDiff = timeDiff / (1000 * 3600 * 24);
+    const toDate = new Date(formData.ToDate);
+    const timeDiff = toDate.getTime() - fromDate.getTime();
+    const dayDiff = timeDiff / (1000 * 3600 * 24);
 
-  const today = new Date();
-  today.setHours(23, 59, 59, 999); // Set to the last moment of today
+    const today = new Date();
+    today.setHours(23, 59, 59, 999); // Set to the last moment of today
 
-  // Check if dates are in the future
-  if (fromDate > today || toDate > today) {
-    Swal.fire({
-      title: "Error!",
-      text: "Dates cannot be in the future",
-      icon: "error",
-      confirmButtonText: "OK",
-    });
-    return; // Stop execution if the date is in the future
-  }
+    // Check if dates are in the future
+    if (fromDate > today || toDate > today) {
+      Swal.fire({
+        title: "Error!",
+        text: "Dates cannot be in the future",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date is in the future
+    }
 
-  if (!formData.FromDate|| !formData.ToDate) {
-    Swal.fire({
-      title: "Error!",
-      text: "Please Enter From Date & To Date",
-      icon: "error",
-      confirmButtonText: "OK",
-    });
-    return; // Stop execution if the date range is invalid
-  }
-  // Check if ToDate is before FromDate
-  if (dayDiff < 0) {
-    Swal.fire({
-      title: "Error!",
-      text: "To Date should be greater than or equal to From Date",
-      icon: "error",
-      confirmButtonText: "OK",
-    });
-    return; // Stop execution if the date range is invalid
-  }
+    if (!formData.FromDate || !formData.ToDate) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please Enter From Date & To Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+    // Check if ToDate is before FromDate
+    if (dayDiff < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "To Date should be greater than or equal to From Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
 
-  // Check if the date range exceeds 31 days
-  if (dayDiff > 30) {
-    Swal.fire({
-      title: "Error!",
-      text: "The date range should not exceed 31 days",
-      icon: "error",
-      confirmButtonText: "OK",
-    });
-    return; // Stop execution if the date range is invalid
-  }
+    // Check if the date range exceeds 31 days
+    if (dayDiff > 30) {
+      Swal.fire({
+        title: "Error!",
+        text: "The date range should not exceed 31 days",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
     try {
       handleOpen();
       const FromDate = formData.FromDate;
       const ToDate = formData.ToDate;
       const iEmployee = formData.iEmployee;
       const iProject = formData.iProject;
-      if(pageTitle.iScreenId !== 11){
+      if (pageTitle.iScreenId !== 11) {
         const response = await AttendanceSummary_Web({
           displayLength,
           displayStart,
@@ -317,11 +316,10 @@ function Attendance() {
           searchKey,
         });
         const updatedData = response.map(({ ...rest }) => rest);
-       
+
         // Set the state with the updated data
         setdata(updatedData);
-      }
-      else{
+      } else {
         const response = await AttendanceSummary({
           displayLength,
           displayStart,
@@ -332,18 +330,17 @@ function Attendance() {
           searchKey,
         });
         const updatedData = response.map(({ ...rest }) => rest);
-        
+
         // Set the state with the updated data
         setdataLog(updatedData);
-
       }
-      
+
       setchangesTriggered(true);
-      handleClose()
+      handleClose();
     } catch (error) {
       console.log(error);
       setchangesTriggered(true);
-      handleClose()
+      handleClose();
     }
   };
 
@@ -353,58 +350,54 @@ function Attendance() {
     }
   }, [pageTitle, navigate]);
 
-  
   useEffect(() => {
-   
     // Check if pageTitle has changed
     if (pageTitle && prevPageTitleRef.current !== pageTitle) {
-      
       prevPageTitleRef.current = pageTitle; // Update the ref to the current title
-  
+
       // Reset formData
       const resetFormData = getInitialFormData();
       setFormData(resetFormData);
-      setdisplayLength(10)
-      setdisplayStart(0)
-      setsearchKey("")
-      setchangesTriggered(true)
-  
+      setdisplayLength(10);
+      setdisplayStart(0);
+      setsearchKey("");
+      setchangesTriggered(true);
+
       // As we want to fetch data only when pageTitle changes,
       // we call the fetchData function directly in this effect.
       fetchData(resetFormData);
     }
   }, [pageTitle]);
 
-
   const fetchData = async (formDataToUse) => {
-    
     // handleOpen(); // Show loader
     try {
       const FromDate = formDataToUse.FromDate;
       const ToDate = formDataToUse.ToDate;
       const iEmployee = formDataToUse.iEmployee;
       const iProject = formDataToUse.iProject;
-  
-      const response = pageTitle.iScreenId !== 11
-        ? await AttendanceSummary_Web({
-            displayLength,
-            displayStart,
-            FromDate,
-            ToDate,
-            iEmployee,
-            iProject,
-            searchKey,
-          })
-        : await AttendanceSummary({
-            displayLength,
-            displayStart,
-            FromDate,
-            ToDate,
-            iEmployee,
-            iProject,
-            searchKey,
-          });
-  
+
+      const response =
+        pageTitle.iScreenId !== 11
+          ? await AttendanceSummary_Web({
+              displayLength,
+              displayStart,
+              FromDate,
+              ToDate,
+              iEmployee,
+              iProject,
+              searchKey,
+            })
+          : await AttendanceSummary({
+              displayLength,
+              displayStart,
+              FromDate,
+              ToDate,
+              iEmployee,
+              iProject,
+              searchKey,
+            });
+
       const updatedData = response.map(({ ...rest }) => rest);
       if (pageTitle.iScreenId !== 11) {
         setdata(updatedData);
@@ -420,27 +413,21 @@ function Attendance() {
 
   useEffect(() => {
     if (prevPageTitleRef.current === pageTitle) {
-    
       // Only fetch data if pageTitle hasn't changed, implying searchKey triggered the update
       fetchData(formData);
     }
-  }, [displayLength,
-      displayStart,
-      sortCol,
-      sortDir,
-      searchKey,
-      newOpen,
-      anchorElDelete,
-      editOpen]);
+  }, [
+    displayLength,
+    displayStart,
+    sortCol,
+    sortDir,
+    searchKey,
+    newOpen,
+    anchorElDelete,
+    editOpen,
+  ]);
 
-  
-
-
-  
-
-  return (
-    pageTitle ? (
-     
+  return pageTitle ? (
     <>
       <Header />
       <Box
@@ -449,7 +436,6 @@ function Attendance() {
           background: `${secondaryColorTheme}`,
           height: "200px",
           boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
-          
         }}
       >
         <Box
@@ -458,7 +444,7 @@ function Attendance() {
             paddingLeft: 2,
             paddingRight: 2,
             zIndex: 1,
-            paddingBottom:"50px"
+            paddingBottom: "50px",
           }}
         >
           <Stack
@@ -567,6 +553,9 @@ function Attendance() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                      onFocus={(e) => e.target.showPicker?.()} // Fallback for when the field is focused
                     />
                   </div>
                 </MDBCol>
@@ -585,7 +574,9 @@ function Attendance() {
                       labelStyle={{
                         fontSize: "15px",
                       }}
-                      
+                      onKeyDown={(e) => e.preventDefault()}
+                      onClick={(e) => e.target.showPicker?.()}
+                      onFocus={(e) => e.target.showPicker?.()}
                     />
                   </div>
                 </MDBCol>
@@ -599,38 +590,41 @@ function Attendance() {
                       apiKey={"GetAllEmployee?"}
                       formDataName={"sEmp"}
                       formDataiId={"iEmployee"}
+                      required={false}
                     />
                   </div>
                 </MDBCol>
                 {pageTitle.iScreenId !== 55 && (
-                <MDBCol lg="3" md="4" sm="6" xs="12">
-                  <div className="mb-3">
-                    <AutoComplete2
-                      formData={formData}
-                      setFormData={setFormData}
-                      autoId={`projects`}
-                      label={"Projects"}
-                      apiKey={"GetProject?iStatus=1"}
-                      formDataName={"sProj"}
-                      formDataiId={"iProject"}
-                    />
-                  </div>
-                </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete2
+                        formData={formData}
+                        setFormData={setFormData}
+                        autoId={`projects`}
+                        label={"Projects"}
+                        apiKey={"GetProject?iStatus=1"}
+                        formDataName={"sProj"}
+                        formDataiId={"iProject"}
+                        required={false}
+                      />
+                    </div>
+                  </MDBCol>
                 )}
                 {pageTitle.iScreenId === 55 && (
-                   <MDBCol lg="3" md="4" sm="6" xs="12">
-                   <div className="mb-3">
-                     <AutoComplete2
-                       formData={formData}
-                       setFormData={setFormData}
-                       autoId={`projects`}
-                       label={"Projects"}
-                       apiKey={`GetProject_User?iUser=${iUser}`}
-                       formDataName={"sProj"}
-                       formDataiId={"iProject"}
-                     />
-                   </div>
-                 </MDBCol>
+                  <MDBCol lg="3" md="4" sm="6" xs="12">
+                    <div className="mb-3">
+                      <AutoComplete2
+                        formData={formData}
+                        setFormData={setFormData}
+                        autoId={`projects`}
+                        label={"Projects"}
+                        apiKey={`GetProject_User?iUser=${iUser}`}
+                        formDataName={"sProj"}
+                        formDataiId={"iProject"}
+                        required={false}
+                      />
+                    </div>
+                  </MDBCol>
                 )}
 
                 <MDBCol lg="12" md="12" sm="12" xs="12">
@@ -687,54 +681,52 @@ function Attendance() {
           </MDBCard>
 
           {pageTitle.iScreenId !== 11 && (
-          <MDBCard
-            style={{
-              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
-              zIndex: 1,
-              marginTop: 20,
-            }}
-          >
-            <Loader open={open} handleClose={handleClose} />
-            <EnhancedTable
-              key={pageTitle.iScreenId}
-              rows={data}
-              //onExportData={handleExportData}
-              onDisplayLengthChange={handleDisplayLengthChange}
-              onDisplayStartChange={handleDisplayStartChange}
-              onSortChange={handleSortChange}
-              onSearchKeyChange={handleSearchKeyChange}
-              pageTitle={pageTitle.iScreenId}
-              changesTriggered={changesTriggered}
-              setchangesTriggered={resetChangesTrigger}
-              onSelectedRowsChange={handleSelectedRowsChange}
-              onRowDoubleClick={handleRowDoubleClick}
-            />
-          </MDBCard>
+            <MDBCard
+              style={{
+                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+                zIndex: 1,
+                marginTop: 20,
+              }}
+            >
+              <Loader open={open} handleClose={handleClose} />
+              <EnhancedTable
+                key={pageTitle.iScreenId}
+                rows={data}
+                //onExportData={handleExportData}
+                onDisplayLengthChange={handleDisplayLengthChange}
+                onDisplayStartChange={handleDisplayStartChange}
+                onSortChange={handleSortChange}
+                onSearchKeyChange={handleSearchKeyChange}
+                pageTitle={pageTitle.iScreenId}
+                changesTriggered={changesTriggered}
+                setchangesTriggered={resetChangesTrigger}
+                onSelectedRowsChange={handleSelectedRowsChange}
+                onRowDoubleClick={handleRowDoubleClick}
+              />
+            </MDBCard>
           )}
           {pageTitle.iScreenId === 11 && (
-          <MDBCard
-            style={{
-              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
-              zIndex: 1,
-              marginTop: 20,
-            }}
-          >
-            <Loader open={open} handleClose={handleClose} />
-            <EnhancedTableLog
-              key={pageTitle.iScreenId}
-              rows={dataLog}
-              //onExportData={handleExportData}
-              onDisplayLengthChange={handleDisplayLengthChange}
-              onDisplayStartChange={handleDisplayStartChange}
-              onSortChange={handleSortChange}
-              onSearchKeyChange={handleSearchKeyChange}
-              pageTitle={pageTitle.iScreenId}
-              changesTriggered={changesTriggered}
-              setchangesTriggered={resetChangesTrigger}
-              
-              
-            />
-          </MDBCard>
+            <MDBCard
+              style={{
+                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+                zIndex: 1,
+                marginTop: 20,
+              }}
+            >
+              <Loader open={open} handleClose={handleClose} />
+              <EnhancedTableLog
+                key={pageTitle.iScreenId}
+                rows={dataLog}
+                //onExportData={handleExportData}
+                onDisplayLengthChange={handleDisplayLengthChange}
+                onDisplayStartChange={handleDisplayStartChange}
+                onSortChange={handleSortChange}
+                onSearchKeyChange={handleSearchKeyChange}
+                pageTitle={pageTitle.iScreenId}
+                changesTriggered={changesTriggered}
+                setchangesTriggered={resetChangesTrigger}
+              />
+            </MDBCard>
           )}
         </Box>
         {newOpen && (
@@ -789,18 +781,14 @@ function Attendance() {
           </DialogActions>
         </Popover>
         <ErrorMessage
-        open={warning}
-        handleClose={handleCloseAlert}
-        message={message}
-      />
+          open={warning}
+          handleClose={handleCloseAlert}
+          message={message}
+        />
       </Box>
-      <Footer/>
+      <Footer />
     </>
-    
-     
-
-     ) : null
-  );
+  ) : null;
 }
 
 export default Attendance;

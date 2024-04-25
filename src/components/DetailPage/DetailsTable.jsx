@@ -50,6 +50,8 @@ function EnhancedTableHead(props) {
     rowCount,
 
     rows,
+    setDisplay,
+    display,
   } = props;
 
   return (
@@ -63,25 +65,31 @@ function EnhancedTableHead(props) {
     >
       <TableRow>
         <TableCell
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor: "pointer",
           }}
-          align="left" // Set the alignment to left
+          align="center" // Set the alignment to left
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Sl No</TableSortLabel>
+          Sl No
         </TableCell>
         <TableCell
+          onClick={() => setDisplay(!display)}
           sx={{
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
+            color: "white",
+            cursor: "pointer",
           }}
           component="th"
           scope="row"
           padding="normal"
           align="center"
         >
-          <TableSortLabel sx={{ color: "#fff" }}>Conditions</TableSortLabel>
+          Conditions
         </TableCell>
         {rows.map((header, index) => {
           if (
@@ -96,14 +104,18 @@ function EnhancedTableHead(props) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
-                sx={{ border: "1px solid #ddd" }}
+                sx={{
+                  border: "1px solid #ddd",
+                  color: "white",
+                  whiteSpace: "nowrap",
+                  cursor: "pointer",
+                }}
                 key={index + header}
-                align="center" // Set the alignment to left
+                align="left" // Set the alignment to left
                 padding="normal"
+                onClick={() => setDisplay(!display)}
               >
-                <TableSortLabel sx={{ color: "#fff" }}>
-                  {header === "TargetDate" ? header : header?.slice(1)}
-                </TableSortLabel>
+                {header === "TargetDate" ? header : header?.slice(1)}
               </TableCell>
             );
           }
@@ -133,6 +145,7 @@ export default function DetailsTable({ data, handleChildData }) {
   const [childData, setChildData] = React.useState();
   const [tableData, setTableData] = React.useState([]);
   const [rowIndex, setRowIndex] = React.useState(-1);
+  const [display, setDisplay] = React.useState(false);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -317,6 +330,8 @@ export default function DetailsTable({ data, handleChildData }) {
                           <EnhancedTableHead
                             rowCount={tableData.length}
                             rows={Object.keys(tableData[0])}
+                            setDisplay={setDisplay}
+                            display={display}
                           />
 
                           <TableBody>
@@ -343,13 +358,15 @@ export default function DetailsTable({ data, handleChildData }) {
                                   </TableCell>
                                   <TableCell
                                     sx={{
-                                      padding:0,
-                                    
-                                      border: " 1px solid #ddd",
+                                      padding: 0.5,
+                                      border: "1px solid #ddd",
                                       minWidth: "100px",
                                       whiteSpace: "nowrap",
                                       overflow: "hidden",
                                       textOverflow: "ellipsis",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center", // Center horizontally
                                     }}
                                     align="center"
                                   >
@@ -413,7 +430,6 @@ export default function DetailsTable({ data, handleChildData }) {
                                           bgcolor: ` ${secondaryColorTheme}`,
                                           width: 25,
                                           height: 25,
-                                          marginLeft:8
                                         }}
                                       >
                                         <SettingsIcon
@@ -438,25 +454,52 @@ export default function DetailsTable({ data, handleChildData }) {
                                       ) {
                                         return (
                                           <>
-                                            <TableCell
-                                              sx={{
-                                                border: "1px solid #ddd",
-                                                whiteSpace: "nowrap",
-                                              }}
-                                              key={row[column]}
-                                              component="th"
-                                              id={labelId}
-                                              scope="row"
-                                              padding="normal"
-                                              align="center"
-                                            >
-                                              {column === "iRiskLevel"
-                                                ? suggestionRistLevel.find(
-                                                    (item) =>
-                                                      item.iId === row[column]
-                                                  )?.sName || "Unknown"
-                                                : row[column]}
-                                            </TableCell>
+                                            {display ? (
+                                              <TableCell
+                                                sx={{
+                                                  border: "1px solid #ddd",
+                                                  whiteSpace: "nowrap",
+                                                }}
+                                                key={row[column]}
+                                                component="th"
+                                                id={labelId}
+                                                scope="row"
+                                                padding="normal"
+                                                align="left"
+                                              >
+                                                {column === "iRiskLevel"
+                                                  ? suggestionRistLevel.find(
+                                                      (item) =>
+                                                        item.iId === row[column]
+                                                    )?.sName || "Unknown"
+                                                  : row[column]}
+                                              </TableCell>
+                                            ) : (
+                                              <TableCell
+                                                sx={{
+                                                  border: "1px solid #ddd",
+                                                  whiteSpace: "nowrap",
+                                                  overflow: "hidden",
+                                                  textOverflow: "ellipsis",
+                                                  width: "calc(100% / 8)",
+                                                  minWidth: "100px",
+                                                  maxWidth: 150,
+                                                }}
+                                                key={row[column]}
+                                                component="th"
+                                                id={labelId}
+                                                scope="row"
+                                                padding="normal"
+                                                align="left"
+                                              >
+                                                {column === "iRiskLevel"
+                                                  ? suggestionRistLevel.find(
+                                                      (item) =>
+                                                        item.iId === row[column]
+                                                    )?.sName || "Unknown"
+                                                  : row[column]}
+                                              </TableCell>
+                                            )}
                                           </>
                                         );
                                       }

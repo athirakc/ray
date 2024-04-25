@@ -7,11 +7,10 @@ export default function AutoComplete2({
   apiName,
   setValue,
   field,
-  setValue2
+  setValue2,
 }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
-;
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
@@ -34,11 +33,11 @@ export default function AutoComplete2({
     setOpen(true);
   };
 
-  useEffect(()=>{
-   if(!value){
-    setValue2("")
-   }
-  },[value])
+  useEffect(() => {
+    if (!value) {
+      setValue2("");
+    }
+  }, [value]);
 
   return (
     <>
@@ -47,8 +46,7 @@ export default function AutoComplete2({
         size="small"
         value={value || null}
         onChange={(event, newValue) => {
-            setValue(newValue),
-            setValue2(newValue.sCode)
+          setValue(newValue), setValue2(newValue.sCode);
         }}
         options={suggestion.map((data) => ({
           sName: data?.sName,

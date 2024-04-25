@@ -91,7 +91,7 @@ export default function IncidentDetailPage({ id, action, apiName }) {
   const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState("");
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -645,6 +645,9 @@ export default function IncidentDetailPage({ id, action, apiName }) {
                             labelStyle={{
                               fontSize: "15px",
                             }}
+                            onKeyDown={(e) => e.preventDefault()}
+                            onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                            onFocus={(e) => e.target.showPicker?.()}
                           />
                         </div>
                       </MDBCol>

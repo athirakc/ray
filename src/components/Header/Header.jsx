@@ -24,6 +24,8 @@ import {
 import { getRoleDetails } from "../../api/apiCall";
 import { colourTheme, secondaryColorTheme } from "../../config";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { imageIcon } from "../../config";
+import Loader from "../Loader/Loader";
 
 function Header() {
   const navigate = useNavigate();
@@ -33,6 +35,7 @@ function Header() {
   const [anchorElUser, setAnchorElUser] = React.useState(null);
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [menu, setMenu] = React.useState([]);
+  const [open, setOpen] = React.useState(false);
   const [menuId, setMenuId] = React.useState(0);
   const [activeSubMenuId, setActiveSubMenuId] = React.useState(null);
   const [anchorElLogout, setAnchorElLogout] = React.useState(null);
@@ -97,6 +100,20 @@ function Header() {
       navigate("/Attendance", { state: { attendancePage: menu } });
     } else if (menu.iType == "100") {
       navigate("/Settings", { state: menu });
+    } else if (menu.iType == "101") {
+      if (menu.iScreenId == "3") {
+        navigate("/projectSummary", { state: menu });
+      } else if (menu.iScreenId == "39") {
+        navigate("/employeeSummary", { state: menu });
+      } else if (menu.iScreenId == "8") {
+        navigate("/payGroupSummary", { state: menu });
+      }else if(menu.iScreenId == "24"){
+        navigate("/publicHolidaySummary", { state: menu });
+      }else if(menu.iScreenId == "41"){
+        navigate("/formDesSummary", { state: menu });
+      }else{
+        navigate("/Home");
+      }
     } else {
       navigate("/Home");
     }
@@ -107,10 +124,16 @@ function Header() {
   const handleMobMenu = (id) => {
     if (id === 25) {
       navigate("/home");
-      
     } else {
       setActiveSubMenuId(id);
     }
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleOpen = () => {
+    setOpen(true);
   };
 
   let menuItems;
@@ -174,10 +197,10 @@ function Header() {
       >
         <Container maxWidth="xl">
           <Toolbar disableGutters>
-            <Avatar
+            <img
               alt="Logo"
-              src="http://103.120.178.195:82/Sang_solutions/assets/images/sang_logo.png"
-              sx={{ mr: 2, width: 60, height: 60 }}
+              src={imageIcon}
+              style={{  width: 45, height: 50 }}
             />
 
             <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
@@ -263,7 +286,7 @@ function Header() {
             </Box>
 
             <Box sx={{ flexGrow: 0 }}>
-              <SettingsIcon sx={{ marginRight: "20px" }} />
+             
               <Tooltip title="Log out">
                 <IconButton
                   onClick={handleLogoutClick}
@@ -280,10 +303,10 @@ function Header() {
             </Box>
 
             <Box sx={{ flexGrow: 0 }}>
-              <Tooltip title="Open settings">
+              <Tooltip title={userName}>
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Stack direction="row" spacing={2}>
-                    <Avatar>{userName}</Avatar>
+                  <Stack direction="row"  spacing={2} >
+                    <Avatar sx={{background:"#fff", color:"gray"}} >{userName?.substring(0, 2)?.toUpperCase()}</Avatar>
                   </Stack>
                 </IconButton>
               </Tooltip>
@@ -333,6 +356,7 @@ function Header() {
         </Container>
         
       </AppBar>
+      <Loader open={open} handleClose={handleClose} />
     </>
   );
 }

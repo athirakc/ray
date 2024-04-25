@@ -23,6 +23,7 @@ export default function TBTTable4Modal({
   const [open, setOpen] = React.useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const [newRowIndex, setNewRowIndex] = useState(0)
 
   const modalStyle = {
     display: isOpen ? "block" : "none",
@@ -31,6 +32,7 @@ export default function TBTTable4Modal({
   useEffect(() => {
     handleOpen();
     if (data && Object.keys(data).length > 0) {
+      setNewRowIndex(rowIndex)
       setTransId(data?.iTransDtId);
       setHazard(data?.sHazards);
       setTask(data?.sTask);
@@ -50,6 +52,7 @@ export default function TBTTable4Modal({
   };
 
   const handleClear = () => {
+    setNewRowIndex(-1)
     setTransId(0);
     setHazard("");
     setTask("");
@@ -87,7 +90,7 @@ export default function TBTTable4Modal({
       sControls: control,
       sResponsibilities: responsibilities,
     };
-    handleRowData(saveData, rowIndex);
+    handleRowData(saveData, newRowIndex);
     handleAllClear();
   };
 

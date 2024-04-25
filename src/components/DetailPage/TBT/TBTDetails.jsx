@@ -90,7 +90,7 @@ export default function TBTDetails({ id, action, apiName }) {
   const [childData3, setChildData3] = useState([]);
   const [childData4, setChildData4] = useState([]);
   const [childData5, setChildData5] = useState([]);
-  const iUser = Number(localStorage.getItem("userId"));
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const [project, setProject] = useState();
   const [projectDes, setProjectDes] = useState();
   const [location, setLocation] = useState("");
@@ -237,7 +237,7 @@ export default function TBTDetails({ id, action, apiName }) {
     const hasComplianceZero = Details.some((item) => item.Discussed === "");
     if (hasComplianceZero) {
       handleOpenAlert();
-      setMessage(` Fill Compliance Fully`);
+      setMessage(` Ensure complete compliance`);
       return;
     }
 
@@ -676,6 +676,9 @@ export default function TBTDetails({ id, action, apiName }) {
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        onKeyDown={(e) => e.preventDefault()}
+                        onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
+                        onFocus={(e) => e.target.showPicker?.()}
                       />
                     </div>
                   </MDBCol>

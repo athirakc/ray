@@ -7,7 +7,7 @@ export default function AutoComplete4({
   apiName,
   setValue,
   field,
-  payload
+  payload,
 }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
@@ -33,7 +33,6 @@ export default function AutoComplete4({
     setOpen(true);
   };
 
-
   return (
     <>
       <Autocomplete
@@ -41,7 +40,7 @@ export default function AutoComplete4({
         size="small"
         value={value || null}
         onChange={(event, newValue) => {
-            setValue(newValue)
+          setValue(newValue);
         }}
         options={suggestion.map((data) => ({
           sName: data?.sName,
