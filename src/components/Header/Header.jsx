@@ -47,6 +47,7 @@ function Header() {
 
   React.useEffect(() => {
     const fetchData = async () => {
+
       const response = await getRoleDetails({ iUser });
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
@@ -353,6 +354,7 @@ function Header() {
             </DialogActions>
           </Popover>
         </Container>
+        
       </AppBar>
       <Loader open={open} handleClose={handleClose} />
     </>

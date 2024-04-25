@@ -31,7 +31,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false); // State to manage password visibility
 
   const handleTogglePasswordVisibility = () => {
-    console.log("hello");
     setShowPassword((prevShowPassword) => !prevShowPassword);
   };
 
