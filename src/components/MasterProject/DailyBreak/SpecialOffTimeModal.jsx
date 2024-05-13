@@ -9,7 +9,6 @@ import { buttonColors, secondaryColorTheme } from "../../../config";
 import Loader from "../../Loader/Loader";
 import { GetDailyBreakTypes, GetPayGroupList, GetDailyBreakDetails, PostDailyBreak } from "../../../api/projectApi";
 import SearchBoxBreakPoint from "./SearchBoxBreakPoint";
-import { CustomScroll } from "react-custom-scroll";
 import SearchBoxBreakPoint1 from "./SearchBoxBreakPoint1";
 
 
@@ -65,7 +64,7 @@ export default function SpecialOffTimeModal({
     () => (
       <SearchBoxBreakPoint1
         initialItems={payGroup}
-        search={false}
+        search={true}
         handleSelectedIds={handleSelectedIds}
         params={"BreakDetails"}
         changeTriggered={changesTriggered}
@@ -356,7 +355,7 @@ export default function SpecialOffTimeModal({
                         style={{
                           width: "auto",
                           flexDirection: "column",
-                          height: "270px",
+                          height: "300px",
                           overflowY: "hidden",
 
                           border: "1px solid #969999",
@@ -365,10 +364,10 @@ export default function SpecialOffTimeModal({
                           borderRadius: 5,
                         }}
                       >
-                        <Typography>PayGroup</Typography>
-                        <CustomScroll heightRelativeToParent="90%">
+                        <Typography >PayGroup</Typography>
+                       
                         {payGroupSearch}
-                        </CustomScroll>
+                        
                       </div>
                     </MDBCol>
                     <MDBCol>

@@ -9,6 +9,7 @@ import {
 
 import SearchIcon from "@mui/icons-material/Search";
 import { styled } from "@mui/material/styles";
+import { CustomScroll } from "react-custom-scroll";
 
 
 const Root = styled("div")`
@@ -116,21 +117,51 @@ useEffect(() => {
 
 }, [initialItems, initialCheckedIds]);
   return (
-    <Root>
+    <Root style={{
+      width: "auto",
+      flexDirection: "column",
+      height: "270px",
+      overflowY: "hidden",
+
+      
+      boxSizing: "border-box",
+      borderRadius: 5,
+    }}>
        
-      <InputWrapper  id="inputwrapperSB">
+      <InputWrapper   sx={{position:"sticky",top:0,backgroundColor:"#fff",zIndex:2,paddingTop:"20px"}}>
       {search && (
-        <div className="IpWD1">
+        <div >
           <TextField
             variant="outlined"
-            placeholder="Search"
-            id="IpWSB"
+            label="Search"
+            // id="IpWSB"
             value={searchTerm}
             onChange={(e) => {setSearchTerm(e.target.value)}}
+            sx={{
+               // Adjust the width as needed
+              "& .MuiInputBase-root": {
+                height: 30, // Adjust the height of the input area
+              },
+              "& .MuiInputLabel-root": {
+                transform: "translate(10px, 5px) scale(0.9)", // Adjust label position when not focused
+              },
+              "& .MuiInputLabel-shrink": {
+                transform: "translate(14px, -9px) scale(0.75)", // Adjust label position when focused
+              },
+              "& .MuiInputBase-input": {
+                fontSize: "0.75rem", // Adjust the font size of the input text
+              },
+              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                borderColor: "currentColor", // Keeps the current border color
+              },
+              "&:hover .MuiOutlinedInput-notchedOutline": {
+                borderColor: "currentColor", // Optional: Keeps the border color on hover
+              },
+            }}
           />
-          <IconButton>
+          {/* <IconButton>
             <SearchIcon id="searchIconSB" />
-          </IconButton>
+          </IconButton> */}
         </div>
         )}
         { filteredItems && filteredItems.length >0 &&
@@ -142,16 +173,17 @@ useEffect(() => {
               size="small"
               checked={selectAll}
               onChange={handleSelectAll}
-              style={{ marginLeft: !search ? "5vw" : "0" }}
+              
             />
           }
           label={
             <span style={{ fontSize: "12px", padding: "0px" }}>Select All</span>
           }
+          style={{ marginLeft: !search ? "5vw" : "1vw" }}
         />
       }
       </InputWrapper>
-       
+      <CustomScroll heightRelativeToParent="60%">
       <div>
         {filteredItems.slice(0, displayLimit).map((item, index) => (
           <Item key={item.iId} style={{ height: "25px" }}>
@@ -176,11 +208,13 @@ useEffect(() => {
             setDisplayLimit((prevLimit) => prevLimit + 50); // Increase the display limit
              // Display the next set of items
           }}
+          sx={{padding:0}}
         >
           +
         </IconButton>
       )}
       </div>
+      </CustomScroll>
     </Root>
   );
 });
