@@ -111,6 +111,9 @@ function Header() {
         navigate("/publicHolidaySummary", { state: menu });
       }else if(menu.iScreenId == "41"){
         navigate("/formDesSummary", { state: menu });
+      }
+      else if(menu.iScreenId == "56"){
+        navigate("/dailyBreakPoint", { state: menu });
       }else{
         navigate("/Home");
       }

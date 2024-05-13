@@ -271,3 +271,62 @@ export const getProjectSummary = async (payload) => {
       console.log('GetFormsType',error);
     }
   };
+
+  export const DailyBreaksummary = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}DailyBreaksummary`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('DailyBreaksummary',error);
+    }
+  };
+
+  export const GetDailyBreakTypes = async () => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetDailyBreakTypes`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetDailyBreakTypes',error);
+    }
+  };
+
+  export const GetPayGroupList = async () => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetPayGroupList`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetPayGroupList',error);
+    }
+  };
+
+  export const PostDailyBreak = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}PostDailyBreak`, payload);
+      return response?.data;
+    } catch (error) {
+      console.log('PostDailyBreak',error);
+    }
+  };
+  export const GetDailyBreakDetails = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetDailyBreakDetails`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetDailyBreakDetails',error);
+    }
+  };
+  export const DeleteDailyBreak = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}DeleteDailyBreak`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('DeleteDailyBreak',error);
+      return error?.response?.data
+    }
+  };
