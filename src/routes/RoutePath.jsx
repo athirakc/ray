@@ -14,6 +14,7 @@ import EmployeeSummary from "../components/MasterProject/Employee";
 import PayGroupSummary from "../components/MasterProject/PayGroup/PayGroupSummary";
 import PublicHolidaySummary from "../components/MasterProject/PublicHoliday/PublicHolidaySummary";
 import FormDesSummary from "../components/MasterProject/FormDes/FormDesSummary";
+import SpecialOffTime from "../components/MasterProject/DailyBreak/SpecialOffTime";
 
 export default function RoutesPath() {
   return (
@@ -26,6 +27,8 @@ export default function RoutesPath() {
       <Route path="/payGroupSummary" element={<ProtectedRoute><PayGroupSummary /></ProtectedRoute>} />
       <Route path="/publicHolidaySummary" element={<ProtectedRoute><PublicHolidaySummary /></ProtectedRoute>} />
       <Route path="/formDesSummary" element={<ProtectedRoute><FormDesSummary /></ProtectedRoute>} />
+      <Route path="/dailyBreakPoint" element={<ProtectedRoute><SpecialOffTime /></ProtectedRoute>} />
+      
       {/* ------------------REPORTS----------------------------------- */}
 
       <Route path="/Reportsummary" element={<ProtectedRoute><ReportSummaryPage /></ProtectedRoute>} />
