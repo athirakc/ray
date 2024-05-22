@@ -45,7 +45,7 @@ import ErrorMessage from "../../components/ErrorMessage/ErrorMessage";
 import Header from "../../components/Header/Header";
 import AutoComplete2 from "./AutoComplete2";
 import EnhancedTable from "./BestEmployeeTable";
-import { BestEmployeeSummary, DeleteBestEmployee, PostBestEmployee } from "../../api/apiHelper";
+import { BestEmployeeGetCompany, BestEmployeeSummary, DeleteBestEmployee, PostBestEmployee } from "../../api/apiHelper";
 import Loader from "../../components/Loader/Loader";
 import { buttonColors, secondaryColorTheme } from "../../config";
 
@@ -74,7 +74,8 @@ function BestEmployee() {
       iEmployee: 0,
       M_Y_Type:0,
       Category:0,
-      iId:0
+      iId:0,
+      iCompany:0
      
     };
   };
@@ -97,6 +98,7 @@ function BestEmployee() {
   const [mode, setMode] = useState("new");
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const [companyList, setcompanyList] = useState([])
 
 
   const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
@@ -106,7 +108,31 @@ function BestEmployee() {
   const prevPageTitleRef = useRef(pageTitle?.iScreenId);
   
 
+  useEffect(() => {
+    const fetchCompany = async()=>{
 
+      try {
+      
+        const response = await BestEmployeeGetCompany()
+        if(response?.ResultData?.length>0){
+          const data = JSON.parse(response.ResultData)
+          setcompanyList(data)
+         
+        }
+        
+  
+      } catch (error) {
+        
+      }
+
+    }
+    
+
+    fetchCompany()
+   
+  }, [])
+  
+  
   const handleOpenAlert = () => {
     setWarning(true);
   };
@@ -170,7 +196,8 @@ function BestEmployee() {
        iEmployee:selectedDatas[0].iEmployee,
        M_Y_Type:selectedDatas[0].iM_Y_Type,
        Category:selectedDatas[0].iCategory,
-       iId:selectedDatas[0].iId
+       iId:selectedDatas[0].iId,
+       iCompany:selectedDatas[0].CompanyId
 
       }
       setFormData(newData)
@@ -211,7 +238,8 @@ function BestEmployee() {
         iEmployee:selectedDatas[0].iEmployee,
         M_Y_Type:selectedDatas[0].iM_Y_Type,
         Category:selectedDatas[0].iCategory,
-        iId:selectedDatas[0].iId
+        iId:selectedDatas[0].iId,
+        iCompany:selectedDatas[0].CompanyId
 
        }
        setFormData(newData)
@@ -234,6 +262,7 @@ function BestEmployee() {
    
     fetchData(retainedFormData);
   }
+  
   const handleDeleteClick = (event) => {
     
     const iIds = selectedDatas.map((row) => [
@@ -289,13 +318,13 @@ function BestEmployee() {
           confirmButtonColor: "#3085d6",
         });
       }
-      setselectedDatas([]);
-      setselectediIds([]);
-      setchangesTriggered(true);
+      // setselectedDatas([]);
+      // setselectediIds([]);
+      // setchangesTriggered(true);
       setAnchorElDelete(null);
     } catch (error) {
       console.log(error);
-      setchangesTriggered(true);
+      // setchangesTriggered(true);
       setAnchorElDelete(null);
     }
   };
@@ -310,6 +339,7 @@ function BestEmployee() {
       const iEmployee = formData.iEmployee;
       const M_Y_Type = formData.M_Y_Type;
       const Category = formData.Category
+      const iCompany = formData.iCompany
      
 
       const response = await BestEmployeeSummary({
@@ -320,7 +350,8 @@ function BestEmployee() {
         iEmployee,
         searchKey,
         M_Y_Type,
-        Category
+        Category,
+        iCompany
        
       });
   
@@ -328,7 +359,7 @@ function BestEmployee() {
       const updatedData = resultTable.map(({ ...rest }) => rest);
 
       setdata(updatedData);
-
+    
       setchangesTriggered(true);
       handleClose();
     } catch (error) {
@@ -396,6 +427,20 @@ function BestEmployee() {
       // );
       return;
     }
+    if (formData.iCompany===0) {
+      Swal.fire({
+        title: "Error!",
+        text: "Company is required",
+        icon: "error",
+        confirmButtonText: "Ok",
+        confirmButtonColor: secondaryColorTheme,
+      });
+      // handleOpenAlert();
+      // setMessage(
+      //   `Project is required`
+      // );
+      return;
+    }
     if (!iUser) {
      
       navigate("/")
@@ -408,7 +453,8 @@ function BestEmployee() {
         iEmployee:formData.iEmployee,
         iM_Y_Type:formData.M_Y_Type,
         iCategory:formData.Category,
-        iUser:iUser
+        iUser:iUser,
+        iCompany:formData.iCompany
 
 
        };
@@ -444,10 +490,10 @@ function BestEmployee() {
           timer: 1500,
         });
       }
-      setchangesTriggered(true)
+      //setchangesTriggered(true)
     } catch (error) {
       console.log(error);
-      setchangesTriggered(true)
+      //setchangesTriggered(true)
     }
     
   }
@@ -486,7 +532,7 @@ function BestEmployee() {
         const iEmployee = formDataToUse.iEmployee;
         const M_Y_Type = formDataToUse.M_Y_Type;
         const Category = formDataToUse.Category
-  
+        const iCompany = formDataToUse.iCompany
         const response = await BestEmployeeSummary({
           displayLength,
           displayStart,
@@ -495,7 +541,8 @@ function BestEmployee() {
           iEmployee,
           searchKey,
           M_Y_Type,
-          Category
+          Category,
+          iCompany
          
       
       });
@@ -892,6 +939,62 @@ function BestEmployee() {
                       formDataName={"sEmployee"}
                       formDataiId={"iEmployee"}
                     />
+                  </div>
+                </MDBCol>
+                <MDBCol lg="3" md="4" sm="6" xs="12">
+                  <div className="mb-3">
+                  <FormControl fullWidth variant="outlined" size="small">
+                  <InputLabel id="type-select-label" sx={{
+                    '&.Mui-focused': { // Apply styles when the label is focused
+                        backgroundColor: 'white', // Set background color to white
+                        padding: '0 4px', // Add some padding to avoid overlapping with the border
+                        lineHeight: '1.4375em', // Adjust line height to ensure proper positioning
+                    },
+                    '&.MuiInputLabel-shrink': { // Ensure the styles apply when the label is shrunk
+                        backgroundColor: 'white', // Maintain the background color
+                        padding: '0 4px', // Maintain padding
+                    }
+                    }}>Company</InputLabel>
+                  <Select
+                    labelId="type-select-label"
+                    id="CompanySelect"
+                    value={formData.iCompany}
+                    label="Company"
+                    onChange={(e) => setFormData({ ...formData, iCompany: e.target.value })}
+                    sx={{ width: "100%", height: "37px", fontSize: "14px", ".MuiSelect-select": { // This targets the selected value area
+                      textAlign: 'left',
+                      paddingLeft: '12px', // Adjust the padding as needed
+                    }, }}
+                    MenuProps={{
+                      PaperProps: {
+                        sx: {
+                          '& .MuiMenuItem-root': {
+                            fontSize: '0.875rem', // smaller font size
+                            padding: '4px 8px', // reduced padding
+                          },
+                        },
+                        style: {
+                            maxHeight: 300, // Set the max height for the dropdown
+                            scrollbarWidth:"thin"
+                          },
+                      },
+                      getContentAnchorEl: null,
+                        anchorOrigin: {
+                            vertical: "bottom",
+                            horizontal: "center",
+                        },
+                    }}
+                  >
+                    {companyList && companyList.map((item) => (
+          <MenuItem key={item.iId} value={item.iId}>
+            {item.sName}
+          </MenuItem>
+        ))}
+                    
+                    
+                    
+                  </Select>
+                  </FormControl>
                   </div>
                 </MDBCol>
                

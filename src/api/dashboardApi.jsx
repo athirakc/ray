@@ -13,7 +13,7 @@ export const getBoxData = async () => {
 
 export const GetBestEmployee = async () => {
   try {
-    const response = await axios.get(`${baseUrlWEB}GetBestEmployee`);
+    const response = await axios.get(`${baseUrlWEB}GetBestEmployee_React`);
     return response.data;
   } catch (error) {
     return error.response;

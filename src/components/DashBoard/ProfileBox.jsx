@@ -29,6 +29,7 @@ export default function ProfileBox() {
         if (response.Status === "Success") {
           const parsedData = JSON.parse(response.ResultData);
           setEmployeData(parsedData);
+          
         } 
         handleClose()
       } catch (error) {
@@ -56,6 +57,7 @@ export default function ProfileBox() {
               <CCardBody className="text-center">
                 <CCardText className="text-md p-0 mb-1">{` ${employee.Category}`}</CCardText>
                 <CCardText className="text-md p-0 mb-1">{` ${employee.sMonth}-${employee.sYear}`}</CCardText>
+                <CCardText className="text-lg p-0 mb-1">{` ${employee.CompanyName}`}</CCardText>
                 <CCardText className="text-sm">{`${employee.Employee} (${employee.EmployeeCode})`}</CCardText>
               </CCardBody>
             </CCard>

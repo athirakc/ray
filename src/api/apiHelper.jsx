@@ -109,14 +109,23 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
     }
   };
   //BestEmployeeSummary
-  export const BestEmployeeSummary = async ({displayLength,displayStart,Month,year,iEmployee,M_Y_Type,Category,searchKey}) => {
+  export const BestEmployeeSummary = async ({displayLength,displayStart,Month,year,iEmployee,M_Y_Type,Category,searchKey,iCompany}) => {
       try {
-        const response = await axios.get(`${baseUrlWEB}BestEmployeeSummary?iMonth=${Month}&iYear=${year}&iEmployee=${iEmployee}&iM_Y_Type=${M_Y_Type}&iCategory=${Category}&DisplayLength=${displayLength}&DisplayStart=${displayStart}&Search=${searchKey}`);
+        const response = await axios.get(`${baseUrlWEB}BestEmployeeSummary_React?iMonth=${Month}&iYear=${year}&iEmployee=${iEmployee}&iCompany=${iCompany}&iM_Y_Type=${M_Y_Type}&iCategory=${Category}&DisplayLength=${displayLength}&DisplayStart=${displayStart}&Search=${searchKey}`);
         return response?.data;
       } catch (error) {
         console.log('BestEmployeeSummary',error);
       }
   };
+  //BestEmployeeSummary GetCompany
+  export const BestEmployeeGetCompany = async () => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetCompany`);
+      return response?.data;
+    } catch (error) {
+      console.log('BestEmployeeGetCompany',error);
+    }
+};
     //DeleteBestEmployee
     export const DeleteBestEmployee = async ({iIds,iUser}) => {
       try {
@@ -126,13 +135,13 @@ export const getSupervisor_attendance = async ({apiKey, searchkey}) => {
         console.log('DeleteBestEmployee',error);
       }
   };
-   //PostBestEmployee
+   //PostBestEmployee_React
    export const PostBestEmployee = async (formData) => {
     try {
-      const response = await axios.post(`${baseUrlWEB}PostBestEmployee`,formData);
+      const response = await axios.post(`${baseUrlWEB}PostBestEmployee_React`,formData);
       return response?.data;
     } catch (error) {
-      console.log('PostBestEmployee',error);
+      console.log('PostBestEmployee_React',error);
     }
 };
 
