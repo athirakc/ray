@@ -731,6 +731,9 @@ if (dayDiff < 0) {
             paddingRight: 2,
             zIndex: 1,
             paddingBottom: "50px",
+            maxHeight:"90vh",
+            overflowY:"scroll",
+            scrollbarWidth:"thin"
           }}
         >
           <Stack

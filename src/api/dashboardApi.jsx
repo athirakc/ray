@@ -11,9 +11,9 @@ export const getBoxData = async () => {
   }
 };
 
-export const GetBestEmployee = async () => {
+export const GetBestEmployee = async (iId) => {
   try {
-    const response = await axios.get(`${baseUrlWEB}GetBestEmployee_React`);
+    const response = await axios.get(`${baseUrlWEB}GetBestEmployee_React?iId=${iId}`);
     return response.data;
   } catch (error) {
     return error.response;
