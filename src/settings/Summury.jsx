@@ -1,5 +1,5 @@
 import React from 'react'
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import User from './User';
 import Role from './Role';
 import Footer from '../components/Footer/Footer';
@@ -11,6 +11,14 @@ import ChatBox from './chatBox/ChatBox';
 function Summury() {
     const location = useLocation();
     const details = location.state;
+
+    const navigate = useNavigate()
+
+    React.useEffect(() => {
+      if (!details) {
+        navigate("/home");
+      }
+    }, [details]);
 
   return (
     <div>

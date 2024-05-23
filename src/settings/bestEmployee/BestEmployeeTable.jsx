@@ -34,6 +34,7 @@ import BrokenImageIcon from '@mui/icons-material/BrokenImage';
 const columnOrder = [
   { id: 'Details', label: 'Details' },
   { id: 'sCategory', label: 'Category' },
+  { id: 'sCompanyName', label: 'Company' },
   { id: 'sEmployee', label: 'Name' },
   { id: 'sEmployeeCode', label: 'Code' },
   { id: 'sEmployeePhoto', label: 'Photo' },

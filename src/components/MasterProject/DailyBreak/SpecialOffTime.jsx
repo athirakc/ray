@@ -165,6 +165,12 @@ export default function SpecialOffTime() {
   const [id, setId] = React.useState(0);
   const [loading, setloading] = React.useState(false);
 
+  React.useEffect(() => {
+    if (!details) {
+      direction("/home");
+    }
+  }, [details]);
+
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
     color: `${secondaryColorTheme}`, // Set text color
