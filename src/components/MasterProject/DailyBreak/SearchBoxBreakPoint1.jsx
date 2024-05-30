@@ -120,7 +120,7 @@ useEffect(() => {
     <Root style={{
       width: "auto",
       flexDirection: "column",
-      height: "270px",
+      height: "320px",
       overflowY: "hidden",
 
       

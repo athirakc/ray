@@ -163,11 +163,14 @@ export default function SpecialOffTimeModal({
           iFromDate:Table.iFromDate,
           iTodate:Table.iToDate,
           fhour:Table.fHour,
-          BreakDetails:iPayGroupArray
+          BreakDetails:iPayGroupArray,
+          startTime:Table?.startTime??" ",
+          endTime:Table?.endTime??" "
 
 
 
         }
+       
         setFormData(data1)
       }
     } else {
@@ -253,6 +256,15 @@ export default function SpecialOffTimeModal({
       });
       return; // Stop execution if the date range is invalid
     }
+    if (formData.startTime > formData.endTime) {
+      Swal.fire({
+        title: "Error!",
+        text: "StartTime Can't be greater than EndTime",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
     
 
     
@@ -295,7 +307,19 @@ export default function SpecialOffTimeModal({
   const handleOpen = () => {
     setOpen(true);
   };
+  useEffect(() => {
+    if (formData.startTime !=" " && formData.endTime !=" ") {
+      const start = new Date(`1970-01-01T${formData.startTime}:00`);
+      const end = new Date(`1970-01-01T${formData.endTime}:00`);
+      const diff = (end - start) / (1000 * 60 * 60); // Difference in hours
+      setFormData(prevFormData => ({
+        ...prevFormData,
+        fhour: diff >= 0 ? diff : null
+      }));
+    }
+  }, [formData.startTime, formData.endTime]);
 
+  
   
 
   return (
@@ -355,7 +379,7 @@ export default function SpecialOffTimeModal({
                         style={{
                           width: "auto",
                           flexDirection: "column",
-                          height: "300px",
+                          height: "335px",
                           overflowY: "hidden",
 
                           border: "1px solid #969999",
@@ -459,6 +483,63 @@ export default function SpecialOffTimeModal({
                             onKeyDown={(e) => e.preventDefault()}
                             onClick={(e) => e.target.showPicker?.()}
                             onFocus={(e) => e.target.showPicker?.()}
+                          />
+                        </MDBCol>
+                      </MDBRow>
+                     
+                      <MDBRow className="mb-4">
+                        <MDBCol>
+                        <MDBInput
+                            value={formData.startTime || " "}
+                            id="form6Example3"
+                            label="Start Time"
+                            type="time"
+                            onChange={(e) => {
+                              setFormData({
+                                ...formData,
+                                startTime: e.target.value
+                              });
+                            }}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                            autoComplete="off"
+                            style={{
+                              cursor: "text",
+                              color: "inherit",
+                              backgroundColor: "transparent",
+                              border: "none",
+                              borderBottom: "1px solid #ced4da",
+                            }}
+                            
+                          />
+                        </MDBCol>
+                      </MDBRow>
+                      <MDBRow className="mb-4">
+                        <MDBCol>
+                        <MDBInput
+                            value={formData.endTime || " "}
+                            id="form6Example3"
+                            label="End Time"
+                            type="time"
+                            onChange={(e) => {
+                              setFormData({
+                                ...formData,
+                                endTime: e.target.value
+                              });
+                            }}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
+                            autoComplete="off"
+                            style={{
+                              cursor: "text",
+                              color: "inherit",
+                              backgroundColor: "transparent",
+                              border: "none",
+                              borderBottom: "1px solid #ced4da",
+                            }}
+                            
                           />
                         </MDBCol>
                       </MDBRow>
