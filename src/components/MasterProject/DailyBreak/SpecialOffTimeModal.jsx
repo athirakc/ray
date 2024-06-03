@@ -164,8 +164,8 @@ export default function SpecialOffTimeModal({
           iTodate:Table.iToDate,
           fhour:Table.fHour,
           BreakDetails:iPayGroupArray,
-          startTime:Table?.startTime??" ",
-          endTime:Table?.endTime??" "
+          sStartingTime:Table?.sStartingTime??" ",
+          sEndingTime:Table?.sEndingTime??" "
 
 
 
@@ -206,6 +206,27 @@ export default function SpecialOffTimeModal({
     const toDate = new Date(formData.iTodate);
     const timeDiff = toDate.getTime() - fromDate.getTime();
     const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+    // Calculate hours difference between sStartingTime and sEndingTime
+  const calculateTimeDifference = () => {
+    const timeStringToDate = (timeStr) => {
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      const time = new Date();
+      time.setHours(hours, minutes, 0, 0);
+      return time;
+    };
+
+    const startTime = formData.sStartingTime ? timeStringToDate(formData.sStartingTime) : null;
+    const endTime = formData.sEndingTime ? timeStringToDate(formData.sEndingTime) : null;
+
+    if (startTime && endTime) {
+      return (endTime - startTime) / (1000 * 60 * 60); // Difference in hours
+    }
+    return 0;
+  };
+
+  const maxHours = calculateTimeDifference();
+  const roundedFHours = parseFloat(formData.fhour.toFixed(2)); 
 
 
     if (!formData.BreakDetails.length>0) {
@@ -256,7 +277,8 @@ export default function SpecialOffTimeModal({
       });
       return; // Stop execution if the date range is invalid
     }
-    if (formData.startTime > formData.endTime) {
+    if (formData.sStartingTime && formData.sEndingTime) {
+      if (formData.sStartingTime > formData.sEndingTime) {
       Swal.fire({
         title: "Error!",
         text: "StartTime Can't be greater than EndTime",
@@ -264,8 +286,36 @@ export default function SpecialOffTimeModal({
         confirmButtonText: "OK",
       });
       return; // Stop execution if the date range is invalid
+      }
+      else if (roundedFHours  > maxHours) {
+        Swal.fire({
+          title: "Error!",
+          text: `Entered hours (${formData.fhour}) exceed the time span between start and end time (${maxHours.toFixed(2)} hours).`,
+          icon: "error",
+          confirmButtonText: "OK",
+        });
+        return;
+      }
+      
     }
-    
+    if (formData.fhour<0) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please Enter Valid Hour",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+   
+    let updatedFormdata = {...formData};
+    if (!formData.sStartingTime || !formData.sEndingTime ){
+
+        updatedFormdata = {
+          ...formData,sStartingTime:"",sEndingTime:""
+        }
+
+    }
 
     
     
@@ -279,7 +329,7 @@ export default function SpecialOffTimeModal({
     }).then(async (result) => {
       if (result.value) {
         handleOpen();
-        const response = await PostDailyBreak(formData);
+        const response = await PostDailyBreak(updatedFormdata);
        
         handleClose();
         if (response?.Status === "Success") {
@@ -307,18 +357,74 @@ export default function SpecialOffTimeModal({
   const handleOpen = () => {
     setOpen(true);
   };
-  useEffect(() => {
-    if (formData.startTime !=" " && formData.endTime !=" ") {
-      const start = new Date(`1970-01-01T${formData.startTime}:00`);
-      const end = new Date(`1970-01-01T${formData.endTime}:00`);
-      const diff = (end - start) / (1000 * 60 * 60); // Difference in hours
+  // useEffect(() => {
+  //   if (formData.sStartingTime && formData.sEndingTime && formData.sStartingTime !=" " && formData.sEndingTime !=" ") {
+  //     const start = new Date(`1970-01-01T${formData.sStartingTime}:00`);
+  //     const end = new Date(`1970-01-01T${formData.sEndingTime}:00`);
+  //     const diff = (end - start) / (1000 * 60 * 60); // Difference in hours
+  //     setFormData(prevFormData => ({
+  //       ...prevFormData,
+  //       fhour: diff >= 0 ? diff : null
+  //     }));
+  //   }
+  // }, [formData.sStartingTime, formData.sEndingTime]);
+
+  // const handleTimeChange = (e,field) =>{
+  //   console.log(e.target.value,field);
+  //   const value = e.target.value;
+  //   const startTime = formData.sStartingTime
+  //   const endTime =  formData.sEndingTime
+  //   if(field == "sStartingTime"){console.log("sStartingTime");
+  //     const hrs =( (endTime - value) / (1000 * 60 * 60)); // Difference in hours
+  //     console.log(hrs,endTime,value);
+  //     setFormData({...formData,sStartingTime:value,fHour:hrs})
+  //   }
+  //   else if(field == "sEndingTime"){
+  //     const hrs = (value - startTime)/ (1000 * 60 * 60); // Difference in hours
+  //     setFormData({...formData,sEndingTime:value,fHour:hrs})
+  //   }
+
+  // }
+  const handleTimeChange = (e, field) => {
+    const value = e.target.value;
+  
+    // Updating the time immediately on change
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      [field]: value
+    }));
+  };
+  
+  const calculateHours = () => {
+    // Helper function to convert time string "hh:mm" to a Date object.
+    const timeStringToDate = (timeStr) => {
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      const time = new Date();
+      time.setHours(hours, minutes, 0, 0); // Set hours and minutes, seconds and milliseconds to 0.
+      return time;
+    };
+  
+    const startTime = formData.sStartingTime ? timeStringToDate(formData.sStartingTime) : null;
+    const endTime = formData.sEndingTime ? timeStringToDate(formData.sEndingTime) : null;
+  
+    if (startTime && endTime) {
+      const hrs = (endTime - startTime) / (1000 * 60 * 60);
+      const roundedHours = parseFloat(hrs.toFixed(2)); // Round to two decimal places and convert back to float
       setFormData(prevFormData => ({
         ...prevFormData,
-        fhour: diff >= 0 ? diff : null
+        fhour: roundedHours
       }));
     }
-  }, [formData.startTime, formData.endTime]);
+  };
+  
+  // Adjusted onBlur handler to calculate hours
+  const handleBlur = (field) => {
+    if (field === "sStartingTime" || field === "sEndingTime") {
+      calculateHours();
+    }
+  };
 
+ 
   
   
 
@@ -388,10 +494,9 @@ export default function SpecialOffTimeModal({
                           borderRadius: 5,
                         }}
                       >
-                        <Typography >PayGroup</Typography>
-                       
+                        <Typography>PayGroup</Typography>
+
                         {payGroupSearch}
-                        
                       </div>
                     </MDBCol>
                     <MDBCol>
@@ -406,7 +511,7 @@ export default function SpecialOffTimeModal({
                             <Select
                               labelId="type-select-label"
                               id="type-select"
-                              value={formData.iBreakType || ''}
+                              value={formData.iBreakType || ""}
                               label="Type"
                               onChange={(e) =>
                                 setFormData({
@@ -486,20 +591,18 @@ export default function SpecialOffTimeModal({
                           />
                         </MDBCol>
                       </MDBRow>
-                     
+
                       <MDBRow className="mb-4">
                         <MDBCol>
-                        <MDBInput
-                            value={formData.startTime || " "}
+                          <MDBInput
+                            value={formData.sStartingTime || " "}
                             id="form6Example3"
                             label="Start Time"
                             type="time"
-                            onChange={(e) => {
-                              setFormData({
-                                ...formData,
-                                startTime: e.target.value
-                              });
-                            }}
+                            onChange={(e) =>
+                              handleTimeChange(e, "sStartingTime")
+                            }
+                            onBlur={() => handleBlur("sStartingTime")}
                             labelStyle={{
                               fontSize: "15px",
                             }}
@@ -511,23 +614,18 @@ export default function SpecialOffTimeModal({
                               border: "none",
                               borderBottom: "1px solid #ced4da",
                             }}
-                            
                           />
                         </MDBCol>
                       </MDBRow>
                       <MDBRow className="mb-4">
                         <MDBCol>
-                        <MDBInput
-                            value={formData.endTime || " "}
+                          <MDBInput
+                            value={formData.sEndingTime || " "}
                             id="form6Example3"
                             label="End Time"
                             type="time"
-                            onChange={(e) => {
-                              setFormData({
-                                ...formData,
-                                endTime: e.target.value
-                              });
-                            }}
+                            onChange={(e) => handleTimeChange(e, "sEndingTime")}
+                            onBlur={() => handleBlur("sEndingTime")}
                             labelStyle={{
                               fontSize: "15px",
                             }}
@@ -539,7 +637,6 @@ export default function SpecialOffTimeModal({
                               border: "none",
                               borderBottom: "1px solid #ced4da",
                             }}
-                            
                           />
                         </MDBCol>
                       </MDBRow>
@@ -551,17 +648,17 @@ export default function SpecialOffTimeModal({
                             label="Hours"
                             type="number"
                             onChange={(e) => {
-                              const value = e.target.value;
-                              if (parseFloat(value) >= 0) { // Check if the value is non-negative or empty
+                              const value = parseFloat(e.target.value); // Convert input to float
+                              if (!isNaN(value) && value >= 0) {
+                                const roundedValue = parseFloat(value.toFixed(2)); // Round to two decimal points
                                 setFormData({
                                   ...formData,
-                                  fhour: value ? parseFloat(value) : null // Convert to integer, or reset to empty string if input is cleared
+                                  fhour: roundedValue
                                 });
-                              }
-                              else{
+                              } else {
                                 setFormData({
                                   ...formData,
-                                  fhour: null // Convert to integer, or reset to empty string if input is cleared
+                                  fhour: null
                                 });
                               }
                             }}
