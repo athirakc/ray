@@ -528,7 +528,22 @@ export default function NewModal({
               >
                 <div className="attendanceNewContainer">
                   <MDBCol>
-                    <MDBInput
+                    {/* <MDBInput
+                      required
+                      id="form6Example3"
+                      label={(
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span style={{ fontSize: '15px' }}>User Name</span>
+                          <span style={{ color: '#1976D2', marginLeft: '5px' }}>*</span>
+                        </div>
+                      )}
+                      name="UserName"
+                      value={formData.UserName}
+                      onChange={handleInputChange}
+                      maxLength={100}
+                    /> */}
+
+<MDBInput
                       required
                       id="form6Example3"
                       label={(
