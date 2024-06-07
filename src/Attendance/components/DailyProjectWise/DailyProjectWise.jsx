@@ -112,10 +112,12 @@ function DailyProjectWiseReport() {
     { id: 'CheckIn', label: 'Check IN' },
     { id: 'CheckOut', label: 'Check OUT' },
     { id: 'Hours', label: 'Hours' },
+    { id: 'DailyBreakHour', label: 'Daily BreakHour' },
+    { id: 'TotalHour', label: 'Total Hour' },
     
   ];
   const excelHeaders = [
-    'Date', 'Project', 'Employee', 'EmployeeCode', 'CheckIn', 'CheckOut', 'Hours'
+    'Date', 'Project', 'Employee', 'EmployeeCode', 'CheckIn', 'CheckOut', 'Hours','DailyBreakHour','TotalHour'
   ];
 
   const navigate = useNavigate();
