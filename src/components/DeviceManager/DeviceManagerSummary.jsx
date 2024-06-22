@@ -13,13 +13,8 @@ import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import Checkbox from "@mui/material/Checkbox";
 import EditIcon from "@mui/icons-material/Edit";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import DeleteIcon from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";
-import DownloadIcon from "@mui/icons-material/Download";
 import DoDisturbIcon from "@mui/icons-material/DoDisturb";
 import DoneIcon from "@mui/icons-material/Done";
-import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import Loader from "../Loader/Loader";
 import {
@@ -30,22 +25,15 @@ import {
   InputLabel,
   MenuItem,
   Select,
-  TextField,
 } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Header from "../Header/Header";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import Footer from "../Footer/Footer";
-import {
-  getEmployeeSummary,
-  getProjectDelete,
-  refreshEmployee,
-} from "../../api/projectApi";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import { getApproveDevice, getDeviceSummary } from "../../api/deviceMangerApi";
 import DeviceDetails from "./DeviceDetails";
@@ -346,16 +334,7 @@ export default function DeviceManagerSummary() {
     })
   );
 
-  const handleExcel = async () => {
-    const Id = ["iId"];
-    handleOpen();
-    let response = await getEmployeeSummary({
-      DisplayLength: 0,
-      DisplayStart: 0,
-    });
-    handleClose();
-    exportToExcelForm(response, Id, details?.sName);
-  };
+
 
   const handleApprove = async (type) => {
     let message = "";
@@ -402,8 +381,6 @@ export default function DeviceManagerSummary() {
           istatus: type,
           sRemarks: message,
         });
-
-        console.log(response);
 
         if (response?.Status === "Success") {
           Swal.fire({
@@ -477,7 +454,7 @@ export default function DeviceManagerSummary() {
                 Reject
               </Button>
               <Button
-              onClick={handleEdit}
+                onClick={handleEdit}
                 variant="contained"
                 disabled={selected.length !== 1}
                 startIcon={<EditIcon />}
@@ -546,9 +523,9 @@ export default function DeviceManagerSummary() {
                         const labelId = `enhanced-table-checkbox-${index}`;
 
                         const handleRowDoubleClick = async (event, iId) => {
-                            setId(iId);
-                            setIsModalOpen(true);
-                          };
+                          setId(iId);
+                          setIsModalOpen(true);
+                        };
 
                         return (
                           <TableRow
@@ -688,11 +665,11 @@ export default function DeviceManagerSummary() {
           </>
         </Box>
         <DeviceDetails
-        isOpen={isModalOpen}
-        data={id}
-        handleCloseModal={handleCloseModal}
-        handleSubmit={handleSubmit}
-      />
+          isOpen={isModalOpen}
+          data={id}
+          handleCloseModal={handleCloseModal}
+          handleSubmit={handleSubmit}
+        />
         <Loader open={open} handleClose={handleClose} />
         <ErrorMessage
           open={warning}

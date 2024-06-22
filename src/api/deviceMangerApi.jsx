@@ -33,3 +33,13 @@ import { baseUrlWEB } from "../config";
       console.log('DeviceDetails',error);
     }
   };
+
+
+  export const postDevice = async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrlWEB}PostDevice`, payload);
+      return response?.data;
+    } catch (error) {
+      console.log('PostDevice',error);
+    }
+  };
