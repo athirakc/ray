@@ -62,8 +62,8 @@ export default function DeviceDetails({
     handleOpen();
     if (data !== 0) {
       const resposne = await getDeviceDetails({ iId: data });
-      if (resposne.Status === "Success") {
-        const myObject = JSON.parse(resposne.ResultData);
+      if (resposne?.Status === "Success") {
+        const myObject = JSON.parse(resposne?.ResultData);
         setDeviceId(myObject?.Table[0]?.sDeviceId);
         setName(myObject?.Table[0]?.sDeviceName);
         setProject({
@@ -74,7 +74,7 @@ export default function DeviceDetails({
           sName: myObject?.Table[0]?.sCompany,
           iId: myObject?.Table[0]?.iCompany,
         });
-        setDescription(myObject?.Table[0]?.sDescription);
+        setDescription(myObject?.Table[0]?.sDescription || "");
       }
     } else {
       handleClear();
