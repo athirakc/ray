@@ -159,7 +159,7 @@ function EnhancedTableToolbar(props) {
           height: '30px',
         }}
       >
-        <MenuItem value={10}>15</MenuItem>
+        <MenuItem value={10}>10</MenuItem>
         <MenuItem value={25}>25</MenuItem>
         <MenuItem value={50}>50</MenuItem>
         <MenuItem value={100}>100</MenuItem>
@@ -319,6 +319,7 @@ export default function DeviceManagerSummary() {
   };
 
   const handleSearch = (event) => {
+    setDisplayStart(0)
     setSearchQuery(event.target.value);
   };
   const isSelected = (id) => selected.indexOf(id) !== -1;
