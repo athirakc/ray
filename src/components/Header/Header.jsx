@@ -47,7 +47,6 @@ function Header() {
 
   React.useEffect(() => {
     const fetchData = async () => {
-
       const response = await getRoleDetails({ iUser });
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
@@ -66,6 +65,8 @@ function Header() {
   const handleSubMenu = (event, Id) => {
     if (Id === 25) {
       navigate("/home");
+    } else if (Id === 102) {
+      navigate("/DeviceManager");
     } else {
       setAnchorEl(event.currentTarget);
       setMenuId(Id);
@@ -107,14 +108,13 @@ function Header() {
         navigate("/employeeSummary", { state: menu });
       } else if (menu.iScreenId == "8") {
         navigate("/payGroupSummary", { state: menu });
-      }else if(menu.iScreenId == "24"){
+      } else if (menu.iScreenId == "24") {
         navigate("/publicHolidaySummary", { state: menu });
-      }else if(menu.iScreenId == "41"){
+      } else if (menu.iScreenId == "41") {
         navigate("/formDesSummary", { state: menu });
-      }
-      else if(menu.iScreenId == "56"){
+      } else if (menu.iScreenId == "56") {
         navigate("/dailyBreakPoint", { state: menu });
-      }else{
+      } else {
         navigate("/Home");
       }
     } else {
@@ -200,11 +200,7 @@ function Header() {
       >
         <Container maxWidth="xl">
           <Toolbar disableGutters>
-            <img
-              alt="Logo"
-              src={imageIcon}
-              style={{  width: 45, height: 50 }}
-            />
+            <img alt="Logo" src={imageIcon} style={{ width: 45, height: 50 }} />
 
             <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
               <IconButton
@@ -289,7 +285,6 @@ function Header() {
             </Box>
 
             <Box sx={{ flexGrow: 0 }}>
-             
               <Tooltip title="Log out">
                 <IconButton
                   onClick={handleLogoutClick}
@@ -308,8 +303,10 @@ function Header() {
             <Box sx={{ flexGrow: 0 }}>
               <Tooltip title={userName}>
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Stack direction="row"  spacing={2} >
-                    <Avatar sx={{background:"#fff", color:"gray"}} >{userName?.substring(0, 2)?.toUpperCase()}</Avatar>
+                  <Stack direction="row" spacing={2}>
+                    <Avatar sx={{ background: "#fff", color: "gray" }}>
+                      {userName?.substring(0, 2)?.toUpperCase()}
+                    </Avatar>
                   </Stack>
                 </IconButton>
               </Tooltip>
@@ -357,7 +354,6 @@ function Header() {
             </DialogActions>
           </Popover>
         </Container>
-        
       </AppBar>
       <Loader open={open} handleClose={handleClose} />
     </>
