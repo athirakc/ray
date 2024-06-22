@@ -25,6 +25,7 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  TextField,
 } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -123,60 +124,60 @@ function EnhancedTableToolbar(props) {
   const { name, values, changes, rowsPerPage, handleChangeRowsPerPage } = props;
 
   return (
-    <Toolbar
-      sx={{
-        pl: { sm: 2 },
-        pr: { xs: 1, sm: 1 },
-      }}
-    >
-      <Typography
-        sx={{ flex: "1 1 100%" }}
-        variant="h6"
-        id="tableTitle"
-        component="div"
+<Toolbar
+  sx={{
+    pl: { sm: 2 },
+    pr: { xs: 1, sm: 1 },
+    display: 'flex', // Use flexbox for the container
+    justifyContent: 'space-between', // Space between the elements
+    alignItems: 'center', // Center the elements vertically
+  }}
+>
+  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+  
+    <FormControl sx={{ m: 1, flex: 'none' }} className="CLTFormControl">
+      <InputLabel
+        htmlFor="rows-per-page"
+        sx={{
+          "&.Mui-focused": {
+            color: "currentColor", // Keeps the current color
+          },
+        }}
       >
-        Device Manager
-      </Typography>
-      <FormControl sx={{ m: 1 }} className="CLTFormControl">
-        <InputLabel
-          htmlFor="rows-per-page"
-          sx={{
-            "&.Mui-focused": {
-              color: "currentColor", // Keeps the current color
-            },
-          }}
-        >
-          Show Entries
-        </InputLabel>
-        <Select
-          value={rowsPerPage}
-          onChange={handleChangeRowsPerPage}
-          label="Rows per page"
-          inputProps={{
-            name: "rows-per-page",
-            id: "rows-per-page",
-          }}
-          sx={{
-            width: "120px",
-            height: "30px",
-          }}
-        >
-          <MenuItem value={10}>15</MenuItem>
-          <MenuItem value={25}>25</MenuItem>
-          <MenuItem value={50}>50</MenuItem>
-          <MenuItem value={100}>100</MenuItem>
-        </Select>
-      </FormControl>
+        Show Entries
+      </InputLabel>
+      <Select
+        value={rowsPerPage}
+        onChange={handleChangeRowsPerPage}
+        label="Rows per page"
+        inputProps={{
+          name: "rows-per-page",
+          id: "rows-per-page",
+        }}
+        sx={{
+          width: '120px',
+          height: '30px',
+        }}
+      >
+        <MenuItem value={10}>15</MenuItem>
+        <MenuItem value={25}>25</MenuItem>
+        <MenuItem value={50}>50</MenuItem>
+        <MenuItem value={100}>100</MenuItem>
+      </Select>
+    </FormControl>
+  </Box>
+  <TextField
+    id="search"
+    label="Search"
+    variant="outlined"
+    autoComplete="off"
+    value={values}
+    onChange={changes}
+    size="small"
+    sx={{ flex: '0 1 200px', ml: 2 }} // Adjust width and margin as needed
+  />
+</Toolbar>
 
-      {/* <TextField
-        id="search"
-        label="Search"
-        variant="outlined"
-        value={values}
-        onChange={changes}
-        size="small"
-      /> */}
-    </Toolbar>
   );
 }
 
@@ -263,6 +264,7 @@ export default function DeviceManagerSummary() {
     const response = await getDeviceSummary({
       DisplayLength: rowsPerPage,
       DisplayStart: displayStart,
+      Search:searchQuery
     });
     setData(response);
     setloading(false);
@@ -435,6 +437,14 @@ export default function DeviceManagerSummary() {
               padding={1}
               justifyContent="flex-end"
             >
+                <Typography
+      sx={{ flex: '1 1 auto', color:"white" }}
+      variant="h6"
+      id="tableTitle"
+      component="div"
+    >
+      Device Manager
+    </Typography>
               <Button
                 disabled={selected.length === 0}
                 onClick={() => handleApprove(1)}
