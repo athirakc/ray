@@ -29,6 +29,7 @@ import Loader from "../../Loader/Loader";
 import Footer from "../../Footer/Footer";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 import { buttonColors, secondaryColorTheme } from "../../../config";
+import { getActionBasedOnuser } from "../../../api/settingsApi";
 
 function EnhancedTableHead(props) {
   const {
@@ -164,6 +165,7 @@ export default function SpecialOffTime() {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [id, setId] = React.useState(0);
   const [loading, setloading] = React.useState(false);
+  const [actions, setActions] = React.useState([])
 
   React.useEffect(() => {
     if (!details) {
@@ -358,6 +360,34 @@ export default function SpecialOffTime() {
     fetchData();
   };
 
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <Header />
@@ -415,14 +445,9 @@ export default function SpecialOffTime() {
               >
                 Delete
               </Button>
-              {/* <Button
-                  onClick={handleExcel}
-                  variant="contained"
-                  startIcon={<PrintIcon />}
-                  style={buttonStyle}
-                >
-                  Excel
-                </Button> */}
+              {/* {details?.iScreenId === 7  && renderButton(2, "New", handleOpenModal, <AddIcon />)} 
+      {renderButton(3, "Edit", handleEdit, <EditIcon />, selected.length !== 1)}
+      {renderButton(7, "Excel", handleExcel, <PrintIcon />, data.length === 0)} */}
               <Button
                 onClick={() => direction("/home")}
                 variant="contained"

@@ -67,7 +67,7 @@ const readOnlyStyle = {
   borderBottom: "1px solid #ced4da",
 };
 
-export default function CloseHSEDetail({ id, action, apiName }) {
+export default function CloseHSEDetail({ id, action, apiName, actions }) {
   const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
@@ -296,6 +296,21 @@ export default function CloseHSEDetail({ id, action, apiName }) {
     });
   };
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false,type, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        type={type}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -318,14 +333,8 @@ export default function CloseHSEDetail({ id, action, apiName }) {
             </Typography>
           </Box>
           <Box>
-            <Button
-              type="submit"
-              variant="contained"
-              startIcon={<SaveIcon />}
-              style={buttonStyle}
-            >
-              Save
-            </Button>
+          
+            {renderButton(8, "Save",null, <SaveIcon />,null, 'submit' )}
             <Button
               onClick={action}
               variant="contained"

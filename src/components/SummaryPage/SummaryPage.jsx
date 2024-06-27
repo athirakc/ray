@@ -693,42 +693,49 @@ export default function SummaryPage() {
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 7 ? (
                 <CloseHSEDetail
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 47 ? (
                 <LGICDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 48 ? (
                 <QHSEDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 49 ? (
                 <PPEDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 50 ? (
                 <MCCDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 54 ? (
                 <TBTDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : null}
             </>

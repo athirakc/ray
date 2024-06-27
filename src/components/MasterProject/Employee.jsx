@@ -41,6 +41,26 @@ import { createRoot } from "react-dom";
 import html2canvas from "html2canvas";
 import QRCode from "qrcode.react";
 import QrImage from "./QrImage";
+import { getActionBasedOnuser } from "../../api/settingsApi";
+
+
+const buttonStyle = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: `${secondaryColorTheme}`, // Set text color
+  backgroundColor: `${buttonColors}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  fontSize: "12px",
+  padding: "6px 10px",
+};
+
+const buttonStyle2 = {
+  textTransform: "none", // Set text transform to none for normal case
+  color: ` ${buttonColors}`, // Set text color
+  backgroundColor: `${secondaryColorTheme}`, // Set background color
+  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  fontSize: "12px",
+  padding: "6px 10px",
+};
 
 function EnhancedTableHead(props) {
   const {
@@ -181,27 +201,11 @@ export default function EmployeeSummary() {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [id, setId] = React.useState(0);
   const [loading, setloading] = React.useState(false);
+  const [actions, setActions] = React.useState([]);
 
   const [isImageModalOpen, setIsImageModalOpen] = React.useState(false);
   const [qrcode, setQrcode] = React.useState("");
 
-  const buttonStyle = {
-    textTransform: "none", // Set text transform to none for normal case
-    color: `${secondaryColorTheme}`, // Set text color
-    backgroundColor: `${buttonColors}`, // Set background color
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-    fontSize: "12px",
-    padding: "6px 10px",
-  };
-
-  const buttonStyle2 = {
-    textTransform: "none", // Set text transform to none for normal case
-    color: ` ${buttonColors}`, // Set text color
-    backgroundColor: `${secondaryColorTheme}`, // Set background color
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-    fontSize: "12px",
-    padding: "6px 10px",
-  };
 
   const handleClose = () => {
     setOpen(false);
@@ -347,6 +351,35 @@ export default function EmployeeSummary() {
     }
   };
 
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
+
   return (
     <>
       <Header />
@@ -375,33 +408,9 @@ export default function EmployeeSummary() {
               padding={1}
               justifyContent="flex-end"
             >
-              <Button
-                onClick={handleRefresh}
-                variant="contained"
-                startIcon={<RefreshIcon />}
-                style={buttonStyle}
-              >
-                Refresh
-              </Button>
-
-              <Button
-                onClick={handleEdit}
-                variant="contained"
-                disabled={selected.length !== 1}
-                startIcon={<EditIcon />}
-                style={selected.length === 1 ? buttonStyle : buttonStyle2}
-              >
-                Edit
-              </Button>
-             
-              <Button
-                onClick={handleExcel}
-                variant="contained"
-                startIcon={<PrintIcon />}
-                style={buttonStyle}
-              >
-                Excel
-              </Button>
+      {renderButton(12, "Refresh", handleRefresh, <RefreshIcon />)} 
+      {renderButton(3, "Edit", handleEdit, <EditIcon />, selected.length !== 1)}
+      {renderButton(7, "Excel", handleExcel, <PrintIcon />, data.length === 0)}
               <Button
                 onClick={() => direction("/home")}
                 variant="contained"
@@ -651,6 +660,7 @@ export default function EmployeeSummary() {
         data={id}
         handleCloseModal={handleCloseModal}
         handleSubmit={handleSubmit}
+        actions={actions}
       />
       <QrImage
         isOpen={isImageModalOpen}

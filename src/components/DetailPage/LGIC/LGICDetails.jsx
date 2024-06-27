@@ -91,7 +91,7 @@ const readOnlyStyle = {
   borderBottom: "1px solid #ced4da",
 };
 
-export default function LGICDetails({ id, action, apiName }) {
+export default function LGICDetails({ id, action, apiName, actions }) {
   const [body, setBody] = useState(0);
   const [body2, setBody2] = useState(0);
   const [open, setOpen] = React.useState(false);
@@ -502,6 +502,21 @@ export default function LGICDetails({ id, action, apiName }) {
     }
   };
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false,type, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        type={type}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -524,56 +539,13 @@ export default function LGICDetails({ id, action, apiName }) {
             </Typography>
           </Box>
           <Box>
-            <Button
-              onClick={handleClear}
-              variant="contained"
-              startIcon={<AddIcon />}
-              style={buttonStyle}
-            >
-              New
-            </Button>
-            <Button
-              type="submit"
-              variant="contained"
-              startIcon={<SaveIcon />}
-              style={buttonStyle}
-            >
-              Save
-            </Button>
-            <Button
-              disabled={transId === 0}
-              onClick={handleDelete}
-              variant="contained"
-              startIcon={<DeleteIcon />}
-              style={transId !== 0 ? buttonStyle : buttonStyle2}
-            >
-              Delete
-            </Button>
-            <Button
-              onClick={() => handlePages(1, transId)}
-              variant="contained"
-              startIcon={<ArrowCircleLeftIcon />}
-              style={buttonStyle}
-            >
-              Prev
-            </Button>
-            <Button
-              onClick={() => handlePages(2, transId)}
-              variant="contained"
-              startIcon={<ArrowCircleRightIcon />}
-              style={buttonStyle}
-            >
-              Next
-            </Button>
-            <Button
-              disabled={transId === 0}
-              onClick={() => handlePrint(transId)}
-              variant="contained"
-              startIcon={<PrintIcon />}
-              style={transId !== 0 ? buttonStyle : buttonStyle2}
-            >
-              Print
-            </Button>
+          
+            { renderButton(2, "New", handleClear, <AddIcon />)}
+      {renderButton(8, "Save",null, <SaveIcon />,null, "submit"  )}
+      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, transId === 0 )}
+      {renderButton(9, "Prev",()=>handlePages(1, transId), <ArrowCircleLeftIcon />,  )}
+      {renderButton(10, "Next", ()=>handlePages(2, transId), <ArrowCircleRightIcon />, )}
+      {renderButton(11, "Print", ()=>handlePrint(transId), <PrintIcon />, transId === 0)}
             <Button
               onClick={action}
               variant="contained"

@@ -54,7 +54,7 @@ const Alert = React.forwardRef(function Alert(props, ref) {
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
 });
 
-export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSubmit }) {
+export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSubmit, actions }) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [text, setText] = useState("");
@@ -193,6 +193,20 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
     document.body.removeChild(aEl);
   };
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={buttonStyle}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <div>
       <div
@@ -217,14 +231,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                   padding={2}
                   justifyContent="flex-end"
                 >
-                  <Button
-                    onClick={handleSave}
-                    variant="contained"
-                    startIcon={<SaveIcon />}
-                    style={buttonStyle}
-                  >
-                    Save
-                  </Button>
+                
+                  {renderButton(8, "Save",handleSave, <SaveIcon />,  )}
                   <Button
                     onClick={handleAllClear}
                     variant="contained"
