@@ -38,6 +38,7 @@ import MCCDetails from "../DetailPage/MCC/MCCDetails";
 import TBTDetails from "../DetailPage/TBT/TBTDetails";
 import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
 import Footer from "../Footer/Footer";
+import { getActionBasedOnuser } from "../../api/settingsApi";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -77,7 +78,7 @@ function EnhancedTableHead(props) {
     onRequestSort,
     rows,
     setDisplay,
-    display
+    display,
   } = props;
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
@@ -92,13 +93,13 @@ function EnhancedTableHead(props) {
         zIndex: "5",
       }}
     >
-      <TableRow >
+      <TableRow>
         <TableCell
           sx={{
             padding: "4px",
             border: "1px solid #ddd",
             whiteSpace: "nowrap",
-            cursor:"pointer"
+            cursor: "pointer",
           }}
           padding="checkbox"
         >
@@ -125,8 +126,9 @@ function EnhancedTableHead(props) {
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
-              <TableCell onClick={()=>setDisplay(!display)}
-                sx={{ border: "1px solid #ddd",  cursor:"pointer" }}
+              <TableCell
+                onClick={() => setDisplay(!display)}
+                sx={{ border: "1px solid #ddd", cursor: "pointer" }}
                 key={`${index}-${header}`}
                 align="left" // Set the alignment to left
                 padding="normal"
@@ -203,7 +205,9 @@ EnhancedTableToolbar.propTypes = {
 };
 
 export default function SummaryPage() {
-  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
+  const iUser = localStorage.getItem("userId")
+    ? Number(localStorage.getItem("userId"))
+    : "";
   const location = useLocation();
   const details = location.state;
   const direction = useNavigate();
@@ -218,6 +222,7 @@ export default function SummaryPage() {
   const [display, setDisplay] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [navigate, setNavigate] = React.useState(false);
+  const [actions, setActions] = React.useState([]);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -266,6 +271,20 @@ export default function SummaryPage() {
     fetchData(); // Initial data fetch
     setSearchQuery("");
     setPage(0);
+  }, [details]);
+
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
   }, [details]);
 
   const handleRequestSort = (event, property) => {
@@ -411,6 +430,20 @@ export default function SummaryPage() {
     exportToExcelForm(data, Id, details?.sName);
   };
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <Header />
@@ -427,65 +460,32 @@ export default function SummaryPage() {
             width: "auto",
             paddingLeft: 2,
             paddingRight: 2,
-            paddingBottom:8,
+            paddingBottom: 8,
             zIndex: 1,
-            minHeight:"590px"
+            minHeight: "590px",
           }}
         >
           {!navigate ? (
             <>
-              <Stack
-                direction="row"
-                spacing={1}
-                padding={1}
-                justifyContent="flex-end"
-              >
-                {details?.iScreenId === 7 ? null : (
-                  <Button
-                    onClick={handleNewNavigate}
-                    variant="contained"
-                    startIcon={<AddIcon />}
-                    style={buttonStyle}
-                  >
-                    New
-                  </Button>
-                )}
-
-                <Button
-                  onClick={handleNavigate}
-                  variant="contained"
-                  disabled={selected.length !== 1}
-                  startIcon={<EditIcon />}
-                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
-                >
-                  Edit
-                </Button>
-                <Button
-                  onClick={handleDelete}
-                  variant="contained"
-                  disabled={selected.length !== 1}
-                  startIcon={<DeleteIcon />}
-                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
-                >
-                  Delete
-                </Button>
-                <Button
-                  onClick={handleExcel}
-                  variant="contained"
-                  startIcon={<PrintIcon />}
-                  style={buttonStyle}
-                >
-                  Excel
-                </Button>
-                <Button
-                  onClick={() => direction("/home")}
-                  variant="contained"
-                  startIcon={<CloseIcon />}
-                  style={buttonStyle}
-                >
-                  Close
-                </Button>
-              </Stack>
+                <Stack
+      direction="row"
+      spacing={1}
+      padding={1}
+      justifyContent="flex-end"
+    >
+      {details?.iScreenId !== 7 && renderButton(2, "New", handleNewNavigate, <AddIcon />)}
+      {renderButton(3, "Edit", handleNavigate, <EditIcon />, selected.length !== 1)}
+      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, selected.length === 0)}
+      {renderButton(7, "Excel", handleExcel, <PrintIcon />, data.length === 0)}
+      <Button
+        onClick={() => direction("/home")}
+        variant="contained"
+        startIcon={<CloseIcon />}
+        style={buttonStyle}
+      >
+        Close
+      </Button>
+    </Stack>
 
               <Paper
                 sx={{
@@ -577,49 +577,50 @@ export default function SummaryPage() {
                                   column !== "Time" &&
                                   column !== "iType" &&
                                   column !== "iUser" &&
-                                  column!== "Status" &&
+                                  column !== "Status" &&
                                   column !== "sStatus"
                                 ) {
                                   return (
                                     <>
-                                    {display? (
-                                       <TableCell
-                                       sx={{
-                                        padding: "4px",
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                        width: "calc(100% / 4)",
-                                       }}
-                                       key={row[column]}
-                                       component="th"
-                                       id={labelId}
-                                       scope="row"
-                                       padding="normal"
-                                       align="left"
-                                     >
-                                       {row[column]}
-                                     </TableCell>
-                                    ): (<TableCell
-                                      sx={{
-                                        padding: "4px",
-                                        border: "1px solid #ddd",
-                                        whiteSpace: "nowrap",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        width: "calc(100% / 4)",
-                                        minWidth: "100px",
-                                        maxWidth: 150,
-                                      }}
-                                      key={row[column]}
-                                      component="th"
-                                      id={labelId}
-                                      scope="row"
-                                      padding="normal"
-                                      align="left"
-                                    >
-                                      {row[column]}
-                                    </TableCell>)}
-                                      
+                                      {display ? (
+                                        <TableCell
+                                          sx={{
+                                            padding: "4px",
+                                            border: "1px solid #ddd",
+                                            whiteSpace: "nowrap",
+                                            width: "calc(100% / 4)",
+                                          }}
+                                          key={row[column]}
+                                          component="th"
+                                          id={labelId}
+                                          scope="row"
+                                          padding="normal"
+                                          align="left"
+                                        >
+                                          {row[column]}
+                                        </TableCell>
+                                      ) : (
+                                        <TableCell
+                                          sx={{
+                                            padding: "4px",
+                                            border: "1px solid #ddd",
+                                            whiteSpace: "nowrap",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            width: "calc(100% / 4)",
+                                            minWidth: "100px",
+                                            maxWidth: 150,
+                                          }}
+                                          key={row[column]}
+                                          component="th"
+                                          id={labelId}
+                                          scope="row"
+                                          padding="normal"
+                                          align="left"
+                                        >
+                                          {row[column]}
+                                        </TableCell>
+                                      )}
                                     </>
                                   );
                                 }
@@ -678,12 +679,14 @@ export default function SummaryPage() {
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 5 ? (
                 <IncidentDetailPage
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
+                  actions={actions}
                 />
               ) : details?.iScreenId === 6 ? (
                 <StopCardDetails
@@ -732,7 +735,6 @@ export default function SummaryPage() {
           )}
         </Box>
         <Loader open={open} handleClose={handleClose} />
-     
       </Box>
       <Footer />
     </>

@@ -81,11 +81,12 @@ export default function RoleTree({ menuAction, id, handleChild }) {
     return action.every((action) =>
       list.some(
         (item) =>
-          item?.iMenuId === action?.iMenuId &&
+          item?.iScreenId === action?.iScreenId &&
           item?.iActionId === action?.iActionId
       )
     );
   };
+
 
   const handleCheckboxChangeAll = (event) => {
     const checked = event.target.checked;
@@ -100,7 +101,7 @@ export default function RoleTree({ menuAction, id, handleChild }) {
         (item) =>
           !action.some(
             (actionItem) =>
-              item.iMenuId === actionItem.iMenuId &&
+              item.iScreenId=== actionItem.iScreenId&&
               item.iActionId === actionItem.iActionId
           )
       );
@@ -172,7 +173,7 @@ export default function RoleTree({ menuAction, id, handleChild }) {
                 {action.map((actionItem) => {
                   const isSelected = list.some(
                     (item) =>
-                      item?.iMenuId === actionItem?.iMenuId &&
+                      item?.iScreenId === actionItem?.iScreenId &&
                       item?.iActionId === actionItem?.iActionId
                   );
 

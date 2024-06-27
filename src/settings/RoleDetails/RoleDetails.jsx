@@ -115,6 +115,7 @@ export default function RoleDetails({ handleCloseModal, data }) {
       iUser,
       Role_Details: child,
     };
+
     Swal.fire({
       text: "Are you sure you want to save this?",
       showCancelButton: true,
@@ -190,7 +191,7 @@ export default function RoleDetails({ handleCloseModal, data }) {
       handleAlertOpen();
     }
   };
- console.log(iId);
+
   const handleAllClear = () => {
     handleClear();
     handleCloseModal();

@@ -192,3 +192,14 @@ export const postRole_React = async (payload) => {
   }
 };
 
+export const getActionBasedOnuser = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetActionBasedOnuser`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetActionBasedOnuser',error);
+  }
+};
+
