@@ -48,12 +48,15 @@ import ClearAllIcon from "@mui/icons-material/ClearAll";
 import Header from "../../../components/Header/Header";
 
 
+import { getActionBasedOnuser } from "../../../api/settingsApi";
+
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
   color: `${secondaryColorTheme}`, // Set text color
   backgroundColor: `${buttonColors}`, // Set background color
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-  margin: 3,
+  fontSize: "12px",
+  padding: "6px 10px",
 };
 
 function MonthlyMasterProjectWise() {
@@ -80,11 +83,53 @@ function MonthlyMasterProjectWise() {
 
   const [open, setOpen] = React.useState(false); //loader
   const [changesTriggered, setchangesTriggered] = useState(false);
- 
+
+  const [actions, setActions] = useState([]);
+
+  
+
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
 
 
   const location = useLocation();
   const pageTitle = location.state?.attendanceReport;
+
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: pageTitle?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+        
+      }
+    };
+    fetchData2();
+  }, [pageTitle]);
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
 
  
  
@@ -233,8 +278,11 @@ function MonthlyMasterProjectWise() {
                 {pageTitle.sName}
               </Typography>
             </Box>
-            <Box>
-              <Button
+            <Stack direction="row"
+      spacing={1}
+      padding={1}
+      justifyContent="flex-end">
+              {/* <Button
                 onClick={handleExcelExport}
                 variant="contained"
                 startIcon={<PrintIcon />}
@@ -246,9 +294,9 @@ function MonthlyMasterProjectWise() {
                 }}
               >
                 Excel
-              </Button>
+              </Button> */}
 
-              <Button
+              {/* <Button
                 onClick={() => navigate("/home")}
                 variant="contained"
                 startIcon={<CloseIcon />}
@@ -260,8 +308,24 @@ function MonthlyMasterProjectWise() {
                 }}
               >
                 Close
-              </Button>
-            </Box>
+              </Button> */}
+           <Button
+      onClick={handleExcelExport}
+        variant="contained"
+        startIcon={<PrintIcon />}
+        style={buttonStyle}
+      >
+       Excel
+      </Button>
+      <Button
+       onClick={() => navigate("/home")}
+        variant="contained"
+        startIcon={<CloseIcon />}
+        style={buttonStyle}
+      >
+        Close
+      </Button>
+      </Stack>
           </Stack>
           <MDBCard
             className="text-center "
@@ -410,7 +474,7 @@ function MonthlyMasterProjectWise() {
 
                 <MDBCol lg="12" md="12" sm="12" xs="12">
                   <div
-                    className="mb-1"
+                    className="mb-1 gap-2"
                     style={{ display: "flex", justifyContent: "flex-end" }}
                   >
                    

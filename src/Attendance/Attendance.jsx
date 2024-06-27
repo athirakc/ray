@@ -51,13 +51,15 @@ import AttendanceNew from "./components/PopUpattendance/AttendanceNew";
 import EnhancedTableLog from "./components/Tables/AttendanceLogTable";
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 import Footer from "../components/Footer/Footer";
+import { getActionBasedOnuser } from "../api/settingsApi";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
   color: `${secondaryColorTheme}`, // Set text color
   backgroundColor: `${buttonColors}`, // Set background color
   boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-  margin: 3,
+  fontSize: "12px",
+  padding: "6px 10px",
 };
 
 function Attendance() {
@@ -96,6 +98,19 @@ function Attendance() {
   const [openAlert, setOpenAlert] = React.useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const [actions, setActions] = useState([]);
+
+  
+
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
 
   const iUser = localStorage.getItem("userId")
     ? Number(localStorage.getItem("userId"))
@@ -106,6 +121,22 @@ function Attendance() {
   const prevPageTitleRef = useRef(pageTitle?.iScreenId);
 
   const navigate = useNavigate();
+
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: pageTitle?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+        
+      }
+    };
+    fetchData2();
+  }, [pageTitle]);
+
 
   const handleCloseAlert = (event, reason) => {
     if (reason === "clickaway") {
@@ -427,6 +458,19 @@ function Attendance() {
     editOpen,
   ]);
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
   return pageTitle ? (
     <>
       <Header />
@@ -471,8 +515,11 @@ function Attendance() {
                 {pageTitle.sScreen}
               </Typography>
             </Box>
-            <Box>
-              {pageTitle.iScreenId === 12 && (
+            <Stack direction="row"
+      spacing={1}
+      padding={1}
+      justifyContent="flex-end">
+              {/* {pageTitle.iScreenId === 12 && (
                 <Button
                   onClick={handleNewClick}
                   variant="contained"
@@ -529,8 +576,20 @@ function Attendance() {
                 }}
               >
                 Close
-              </Button>
-            </Box>
+              </Button> */}
+              {renderButton(2, "New", handleNewClick, <AddIcon />)}
+      {renderButton(3, "Edit", handleEdit, <EditIcon />, selectedDatas.length !== 1)}
+      {renderButton(4, "Delete", handleDeleteClick, <DeleteIcon />, selectedDatas.length === 0)}
+      {/* {renderButton(7, "Excel", handleExcel, <PrintIcon />, selectedDatas.length === 0)} */}
+      <Button
+       onClick={() => navigate("/home")}
+        variant="contained"
+        startIcon={<CloseIcon />}
+        style={buttonStyle}
+      >
+        Close
+      </Button>
+            </Stack>
           </Stack>
           <MDBCard
             className="text-center "
@@ -629,7 +688,7 @@ function Attendance() {
 
                 <MDBCol lg="12" md="12" sm="12" xs="12">
                   <div
-                    className="mb-1"
+                    className="mb-1 gap-2" 
                     style={{ display: "flex", justifyContent: "flex-end" }}
                   >
                     <Button
