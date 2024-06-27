@@ -137,3 +137,58 @@ export const GetEditRoleDetail = async (payload) => {
     console.log('GetEditRoleDetails ERROR',error);
   }
 };
+
+export const getRoleDetails_React = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetRoleDetails_React`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetRoleDetails_React',error);
+  }
+};
+
+export const getScreen_React = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetScreen_React`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetScreen_React',error);
+  }
+};
+
+export const getActions_React = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetActions_React`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetActions_React',error);
+  }
+};
+
+export const getNextPrevRole = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}GetNextPrevRole`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetNextPrevRole',error);
+  }
+};
+
+export const postRole_React = async (payload) => {
+  try {
+
+    const response = await axios.post(`${baseUrlWEB}PostRole_React`,payload);
+    return response?.data;
+  } catch (error) {
+    console.log('PostRole_React',error);
+  }
+};
+

@@ -1,14 +1,6 @@
-import React, { useEffect, useState } from 'react'
-import { Box, Paper } from '@mui/material';
-import Stack from "@mui/material/Stack";
-import { Button, ButtonGroup, TextField } from "@mui/material";
-import PrintIcon from "@mui/icons-material/Print";
-import CloseIcon from "@mui/icons-material/Close";
-import Typography from "@mui/material/Typography";
-import { useLocation, useNavigate } from 'react-router-dom';
-import AddIcon from "@mui/icons-material/Add";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+import * as React from "react";
+import PropTypes from "prop-types";
+import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -16,166 +8,229 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
-import TableSortLabel from "@mui/material/TableSortLabel";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import Checkbox from "@mui/material/Checkbox";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
 import {
-  Autocomplete,
-
-  DialogActions,
-  DialogContent,
-  DialogContentText,
+  Button,
+  CircularProgress,
+  FormControl,
   IconButton,
-  Popover,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
 } from "@mui/material";
-import {
-  MDBInput,
-  MDBCol,
-  MDBRow,
-  MDBCard,
-  MDBCardBody,
-
-} from "mdb-react-ui-kit";
+import Stack from "@mui/material/Stack";
+import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-
+import FirstPageIcon from "@mui/icons-material/FirstPage";
+import LastPageIcon from "@mui/icons-material/LastPage";
 import Header from "../components/Header/Header";
-import EnhancedTable from "./table/UserSummaryTable";
-import { buttonColors, secondaryColorTheme } from "../config";
-import { DeleteRoles,  GetRoleSummarys } from '../api/settingsApi';
-
+import Loader from "../components/Loader/Loader";
+import Footer from "../components/Footer/Footer";
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
-import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
-import Loader from '../components/Loader/Loader';
-import RoleNwModal from './popupTab/RoleNwModal';
-// import NewModal from './popupTab/NewModal';
+import { DeleteRoles, GetRoleSummarys } from "../api/settingsApi";
+import { buttonColors, secondaryColorTheme } from "../config";
+import RoleDetails from "./RoleDetails/RoleDetails";
 
+function EnhancedTableHead(props) {
+  const {
+    onSelectAllClick,
+    order,
+    orderBy,
+    numSelected,
+    rowCount,
+    rows,
+    setDisplay,
+    display,
+  } = props;
 
-const buttonStyle = {
-  textTransform: "none", // Set text transform to none for normal case
-  color: `${secondaryColorTheme}`, // Set text color
-  backgroundColor: `${buttonColors}`, // Set background color
-  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+  return (
+    <TableHead
+      style={{
+        background: `${secondaryColorTheme}`,
+        position: "sticky",
+        top: 0,
+        zIndex: "5",
+      }}
+    >
+      <TableRow>
+        <TableCell
+          sx={{
+            padding: "4px",
+            border: "1px solid #ddd",
+            whiteSpace: "nowrap",
+            cursor: "pointer",
+          }}
+          padding="checkbox"
+        >
+          {/* <Checkbox
+            color="default"
+            checked={rowCount > 0 && numSelected === rowCount}
+            onChange={onSelectAllClick}
+            inputProps={{
+              "aria-label": "select all desserts",
+            }}
+          /> */}
+        </TableCell>
+        {rows.map((header, index) => {
+          if (header !== "iId" && header !== "totalRows") {
+            // Exclude "iId", "iAssetType", and "sAltName" from the header
+            return (
+              <TableCell
+                onClick={() => setDisplay(!display)}
+                sx={{
+                  border: "1px solid #ddd",
+                  cursor: "pointer",
+                  color: "white",
+                }}
+                key={`${index}-${header}`}
+                align="left" // Set the alignment to left
+                padding="normal"
+                sortDirection={orderBy === header ? order : false}
+              >
+                {header}
+              </TableCell>
+            );
+          }
+        })}
+      </TableRow>
+    </TableHead>
+  );
+}
+
+EnhancedTableHead.propTypes = {
+  numSelected: PropTypes.number.isRequired,
+  onRequestSort: PropTypes.func.isRequired,
+  onSelectAllClick: PropTypes.func.isRequired,
+  order: PropTypes.oneOf(["asc", "desc"]).isRequired,
+  orderBy: PropTypes.string.isRequired,
+  rowCount: PropTypes.number.isRequired,
 };
 
+function EnhancedTableToolbar(props) {
+  const { name, values, changes, rowsPerPage, handleChangeRowsPerPage } = props;
 
+  return (
+    <Toolbar
+      sx={{
+        pl: { sm: 2 },
+        pr: { xs: 1, sm: 1 },
+        display: "flex", // Use flexbox for the container
+        justifyContent: "space-between", // Space between the elements
+        alignItems: "center", // Center the elements vertically
+      }}
+    >
+      <Box sx={{ display: "flex", alignItems: "center" }}>
+        <FormControl sx={{ m: 1, flex: "none" }} className="CLTFormControl">
+          <InputLabel
+            htmlFor="rows-per-page"
+            sx={{
+              "&.Mui-focused": {
+                color: "currentColor", // Keeps the current color
+              },
+            }}
+          >
+            Show Entries
+          </InputLabel>
+          <Select
+            value={rowsPerPage}
+            onChange={handleChangeRowsPerPage}
+            label="Rows per page"
+            inputProps={{
+              name: "rows-per-page",
+              id: "rows-per-page",
+            }}
+            sx={{
+              width: "120px",
+              height: "30px",
+            }}
+          >
+            <MenuItem value={10}>10</MenuItem>
+            <MenuItem value={25}>25</MenuItem>
+            <MenuItem value={50}>50</MenuItem>
+            <MenuItem value={100}>100</MenuItem>
+          </Select>
+        </FormControl>
+      </Box>
+      <TextField
+        id="search"
+        label="Search"
+        variant="outlined"
+        autoComplete="off"
+        value={values}
+        onChange={changes}
+        size="small"
+        sx={{ flex: "0 1 200px", ml: 2 }} // Adjust width and margin as needed
+      />
+    </Toolbar>
+  );
+}
 
+EnhancedTableToolbar.propTypes = {
+  numSelected: PropTypes.number.isRequired,
+};
 
-function Role() {
-  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
+export default function Role() {
+  const iUser = localStorage.getItem("userId")
+    ? Number(localStorage.getItem("userId"))
+    : "";
   const location = useLocation();
-  const navigates = useNavigate()
-
-  const [displayLength, setdisplayLength] = useState(10);
-  const [displayStart, setdisplayStart] = useState(0);
-  const [sortCol, setsortCol] = useState(0);
-  const [sortDir, setsortDir] = useState(0); //asc or desc
-  const [searchKey, setsearchKey] = useState("");
-  const [newOpen, setnewOpen] = useState(false); //new modal
-  const [open, setOpen] = React.useState(false); //loader
-  const [changesTriggered, setchangesTriggered] = useState(false);
-  const [selectedDatas, setselectedDatas] = useState([]);
-  const [selectediIds, setselectediIds] = useState("");
-  const [anchorElDelete, setAnchorElDelete] = useState(null);
-  const [editOpen, seteditOpen] = useState(false);
-  const [mode, setMode] = useState("new");
-  const [warning, setWarning] = useState(false);
-  const [message, setMessage] = useState("");
-
-  const [data, setdata] = useState([]);
-  const [visibleHeaders, setVisibleHeaders] = useState([]);
-
   const details = location.state;
-  const PageName = details.sName
+  const direction = useNavigate();
+  const [order, setOrder] = React.useState("asc");
+  const [orderBy, setOrderBy] = React.useState(0);
+  const [selected, setSelected] = React.useState([]);
+  const [page, setPage] = React.useState(0);
+  const [dense, setDense] = React.useState(true);
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [displayStart, setDisplayStart] = React.useState(0);
+  const [data, setData] = React.useState([]);
+  const [display, setDisplay] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const [navigate, setNavigate] = React.useState(false);
+  const [message, setMessage] = React.useState("");
+  const [warning, setWarning] = React.useState(false);
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [id, setId] = React.useState(0);
+  const [loading, setloading] = React.useState(false);
 
-
-
-
-  //API DATA CALLING USEEFECT----------------------------------------------
-  useEffect(() => {
-    const GetRoleSummary = async () => {
-      try {
-        const res = await GetRoleSummarys({
-          DisplayLength: displayLength,
-          DisplayStart: displayStart,
-          Search: searchKey,
-
-        })
-        setdata(res)
-      } catch (error) {
-        console.log(error, "GetRoleSummarys");
-      }
+  React.useEffect(() => {
+    if (!details) {
+      direction("/home");
     }
-    GetRoleSummary()
-  }, [changesTriggered, displayLength, displayStart, searchKey])
+  }, [details]);
 
-
-  const handleDisplayLengthChange = (newDisplayLength) => {
-    setdisplayLength(newDisplayLength);
+  const buttonStyle = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: `${secondaryColorTheme}`, // Set text color
+    backgroundColor: `${buttonColors}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
   };
 
-  const handleDisplayStartChange = (newDisplayStart) => {
-    setdisplayStart(newDisplayStart);
-  };
-  const handleSortChange = (newSortCol, newSortDir) => {
-    setsortCol(newSortCol);
-    setsortDir(newSortDir);
-  };
-  const handleSearchKeyChange = (newSearchKey) => {
-    setsearchKey(newSearchKey);
-  }
-  const resetChangesTrigger = () => {
-    setchangesTriggered(false);
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
   };
 
-  const handleSelectedRowsChange = (selectedRowsData) => {
-    setselectedDatas(selectedRowsData);
+  const handleClose = () => {
+    setOpen(false);
   };
-
-  const handleDeleteClick = (event) => {
-    const iIds = selectedDatas.map((row) => [
-      row.iId,
-    ]);
-    setselectediIds(iIds);
-    if (iIds.length === 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "Select Row To Delete",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    } else {
-      setAnchorElDelete(event.currentTarget);
-    }
-  };
-  const handleDeleteClose = () => {
-    setAnchorElDelete(null);
-  };
-
-
-  const handleEdit = () => {
-    const iIds = selectedDatas.map((row) => [
-      row.iId,
-    ]);
-    setselectediIds(iIds);
-    if (iIds.length === 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "Select Row To Edit",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    } else {
-      setMode("edit");
-      setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
-    }
-  };
-
-
-  const handleRowDoubleClick = (row) => {
-    if (row === null) {
-    } else {
-      setselectedDatas(row);
-      setMode("edit");
-      setnewOpen(true);
-    }
+  const handleOpen = () => {
+    setOpen(true);
   };
 
   const handleCloseAlert = (event, reason) => {
@@ -185,106 +240,149 @@ function Role() {
     setWarning(false);
   };
 
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
 
+  const fetchData = async () => {
+    setloading(true);
+    setNavigate(false);
+    let response = await GetRoleSummarys({
+      DisplayLength: rowsPerPage,
+      DisplayStart: displayStart,
+      Search: searchQuery,
+    });
+    setData(response);
+    setloading(false);
+  };
 
+  React.useEffect(() => {
+    fetchData(); // Initial data fetch
+  }, [details, rowsPerPage, displayStart, searchQuery,isModalOpen]);
 
+  const handleRequestSort = (event, property) => {
+    const isAsc = orderBy === property && order === "asc";
+    setOrder(isAsc ? "desc" : "asc");
+    setOrderBy(property);
+  };
 
+  const handleSelectAllClick = (event) => {
+    if (event.target.checked) {
+      const newSelected = data.map((n) => n.iId);
+      setSelected(newSelected);
+      return;
+    }
+    setSelected([]);
+  };
 
+  const handleClick = (event, id) => {
+    const selectedIndex = selected.indexOf(id);
+    let newSelected = [];
 
+    if (selectedIndex === -1) {
+      newSelected = newSelected.concat(selected, id);
+    } else if (selectedIndex === 0) {
+      newSelected = newSelected.concat(selected.slice(1));
+    } else if (selectedIndex === selected.length - 1) {
+      newSelected = newSelected.concat(selected.slice(0, -1));
+    } else if (selectedIndex > 0) {
+      newSelected = newSelected.concat(
+        selected.slice(0, selectedIndex),
+        selected.slice(selectedIndex + 1)
+      );
+    }
+    setSelected(newSelected);
+  };
+
+  const handleChangePage = (newPage) => {
+    setPage(newPage);
+    setDisplayStart(newPage * rowsPerPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  const handleSearch = (event) => {
+    setPage(0);
+    setDisplayStart(0);
+    setRowsPerPage(10);
+    setSelected([]);
+    setSearchQuery(event.target.value);
+  };
+  const isSelected = (id) => selected.indexOf(id) !== -1;
+
+  // Avoid a layout jump when reaching the last page with empty rows.
+  const filteredRows = data.filter((row) =>
+    Object.values(row).some((value) => {
+      if (typeof value === "string") {
+        return value.toLowerCase();
+      }
+      if (typeof value === "number") {
+        return value.toString();
+      }
+      return false; // Ignore other types
+    })
+  );
 
   const handleDelete = async () => {
-    const stringWithComma = selectediIds.join(",");
-    const formDataDelete = {
-      iId: `${stringWithComma}`,
-      iUser: iUser,
-    };
-    try {
-      // Logic to delete selected rows
-      // This might involve calling an API or updating your data source
-
-      const response = await DeleteRoles(formDataDelete);
-
-      setselectedDatas([]);
-      setselectediIds([]);
-      setchangesTriggered(true);
-      setAnchorElDelete(null);
-      if (response.Status == "Success") {
-        Swal.fire({
-          title: "Success!",
-          text: `${response.MessageDescription}`,
-          icon: "success",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
-        })
-        setMessage(
-          `Success`
-        );
-        return;
+    const ids = selected.join();
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You want to delete this!",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+    }).then(async (result) => {
+      if (result.value) {
+        const response = await DeleteRoles({
+          iId: ids,
+          iUser,
+        });
+        if (response?.Status === "Success") {
+          Swal.fire({
+            title: "Deleted",
+            text: "Your file has been deleted!",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          });
+          setSelected([]);
+          setPage(0);
+          setDisplayStart(0);
+          setRowsPerPage(10);
+        } else {
+          setMessage(response?.MessageDescription);
+          handleOpenAlert();
+        }
+        fetchData();
       }
-      if (response.Status == "Error") {
-        Swal.fire({
-          title: "Error!",
-          text: `${response.MessageDescription}`,
-          icon: "error",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
-        })
-        setMessage(
-          `Error`
-        );
-        return;
-      }
-      if (response.Status == "Failure") {
-        Swal.fire({
-          title: "Warning!",
-          text: `${response.MessageDescription}`,
-          icon: "warning",
-          confirmButtonText: "Ok",
-          confirmButtonColor: secondaryColorTheme,
-        })
-        setMessage(
-          `warning`
-        );
-        return;
-      }
-
-
-
-    } catch (error) {
-      console.log(error, "DeleteRole error");
-      setchangesTriggered(true);
-      setAnchorElDelete(null);
-    }
+    });
   };
 
-  const handleClose = () => {
-    setOpen(false);
-  };
-  const handleOpen = () => {
-    setOpen(true);
-  };
-  const handleNewClick = () => {
-    setMode("new");
-    setnewOpen(true);
+  const handleOpenModal = () => {
+    setId(0);
+    setIsModalOpen(true);
   };
 
-  const handleNewClose = () => {
-    setnewOpen(false);
-    seteditOpen(false);
-    setchangesTriggered(true);
+  const handleEdit = async () => {
+    setId(selected[0]);
+    setIsModalOpen(true);
   };
 
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelected([]);
+  };
 
-
-
-
-
-  const clickClose = () => {
-    navigates("/home");
-  }
+  const handleSubmit = () => {
+    fetchData();
+  };
 
   return (
-    <div>
+    <>
       <Header />
       <Box
         sx={{
@@ -294,213 +392,356 @@ function Role() {
           boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.5)",
         }}
       >
-        <Box
-          sx={{
-            width: "auto",
-            paddingLeft: 2,
-            paddingRight: 2,
-            zIndex: 1,
-          }}
-        >
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1}
-            padding={1}
-            justifyContent="space-between"
-          >
-            <Box >
-              <Typography
-                style={{
-                  color: `${buttonColors}`,
-                  margin: 3,
-                }}
-                sx={{
-                  fontSize: {
-                    xs: "0.875rem", // smaller font size on extra-small devices
-                    sm: "1.25rem", // default h6 font size on small devices and above
-                  },
-                }}
-                variant="h6"
-                component="h2"
-              >
-                {PageName}
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', gap: '9px' }}>
-              <Button
-                variant="contained"
-                startIcon={<AddIcon />}
-                style={buttonStyle}
-                onClick={handleNewClick}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                New
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<EditIcon />}
-                style={buttonStyle}
-                onClick={handleEdit}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                Edit
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<DeleteIcon />}
-                style={buttonStyle}
-                onClick={handleDeleteClick}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                Delete
-              </Button>
-              {/* <Button
-                variant="contained"
-                startIcon={<PrintIcon />}
-                style={buttonStyle}
-                onClick={handleExportToExcel}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                Excel
-              </Button> */}
-              <Button
-                variant="contained"
-                startIcon={<CloseIcon />}
-                style={buttonStyle}
-                onClick={clickClose}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                Close
-              </Button>
-            </Box>
-          </Stack>
-          <Paper
+        {isModalOpen ? (
+          <RoleDetails handleCloseModal={handleCloseModal}  data={id} />
+        ) : (
+          <Box
             sx={{
-              width: "100%",
-              mb: 2,
-              boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+              width: "auto",
+              paddingLeft: 2,
+              paddingRight: 2,
+              paddingBottom: 8,
+              zIndex: 1,
+              minHeight: "590px",
             }}
           >
-            <MDBCard
-              style={{
-                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
-                zIndex: 1,
-                marginTop: 20,
-              }}
-            >
-              <Loader open={open} handleClose={handleClose} />
+            <>
+              <Stack
+                direction="row"
+                spacing={1}
+                padding={1}
+                justifyContent="flex-end"
+              >
+                <Typography
+                  sx={{ flex: "1 1 auto", color: "white" }}
+                  variant="h6"
+                  id="tableTitle"
+                  component="div"
+                >
+                  {details?.sScreen}
+                </Typography>
+                {details?.iScreenId === 7 ? null : (
+                  <Button
+                    onClick={handleOpenModal}
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    style={buttonStyle}
+                  >
+                    New
+                  </Button>
+                )}
 
-              <EnhancedTable
-                key={details.iScreenId}
-                rows={data}
-                onDisplayLengthChange={handleDisplayLengthChange}
-                onDisplayStartChange={handleDisplayStartChange}
-                onSortChange={handleSortChange}
-                onSearchKeyChange={handleSearchKeyChange}
-                pageTitle={details.iScreenId}
-                changesTriggered={changesTriggered}
-                setchangesTriggered={resetChangesTrigger}
-                onSelectedRowsChange={handleSelectedRowsChange}
-                onRowDoubleClick={handleRowDoubleClick}
-              />
-            </MDBCard>
+                <Button
+                  onClick={handleEdit}
+                  variant="contained"
+                  disabled={selected.length !== 1}
+                  startIcon={<EditIcon />}
+                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
+                >
+                  Edit
+                </Button>
+                <Button
+                  onClick={handleDelete}
+                  disabled={selected.length == 0}
+                  variant="contained"
+                  startIcon={<DeleteIcon />}
+                  style={selected.length !== 0 ? buttonStyle : buttonStyle2}
+                >
+                  Delete
+                </Button>
+                {/* <Button
+                  onClick={handleExcel}
+                  variant="contained"
+                  startIcon={<PrintIcon />}
+                  style={buttonStyle}
+                >
+                  Excel
+                </Button> */}
+                <Button
+                  onClick={() => direction("/home")}
+                  variant="contained"
+                  startIcon={<CloseIcon />}
+                  style={buttonStyle}
+                >
+                  Close
+                </Button>
+              </Stack>
 
+              <Paper
+                sx={{
+                  width: "100%",
+                  mb: 2,
+                  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+                }}
+              >
+                <EnhancedTableToolbar
+                  name={details?.sScreen}
+                  values={searchQuery}
+                  changes={handleSearch}
+                  numSelected={selected.length} // Provide the numSelected prop
+                  handleChangeRowsPerPage={handleChangeRowsPerPage}
+                  rowsPerPage={rowsPerPage}
+                />
 
-          </Paper>
-        </Box>
-        {newOpen && (
-          <RoleNwModal
-            isOpen={newOpen}
-            handleNewClose={handleNewClose}
-            mode={mode}
-            formDataEdit={
-              mode === "edit" ? selectedDatas : null
-            }
-          />
+                {data.length > 0 && (
+                  <TableContainer
+                    style={{
+                      display: "block",
+                      maxHeight: "calc(100vh - 300px)",
+                      overflowY: "auto",
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#888 #f5f5f5",
+                      scrollbarTrackColor: "#f5f5f5",
+                    }}
+                  >
+                    <Table
+                      sx={{ minWidth: 750 }}
+                      aria-labelledby="tableTitle"
+                      size={dense ? "small" : "medium"}
+                    >
+                      <EnhancedTableHead
+                        numSelected={Object.keys(selected).length}
+                        order={order}
+                        orderBy={orderBy}
+                        onSelectAllClick={handleSelectAllClick}
+                        onRequestSort={handleRequestSort}
+                        rowCount={data.length}
+                        rows={Object.keys(data[0])}
+                        setDisplay={setDisplay}
+                        display={display}
+                      />
+
+                      <TableBody>
+                        {filteredRows.map((row, index) => {
+                          const isItemSelected = isSelected(row.iId);
+                          const labelId = `enhanced-table-checkbox-${index}`;
+                          const handleRowDoubleClick = async (event, iId) => {
+                            setId(iId);
+                            setIsModalOpen(true);
+                          };
+
+                          return (
+                            <TableRow
+                              hover
+                              className={`table-row `}
+                              onClick={(event) => handleClick(event, row.iId)}
+                              onDoubleClick={(event) =>
+                                handleRowDoubleClick(event, row.iId)
+                              }
+                              role="checkbox"
+                              aria-checked={isItemSelected}
+                              tabIndex={-1}
+                              key={row.iId}
+                              selected={isItemSelected}
+                              sx={{ cursor: "pointer" }}
+                            >
+                              <TableCell padding="checkbox">
+                                <Checkbox
+                                  color="primary"
+                                  checked={isItemSelected}
+                                  inputProps={{
+                                    "aria-labelledby": labelId,
+                                  }}
+                                />
+                              </TableCell>
+                              {Object.keys(data[0]).map((column, index) => {
+                                if (
+                                  column !== "iId" &&
+                                  column !== "totalRows"
+                                ) {
+                                  return (
+                                    <>
+                                      {display ? (
+                                        <TableCell
+                                          sx={{
+                                            padding: "4px",
+                                            border: "1px solid #ddd",
+                                            whiteSpace: "nowrap",
+                                            width: "calc(100% / 3)",
+                                          }}
+                                          key={row[column]}
+                                          component="th"
+                                          id={labelId}
+                                          scope="row"
+                                          padding="normal"
+                                          align="left"
+                                        >
+                                          {row[column]}
+                                        </TableCell>
+                                      ) : (
+                                        <TableCell
+                                          sx={{
+                                            padding: "4px",
+                                            border: "1px solid #ddd",
+                                            whiteSpace: "nowrap",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            width: "calc(100% / 3)",
+                                            minWidth: "100px",
+                                            maxWidth: 150,
+                                          }}
+                                          key={row[column]}
+                                          component="th"
+                                          id={labelId}
+                                          scope="row"
+                                          padding="normal"
+                                          align="left"
+                                        >
+                                          {row[column]}
+                                        </TableCell>
+                                      )}
+                                    </>
+                                  );
+                                }
+                              })}
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                )}
+                <TablePagination
+                  rowsPerPageOptions={[10, 25, 50, 100]}
+                  component="div"
+                  count={data.length > 0 ? data[0].totalRows : 0}
+                  rowsPerPage={rowsPerPage}
+                  page={page}
+                  onPageChange={handleChangePage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                  ActionsComponent={TablePaginationActions}
+                  sx={{
+                    display: "flex", // Use flexbox for the container
+                    justifyContent: "space-between", // Space between the elements
+                    alignItems: "center", // Center the elements vertically
+                    ".MuiTablePagination-toolbar": {
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      width: "100%", // Ensure the toolbar takes the full width
+                    },
+                    ".MuiTablePagination-spacer": {
+                      flex: "1 1 100%", // Force the spacer to take up all available space
+                    },
+                    ".MuiTablePagination-selectLabel": {
+                      margin: 0, // Adjust or remove margin as needed
+                      display: "none",
+                    },
+                    ".MuiTablePagination-select": {
+                      textAlign: "center", // Center the text inside the select input
+                      display: "none",
+                    },
+                    ".MuiTablePagination-selectIcon": {
+                      display: "none", // Adjust the position of the icon as needed
+                    },
+                    ".MuiTablePagination-displayedRows": {
+                      textAlign: "left", // Align the "1-4 of 4" text to the left
+                      flexShrink: 0, // Prevent the text from shrinking
+                      order: -1, // Place it at the beginning
+                    },
+                    ".MuiTablePagination-actions": {
+                      flexShrink: 0, // Prevent the actions from shrinking
+                    },
+                    // Add other styles as needed
+                  }}
+                />
+              </Paper>
+            </>
+          </Box>
         )}
-        <Popover
-          open={Boolean(anchorElDelete)}
-          anchorEl={anchorElDelete}
-          onClose={handleDeleteClose}
-          anchorOrigin={{
-            vertical: "bottom",
-            horizontal: "center",
-          }}
-          transformOrigin={{
-            vertical: "top",
-            horizontal: "center",
-          }}
-        >
-          <DialogContent>
-            <DialogContentText>
-              Are you sure you want to delete {selectediIds.length} row ?
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={handleDelete}
-              style={{
-                textTransform: "none",
-                backgroundColor: secondaryColorTheme,
-                color: "white",
-              }}
-            >
-              Delete
-            </Button>
-            <Button
-              onClick={handleDeleteClose}
-              style={{
-                textTransform: "none",
-                backgroundColor: secondaryColorTheme,
-                color: "white",
-              }}
-            >
-              Cancel
-            </Button>
-          </DialogActions>
-        </Popover>
+
+        <Loader open={open} handleClose={handleClose} />
+
         <ErrorMessage
           open={warning}
           handleClose={handleCloseAlert}
           message={message}
         />
+        {loading && <CircularIndeterminate />}
       </Box>
-
-    </div>
-  )
+      <Footer />
+    </>
+  );
 }
 
-export default Role
+const TablePaginationActions = (props) => {
+  const { count, page, rowsPerPage, onPageChange } = props;
 
+  // Calculate the last page index
+  const lastPage = Math.ceil(count / rowsPerPage) - 1;
 
+  // Generate page numbers: we want to show 2 pages on each side if possible
+  const startPage = Math.max(0, page - 2); // Current page - 2, but not less than 0
+  const endPage = Math.min(lastPage, page + 2); // Current page + 2, but not more than last page
 
+  // Create an array of page numbers to be shown
+  const pages = Array.from(
+    { length: endPage - startPage + 1 },
+    (_, idx) => startPage + idx
+  );
 
+  const handlePageButtonClick = (newPage) => {
+    onPageChange(newPage);
+  };
 
+  return (
+    <div style={{ flexShrink: 0, marginLeft: 20 }}>
+      {page > 0 && (
+        <IconButton onClick={() => handlePageButtonClick(0)}>
+          <FirstPageIcon />
+        </IconButton>
+      )}
+      {pages.map((pageNum) => (
+        <IconButton
+          sx={{
+            minWidth: "30px",
+            minHeight: "30px",
+            padding: "2px",
+            margin: "1px",
+            justifyContent: "center",
+            alignItems: "center",
+            borderRadius: "50%", // Make the background round
+            color: "inherit",
+            backgroundColor: pageNum === page ? "grey" : "white",
+            "&:hover": {
+              backgroundColor: pageNum === page ? "grey" : "lightgrey", // Change hover color
+            },
+            "&.Mui-disabled": {
+              backgroundColor: "white",
+            },
+            fontSize: "14px",
+          }}
+          key={pageNum}
+          color={pageNum === page ? "primary" : "default"}
+          onClick={() => handlePageButtonClick(pageNum)}
+          disabled={pageNum > lastPage}
+        >
+          {pageNum + 1}
+        </IconButton>
+      ))}
+      {page < lastPage && (
+        <IconButton onClick={() => handlePageButtonClick(lastPage)}>
+          <LastPageIcon />
+        </IconButton>
+      )}
+    </div>
+  );
+};
 
-
-
-
-
-
-
-
+function CircularIndeterminate() {
+  return (
+    <Box
+      sx={{
+        position: "fixed",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  );
+}
