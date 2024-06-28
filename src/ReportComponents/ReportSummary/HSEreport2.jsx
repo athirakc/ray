@@ -52,6 +52,7 @@ import ImageModal from './ImgViewModals';
 import Loader from '../../components/Loader/Loader';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AutocloseStatus from '../AutoComplete/AutocloseStatus';
+import { getActionBasedOnuser } from '../../api/settingsApi';
 
 
 
@@ -97,6 +98,25 @@ function HSEreport({ data }) {
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [actions, setActions] = React.useState([]);
+
+  const buttonStyle = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: `${secondaryColorTheme}`, // Set text color
+    backgroundColor: `${buttonColors}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
 
   // const [ex_FromDate, setEx_FromDate] = useState(0)
   // const [ex_ToDate, setEx_ToDate] = useState(0)
@@ -110,6 +130,37 @@ function HSEreport({ data }) {
   const details = location.state;
   const navigates = useNavigate()
   const PageName = details.sName
+  const iUser = localStorage.getItem("userId")
+  ? Number(localStorage.getItem("userId"))
+  : "";
+
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
 
 
   const handleDisplayStartChange = (newDisplayStart) => {
@@ -169,12 +220,7 @@ function HSEreport({ data }) {
     setOpenModal(false);
   };
 
-  const buttonStyle = {
-    textTransform: "none", // Set text transform to none for normal case
-    color: `${secondaryColorTheme}`, // Set text color
-    backgroundColor: `${buttonColors}`, // Set background color
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-  };
+  
 
   const suggestionRistLevel = [
     { iId: 1, sName: "Low" },
@@ -538,7 +584,7 @@ function HSEreport({ data }) {
                   {details.sScreen}
                 </Typography>
               </Box>
-              <Box sx={{ display: 'flex', gap: '9px' }}>
+              {/* <Box sx={{ display: 'flex', gap: '9px' }}>
                 <Button
                   variant="contained"
                   startIcon={<PrintIcon />}
@@ -565,7 +611,26 @@ function HSEreport({ data }) {
                 >
                   Close
                 </Button>
-              </Box>
+              </Box> */}
+              <Stack
+      direction="row"
+      spacing={1}
+      padding={1}
+      justifyContent="flex-end"
+    >
+      {/* {details?.iScreenId !== 7 && renderButton(2, "New", handleNewNavigate, <AddIcon />)}
+      {renderButton(3, "Edit", handleNavigate, <EditIcon />, selected.length !== 1)}
+      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, selected.length === 0)} */}
+      {renderButton(7, "Excel", handleExportToExcel, <PrintIcon />, filteredRows.length === 0)}
+      <Button
+        onClick={() => navigates("/home")}
+        variant="contained"
+        startIcon={<CloseIcon />}
+        style={buttonStyle}
+      >
+        Close
+      </Button>
+    </Stack>
             </Stack>
 
             <form onSubmit={handleSave}>

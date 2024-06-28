@@ -53,6 +53,7 @@ export default function NewModal({
   handleNewClose,
   formDataEdit,
   mode,
+  actions
 }) {
   const customFormGroupStyle = {
     border: '1px solid #ccc',
@@ -116,6 +117,40 @@ export default function NewModal({
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
   const [searchTerm, setSearchTerm] = useState('');
   const [showPassword, setShowPassword] = useState(false); // State to manage password visibility
+  
+
+  const buttonStyle = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: `${secondaryColorTheme}`, // Set text color
+    backgroundColor: `${buttonColors}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
   const modalStyle = {
     display: isOpen ? "block" : "none",
     position: "absolute"
@@ -142,12 +177,7 @@ export default function NewModal({
   const handleOpen = () => {
     setOpen(true);
   };
-  const buttonStyle = {
-    textTransform: "none",
-    color: `${buttonColors}`,
-    backgroundColor: `${secondaryColorTheme}`,
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-  };
+ 
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -479,7 +509,7 @@ export default function NewModal({
         >
           <div style={{ marginTop: "10%", width: "50%", marginLeft: "350px" }} >
             <div className="modal-content">
-              <Stack
+              {/* <Stack
                 direction="row"
                 spacing={1}
                 padding={1}
@@ -515,7 +545,25 @@ export default function NewModal({
                 >
                   Close
                 </Button>
-              </Stack>
+              </Stack> */}
+              <Stack
+      direction="row"
+      spacing={1}
+      padding={1}
+      justifyContent="flex-end"
+    >
+      {renderButton(2, "New", newButtonClick, <AddIcon />)}
+      {renderButton(8, "Save", handleSaveAccount, <SaveIcon />)}
+     
+      <Button
+        onClick={handleNewClose}
+        variant="contained"
+        startIcon={<CloseIcon />}
+        style={buttonStyle}
+      >
+        Close
+      </Button>
+    </Stack>
               <Box
                 sx={{
                   width: "auto",
