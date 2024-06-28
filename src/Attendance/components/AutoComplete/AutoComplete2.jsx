@@ -5,8 +5,9 @@ import {
   Typography,
   ListSubheader,
   Paper,
+  CircularProgress
 } from "@mui/material";
-import axios from "axios";
+import { debounce } from 'lodash';
 import { getSupervisor_attendance } from "../../../api/apiHelper";
 import { colourTheme } from "../../../config";
 
@@ -23,6 +24,7 @@ const AutoComplete2 = ({
   const [iTypeF2, setiTypeF2] = useState(1);
   const [searchkey, setsearchkey] = useState("");
   const [Menu, setMenu] = useState([]);
+  const [loading, setLoading] = useState(false);
   
 
   // Effect to sync state with prop changes
@@ -40,24 +42,44 @@ useEffect(() => {
     setiTypeF2(1);
   };
 
+  const fetchOptions = useCallback(debounce(async (searchKey) => {
+    setLoading(true);
+    try {
+      const response = await getSupervisor_attendance({ apiKey, searchkey: searchKey });
+      const results = JSON.parse(response?.ResultData);
+      setMenu(results);
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+    }
+    setLoading(false);
+  }, 300), [apiKey]);
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const config = {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //       };
+
+  //       const response = await getSupervisor_attendance({ apiKey, searchkey });
+
+  //       setMenu(JSON.parse(response.ResultData));
+  //     } catch (error) {
+  //       console.log(error);
+  //     }
+  //   };
+  //   fetchData();
+  // }, [iTypeF2, searchkey]);
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const config = {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        };
+    
+      fetchOptions(searchkey);
+    
+  }, [searchkey,iTypeF2, fetchOptions]);
 
-        const response = await getSupervisor_attendance({ apiKey, searchkey });
-
-        setMenu(JSON.parse(response.ResultData));
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchData();
-  }, [iTypeF2, searchkey]);
+  const handleInputChange = (event, newInputValue) => {
+    setsearchkey(newInputValue);
+  };
 
   const CustomListBox = React.forwardRef((props, ref) => {
     const { children, ...other } = props;
@@ -89,9 +111,10 @@ useEffect(() => {
       id={autoId}
       options={Menu}
       getOptionLabel={(option) => option.sName}
-      value={
-        formData[formDataiId] ? Menu.find(option => option.iId === formData[formDataiId]) || null : null
-      }
+      // value={
+      //   formData[formDataiId] ? Menu.find(option => option.iId === formData[formDataiId]) || null : null
+      // }
+      value={Menu.find(option => option.iId === formData[formDataiId]) || null}
       onChange={handleAutocompleteChange}
       filterOptions={(options, { inputValue }) => {
         return options.filter(
@@ -100,10 +123,7 @@ useEffect(() => {
             option.sCode.toLowerCase().includes(inputValue.toLowerCase())
         );
       }}
-      onInputChange={(event, newInputValue) => {
-        // Use this to trigger the API call
-        setsearchkey(newInputValue); // You might debounce this call to reduce API requests
-      }}
+      onInputChange={handleInputChange}
       renderOption={(props, option) => (
         <li {...props}>
           <div

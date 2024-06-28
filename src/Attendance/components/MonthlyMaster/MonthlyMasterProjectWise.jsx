@@ -309,14 +309,15 @@ function MonthlyMasterProjectWise() {
               >
                 Close
               </Button> */}
-           <Button
+           {/* <Button
       onClick={handleExcelExport}
         variant="contained"
         startIcon={<PrintIcon />}
         style={buttonStyle}
       >
        Excel
-      </Button>
+      </Button> */}
+      {renderButton(7, "Excel", handleExcelExport, <PrintIcon />,false)}
       <Button
        onClick={() => navigate("/home")}
         variant="contained"
