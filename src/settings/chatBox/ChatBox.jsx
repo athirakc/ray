@@ -452,7 +452,9 @@ function ChatBox() {
   }
   
   const handleRowDoubleClick = async(row) => {
-    if (row === null) {
+    const hasEditAccess = actions.some(action => action.iActionId === 3)
+    if (row === null || !hasEditAccess) {
+      return null
     } else {
       const iId = row.iId
      

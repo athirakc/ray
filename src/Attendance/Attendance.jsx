@@ -193,7 +193,9 @@ function Attendance() {
     }
   };
   const handleRowDoubleClick = (row) => {
-    if (row === null) {
+    const hasEditAccess = actions.some(action => action.iActionId === 3)
+    if (row === null || !hasEditAccess) {
+      return null
     } else {
       setselectedDatas(row);
       if (pageTitle.iScreenId !== 12) {
