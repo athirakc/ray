@@ -38,6 +38,7 @@ import Footer from "../Footer/Footer";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import { getApproveDevice, getDeviceSummary } from "../../api/deviceMangerApi";
 import DeviceDetails from "./DeviceDetails";
+import { getActionBasedOnuser } from "../../api/settingsApi";
 
 function EnhancedTableHead(props) {
   const {
@@ -208,6 +209,7 @@ export default function DeviceManagerSummary() {
   const [loading, setloading] = React.useState(false);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [id, setId] = React.useState(0);
+  const [actions, setActions] = React.useState([]);
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
     color: `${secondaryColorTheme}`, // Set text color
@@ -239,8 +241,11 @@ export default function DeviceManagerSummary() {
   };
 
   const handleEdit = async () => {
-    setId(selected[0]);
-    setIsModalOpen(true);
+    const hasEdit = actions.some(action => action.iActionId === 3);
+    if(hasEdit){
+      setId(selected[0]);
+      setIsModalOpen(true);
+    }
   };
 
   const handleCloseModal = () => {
@@ -410,6 +415,34 @@ export default function DeviceManagerSummary() {
     fetchData();
   };
 
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <Header />
@@ -446,33 +479,10 @@ export default function DeviceManagerSummary() {
     >
       Device Manager
     </Typography>
-              <Button
-                disabled={selected.length === 0}
-                onClick={() => handleApprove(1)}
-                variant="contained"
-                startIcon={<DoneIcon />}
-                style={selected.length !== 0 ? buttonStyle : buttonStyle2}
-              >
-                Approve
-              </Button>
-              <Button
-                disabled={selected.length === 0}
-                onClick={() => handleApprove(2)}
-                variant="contained"
-                startIcon={<DoDisturbIcon />}
-                style={selected.length !== 0 ? buttonStyle : buttonStyle2}
-              >
-                Reject
-              </Button>
-              <Button
-                onClick={handleEdit}
-                variant="contained"
-                disabled={selected.length !== 1}
-                startIcon={<EditIcon />}
-                style={selected.length === 1 ? buttonStyle : buttonStyle2}
-              >
-                Edit
-              </Button>
+             
+              {renderButton(5, "Approve", () => handleApprove(1), <DoneIcon />,selected.length === 0)} 
+      {renderButton(6, "Reject", () => handleApprove(2), <DoDisturbIcon />, selected.length === 0)}
+      {renderButton(3, "Edit", handleEdit, <EditIcon />, selected.length !== 1)}
 
               <Button
                 onClick={() => direction("/home")}
@@ -534,8 +544,11 @@ export default function DeviceManagerSummary() {
                         const labelId = `enhanced-table-checkbox-${index}`;
 
                         const handleRowDoubleClick = async (event, iId) => {
+                          const hasEdit = actions.some(action => action.iActionId === 3);
+                          if(hasEdit){
                           setId(iId);
                           setIsModalOpen(true);
+                          }
                         };
 
                         return (
@@ -680,6 +693,7 @@ export default function DeviceManagerSummary() {
           data={id}
           handleCloseModal={handleCloseModal}
           handleSubmit={handleSubmit}
+          actions={actions}
         />
         <Loader open={open} handleClose={handleClose} />
         <ErrorMessage

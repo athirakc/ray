@@ -63,13 +63,13 @@ function Header() {
   };
 
   const handleSubMenu = (event, Id) => {
-    if (Id === 25) {
+    if (Id?.iScreenId === 25) {
       navigate("/home");
-    } else if (Id === 102) {
-      navigate("/DeviceManager");
+    } else if (Id.iScreenId === 102) {
+      navigate("/DeviceManager",{ state: Id });
     } else {
       setAnchorEl(event.currentTarget);
-      setMenuId(Id);
+      setMenuId(Id?.iScreenId );
     }
   };
   const handleOpenNavMenu = (event) => {
@@ -252,7 +252,7 @@ function Header() {
                       key={menuList.iScreenId}
                       aria-controls="master-menu"
                       aria-haspopup="true"
-                      onClick={(e) => handleSubMenu(e, menuList.iScreenId)}
+                      onClick={(e) => handleSubMenu(e, menuList)}
                       variant="#00498E" // Note: This is not a valid variant, you might want to use 'contained', 'outlined', or 'text'
                       sx={{
                         mr: 0,

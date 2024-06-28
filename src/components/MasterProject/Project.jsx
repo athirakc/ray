@@ -21,7 +21,7 @@ import Loader from "../Loader/Loader";
 import { Button, CircularProgress, IconButton, TextField } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useLocation, useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";;
+import Swal from "sweetalert2";
 import Header from "../Header/Header";
 import { buttonColors, secondaryColorTheme } from "../../config";
 import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
@@ -31,6 +31,7 @@ import Footer from "../Footer/Footer";
 import { getProjectDelete, getProjectSummary } from "../../api/projectApi";
 import ProjectDetails from "./ProjectDetails";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
+import { getActionBasedOnuser } from "../../api/settingsApi";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -54,7 +55,6 @@ function EnhancedTableHead(props) {
     setDisplay,
     display,
   } = props;
-
 
   return (
     <TableHead
@@ -178,9 +178,10 @@ export default function ProjectSummary() {
   const [display, setDisplay] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [navigate, setNavigate] = React.useState(false);
-  const [message, setMessage] = React.useState("")
+  const [message, setMessage] = React.useState("");
   const [warning, setWarning] = React.useState(false);
   const [loading, setloading] = React.useState(false);
+  const [actions, setActions] = React.useState([]);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -219,20 +220,20 @@ export default function ProjectSummary() {
   };
 
   const fetchData = async () => {
-    setloading(true)
+    setloading(true);
     setNavigate(false);
     let response = await getProjectSummary({
       DisplayLength: rowsPerPage,
       DisplayStart: displayStart,
-      Search:searchQuery
+      Search: searchQuery,
     });
     setData(response);
-    setloading(false)
+    setloading(false);
   };
 
   React.useEffect(() => {
     fetchData(); // Initial data fetch
-  }, [details, rowsPerPage, displayStart,searchQuery]);
+  }, [details, rowsPerPage, displayStart, searchQuery]);
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === "asc";
@@ -324,8 +325,8 @@ export default function ProjectSummary() {
           });
           setSelected([]);
         } else {
-          setMessage(response?.MessageDescription)
-          handleOpenAlert()
+          setMessage(response?.MessageDescription);
+          handleOpenAlert();
         }
         fetchData();
       }
@@ -343,13 +344,48 @@ export default function ProjectSummary() {
   const handleEditClose = () => {
     setSelected([]);
     setNavigate(false);
-    setSearchQuery("")
+    setSearchQuery("");
     fetchData();
   };
 
   const handleExcel = () => {
     const Id = ["iId"];
     exportToExcelForm(data, Id, details?.sName);
+  };
+
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (
+    actionId,
+    label,
+    onClick,
+    icon,
+    disabled = false,
+    style = buttonStyle
+  ) => {
+    return actions.some((action) => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
   };
 
   return (
@@ -381,43 +417,21 @@ export default function ProjectSummary() {
                 padding={1}
                 justifyContent="flex-end"
               >
-                {details?.iScreenId === 7 ? null : (
-                  <Button
-                    onClick={handleNewNavigate}
-                    variant="contained"
-                    startIcon={<AddIcon />}
-                    style={buttonStyle}
-                  >
-                    New
-                  </Button>
+                {renderButton(2, "New", handleNewNavigate, <AddIcon />)}
+                {renderButton(
+                  3,
+                  "Edit",
+                  handleNavigate,
+                  <EditIcon />,
+                  selected.length !== 1
                 )}
-
-                <Button
-                  onClick={handleNavigate}
-                  variant="contained"
-                  disabled={selected.length !== 1}
-                  startIcon={<EditIcon />}
-                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
-                >
-                  Edit
-                </Button>
-                <Button
-                  disabled={selected.length !== 1}
-                  onClick={handleDelete}
-                  variant="contained"
-                  startIcon={<DeleteIcon />}
-                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
-                >
-                  Delete
-                </Button>
-                {/* <Button
-                  onClick={handleExcel}
-                  variant="contained"
-                  startIcon={<PrintIcon />}
-                  style={buttonStyle}
-                >
-                  Excel
-                </Button> */}
+                {renderButton(
+                  4,
+                  "Delete",
+                  handleDelete,
+                  <DeleteIcon />,
+                  selected.length !== 1
+                )}
                 <Button
                   onClick={() => direction("/home")}
                   variant="contained"
@@ -476,11 +490,11 @@ export default function ProjectSummary() {
                           const labelId = `enhanced-table-checkbox-${index}`;
 
                           const handleRowDoubleClick = async (event, iId) => {
-                            handleOpen();
+                            const hasEdit = actions.some(action => action.iActionId === 3);
+                            if(hasEdit){
                             setSelected([iId]);
                             handleNavigate(true);
-
-                            handleClose();
+                            }
                           };
 
                           return (
@@ -613,17 +627,17 @@ export default function ProjectSummary() {
             </>
           ) : (
             <>
-              <ProjectDetails id={selected[0] || 0} action={handleEditClose} />
+              <ProjectDetails id={selected[0] || 0} action={handleEditClose} actions={actions} />
             </>
           )}
         </Box>
         <Loader open={open} handleClose={handleClose} />
         <ErrorMessage
-        open={warning}
-        handleClose={handleCloseAlert}
-        message={message}
-      />
-      {loading && <CircularIndeterminate />}
+          open={warning}
+          handleClose={handleCloseAlert}
+          message={message}
+        />
+        {loading && <CircularIndeterminate />}
       </Box>
       <Footer />
     </>

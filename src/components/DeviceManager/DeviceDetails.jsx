@@ -30,6 +30,7 @@ export default function DeviceDetails({
   data,
   handleCloseModal,
   handleSubmit,
+  actions
 }) {
   const [deviceId, setDeviceId] = useState("");
   const [name, setName] = useState("");
@@ -220,6 +221,21 @@ export default function DeviceDetails({
     });
   };
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
+
   return (
     <div>
       <div
@@ -244,30 +260,11 @@ export default function DeviceDetails({
                   padding={2}
                   justifyContent="flex-end"
                 >
-                  <Button
-                    onClick={handleSave}
-                    variant="contained"
-                    startIcon={<SaveIcon />}
-                    style={buttonStyle}
-                  >
-                    Save
-                  </Button>
-                  <Button
-                       onClick={() => handleApprove(1)}
-                    variant="contained"
-                    startIcon={<DoneIcon />}
-                    style={buttonStyle}
-                  >
-                    Approve
-                  </Button>
-                  <Button
-                    onClick={() => handleApprove(2)}
-                    variant="contained"
-                    startIcon={<DoDisturbIcon />}
-                    style={buttonStyle}
-                  >
-                    Reject
-                  </Button>
+                 
+                  {renderButton(8, "Save", handleSave, <SaveIcon />,)} 
+                  {renderButton(5, "Approve", () => handleApprove(1), <DoneIcon />,)} 
+                  {renderButton(6, "Reject", () => handleApprove(2), <DoDisturbIcon />,)}
+   
                   <Button
                     onClick={handleAllClear}
                     variant="contained"

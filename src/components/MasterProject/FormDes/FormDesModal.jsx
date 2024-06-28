@@ -34,6 +34,7 @@ export default function FormDesModal({
   data,
   handleCloseModal,
   handleSubmit,
+  actions
 }) {
   const [id, setId] = useState(0);
   const [form, setForm] = useState("");
@@ -63,7 +64,6 @@ export default function FormDesModal({
   };
 
   const iUser = Number(localStorage.getItem("userId"));
-
   const fetchData = async () => {
     handleOpen();
     if (data !== 0) {
@@ -213,8 +213,25 @@ export default function FormDesModal({
   };
 
   useEffect(() => {
-    setType("");
+    if(!form){
+      setType("");
+    }
   }, [form]);
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={buttonStyle}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+  
 
   return (
     <div>
@@ -240,14 +257,8 @@ export default function FormDesModal({
                   padding={2}
                   justifyContent="flex-end"
                 >
-                  <Button
-                    onClick={handleSave}
-                    variant="contained"
-                    startIcon={<SaveIcon />}
-                    style={buttonStyle}
-                  >
-                    Save
-                  </Button>
+                
+                  {renderButton(8, "Save",handleSave, <SaveIcon />,  )}
                   <Button
                     onClick={handleAllClear}
                     variant="contained"

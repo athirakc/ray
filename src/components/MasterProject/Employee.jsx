@@ -469,8 +469,11 @@ export default function EmployeeSummary() {
                         const labelId = `enhanced-table-checkbox-${index}`;
 
                         const handleRowDoubleClick = async (event, iId) => {
+                          const hasEdit = actions.some(action => action.iActionId === 3);
+                          if(hasEdit){
                           setId(iId);
                           setIsModalOpen(true);
+                          }
                         };
 
                         return (

@@ -62,7 +62,7 @@ const buttonStyle2 = {
   padding: "6px 10px",
 };
 
-export default function ProjectDetails({ id, action }) {
+export default function ProjectDetails({ id, action, actions }) {
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
   const iUser = localStorage.getItem("userId")
@@ -299,6 +299,21 @@ export default function ProjectDetails({ id, action }) {
     });
   };
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false,type, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        type={type}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <form onSubmit={handleSave}>
@@ -319,32 +334,10 @@ export default function ProjectDetails({ id, action }) {
             ></Typography>
           </Box>
           <Box>
-            {/* Buttons */}
-            <Button
-              onClick={handleClear}
-              variant="contained"
-              startIcon={<AddIcon />}
-              style={buttonStyle}
-            >
-              New
-            </Button>
-            <Button
-              type="submit"
-              variant="contained"
-              startIcon={<SaveIcon />}
-              style={buttonStyle}
-            >
-              Save
-            </Button>
-            <Button
-              disabled={transId === 0}
-              onClick={handleDelete}
-              variant="contained"
-              startIcon={<DeleteIcon />}
-              style={transId !== 0 ? buttonStyle : buttonStyle2}
-            >
-              Delete
-            </Button>
+          
+            { renderButton(2, "New", handleClear, <AddIcon />)}
+      {renderButton(8, "Save",null, <SaveIcon />,null, "submit"  )}
+      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, transId === 0 )}
 
             <Button
               onClick={action}

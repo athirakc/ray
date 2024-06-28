@@ -33,6 +33,7 @@ import {
 } from "../../../api/projectApi";
 import AutoComplete6 from "../../AutoComplete/AutoComplete6";
 import FormDesModal from "./FormDesModal";
+import { getActionBasedOnuser } from "../../../api/settingsApi";
 
 function EnhancedTableHead(props) {
   const {
@@ -197,6 +198,7 @@ export default function FormDesSummary() {
   const [form, setForm] = React.useState("");
   const [formType, setFormType] = React.useState("");
   const [loading, setloading] = React.useState(false);
+  const [actions, setActions] = React.useState([])
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -372,6 +374,41 @@ export default function FormDesSummary() {
     setFormType("")
   }, [form]);
 
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (
+    actionId,
+    label,
+    onClick,
+    icon,
+    disabled = false,
+    style = buttonStyle
+  ) => {
+    return actions.some((action) => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <Header />
@@ -400,41 +437,22 @@ export default function FormDesSummary() {
               padding={1}
               justifyContent="flex-end"
             >
-              <Button
-                onClick={handleOpenModal}
-                variant="contained"
-                startIcon={<AddIcon />}
-                style={buttonStyle}
-              >
-                New
-              </Button>
-
-              <Button
-                onClick={handleEdit}
-                variant="contained"
-                disabled={selected.length !== 1}
-                startIcon={<EditIcon />}
-                style={selected.length === 1 ? buttonStyle : buttonStyle2}
-              >
-                Edit
-              </Button>
-              <Button
-                onClick={handleDelete}
-                disabled={selected.length !== 1}
-                variant="contained"
-                startIcon={<DeleteIcon />}
-                style={selected.length === 1 ? buttonStyle : buttonStyle2}
-              >
-                Delete
-              </Button>
-              {/* <Button
-                  onClick={handleExcel}
-                  variant="contained"
-                  startIcon={<PrintIcon />}
-                  style={buttonStyle}
-                >
-                  Excel
-                </Button> */}
+              
+              {renderButton(2, "New", handleOpenModal, <AddIcon />)}
+              {renderButton(
+                3,
+                "Edit",
+                handleEdit,
+                <EditIcon />,
+                selected.length !== 1
+              )}
+              {renderButton(
+                4,
+                "Delete",
+                handleDelete,
+                <DeleteIcon />,
+                selected.length !== 1
+              )}
               <Button
                 onClick={() => direction("/home")}
                 variant="contained"
@@ -497,8 +515,11 @@ export default function FormDesSummary() {
                         const isItemSelected = isSelected(row.iId);
                         const labelId = `enhanced-table-checkbox-${index}`;
                         const handleRowDoubleClick = async (event, iId) => {
+                          const hasEdit = actions.some(action => action.iActionId === 3);
+                          if(hasEdit){
                           setId(iId);
                           setIsModalOpen(true);
+                          }
                         };
 
                         return (
@@ -626,6 +647,7 @@ export default function FormDesSummary() {
           data={id}
           handleCloseModal={handleCloseModal}
           handleSubmit={handleSubmit}
+          actions={actions}
         />
         <ErrorMessage
           open={warning}

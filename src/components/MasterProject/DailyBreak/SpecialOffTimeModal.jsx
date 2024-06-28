@@ -18,6 +18,7 @@ export default function SpecialOffTimeModal({
   data,
   handleCloseModal,
   handleSubmit,
+  actions
 }) {
 
   const getCurrentDate = () => {
@@ -425,7 +426,19 @@ export default function SpecialOffTimeModal({
   };
 
  
-  
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={buttonStyle}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
   
 
   return (
@@ -452,14 +465,8 @@ export default function SpecialOffTimeModal({
                   padding={2}
                   justifyContent="flex-end"
                 >
-                  <Button
-                    onClick={handleSave}
-                    variant="contained"
-                    startIcon={<SaveIcon />}
-                    style={buttonStyle}
-                  >
-                    Save
-                  </Button>
+                  
+                  {renderButton(8, "Save",handleSave, <SaveIcon />,  )}
                   <Button
                     onClick={handleAllClear}
                     variant="contained"

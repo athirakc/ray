@@ -22,7 +22,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
-import { DailyBreaksummary, DeleteDailyBreak, deletePayGroup} from "../../../api/projectApi";
+import {
+  DailyBreaksummary,
+  DeleteDailyBreak,
+  deletePayGroup,
+} from "../../../api/projectApi";
 import SpecialOffTimeModal from "./SpecialOffTimeModal";
 import Header from "../../Header/Header";
 import Loader from "../../Loader/Loader";
@@ -165,7 +169,7 @@ export default function SpecialOffTime() {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [id, setId] = React.useState(0);
   const [loading, setloading] = React.useState(false);
-  const [actions, setActions] = React.useState([])
+  const [actions, setActions] = React.useState([]);
 
   React.useEffect(() => {
     if (!details) {
@@ -218,17 +222,13 @@ export default function SpecialOffTime() {
       Search: searchQuery,
     });
 
-    if(response?.ResultData && !response.ResultData== "")
-      {
-        const data = JSON.parse(response?.ResultData);
-        setData(data);
-      }
-    else{
+    if (response?.ResultData && !response.ResultData == "") {
+      const data = JSON.parse(response?.ResultData);
+      setData(data);
+    } else {
       setData([]);
-    }  
-    
+    }
 
-    
     setloading(false);
   };
 
@@ -281,10 +281,10 @@ export default function SpecialOffTime() {
   };
 
   const handleSearch = (event) => {
-    setPage(0)
-    setDisplayStart(0)
-    setRowsPerPage(10)
-    setSelected([])
+    setPage(0);
+    setDisplayStart(0);
+    setRowsPerPage(10);
+    setSelected([]);
     setSearchQuery(event.target.value);
   };
   const isSelected = (id) => selected.indexOf(id) !== -1;
@@ -304,7 +304,7 @@ export default function SpecialOffTime() {
 
   const handleDelete = async () => {
     const ids = selected.join();
-    
+
     Swal.fire({
       title: "Are you sure?",
       text: "You want to delete this!",
@@ -314,12 +314,10 @@ export default function SpecialOffTime() {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
-        const response = await DeleteDailyBreak(
-          {
-            iIds: ids,
-            iUser,
-          }
-        );
+        const response = await DeleteDailyBreak({
+          iIds: ids,
+          iUser,
+        });
         if (response?.Status === "Success") {
           Swal.fire({
             title: "Deleted",
@@ -329,9 +327,9 @@ export default function SpecialOffTime() {
             timer: 1500,
           });
           setSelected([]);
-          setPage(0)
-          setDisplayStart(0)
-          setRowsPerPage(10)
+          setPage(0);
+          setDisplayStart(0);
+          setRowsPerPage(10);
         } else {
           setMessage(response?.MessageDescription);
           handleOpenAlert();
@@ -353,7 +351,7 @@ export default function SpecialOffTime() {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setSelected([])
+    setSelected([]);
   };
 
   const handleSubmit = () => {
@@ -374,8 +372,15 @@ export default function SpecialOffTime() {
     fetchData2();
   }, [details]);
 
-  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
-    return actions.some(action => action.iActionId === actionId) ? (
+  const renderButton = (
+    actionId,
+    label,
+    onClick,
+    icon,
+    disabled = false,
+    style = buttonStyle
+  ) => {
+    return actions.some((action) => action.iActionId === actionId) ? (
       <Button
         onClick={onClick}
         variant="contained"
@@ -416,38 +421,22 @@ export default function SpecialOffTime() {
               padding={1}
               justifyContent="flex-end"
             >
-              {details?.iScreenId === 7 ? null : (
-                <Button
-                  onClick={handleOpenModal}
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  style={buttonStyle}
-                >
-                  New
-                </Button>
+             
+              {renderButton(2, "New", handleOpenModal, <AddIcon />)}
+              {renderButton(
+                3,
+                "Edit",
+                handleEdit,
+                <EditIcon />,
+                selected.length !== 1
               )}
-
-              <Button
-                onClick={handleEdit}
-                variant="contained"
-                disabled={selected.length !== 1}
-                startIcon={<EditIcon />}
-                style={selected.length === 1 ? buttonStyle : buttonStyle2}
-              >
-                Edit
-              </Button>
-              <Button
-                onClick={handleDelete}
-                disabled={selected.length == 0}
-                variant="contained"
-                startIcon={<DeleteIcon />}
-                style={selected.length !== 0 ? buttonStyle : buttonStyle2}
-              >
-                Delete
-              </Button>
-              {/* {details?.iScreenId === 7  && renderButton(2, "New", handleOpenModal, <AddIcon />)} 
-      {renderButton(3, "Edit", handleEdit, <EditIcon />, selected.length !== 1)}
-      {renderButton(7, "Excel", handleExcel, <PrintIcon />, data.length === 0)} */}
+              {renderButton(
+                4,
+                "Delete",
+                handleDelete,
+                <DeleteIcon />,
+                selected.length === 0
+              )}
               <Button
                 onClick={() => direction("/home")}
                 variant="contained"
@@ -505,8 +494,11 @@ export default function SpecialOffTime() {
                         const isItemSelected = isSelected(row.iId);
                         const labelId = `enhanced-table-checkbox-${index}`;
                         const handleRowDoubleClick = async (event, iId) => {
+                          const hasEdit = actions.some(action => action.iActionId === 3);
+                          if(hasEdit){
                           setId(iId);
                           setIsModalOpen(true);
+                          }
                         };
 
                         return (
@@ -634,14 +626,15 @@ export default function SpecialOffTime() {
           </>
         </Box>
         <Loader open={open} handleClose={handleClose} />
-        {isModalOpen &&
-        <SpecialOffTimeModal
-          isOpen={isModalOpen}
-          data={id}
-          handleCloseModal={handleCloseModal}
-          handleSubmit={handleSubmit}
-        />
-        }
+        {isModalOpen && (
+          <SpecialOffTimeModal
+            isOpen={isModalOpen}
+            data={id}
+            handleCloseModal={handleCloseModal}
+            handleSubmit={handleSubmit}
+            actions={actions}
+          />
+        )}
         <ErrorMessage
           open={warning}
           handleClose={handleCloseAlert}
@@ -719,20 +712,20 @@ const TablePaginationActions = (props) => {
 };
 
 function CircularIndeterminate() {
-    return (
-      <Box
-        sx={{
-          position: "fixed",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-        }}
-      >
-        <CircularProgress />
-      </Box>
-    );
-  }
+  return (
+    <Box
+      sx={{
+        position: "fixed",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  );
+}

@@ -535,11 +535,11 @@ export default function SummaryPage() {
                           const labelId = `enhanced-table-checkbox-${index}`;
 
                           const handleRowDoubleClick = async (event, iId) => {
-                            handleOpen();
+                            const hasEdit = actions.some(action => action.iActionId === 3);
+                            if(hasEdit){
                             setSelected([iId]);
                             handleNavigate(true);
-
-                            handleClose();
+                            }
                           };
 
                           return (
