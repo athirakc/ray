@@ -39,7 +39,7 @@ import Swal from "sweetalert2";
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { DeleteUsers, GetUserDetail, GetUserSummary } from '../api/settingsApi';
+import { DeleteUsers, GetUserDetail, GetUserSummary, getActionBasedOnuser } from '../api/settingsApi';
 
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
 import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
@@ -47,12 +47,6 @@ import Loader from '../components/Loader/Loader';
 import NewModal from './popupTab/NewModal';
 
 
-const buttonStyle = {
-  textTransform: "none", // Set text transform to none for normal case
-  color: `${secondaryColorTheme}`, // Set text color
-  backgroundColor: `${buttonColors}`, // Set background color
-  boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-};
 
 
 
@@ -82,9 +76,57 @@ function User() {
 
   const [data, setdata] = useState([]);
   const [visibleHeaders, setVisibleHeaders] = useState([]);
+  const [actions, setActions] = React.useState([]);
+
+  const buttonStyle = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: `${secondaryColorTheme}`, // Set text color
+    backgroundColor: `${buttonColors}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
 
   const details = location.state;
   const PageName = details.sName
+  
+
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
 
   //EXPORT TO EXCEL SHEET-----------------------------------------------------
   const handleExportToExcel = async() => {
@@ -186,7 +228,9 @@ function User() {
 
 
   const handleRowDoubleClick = (row) => {
-    if (row === null) {
+    const hasEditAccess = actions.some(action => action.iActionId === 3)
+    if (row === null || !hasEditAccess) {
+      return null
     } else {
       setselectedDatas(row);
       setMode("edit");
@@ -342,7 +386,7 @@ function User() {
                 {PageName}
               </Typography>
             </Box>
-            <Box sx={{ display: 'flex', gap: '9px' }}>
+            {/* <Box sx={{ display: 'flex', gap: '9px' }}>
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
@@ -408,7 +452,26 @@ function User() {
               >
                 Close
               </Button>
-            </Box>
+            </Box> */}
+            <Stack
+      direction="row"
+      spacing={1}
+      padding={1}
+      justifyContent="flex-end"
+    >
+      {renderButton(2, "New", handleNewClick, <AddIcon />)}
+      {renderButton(3, "Edit", handleEdit, <EditIcon />, selectedDatas.length !== 1)}
+      {renderButton(4, "Delete", handleDeleteClick, <DeleteIcon />, selectedDatas.length === 0)} 
+      {renderButton(7, "Excel", handleExportToExcel, <PrintIcon />, data.length === 0)}
+      <Button
+        onClick={() => navigates("/home")}
+        variant="contained"
+        startIcon={<CloseIcon />}
+        style={buttonStyle}
+      >
+        Close
+      </Button>
+    </Stack>
           </Stack>
           <Paper
             sx={{
@@ -449,6 +512,7 @@ function User() {
             isOpen={newOpen}
             handleNewClose={handleNewClose}
             mode={mode}
+            actions= {actions}
             formDataEdit={
               mode === "edit"  ? selectedDatas : null
             }
