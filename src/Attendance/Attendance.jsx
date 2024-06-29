@@ -795,6 +795,7 @@ function Attendance() {
             isOpen={newOpen}
             handleNewClose={handleNewClose}
             mode={mode}
+            actions= {actions}
             formDataEdit={
               mode === "edit" || mode === "editProject" ? selectedDatas : null
             }

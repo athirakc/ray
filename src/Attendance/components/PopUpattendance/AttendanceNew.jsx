@@ -61,6 +61,7 @@ export default function AttendanceNew({
   handleNewClose,
   formDataEdit,
   mode,
+  actions
 }) {
   const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const getInitialFormData = () => {
@@ -96,6 +97,39 @@ export default function AttendanceNew({
   const [mode1, setMode1] = useState("");
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+
+  const buttonStyle = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: `${secondaryColorTheme}`, // Set text color
+    backgroundColor: `${buttonColors}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
+  const buttonStyle2 = {
+    textTransform: "none", // Set text transform to none for normal case
+    color: ` ${buttonColors}`, // Set text color
+    backgroundColor: `${secondaryColorTheme}`, // Set background color
+    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
+    fontSize: "12px",
+    padding: "6px 10px",
+  };
+
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
   
   const modalStyle = {
     display: isOpen ? "block" : "none",
@@ -124,12 +158,7 @@ export default function AttendanceNew({
   const handleOpen = () => {
     setOpen(true);
   };
-  const buttonStyle = {
-    textTransform: "none",
-    color: `${buttonColors}`,
-    backgroundColor: `${secondaryColorTheme}`,
-    boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
-  };
+  
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -512,7 +541,7 @@ export default function AttendanceNew({
               >
                 {(mode1 === "new" || mode1 === "edit") && (
                   <>
-                    <Button
+                    {/* <Button
                       onClick={newButtonClick}
                       variant="contained"
                       startIcon={<AddIcon />}
@@ -529,19 +558,24 @@ export default function AttendanceNew({
                       onClick={handleSaveAccount}
                     >
                       Save
-                    </Button>
+                    </Button> */}
+                    {renderButton(2, "New", newButtonClick, <AddIcon />)}
+                    {renderButton(8, "Save", handleSaveAccount, <SaveIcon />)}
+     
+      
                   </>
                 )}
                 {mode1 === "editProject" && (
-                  <Button
-                    // type="submit"
-                    variant="contained"
-                    startIcon={<SaveIcon />}
-                    style={buttonStyle}
-                    onClick={handleProjectUpdate}
-                  >
-                    Save
-                  </Button>
+                  // <Button
+                  //   // type="submit"
+                  //   variant="contained"
+                  //   startIcon={<SaveIcon />}
+                  //   style={buttonStyle}
+                  //   onClick={handleProjectUpdate}
+                  // >
+                  //   Save
+                  // </Button>
+                 <> {renderButton(8, "Save", handleProjectUpdate, <SaveIcon />)}</>
                 )}
                 <Button
                   onClick={handleNewClose}
