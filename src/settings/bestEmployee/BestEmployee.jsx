@@ -1063,7 +1063,7 @@ function BestEmployee() {
                     className="mb-1 gap-2"
                     style={{ display: "flex", justifyContent: "flex-end" }}
                   >
-                    <Button
+                    {/* <Button
                     onClick={handleSave}
                     variant="contained"
                     startIcon={<SaveIcon />}
@@ -1083,25 +1083,14 @@ function BestEmployee() {
                     style={buttonStyle}
                   >
                     Save
-                  </Button>
+                  </Button> */}
+                  {renderButton(8, "Save", handleSave, <SaveIcon />)}
                     <Button
                       onClick={handleSearch}
                       variant="contained"
                       startIcon={<SearchIcon />}
                       style={buttonStyle}
-                      sx={{
-                        ...buttonStyle,
-                        fontSize: {
-                          xs: "0.60rem",
-                          sm: "0.75rem",
-                          md: "0.875rem",
-                        }, // Adjust font size based on screen size
-                        padding: {
-                          xs: "1px 2px",
-                          sm: "3px 6px",
-                          md: "6px 12px",
-                        }, // Adjust padding based on screen size
-                      }}
+                      
                     >
                       Search
                     </Button>
@@ -1110,19 +1099,7 @@ function BestEmployee() {
                       variant="contained"
                       startIcon={<ClearAllIcon />}
                       style={buttonStyle}
-                      sx={{
-                        ...buttonStyle,
-                        fontSize: {
-                          xs: "0.60rem",
-                          sm: "0.75rem",
-                          md: "0.875rem",
-                        }, // Adjust font size based on screen size
-                        padding: {
-                          xs: "1px 2px",
-                          sm: "3px 6px",
-                          md: "6px 12px",
-                        }, // Adjust padding based on screen size
-                      }}
+                     
                     >
                       Clear
                     </Button>
