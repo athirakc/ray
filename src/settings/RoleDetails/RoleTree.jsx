@@ -116,7 +116,7 @@ export default function RoleTree({ menuAction, id, handleChild }) {
       setList((prevData) => [...prevData, rest]);
     } else {
       setList((prevData) =>
-        prevData.filter((item) => item.iActionId !== actionData.iActionId)
+        prevData.filter((item) => !(item.iActionId === actionData.iActionId && item.iScreenId === actionData.iScreenId))
       );
     }
   };
