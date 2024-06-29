@@ -35,7 +35,7 @@ import Header from "../components/Header/Header";
 import Loader from "../components/Loader/Loader";
 import Footer from "../components/Footer/Footer";
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
-import { DeleteRoles, GetRoleSummarys } from "../api/settingsApi";
+import { DeleteRoles, GetRoleSummarys, getActionBasedOnuser } from "../api/settingsApi";
 import { buttonColors, secondaryColorTheme } from "../config";
 import RoleDetails from "./RoleDetails/RoleDetails";
 
@@ -201,6 +201,7 @@ export default function Role() {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [id, setId] = React.useState(0);
   const [loading, setloading] = React.useState(false);
+  const [actions, setActions] = React.useState([]);
 
   React.useEffect(() => {
     if (!details) {
@@ -381,6 +382,34 @@ export default function Role() {
     fetchData();
   };
 
+  React.useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: details?.iScreenId,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [details]);
+
+  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <>
       <Header />
@@ -393,7 +422,7 @@ export default function Role() {
         }}
       >
         {isModalOpen ? (
-          <RoleDetails handleCloseModal={handleCloseModal}  data={id} />
+          <RoleDetails handleCloseModal={handleCloseModal}  data={id} actions={actions} />
         ) : (
           <Box
             sx={{
@@ -420,43 +449,11 @@ export default function Role() {
                 >
                   {details?.sScreen}
                 </Typography>
-                {details?.iScreenId === 7 ? null : (
-                  <Button
-                    onClick={handleOpenModal}
-                    variant="contained"
-                    startIcon={<AddIcon />}
-                    style={buttonStyle}
-                  >
-                    New
-                  </Button>
-                )}
+              
+                {renderButton(2, "New", handleOpenModal, <AddIcon />)}
+      {renderButton(3, "Edit", handleEdit, <EditIcon />, selected.length !== 1)}
+      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, selected.length === 0)}
 
-                <Button
-                  onClick={handleEdit}
-                  variant="contained"
-                  disabled={selected.length !== 1}
-                  startIcon={<EditIcon />}
-                  style={selected.length === 1 ? buttonStyle : buttonStyle2}
-                >
-                  Edit
-                </Button>
-                <Button
-                  onClick={handleDelete}
-                  disabled={selected.length == 0}
-                  variant="contained"
-                  startIcon={<DeleteIcon />}
-                  style={selected.length !== 0 ? buttonStyle : buttonStyle2}
-                >
-                  Delete
-                </Button>
-                {/* <Button
-                  onClick={handleExcel}
-                  variant="contained"
-                  startIcon={<PrintIcon />}
-                  style={buttonStyle}
-                >
-                  Excel
-                </Button> */}
                 <Button
                   onClick={() => direction("/home")}
                   variant="contained"

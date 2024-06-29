@@ -44,7 +44,7 @@ const buttonStyle2 = {
   padding: "6px 10px",
 };
 
-export default function RoleDetails({ handleCloseModal, data }) {
+export default function RoleDetails({ handleCloseModal, data, actions }) {
   const iUser = localStorage.getItem("userId")
     ? Number(localStorage.getItem("userId"))
     : "";
@@ -197,6 +197,21 @@ export default function RoleDetails({ handleCloseModal, data }) {
     handleCloseModal();
   };
 
+  const renderButton = (actionId, label, onClick, icon, disabled = false,type, style = buttonStyle) => {
+    return actions.some(action => action.iActionId === actionId) ? (
+      <Button
+        onClick={onClick}
+        type={type}
+        variant="contained"
+        disabled={disabled}
+        startIcon={icon}
+        style={disabled ? buttonStyle2 : style}
+      >
+        {label}
+      </Button>
+    ) : null;
+  };
+
   return (
     <Box
       sx={{
@@ -218,49 +233,13 @@ export default function RoleDetails({ handleCloseModal, data }) {
           Role
         </Typography>
 
-        <Button
-          onClick={handleClear}
-          variant="contained"
-          startIcon={<AddIcon />}
-          style={buttonStyle}
-        >
-          New
-        </Button>
-
-        <Button
-          onClick={handleSave}
-          variant="contained"
-          startIcon={<SaveIcon />}
-          style={buttonStyle}
-        >
-          Save
-        </Button>
-        <Button
-          onClick={handleDelete}
-          disabled={iId === 0}
-          style={iId !== 0 ? buttonStyle : buttonStyle2}
-          variant="contained"
-          startIcon={<DeleteIcon />}
-        >
-          Delete
-        </Button>
-
-        <Button
-          onClick={() => handlePages(2)}
-          style={buttonStyle}
-          variant="contained"
-          startIcon={<UndoIcon />}
-        >
-          Prev
-        </Button>
-        <Button
-          onClick={() => handlePages(1)}
-          style={buttonStyle}
-          variant="contained"
-          startIcon={<RedoIcon />}
-        >
-          Next
-        </Button>
+        
+        { renderButton(2, "New", handleClear, <AddIcon />)}
+      {renderButton(8, "Save",handleSave, <SaveIcon />,null, "submit"  )}
+      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, iId === 0 )}
+      {renderButton(9, "Prev",()=>handlePages(2), <UndoIcon />,  )}
+      {renderButton(10, "Next", ()=>handlePages(1), <RedoIcon />, )}
+    
         <Button
           onClick={handleAllClear}
           variant="contained"
@@ -291,7 +270,7 @@ export default function RoleDetails({ handleCloseModal, data }) {
                 <div style={{ display: "flex", alignItems: "center" }}>
                   <MDBInput
                     id="form6Example3"
-                    label="Device Name *"
+                    label="Role Name *"
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     labelStyle={{
