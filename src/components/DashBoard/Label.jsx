@@ -7,19 +7,6 @@ import PieChart from "./PieChart/PieChart";
 import BarChart from "./BarChart/BarChart";
 import Loader from "../Loader/Loader";
 
-const buttonColors = [
-  "primary",
-  "success",
-  "info",
-  "warning",
-  "danger",
-  "secondary",
-  "dark",
-  "light",
-  "purple",
-  "pink",
-];
-
 export default function Label() {
   const [id, setId] = useState();
   const [chartType, setChartType] = useState();
@@ -58,8 +45,23 @@ export default function Label() {
       className="text-center mb-5"
       style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
     >
-      <div className="button-container pb-2">
-        <div className="button-group m-2 ">
+    <div
+        className="button-container pb-2"
+        style={{
+          overflowX: "auto",
+          whiteSpace: "nowrap",
+          paddingBottom: "10px",
+          scrollbarWidth: "thin", // Firefox
+          scrollbarColor: "#888 #f5f5f5", // Firefox
+       
+        }}
+      >
+        <div
+          className="button-group m-2"
+          style={{
+            display: "inline-flex",
+          }}
+        >
           {barTable &&
             barTable.map((barData) => (
               <CButton
@@ -73,7 +75,8 @@ export default function Label() {
                 style={{
                   marginRight: "10px",
                   height: "40px",
-                  width: "150px",
+                  width: "auto",
+                  minWidth: "120px",
                   textTransform: "none",
                   backgroundColor: `${barData?.colorBg}`,
                   color: "white",

@@ -97,6 +97,16 @@ export const barTable = [
     pathName: "MCCDashboardPopup",
     colorBg: "#9932cc"
   },
+  {
+    Id: 11,
+    chartName: "TBT",
+    chartType: "BAR",
+    M_countName: "M_TBTcount",
+    Y_countName: "Y_TBTcount",
+    A_countName: "A_TBTcount",
+    pathName: "MCCDashboardPopup",
+    colorBg: "#d93d76"
+  },
 ];
 
 
