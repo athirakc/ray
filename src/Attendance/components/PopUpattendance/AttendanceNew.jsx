@@ -84,7 +84,7 @@ export default function AttendanceNew({
       sCheckOutDate: today,
       sCheckOutTime: nowTime,
       iSupervisor: 0,
-      sSuperVisor: "", //not required in post
+      sSupervisor: "", //not required in post
       sSite: "",
       iUser: iUser,
       sHrs: "0",
@@ -481,9 +481,9 @@ export default function AttendanceNew({
         sCheckOutDate: editData.sCheckOutDate,
         sCheckOutTime: editData.sCheckOutTime,
         iSupervisor: editData.iSupervisor,
-        sSuperVisor: editData.sSuperVisor, //not required in post
+        sSupervisor: editData?.sSupervisor??"", //not required in post
         iUser: iUser,
-        sSite: "",
+        sSite: editData?.sSite,
         sHrs: "0",
       });
     } else if (mode1 === "editProject" && formDataEdit) {
@@ -639,25 +639,40 @@ export default function AttendanceNew({
                     </MDBCol>
 
                     <MDBCol>
+                    {mode1 !== "edit" && (
                       <AutoComplete2
                         formData={formData}
                         setFormData={setFormData}
                         autoId={`Supervisor`}
                         label={"Supervisor"}
                         apiKey={"GetSupervisor?"}
-                        formDataName={"sSuperVisor"}
+                        formDataName={"sSupervisor"}
                         formDataiId={"iSupervisor"}
                       />
+                    )}
+                    {mode1 === "edit" && (
+                        <MDBInput
+                          required
+                          value={formData?.sSupervisor || ""}
+                          id="form6Example3"
+                          label="Supervisor"
+                          name="sSupervisor"
+                          disabled
+                          maxLength={100}
+                         
+                        />
+                      )}
                     </MDBCol>
                     <MDBCol>
                       <MDBInput
                         required
-                        value={formData.sSite}
+                        value={formData?.sSite || ""}
                         id="form6Example3"
                         label="Site"
                         name="sSite"
                         onChange={handleInputChange}
                         maxLength={100}
+                        disabled={mode1 === "edit"}
                       />
                     </MDBCol>
 
