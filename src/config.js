@@ -104,7 +104,7 @@ export const barTable = [
     M_countName: "M_TBTcount",
     Y_countName: "Y_TBTcount",
     A_countName: "A_TBTcount",
-    pathName: "MCCDashboardPopup",
+    pathName: "TBTPopup",
     colorBg: "#d93d76"
   },
 ];
