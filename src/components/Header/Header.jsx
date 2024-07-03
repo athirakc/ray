@@ -64,7 +64,7 @@ function Header() {
 
   const handleSubMenu = (event, Id) => {
     if (Id?.iScreenId === 25) {
-      navigate("/home");
+      navigate("/home",{ state: Id });
     } else if (Id.iScreenId === 102) {
       navigate("/DeviceManager",{ state: Id });
     } else {

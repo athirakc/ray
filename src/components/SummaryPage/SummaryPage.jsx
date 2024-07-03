@@ -39,6 +39,7 @@ import TBTDetails from "../DetailPage/TBT/TBTDetails";
 import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
 import Footer from "../Footer/Footer";
 import { getActionBasedOnuser } from "../../api/settingsApi";
+import ErrorMessage from "../ErrorMessage/ErrorMessage";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -122,7 +123,8 @@ function EnhancedTableHead(props) {
             header !== "iType" &&
             header !== "iUser" &&
             header !== "Status" &&
-            header !== "sStatus"
+            header !== "sStatus" &&
+            header !== "iCreatedBy"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -223,6 +225,8 @@ export default function SummaryPage() {
   const [open, setOpen] = React.useState(false);
   const [navigate, setNavigate] = React.useState(false);
   const [actions, setActions] = React.useState([]);
+  const [warning, setWarning] = React.useState(false);
+  const [message, setMessage] = React.useState("");
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -241,6 +245,18 @@ export default function SummaryPage() {
     fontSize: "12px",
     padding: "6px 10px",
   };
+
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
+  };
+
 
   const handleClose = () => {
     setOpen(false);
@@ -413,7 +429,14 @@ export default function SummaryPage() {
   };
 
   const handleNavigate = () => {
-    setNavigate(true);
+    const result = data.find((item) => item.iTransId === selected[0]);
+    const result2 = actions.some((item) => item.iActionId === 13);
+    if (result?.iCreatedBy === iUser || result2) {
+      setNavigate(true);
+    }else{
+       setMessage("Can't edit")
+       handleOpenAlert()
+    }
   };
   const handleNewNavigate = () => {
     setSelected([]);
@@ -430,8 +453,15 @@ export default function SummaryPage() {
     exportToExcelForm(data, Id, details?.sName);
   };
 
-  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
-    return actions.some(action => action.iActionId === actionId) ? (
+  const renderButton = (
+    actionId,
+    label,
+    onClick,
+    icon,
+    disabled = false,
+    style = buttonStyle
+  ) => {
+    return actions.some((action) => action.iActionId === actionId) ? (
       <Button
         onClick={onClick}
         variant="contained"
@@ -467,25 +497,44 @@ export default function SummaryPage() {
         >
           {!navigate ? (
             <>
-                <Stack
-      direction="row"
-      spacing={1}
-      padding={1}
-      justifyContent="flex-end"
-    >
-      {details?.iScreenId !== 7 && renderButton(2, "New", handleNewNavigate, <AddIcon />)}
-      {renderButton(3, "Edit", handleNavigate, <EditIcon />, selected.length !== 1)}
-      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, selected.length === 0)}
-      {renderButton(7, "Excel", handleExcel, <PrintIcon />, data.length === 0)}
-      <Button
-        onClick={() => direction("/home")}
-        variant="contained"
-        startIcon={<CloseIcon />}
-        style={buttonStyle}
-      >
-        Close
-      </Button>
-    </Stack>
+              <Stack
+                direction="row"
+                spacing={1}
+                padding={1}
+                justifyContent="flex-end"
+              >
+                {details?.iScreenId !== 7 &&
+                  renderButton(2, "New", handleNewNavigate, <AddIcon />)}
+                {renderButton(
+                  3,
+                  "Edit",
+                  handleNavigate,
+                  <EditIcon />,
+                  selected.length !== 1
+                )}
+                {renderButton(
+                  4,
+                  "Delete",
+                  handleDelete,
+                  <DeleteIcon />,
+                  selected.length === 0
+                )}
+                {renderButton(
+                  7,
+                  "Excel",
+                  handleExcel,
+                  <PrintIcon />,
+                  data.length === 0
+                )}
+                <Button
+                  onClick={() => direction("/home")}
+                  variant="contained"
+                  startIcon={<CloseIcon />}
+                  style={buttonStyle}
+                >
+                  Close
+                </Button>
+              </Stack>
 
               <Paper
                 sx={{
@@ -535,11 +584,24 @@ export default function SummaryPage() {
                           const labelId = `enhanced-table-checkbox-${index}`;
 
                           const handleRowDoubleClick = async (event, iId) => {
-                            const hasEdit = actions.some(action => action.iActionId === 3);
-                            if(hasEdit){
-                            setSelected([iId]);
-                            handleNavigate(true);
-                            }
+                            const result = data.find((item) => item.iTransId === iId);
+                            const result2 = actions.some((item) => item.iActionId === 13);
+                            const hasEdit = actions.some(
+                              (action) => action.iActionId === 3
+                            );
+                            if (hasEdit) {
+                              if(result?.iCreatedBy === iUser || result2){
+                                setSelected([iId]);
+                                handleNavigate(true);
+                              }else{
+                                setMessage("Can't edit")
+                                handleOpenAlert()
+                              }
+                            
+                            }else{
+                              setMessage("Can't edit")
+                              handleOpenAlert()
+                           }
                           };
 
                           return (
@@ -578,7 +640,8 @@ export default function SummaryPage() {
                                   column !== "iType" &&
                                   column !== "iUser" &&
                                   column !== "Status" &&
-                                  column !== "sStatus"
+                                  column !== "sStatus" &&
+                                  column !== "iCreatedBy"
                                 ) {
                                   return (
                                     <>
@@ -742,6 +805,11 @@ export default function SummaryPage() {
           )}
         </Box>
         <Loader open={open} handleClose={handleClose} />
+        <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
       </Box>
       <Footer />
     </>

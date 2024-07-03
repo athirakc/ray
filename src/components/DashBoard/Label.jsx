@@ -7,12 +7,12 @@ import PieChart from "./PieChart/PieChart";
 import BarChart from "./BarChart/BarChart";
 import Loader from "../Loader/Loader";
 
-export default function Label() {
+export default function Label({actions}) {
   const [id, setId] = useState();
   const [chartType, setChartType] = useState();
   const [data, setData] = useState();
   const [open, setOpen] = React.useState(false);
-
+   console.log(actions);
   const handleClose = () => {
     setOpen(false);
   };

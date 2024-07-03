@@ -18,6 +18,46 @@ const Item = styled(Paper)(({ theme }) => ({
   color: theme.palette.text.secondary,
 }));
 
+const iconMap = {
+  ActiveProject: <RiBarChart2Fill style={{ fontSize: "4rem", color: "#148a9d" }} />,
+  NoOfDevice: <MdDevices style={{ fontSize: "4rem", color: "#228e3b" }} />,
+  NoOfEmployees: <HiUsers style={{ fontSize: "4rem", color: "#d9a406" }} />,
+  HseOpen: <MdCastConnected style={{ fontSize: "4rem", color: "#bb2d3b" }} />,
+  HseClose: <RiBarChart2Fill style={{ fontSize: "4rem", color: "#0a6ed9" }} />,
+};
+
+const backgroundColors = {
+  ActiveProject: "#189fb5",
+  NoOfDevice: "#27a844",
+  NoOfEmployees: "#fec007",
+  HseOpen: "#dc3546",
+  HseClose: "#1385ff",
+};
+
+const DashboardBoxItem = ({ dataKey, dataValue, label }) => {
+  return (
+    <Grid item xl={2.4} lg={2.4} md={4} sm={6} xs={12}>
+      <div className="flex-1 mr-1 ml-1 rounded" style={{ background: backgroundColors[dataKey], height: "auto" }}>
+        <div className="flex-auto p-4">
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1} padding={1} justifyContent="space-between">
+            <Box>
+              <h1 className="font-bold text-4xl text-white pb-2">
+                {dataValue}
+              </h1>
+              <p style={{ fontWeight: "bolder" }} className="mb-0 font-sans font-bold leading-normal text-md text-white">
+                {label}
+              </p>
+            </Box>
+            <Box>
+              {iconMap[dataKey]}
+            </Box>
+          </Stack>
+        </div>
+      </div>
+    </Grid>
+  );
+};
+
 export default function DashboardBox() {
   const [dashboardData, setDashboardData] = React.useState(null);
   const [open, setOpen] = React.useState(false);
@@ -46,216 +86,19 @@ export default function DashboardBox() {
     fetchData();
   }, []);
 
+  if (!dashboardData) {
+    return <Loader open={open} handleClose={handleClose} />;
+  }
+
   return (
     <Box sx={{ flexGrow: 1, margin: 2 }}>
-      <Grid container spacing={1}>
-        <Grid
-          container
-          item
-          spacing={2}
-          xl={12}
-          lg={12}
-          md={12}
-          sm={12}
-          xs={12}
-        >
-          <React.Fragment>
-            <Grid item xl={12 / 5} lg={12 / 5} md={4} sm={6} xs={12}>
-              <div
-                className="flex-1 mr-1 ml-1 rounded "
-                style={{ background: "#189fb5", height: "auto" }}
-              >
-                <div className="flex-auto p-4">
-                  <div className="flex flex-wrap -mx-3">
-                    <div className="flex-none w-2/3 max-w-full ">
-                      <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={1}
-                        padding={1}
-                        justifyContent="space-between"
-                      >
-                        <Box>
-                          {" "}
-                          <h1 className="font-bold text-4xl text-white pb-2">
-                            {" "}
-                            {dashboardData?.Table[0]?.ActiveProject}
-                          </h1>
-                          <p
-                            style={{ fontWeight: "bolder" }}
-                            className="mb-0 font-sans font-bold leading-normal text-md text-white"
-                          >
-                            ActiveProject
-                          </p>
-                        </Box>
-                        <Box>
-                          {" "}
-                          <RiBarChart2Fill
-                            style={{ fontSize: "4rem", color: "#148a9d" }}
-                          />
-                        </Box>
-                      </Stack>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Grid>
-            <Grid item xl={12 / 5} lg={12 / 5} md={4} sm={6} xs={12}>
-              <div
-                className="flex-1 mr-1 ml-1 rounded "
-                style={{ background: "#27a844" }}
-              >
-                <div className="flex-auto p-4">
-                  <div className="flex flex-wrap -mx-3">
-                    <div className="flex-none w-2/3 max-w-full ">
-                      <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={1}
-                        padding={1}
-                        justifyContent="space-between"
-                      >
-                        <Box>
-                          {" "}
-                          <h1 className="font-bold text-4xl text-white pb-2">
-                            {dashboardData?.Table1[0]?.NoOfDevice}
-                          </h1>
-                          <p
-                            style={{ fontWeight: "bolder" }}
-                            className="mb-0 font-sans font-bold leading-normal text-md text-white"
-                          >
-                            Active Device
-                          </p>
-                        </Box>
-                        <Box>
-                          {" "}
-                          <MdDevices
-                            style={{ fontSize: "4rem", color: "#228e3b" }}
-                          />
-                        </Box>
-                      </Stack>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Grid>
-            <Grid item xl={12 / 5} lg={12 / 5} md={4} sm={6} xs={12}>
-              <div
-                className="flex-1 mr-1 ml-1 rounded "
-                style={{ background: "#fec007" }}
-              >
-                <div className="flex-auto p-4">
-                  <div className="flex flex-wrap -mx-3">
-                    <div className="flex-none w-2/3 max-w-full ">
-                      <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={1}
-                        padding={1}
-                        justifyContent="space-between"
-                      >
-                        <Box>
-                          <h1 className="font-bold text-4xl text-white pb-2">
-                            {dashboardData?.Table2[0]?.NoOfEmployees}
-                          </h1>
-                          <p
-                            style={{ fontWeight: "bolder" }}
-                            className="mb-0 font-sans font-bold leading-normal text-md text-white"
-                          >
-                            Total Employees
-                          </p>
-                        </Box>
-                        <Box>
-                          {" "}
-                          <HiUsers
-                            style={{ fontSize: "4rem", color: "#d9a406" }}
-                          />
-                        </Box>
-                      </Stack>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Grid>
-            <Grid item xl={12 / 5} lg={12 / 5} md={4} sm={6} xs={12}>
-              <div
-                className="flex-1 mr-1 ml-1 rounded "
-                style={{ background: "#dc3546" }}
-              >
-                <div className="flex-auto p-4">
-                  <div className="flex flex-wrap -mx-3">
-                    <div className="flex-none w-2/3 max-w-full ">
-                      <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={1}
-                        padding={1}
-                        justifyContent="space-between"
-                      >
-                        <Box>
-                          {" "}
-                          <h1 className="font-bold text-4xl text-white pb-2">
-                            {dashboardData?.Table3[0]?.HseOpen}
-                          </h1>
-                          <p
-                            style={{ fontWeight: "bolder" }}
-                            className="mb-0 font-sans font-bold leading-normal text-md text-white"
-                          >
-                            HSE Open
-                          </p>
-                        </Box>
-                        <Box>
-                          {" "}
-                          <MdCastConnected
-                            style={{ fontSize: "4rem", color: "#bb2d3b" }}
-                          />
-                        </Box>
-                      </Stack>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Grid>
-            <Grid item xl={12 / 5} lg={12 / 5} md={4} sm={6} xs={12}>
-              <div
-                className="flex-1 mr-1 ml-1 rounded "
-                style={{ background: "#1385ff" }}
-              >
-                <div className="flex-auto p-4">
-                  <div className="flex flex-wrap -mx-3">
-                    <div className="flex-none w-full max-w-full flex justify-between">
-                      <div className="w-2/3 max-w-full">
-                        <Stack
-                          direction={{ xs: "column", sm: "row" }}
-                          spacing={1}
-                          padding={1}
-                          justifyContent="space-between"
-                        >
-                          <Box>
-                            {" "}
-                            <h1 className="font-bold text-4xl text-white pb-2">
-                              {dashboardData?.Table4[0]?.HseClose}
-                            </h1>
-                            <p
-                              style={{ fontWeight: "bolder" }}
-                              className="mb-0 font-sans font-bold leading-normal text-md text-white"
-                            >
-                              HSE Close Out
-                            </p>
-                          </Box>
-                          <Box>
-                            {" "}
-                            <RiBarChart2Fill
-                              style={{ fontSize: "4rem", color: "#0a6ed9" }}
-                            />
-                          </Box>
-                        </Stack>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Grid>
-          </React.Fragment>
-        </Grid>
+      <Grid container spacing={2} justifyContent="center">
+        <DashboardBoxItem dataKey="ActiveProject" dataValue={dashboardData?.Table[0]?.ActiveProject} label="Active Project" />
+        <DashboardBoxItem dataKey="NoOfDevice" dataValue={dashboardData?.Table1[0]?.NoOfDevice} label="Active Device" />
+        <DashboardBoxItem dataKey="NoOfEmployees" dataValue={dashboardData?.Table2[0]?.NoOfEmployees} label="Total Employees" />
+        <DashboardBoxItem dataKey="HseOpen" dataValue={dashboardData?.Table3[0]?.HseOpen} label="HSE Open" />
+        <DashboardBoxItem dataKey="HseClose" dataValue={dashboardData?.Table4[0]?.HseClose} label="HSE Close Out" />
       </Grid>
-      <Loader open={open} handleClose={handleClose} />
     </Box>
   );
 }
