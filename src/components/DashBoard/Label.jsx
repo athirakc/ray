@@ -1,28 +1,26 @@
 import React, { useEffect, useState } from "react";
 import { GetCountGraph } from "../../api/dashboardApi";
-import { barTable } from "../../config";
 import { MDBCard } from "mdb-react-ui-kit";
 import { CButton } from "@coreui/react";
 import PieChart from "./PieChart/PieChart";
 import BarChart from "./BarChart/BarChart";
 import Loader from "../Loader/Loader";
+import { barTable } from "../../config";
 
-export default function Label({actions}) {
-  const [id, setId] = useState();
-  const [chartType, setChartType] = useState();
-  const [data, setData] = useState();
-  const [open, setOpen] = React.useState(false);
-   console.log(actions);
+export default function Label({ actions }) {
+  const [id, setId] = useState(null);
+  const [chartType, setChartType] = useState(null);
+  const [data, setData] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [filterData, setFilterData] = useState([]);
+
   const handleClose = () => {
     setOpen(false);
   };
+
   const handleOpen = () => {
     setOpen(true);
   };
-
-  useEffect(() => {
-    handleButtonClick(9, "PIE");
-  }, []);
 
   const handleButtonClick = async (value, type) => {
     try {
@@ -37,15 +35,26 @@ export default function Label({actions}) {
       handleClose();
     } catch (error) {
       console.error("Error fetching data:", error);
+      handleClose();
     }
   };
+
+  useEffect(() => {
+    const filteredBarTable = barTable.filter(barData =>
+      actions.some(action => action.sReactName.includes(barData.chartName))
+    );
+    setFilterData(filteredBarTable);
+    if (filteredBarTable.length > 0) {
+      handleButtonClick(filteredBarTable[0].Id, filteredBarTable[0].chartType);
+    }
+  }, [actions]);
 
   return (
     <MDBCard
       className="text-center mb-5"
       style={{ boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)", zIndex: 1 }}
     >
-    <div
+      <div
         className="button-container pb-2"
         style={{
           overflowX: "auto",
@@ -53,7 +62,6 @@ export default function Label({actions}) {
           paddingBottom: "10px",
           scrollbarWidth: "thin", // Firefox
           scrollbarColor: "#888 #f5f5f5", // Firefox
-       
         }}
       >
         <div
@@ -62,32 +70,28 @@ export default function Label({actions}) {
             display: "inline-flex",
           }}
         >
-          {barTable &&
-            barTable.map((barData) => (
-              <CButton
-                key={barData.Id}
-                onClick={() => handleButtonClick(barData.Id, barData.chartType)}
-                className={`dashboard-button  ${
-                  id === barData.Id ? "active" : ""
-                }`}
-                shape="rounded-pill"
-                color="white"
-                style={{
-                  marginRight: "10px",
-                  height: "40px",
-                  width: "auto",
-                  minWidth: "120px",
-                  textTransform: "none",
-                  backgroundColor: `${barData?.colorBg}`,
-                  color: "white",
-                }}
-                hoverStyle={{
-                  backgroundColor: `${barData?.hoverColor || "white"}`, // Define a hover color or use a default color
-                }}
-              >
-                {barData.chartName}
-              </CButton>
-            ))}
+          {filterData.map((barData) => (
+            <CButton
+              key={barData.Id}
+              onClick={() => handleButtonClick(barData.Id, barData.chartType)}
+              className={`dashboard-button  ${
+                id === barData.Id ? "active" : ""
+              }`}
+              shape="rounded-pill"
+              color="white"
+              style={{
+                marginRight: "10px",
+                height: "40px",
+                width: "auto",
+                minWidth: "120px",
+                textTransform: "none",
+                backgroundColor: `${barData?.colorBg}`,
+                color: "white",
+              }}
+            >
+              {barData.chartName}
+            </CButton>
+          ))}
         </div>
       </div>
       <div className="chart-container" style={{ minHeight: "auto" }}>
