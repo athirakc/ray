@@ -592,7 +592,7 @@ export default function SummaryPage() {
                             if (hasEdit) {
                               if(result?.iCreatedBy === iUser || result2){
                                 setSelected([iId]);
-                                handleNavigate(true);
+                                setNavigate(true);
                               }else{
                                 setMessage("Can't edit")
                                 handleOpenAlert()
