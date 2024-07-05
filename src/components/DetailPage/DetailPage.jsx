@@ -261,6 +261,7 @@ export default function DetailPage({ id, action, apiName, actions }) {
       iTransId: 0,
       iType: 3,
       iForm: 1,
+      iUser
     });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
@@ -326,7 +327,7 @@ export default function DetailPage({ id, action, apiName, actions }) {
   };
 
   const handlePages = async (iType, iTransId) => {
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 1 });
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 1 ,iUser});
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
       setTransId(myObject[0]?.iTransId);

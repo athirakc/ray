@@ -344,6 +344,7 @@ export default function PPEDetails({ id, action, apiName, actions }) {
       iTransId: 0,
       iType: 3,
       iForm: 7,
+      iUser
     });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
@@ -423,7 +424,7 @@ export default function PPEDetails({ id, action, apiName, actions }) {
 
   const handlePages = async (iType, iTransId) => {
     handleOpen();
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 7 });
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 7, iUser });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);

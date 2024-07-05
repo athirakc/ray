@@ -311,6 +311,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
       iTransId: 0,
       iType: 3,
       iForm: 3,
+      iUser
     });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
@@ -383,7 +384,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
 
   const handlePages = async (iType, iTransId) => {
     handleOpen();
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 3 });
+    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 3, iUser });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
