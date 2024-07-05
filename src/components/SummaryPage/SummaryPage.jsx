@@ -431,7 +431,7 @@ export default function SummaryPage() {
   const handleNavigate = () => {
     const result = data.find((item) => item.iTransId === selected[0]);
     const result2 = actions.some((item) => item.iActionId === 13);
-    if (result?.iCreatedBy === iUser || result2) {
+    if (result?.iCreatedBy === iUser || result2 || details?.iScreenId === 6) {
       setNavigate(true);
     }else{
        setMessage("Can't edit")
@@ -590,7 +590,7 @@ export default function SummaryPage() {
                               (action) => action.iActionId === 3
                             );
                             if (hasEdit) {
-                              if(result?.iCreatedBy === iUser || result2){
+                              if(result?.iCreatedBy === iUser || result2 || details?.iScreenId === 6){
                                 setSelected([iId]);
                                 setNavigate(true);
                               }else{
