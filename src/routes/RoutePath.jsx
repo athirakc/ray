@@ -16,6 +16,7 @@ import PublicHolidaySummary from "../components/MasterProject/PublicHoliday/Publ
 import FormDesSummary from "../components/MasterProject/FormDes/FormDesSummary";
 import SpecialOffTime from "../components/MasterProject/DailyBreak/SpecialOffTime";
 import DeviceManagerSummary from "../components/DeviceManager/DeviceManagerSummary";
+import AttendanceManagerProject from "../components/AttendanceManager/AttendanceManagerProject";
 
 export default function RoutesPath() {
   return (
@@ -39,6 +40,7 @@ export default function RoutesPath() {
 
       <Route path="/Attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
       <Route path="/AttendanceReport" element={<ProtectedRoute><AttendanceReport /></ProtectedRoute>} />
+      <Route path="/AttendanceManagerProject" element={<ProtectedRoute><AttendanceManagerProject /></ProtectedRoute>} />
 
       {/* ------------------SETTINGS----------------------------------- */}
 

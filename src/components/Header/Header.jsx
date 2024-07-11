@@ -64,12 +64,12 @@ function Header() {
 
   const handleSubMenu = (event, Id) => {
     if (Id?.iScreenId === 25) {
-      navigate("/home",{ state: Id });
+      navigate("/home", { state: Id });
     } else if (Id.iScreenId === 102) {
-      navigate("/DeviceManager",{ state: Id });
+      navigate("/DeviceManager", { state: Id });
     } else {
       setAnchorEl(event.currentTarget);
-      setMenuId(Id?.iScreenId );
+      setMenuId(Id?.iScreenId);
     }
   };
   const handleOpenNavMenu = (event) => {
@@ -98,7 +98,11 @@ function Header() {
     } else if (menu.iType == "2") {
       navigate("/Reportsummary", { state: menu });
     } else if (menu.iType == "3") {
-      navigate("/Attendance", { state: { attendancePage: menu } });
+      if (menu.iScreenId === 55) {
+        navigate("/AttendanceManagerProject", { state: menu });
+      } else {
+        navigate("/Attendance", { state: { attendancePage: menu } });
+      }
     } else if (menu.iType == "100") {
       navigate("/Settings", { state: menu });
     } else if (menu.iType == "101") {

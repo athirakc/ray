@@ -289,5 +289,16 @@ export const getLogin = async (payload) => {
     }
   };
 
+  export const getAttendanceProject = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}AttendanceProject`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('AttendanceProject',error);
+    }
+  };
+
 
   
