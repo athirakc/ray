@@ -31,7 +31,6 @@ export default function AttendanceManagerProject() {
         const response = await getAttendanceProject({});
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
-          console.log(myObject);
           setData(myObject);
         } else {
           throw new Error("Failed to fetch data");

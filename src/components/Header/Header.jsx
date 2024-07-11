@@ -98,7 +98,7 @@ function Header() {
     } else if (menu.iType == "2") {
       navigate("/Reportsummary", { state: menu });
     } else if (menu.iType == "3") {
-      if (menu.iScreenId === 55) {
+      if (menu.iScreenId === 69) {
         navigate("/AttendanceManagerProject", { state: menu });
       } else {
         navigate("/Attendance", { state: { attendancePage: menu } });
