@@ -1,11 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Dialog, DialogContent, IconButton } from "@mui/material";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import QRCode from "qrcode.react"; // Importing QRCode once
+import QRCode from "qrcode.react";
 import DownloadIcon from "@mui/icons-material/Download";
 
 const QrImage = ({ isOpen, imageUrl, handleCloseImagePopup }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const qrRef = useRef(null);
 
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -15,13 +16,24 @@ const QrImage = ({ isOpen, imageUrl, handleCloseImagePopup }) => {
     setIsHovered(false);
   };
 
-
-
   const downloadQRCode = () => {
-    const qrCodeURL = document
-      .getElementById("qrCodeEl")
-      .toDataURL("image/png")
-      .replace("image/png", "image/octet-stream");
+    const qrCodeElement = qrRef.current.querySelector("canvas");
+    const qrSize = 1000; // QR code size
+    const borderSize = 50; // Border size
+
+    const canvas = document.createElement("canvas");
+    canvas.width = qrSize + 2 * borderSize;
+    canvas.height = qrSize + 2 * borderSize;
+    const context = canvas.getContext("2d");
+
+    // Draw a white background with a white border
+    context.fillStyle = "#FFFFFF";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw the existing QR code onto the new canvas
+    context.drawImage(qrCodeElement, borderSize, borderSize, qrSize, qrSize);
+
+    const qrCodeURL = canvas.toDataURL("image/png", 1.0).replace("image/png", "image/octet-stream");
     let aEl = document.createElement("a");
     aEl.href = qrCodeURL;
     aEl.download = "QR_Code.png";
@@ -37,9 +49,14 @@ const QrImage = ({ isOpen, imageUrl, handleCloseImagePopup }) => {
         onMouseLeave={handleMouseLeave}
         style={{ position: "relative", width: "fit-content" }}
       >
-        <div className="App">
-          <QRCode id="qrCodeEl" size={500} value={imageUrl} />
-    
+        <div className="App d-flex justify-content-center" ref={qrRef}>
+          <QRCode
+            id="qrCodeEl"
+            size={500}
+            value={imageUrl}
+            bgColor="#FFFFFF" // Set the background color to white
+            level="H" // High error correction level to handle the padding/border
+          />
         </div>
         {isHovered && (
           <IconButton

@@ -23,29 +23,21 @@ import {
   Tooltip,
   Typography,
   Zoom,
-  tooltipClasses,
-  withStyles,
 } from "@mui/material";
 import { buttonColors, secondaryColorTheme } from "../../config";
-import { MDBRow, MDBCol, MDBInput, MDBBtn } from "mdb-react-ui-kit";
-import { styled } from "@mui/material/styles";
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import { getEmployee } from "../../api/apiCall";
-import AutoComplete2 from "../AutoComplete/AutoComplete2";
-import Loader from "../Loader/Loader";
-import { useForm } from "react-hook-form";
-import ErrorMessage from "../ErrorMessage/ErrorMessage";
+import { MDBRow, MDBCol, MDBInput } from "mdb-react-ui-kit";
 import { getEmployeeDetails, postUpdateEmployee } from "../../api/projectApi";
-import QRCode from "qrcode.react"; // Importing QRCode once
-
+import QRCode from "qrcode.react";
 import Swal from "sweetalert2";
+import Loader from "../Loader/Loader";
+import ErrorMessage from "../ErrorMessage/ErrorMessage";
 
 const radioButtonStyle = {
   "& .MuiSvgIcon-root": {
     fontSize: 16,
   },
   "& .MuiFormControlLabel-label": {
-    fontSize: 14, // Adjust the label font size as needed
+    fontSize: 14,
   },
   color: "gray",
 };
@@ -62,9 +54,10 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
   const [checkedOt, setCheckedOt] = useState(false);
   const [supervisor, setSupervisor] = useState(null);
 
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+  const qrRef = useRef(null);
 
   const handleCloseAlert = (event, reason) => {
     if (reason === "clickaway") {
@@ -78,12 +71,10 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
   };
 
   const handleCheckboxChangeHot = (event) => {
-    // Update state based on checkbox status
     setCheckedHot(event.target.checked);
   };
 
   const handleCheckboxChangeOt = (event) => {
-    // Update state based on checkbox status
     setCheckedOt(event.target.checked);
   };
 
@@ -96,9 +87,9 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
   const fetchData = async () => {
     handleOpen();
     if (data !== 0) {
-      const resposne = await getEmployeeDetails({ iId: data });
-      if (resposne.Status === "Success") {
-        const myObject = JSON.parse(resposne.ResultData);
+      const response = await getEmployeeDetails({ iId: data });
+      if (response.Status === "Success") {
+        const myObject = JSON.parse(response.ResultData);
         setName(myObject?.Table[0]?.sName);
         setCode(myObject?.Table[0]?.sCode);
         setText(myObject?.Table[0]?.sBarcode);
@@ -106,8 +97,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
         setCheckedOt(myObject?.Table[0]?.bOT);
         setSupervisor(myObject?.Table[0]?.iIsSupervisor);
       }
-    }else{
-      handleClear()
+    } else {
+      handleClear();
     }
     handleClose();
   };
@@ -140,8 +131,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
   const handleSave = () => {
     const saveData = {
       iId: data,
-      bHOT: checkedHot? 1 : 0,
-      bOT: checkedOt? 1 : 0,
+      bHOT: checkedHot ? 1 : 0,
+      bOT: checkedOt ? 1 : 0,
       iUser,
       IsSupervisor: supervisor,
     };
@@ -165,8 +156,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
             showConfirmButton: false,
             timer: 1500,
           }).then(() => {
-            handleSubmit()
-            handleAllClear()
+            handleSubmit();
+            handleAllClear();
           });
         }
       }
@@ -181,10 +172,23 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
   };
 
   const downloadQRCode = () => {
-    const qrCodeURL = document
-      .getElementById("qrCodeEl")
-      .toDataURL("image/png")
-      .replace("image/png", "image/octet-stream");
+    const qrCodeElement = qrRef.current.querySelector("canvas");
+    const qrSize = 1000; // QR code size
+    const borderSize = 50; // Border size
+
+    const canvas = document.createElement("canvas");
+    canvas.width = qrSize + 2 * borderSize;
+    canvas.height = qrSize + 2 * borderSize;
+    const context = canvas.getContext("2d");
+
+    // Draw a white background with a white border
+    context.fillStyle = "#FFFFFF";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw the existing QR code onto the new canvas
+    context.drawImage(qrCodeElement, borderSize, borderSize, qrSize, qrSize);
+
+    const qrCodeURL = canvas.toDataURL("image/png", 1.0).replace("image/png", "image/octet-stream");
     let aEl = document.createElement("a");
     aEl.href = qrCodeURL;
     aEl.download = "QR_Code.png";
@@ -194,7 +198,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
   };
 
   const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
-    return actions.some(action => action.iActionId === actionId) ? (
+    return actions.some((action) => action.iActionId === actionId) ? (
       <Button
         onClick={onClick}
         variant="contained"
@@ -218,21 +222,12 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
       ></div>
 
       <Zoom in={isOpen} timeout={isOpen ? 400 : 300}>
-        <div
-          className={`modal ${isOpen ? "modal-open" : ""}`}
-          style={modalStyle}
-        >
+        <div className={`modal ${isOpen ? "modal-open" : ""}`} style={modalStyle}>
           <div className="modal-dialog modal-dialog-centered modal-md">
             <div className="modal-content">
               <form>
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  padding={2}
-                  justifyContent="flex-end"
-                >
-                
-                  {renderButton(8, "Save",handleSave, <SaveIcon />,  )}
+                <Stack direction="row" spacing={1} padding={2} justifyContent="flex-end">
+                  {renderButton(8, "Save", handleSave, <SaveIcon />)}
                   <Button
                     onClick={handleAllClear}
                     variant="contained"
@@ -278,10 +273,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                         <FormControlLabel
                           sx={radioButtonStyle}
                           control={
-                            <Checkbox
-                              checked={checkedHot}
-                              onChange={handleCheckboxChangeHot}
-                            />
+                            <Checkbox checked={checkedHot} onChange={handleCheckboxChangeHot} />
                           }
                           label="HOT"
                         />
@@ -313,12 +305,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                       <FormGroup>
                         <FormControlLabel
                           sx={radioButtonStyle}
-                          control={
-                            <Checkbox
-                              checked={checkedOt}
-                              onChange={handleCheckboxChangeOt}
-                            />
-                          }
+                          control={<Checkbox checked={checkedOt} onChange={handleCheckboxChangeOt} />}
                           label="OT"
                         />
                       </FormGroup>
@@ -349,7 +336,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                       <FormControl>
                         <FormLabel
                           sx={{
-                            fontSize: "14px", // Adjust the font size as needed
+                            fontSize: "14px",
                           }}
                           id="demo-row-radio-buttons-group-label"
                         >
@@ -368,7 +355,6 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                             checked={supervisor === 1}
                             onChange={() => setSupervisor(1)}
                           />
-
                           <FormControlLabel
                             value="N/A"
                             control={<Radio />}
@@ -383,8 +369,8 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                   </MDBRow>
                   <MDBRow className="justify-content-center mb-1">
                     <MDBCol>
-                      <div className="App d-flex justify-content-center">
-                        <QRCode id="qrCodeEl" size={200} value={text} />
+                      <div className="App d-flex justify-content-center" ref={qrRef}>
+                        <QRCode id="qrCodeEl" size={200} value={text} bgColor="#FFFFFF" level="H" />
                       </div>
                       <Button
                         onClick={downloadQRCode}
@@ -405,11 +391,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
       </Zoom>
 
       <Loader open={open} handleClose={handleClose} />
-      <ErrorMessage
-        open={warning}
-        handleClose={handleCloseAlert}
-        message={message}
-      />
+      <ErrorMessage open={warning} handleClose={handleCloseAlert} message={message} />
     </div>
   );
 }
