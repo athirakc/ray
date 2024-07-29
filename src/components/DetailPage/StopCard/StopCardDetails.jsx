@@ -168,6 +168,8 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
               (image) => `${myObject?.sPath}${image}`
             );
             setSelectedImage(fullImagePathArray);
+          }else{
+            setSelectedFiles([])
           }
         }
       } else {
@@ -187,8 +189,22 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   const handleFileChange = (e) => {
     const files = e.target.files;
     const filesArray = Array.from(files);
-    setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+  
+    setSelectedFiles((prevFiles) => {
+      const newFiles = [...prevFiles, ...filesArray];
+      
+      // Ensure no duplicate files by checking names
+      const uniqueFiles = newFiles.filter((file, index, self) =>
+        index === self.findIndex((f) => f.name === file.name)
+      );
+      
+      return uniqueFiles;
+    });
+  
+    // Reset the file input value to allow re-selection of the same file
+    e.target.value = null;
   };
+
 
   const handleSave = async (e) => {
     e.preventDefault();

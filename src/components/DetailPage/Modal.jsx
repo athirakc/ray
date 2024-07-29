@@ -123,6 +123,8 @@ export default function Modal({
 
       if (data?.imageFiles?.length) {
         setSelectedFiles(data?.imageFiles);
+      }else{
+        setSelectedFiles([])
       }
       if (data?.sImages) {
         const imageArray = data?.sImages.split(";");
@@ -130,6 +132,8 @@ export default function Modal({
           (image) => `${data?.sPath}${image}`
         );
         setSelectedImage(fullImagePathArray);
+      }else{
+        setSelectedImage([]);
       }
     } else {
       handleClear();
@@ -147,7 +151,20 @@ export default function Modal({
   const handleFileChange = (e) => {
     const files = e.target.files;
     const filesArray = Array.from(files);
-    setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+  
+    setSelectedFiles((prevFiles) => {
+      const newFiles = [...prevFiles, ...filesArray];
+      
+      // Ensure no duplicate files by checking names
+      const uniqueFiles = newFiles.filter((file, index, self) =>
+        index === self.findIndex((f) => f.name === file.name)
+      );
+      
+      return uniqueFiles;
+    });
+  
+    // Reset the file input value to allow re-selection of the same file
+    e.target.value = null;
   };
 
   const formatDate = (inputDate) => {

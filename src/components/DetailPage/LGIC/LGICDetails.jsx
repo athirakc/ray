@@ -467,7 +467,20 @@ export default function LGICDetails({ id, action, apiName, actions }) {
   const handleFileChange = (e) => {
     const files = e.target.files;
     const filesArray = Array.from(files);
-    setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+  
+    setSelectedFiles((prevFiles) => {
+      const newFiles = [...prevFiles, ...filesArray];
+      
+      // Ensure no duplicate files by checking names
+      const uniqueFiles = newFiles.filter((file, index, self) =>
+        index === self.findIndex((f) => f.name === file.name)
+      );
+      
+      return uniqueFiles;
+    });
+  
+    // Reset the file input value to allow re-selection of the same file
+    e.target.value = null;
   };
 
   const handleRemoveImage1 = (index) => {
@@ -475,6 +488,7 @@ export default function LGICDetails({ id, action, apiName, actions }) {
     updatedFiles.splice(index, 1);
     setSelectedFiles(updatedFiles);
   };
+
   const handleRemoveImage2 = (index) => {
     setSelectedImage((prevFiles) => {
       const updatedFiles = [...prevFiles];
@@ -867,7 +881,7 @@ export default function LGICDetails({ id, action, apiName, actions }) {
                           <VisuallyHiddenInput
                             type="file"
                             multiple
-                            onChange={(e) => handleFileChange(e)}
+                            onChange={handleFileChange}
                           />
                         </Button>
                       </div>
