@@ -257,7 +257,6 @@ export default function SummaryPage() {
     setWarning(true);
   };
 
-
   const handleClose = () => {
     setOpen(false);
   };
@@ -275,11 +274,10 @@ export default function SummaryPage() {
     } else {
       response = await getSummary({ UserId: 0 }, details?.sName);
     }
+
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setData(myObject);
-    }else{
-      setData([])
     }
     handleClose();
   };
@@ -375,69 +373,42 @@ export default function SummaryPage() {
 
   const handleDelete = async () => {
     const ids = selected.join();
-    function checkCondition(iUser, ids) {
-      const result = data.find(
-        (obj) => obj.iUser === iUser && obj.iTransId === Number(ids)
-      );
-      return result !== undefined;
-    }
-    const isMatch = checkCondition(iUser, ids);
-    if (details?.iScreenId === 6 && !isMatch) {
-      Swal.fire({
-        icon: "error",
-        title: "Failure",
-        text: "You Don't Have Access Right!",
-        confirmButtonColor: "#3085d6",
-      });
-    } else {
-      Swal.fire({
-        title: "Are you sure?",
-        text: "You want to delete this!",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes",
-      }).then(async (result) => {
-        if (result.value) {
-          const response = await deleteSummary(
-            {
-              iTransId: ids,
-              UserId: iUser,
-            },
-            details?.sName
-          );
-          if (response?.Status === "Success") {
-            Swal.fire({
-              title: "Deleted",
-              text: "Your file has been deleted!",
-              icon: "success",
-              showConfirmButton: false,
-              timer: 1500,
-            });
-            setSelected([]);
-          } else {
-            Swal.fire({
-              icon: "error",
-              title: "Oops...",
-              text: "Something went wrong!",
-              confirmButtonColor: "#3085d6",
-            });
-          }
-          fetchData();
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You want to delete this!",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+    }).then(async (result) => {
+      if (result.value) {
+        const response = await deleteSummary(
+          {
+            iTransId: ids,
+            UserId: iUser,
+          },
+          details?.sName
+        );
+        if (response?.Status === "Success") {
+          Swal.fire({
+            title: "Deleted",
+            text: "Your file has been deleted!",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          });
+          setSelected([]);
+        } else {
+          setMessage(response?.MessageDescription? response?.MessageDescription : "Something went wrong")
+          handleOpenAlert()
         }
-      });
-    }
+        fetchData();
+      }
+    });
   };
 
   const handleNavigate = () => {
-    const result = data.find((item) => item.iTransId === selected[0]);
-    const result2 = actions.some((item) => item.iActionId === 13);
-    if (result?.iCreatedBy === iUser || result2 || details?.iScreenId === 7) {
-      setNavigate(true);
-    }else{
-       setMessage("Can't edit")
-       handleOpenAlert()
-    }
+    setNavigate(true);
   };
   const handleNewNavigate = () => {
     setSelected([]);
@@ -474,7 +445,7 @@ export default function SummaryPage() {
       </Button>
     ) : null;
   };
-  
+
   return (
     <>
       <Header />
@@ -585,28 +556,18 @@ export default function SummaryPage() {
                           const labelId = `enhanced-table-checkbox-${index}`;
 
                           const handleRowDoubleClick = async (event, iId) => {
-                            const result = data.find((item) => item.iTransId === iId);
-                            const result2 = actions.some((item) => item.iActionId === 13);
                             const hasEdit = actions.some(
                               (action) => action.iActionId === 3
                             );
                             if (hasEdit) {
-                              if(result?.iCreatedBy === iUser || result2 || details?.iScreenId === 7){
-                                setSelected([iId]);
-                                setNavigate(true);
-                              }else{
-                                setMessage("Can't edit")
-                                handleOpenAlert()
-                              }
-                            
-                            }else{
-                              setMessage("Can't edit")
-                              handleOpenAlert()
-                           }
+                              setSelected([iId]);
+                              setNavigate(true);
+                            }
                           };
 
                           return (
                             <TableRow
+                            key={row.iTransId}
                               hover
                               className={`table-row `}
                               onClick={(event) =>
@@ -618,7 +579,7 @@ export default function SummaryPage() {
                               role="checkbox"
                               aria-checked={isItemSelected}
                               tabIndex={-1}
-                              key={row.iTransId}
+                    
                               selected={isItemSelected}
                               sx={{ cursor: "pointer" }}
                             >
@@ -807,10 +768,10 @@ export default function SummaryPage() {
         </Box>
         <Loader open={open} handleClose={handleClose} />
         <ErrorMessage
-        open={warning}
-        handleClose={handleCloseAlert}
-        message={message}
-      />
+          open={warning}
+          handleClose={handleCloseAlert}
+          message={message}
+        />
       </Box>
       <Footer />
     </>
