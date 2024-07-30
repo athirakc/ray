@@ -39,10 +39,15 @@ export default function Label({ actions }) {
     }
   };
 
+
+
   useEffect(() => {
-    const filteredBarTable = barTable.filter(barData =>
-      actions.some(action => action.sReactName.includes(barData.chartName))
-    );
+    const filterBarTable = (barTable, actions) => {
+      return barTable.filter(barItem => 
+        actions.some(action => action.iScreenId === barItem.iScreenId)
+      );
+    };
+    const filteredBarTable = filterBarTable(barTable, actions);
     setFilterData(filteredBarTable);
     if (filteredBarTable.length > 0) {
       handleButtonClick(filteredBarTable[0].Id, filteredBarTable[0].chartType);

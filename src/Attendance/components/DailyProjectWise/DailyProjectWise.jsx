@@ -154,8 +154,8 @@ function DailyProjectWiseReport() {
     { id: 'CheckIn', label: 'Check IN' },
     { id: 'CheckOut', label: 'Check OUT' },
     { id: 'Hours', label: 'Hours' },
-    { id: 'DailyBreakHour', label: 'Daily BreakHour' },
-    { id: 'TotalHour', label: 'Total Hour' },
+    // { id: 'DailyBreakHour', label: 'Daily BreakHour' },
+    // { id: 'TotalHour', label: 'Total Hour' },
     
   ];
   const excelHeaders = [

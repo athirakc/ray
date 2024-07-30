@@ -275,7 +275,6 @@ export default function SummaryPage() {
     } else {
       response = await getSummary({ UserId: 0 }, details?.sName);
     }
-
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setData(myObject);
