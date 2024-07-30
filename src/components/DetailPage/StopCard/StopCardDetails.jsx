@@ -208,7 +208,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (testUser === iUser) {
+
       let fileNames = "";
       let pathUrl = "";
 
@@ -284,8 +284,9 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                 timer: 1500,
               }).then(() => {
                 handleClear();
-              });
+              }); 
             } else {
+              console.log(response);
               Swal.fire({
                 icon: "error",
                 title: `${response?.Status}`,
@@ -298,14 +299,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
       } catch (error) {
         console.error("Error posting data:", error);
       }
-    } else {
-      Swal.fire({
-        icon: "error",
-        title: "Failure",
-        text: "You Don't Have Access Right!",
-        confirmButtonColor: "#3085d6",
-      });
-    }
+
   };
 
   const handleRemoveImage1 = (index) => {
@@ -349,7 +343,6 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   };
 
   const handleDelete = async () => {
-    if (testUser === iUser) {
       Swal.fire({
         title: "Are you sure?",
         text: "You want to delete this!",
@@ -388,14 +381,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
           }
         }
       });
-    } else {
-      Swal.fire({
-        icon: "error",
-        title: "Failure",
-        text: "You Don't Have Access Right!",
-        confirmButtonColor: "#3085d6",
-      });
-    }
+
   };
 
   const handlePages = async (iType, iTransId) => {
