@@ -281,6 +281,7 @@ export default function ProjectSummary() {
 
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
+    setDisplayStart(0)
   };
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
