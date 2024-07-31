@@ -181,6 +181,8 @@ export default function QHSEDetails({ id, action, apiName, actions }) {
               (image) => `${myObject?.Header[0]?.ImagePath}${image}`
             );
             setSelectedImage(fullImagePathArray);
+          }else{
+            setSelectedImage([]);
           }
           setSign(
             `${myObject?.Header[0]?.SignaturePath}${myObject?.Header[0]?.sSignature}` ||

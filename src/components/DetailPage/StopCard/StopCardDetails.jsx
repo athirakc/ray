@@ -169,7 +169,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
             );
             setSelectedImage(fullImagePathArray);
           }else{
-            setSelectedFiles([])
+            setSelectedImage([]);
           }
         }
       } else {
@@ -286,7 +286,6 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                 handleClear();
               }); 
             } else {
-              console.log(response);
               Swal.fire({
                 icon: "error",
                 title: `${response?.Status}`,
@@ -375,7 +374,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
             Swal.fire({
               icon: "error",
               title: "Oops...",
-              text: "Something went wrong!",
+              text: response?.MessageDescription? response?.MessageDescription : "Somthing went erong",
               confirmButtonColor: "#3085d6",
             });
           }

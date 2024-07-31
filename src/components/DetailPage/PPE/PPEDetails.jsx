@@ -148,9 +148,10 @@ export default function PPEDetails({ id, action, apiName, actions }) {
 
   useEffect(() => {
     const fetchData = async () => {
-      handleOpen();
       if (transId !== 0 && apiName) {
+        handleOpen();
         const response = await getDetails({ iTransId: transId }, apiName);
+        handleClose();
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
 
@@ -180,6 +181,8 @@ export default function PPEDetails({ id, action, apiName, actions }) {
               (image) => `${myObject?.Header[0]?.ImagePath}${image}`
             );
             setSelectedImage(fullImagePathArray);
+          }else{
+            setSelectedImage([]);
           }
           setSign(
             `${myObject?.Header[0]?.SignaturePath}${myObject?.Header[0]?.sSignature}` ||
@@ -189,7 +192,7 @@ export default function PPEDetails({ id, action, apiName, actions }) {
       } else {
         handleClear();
       }
-      handleClose();
+ 
     };
     fetchData();
   }, [transId]);
@@ -199,11 +202,12 @@ export default function PPEDetails({ id, action, apiName, actions }) {
       if (project?.iId) {
         handleOpen();
         const response = await projectDetails({ iId: project?.iId });
+        handleClose();
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
           setClient(myObject?.Table[0]?.sClient);
         }
-        handleClose();
+    
       } else {
         setClient("");
         setProjectDes("");
@@ -358,7 +362,7 @@ export default function PPEDetails({ id, action, apiName, actions }) {
 
       setBody(myObject);
     }
-
+    handleClose();
     const currentDate = new Date();
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Months are 0-based
@@ -374,7 +378,7 @@ export default function PPEDetails({ id, action, apiName, actions }) {
     setSelectedFiles([]);
     setSelectedImage([]);
     setSign("");
-    handleClose();
+
   };
 
   const handleChildData = (data, type) => {
@@ -427,13 +431,14 @@ export default function PPEDetails({ id, action, apiName, actions }) {
   const handlePages = async (iType, iTransId) => {
     handleOpen();
     const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 7, iUser });
+    handleClose();
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
     } else {
       setTransId(0);
     }
-    handleClose();
+
   };
 
   const handleFileChange = (e) => {
