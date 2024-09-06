@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { idleTime } from "../../config";
 
 const events = [
   "load",
@@ -9,7 +10,7 @@ const events = [
   "scroll",
   "keypress",
 ];
-const idleTime = 10 * 60 * 1000;
+
 
 // Placeholder for a custom dialog component
 const TimedDialog = ({ onTimeout, onConfirm, isVisible }) => {

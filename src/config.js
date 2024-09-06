@@ -7,6 +7,7 @@ export let secondaryColorTheme = "#1b77e9"
 export let buttonColors = "#ffff"
 export let inputButtonColor = "#0133c1"
 export let imageIcon = null
+export let idleTime = null
 
 
 
@@ -19,6 +20,7 @@ export const loadConfig = async () => {
   baseUrl = config.baseUrl;
   baseUrlWEB = config.baseUrlWEB
   imageIcon = config.loginLogo;
+  idleTime = config.idleTime
 }
 
 
