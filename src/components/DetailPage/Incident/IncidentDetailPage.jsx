@@ -698,7 +698,7 @@ export default function IncidentDetailPage({ id, action, apiName, actions }) {
                             size="small"
                             autoComplete="off"
                             rows={2}
-                            maxLength={500}
+                            maxLength={1200}
                             onChange={(e) => setDescriptionInc(e.target.value)}
                             value={descriptionInc}
                             labelStyle={{
