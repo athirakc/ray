@@ -212,7 +212,7 @@ export default function TBTTable4Modal({
                         autoComplete="off"
                         label="Enter control *"
                         rows={2}
-                        maxLength={800}
+                        maxLength={1500}
                         onChange={(e) => setControl(e.target.value)}
                         labelStyle={{
                           fontSize: "15px",
