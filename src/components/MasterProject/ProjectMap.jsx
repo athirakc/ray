@@ -63,7 +63,7 @@ const ProjectMap = ({ location, handleLocation }) => {
         center={position.length === 2 ? position : [0, 0]}
         zoom={position.length === 2 ? 13 : 2}
         style={{
-          height: "455px",
+          height: "507px",
           width: "100%",
           borderRadius: 5,
           overflow: "hidden",

@@ -330,3 +330,15 @@ export const getProjectSummary = async (payload) => {
       return error?.response?.data
     }
   };
+
+    export const GetAllEmployee = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrlWEB}GetAllEmployee`, {
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('GetAllEmployee',error);
+      return error?.response?.data
+    }
+  };

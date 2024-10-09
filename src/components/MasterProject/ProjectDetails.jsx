@@ -30,6 +30,7 @@ import { buttonColors, secondaryColorTheme } from "../../config";
 import Swal from "sweetalert2";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import {
+  GetAllEmployee,
   getCompany,
   getPayGroup,
   getProjectDelete,
@@ -71,6 +72,7 @@ export default function ProjectDetails({ id, action, actions }) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [description, setDescription] = useState("");
+  const [manager, setManager] = useState("");
   const [payGroup, setPayGroup] = useState("");
   const [supervisor, setSupervisor] = useState("");
   const [appDate, setAppDate] = useState(null);
@@ -103,6 +105,14 @@ export default function ProjectDetails({ id, action, actions }) {
           setName(myObject?.Table[0]?.sName);
           setCode(myObject?.Table[0]?.sCode);
           setDescription(myObject?.Table[0]?.sDescription);
+          setManager(
+            myObject?.Table[0]?.iManager
+              ? {
+                  sName: myObject?.Table[0]?.Manager,
+                  iId: myObject?.Table[0]?.iManager,
+                }
+              : ""
+          );
           setPayGroup(
             myObject?.Table[0]?.iPayGroup
               ? {
@@ -173,20 +183,20 @@ export default function ProjectDetails({ id, action, actions }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if(email){
+    if (email) {
       const emailRegex =
-      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
-    let emptyFields = [];
-    if (!emailRegex.test(email)) emptyFields.push("Invalid Email");
+      let emptyFields = [];
+      if (!emailRegex.test(email)) emptyFields.push("Invalid Email");
 
-    if (emptyFields.length > 0) {
-      handleOpenAlert();
-      setMessage(`${emptyFields.join(", ")}.`);
-      return;
+      if (emptyFields.length > 0) {
+        handleOpenAlert();
+        setMessage(`${emptyFields.join(", ")}.`);
+        return;
+      }
     }
-    }
-  
+
     const updatedData = {
       iId: transId,
       sName: name,
@@ -202,6 +212,7 @@ export default function ProjectDetails({ id, action, actions }) {
       sClient: client,
       iPayGroup: payGroup?.iId,
       Lan_Long: mapLocation,
+      iManager: manager?.iId || 0,
     };
     try {
       Swal.fire({
@@ -256,6 +267,7 @@ export default function ProjectDetails({ id, action, actions }) {
     setCompany("");
     setStatus("");
     setClient(" ");
+    setManager(" ");
     setTransId(0);
     setMapLocation(null);
   };
@@ -299,8 +311,16 @@ export default function ProjectDetails({ id, action, actions }) {
     });
   };
 
-  const renderButton = (actionId, label, onClick, icon, disabled = false,type, style = buttonStyle) => {
-    return actions.some(action => action.iActionId === actionId) ? (
+  const renderButton = (
+    actionId,
+    label,
+    onClick,
+    icon,
+    disabled = false,
+    type,
+    style = buttonStyle
+  ) => {
+    return actions.some((action) => action.iActionId === actionId) ? (
       <Button
         onClick={onClick}
         type={type}
@@ -334,10 +354,15 @@ export default function ProjectDetails({ id, action, actions }) {
             ></Typography>
           </Box>
           <Box>
-          
-            { renderButton(2, "New", handleClear, <AddIcon />)}
-      {renderButton(8, "Save",null, <SaveIcon />,null, "submit"  )}
-      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, transId === 0 )}
+            {renderButton(2, "New", handleClear, <AddIcon />)}
+            {renderButton(8, "Save", null, <SaveIcon />, null, "submit")}
+            {renderButton(
+              4,
+              "Delete",
+              handleDelete,
+              <DeleteIcon />,
+              transId === 0
+            )}
 
             <Button
               onClick={action}
@@ -495,6 +520,17 @@ export default function ProjectDetails({ id, action, actions }) {
                             setValue={setCompany}
                             apiName={getCompany}
                             field="Company"
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="6" md="6" sm="12" xs="12">
+                        <div className="mb-3">
+                          <AutoComplete5
+                            id="form6Example4"
+                            value={manager}
+                            setValue={setManager}
+                            apiName={GetAllEmployee}
+                            field="Manager"
                           />
                         </div>
                       </MDBCol>

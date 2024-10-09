@@ -53,7 +53,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
   const [checkedHot, setCheckedHot] = useState(false);
   const [checkedOt, setCheckedOt] = useState(false);
   const [supervisor, setSupervisor] = useState(null);
-
+  const [officeStaff, setOfficeStaff] = useState(false)
   const [open, setOpen] = useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
@@ -78,6 +78,10 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
     setCheckedOt(event.target.checked);
   };
 
+  const handleCheckboxOfficeStaff = (event) => {
+    setOfficeStaff(event.target.checked);
+  };
+
   const modalStyle = {
     display: isOpen ? "block" : "none",
   };
@@ -96,6 +100,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
         setCheckedHot(myObject?.Table[0]?.bHOT);
         setCheckedOt(myObject?.Table[0]?.bOT);
         setSupervisor(myObject?.Table[0]?.iIsSupervisor);
+        setOfficeStaff(myObject?.Table[0]?.iIsOfficeStaff);
       }
     } else {
       handleClear();
@@ -121,6 +126,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
     setCheckedHot(false);
     setCheckedOt(false);
     setSupervisor(null);
+    setOfficeStaff(false);
   };
 
   const handleAllClear = () => {
@@ -133,6 +139,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
       iId: data,
       bHOT: checkedHot ? 1 : 0,
       bOT: checkedOt ? 1 : 0,
+      IsOfficeStaff: officeStaff? 1 : 0,
       iUser,
       IsSupervisor: supervisor,
     };
@@ -310,6 +317,7 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                         />
                       </FormGroup>
                     </MDBCol>
+                 
                   </MDBRow>
                   <MDBRow className="mb-4">
                     <MDBCol>
@@ -333,6 +341,17 @@ export default function EmployeeModal({ isOpen, data, handleCloseModal, handleSu
                       />
                     </MDBCol>
                     <MDBCol>
+                      <FormGroup>
+                        <FormControlLabel
+                          sx={radioButtonStyle}
+                          control={<Checkbox checked={officeStaff} onChange={handleCheckboxOfficeStaff} />}
+                          label="Office Staff"
+                        />
+                      </FormGroup>
+                    </MDBCol>
+                  </MDBRow>
+                  <MDBRow className="mb-4">
+                  <MDBCol>
                       <FormControl>
                         <FormLabel
                           sx={{
