@@ -321,7 +321,7 @@ export default function MCCDetails({ id, action, apiName, actions }) {
         formData.append(`imageFiles[${index}]`, file);
       });
     }
-
+    
     try {
       Swal.fire({
         title: "Are you sure?",

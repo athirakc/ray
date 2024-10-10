@@ -89,7 +89,7 @@ function Header() {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
-  const screenIdsAttendance = ["16", "42", "23", "38", "40", "17"]; //menu.iType===2
+  const screenIdsAttendance = ["16", "42", "23", "38", "40", "17","74","75"]; //menu.iType===2
   const handleClickEvent = async (menu) => {
     if (menu.iType == "1") {
       navigate("/summary", { state: menu });

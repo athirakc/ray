@@ -40,6 +40,10 @@ import exportToExcelForm from "../DashBoard/ExcelFunction/ExcelFunction";
 import Footer from "../Footer/Footer";
 import { getActionBasedOnuser } from "../../api/settingsApi";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
+import PTICDetails from "../DetailPage/PTIC/PTICDetails";
+import FEILDetails from "../DetailPage/FEIL/FEILDetails";
+import AccommodationDetails from "../DetailPage/Accommodation/AccommodationDetails";
+import HSEInductionDetails from "../DetailPage/HSEInduction/HSEInductionDetails";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -124,7 +128,8 @@ function EnhancedTableHead(props) {
             header !== "iUser" &&
             header !== "Status" &&
             header !== "sStatus" &&
-            header !== "iCreatedBy"
+            header !== "iCreatedBy"&&
+            header !== 'sName'
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -446,6 +451,8 @@ export default function SummaryPage() {
     ) : null;
   };
 
+  // console.log('details',details);
+
   return (
     <>
       <Header />
@@ -603,7 +610,8 @@ export default function SummaryPage() {
                                   column !== "iUser" &&
                                   column !== "Status" &&
                                   column !== "sStatus" &&
-                                  column !== "iCreatedBy"
+                                  column !== "iCreatedBy"&&
+                                  column !== 'sName'
                                 ) {
                                   return (
                                     <>
@@ -762,7 +770,35 @@ export default function SummaryPage() {
                   apiName={details?.sName}
                   actions={actions}
                 />
-              ) : null}
+              ):details?.iScreenId === 70 ? (
+                <PTICDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                  actions={actions}
+                />
+              ):details?.iScreenId === 71 ? (
+                <FEILDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                  actions={actions}
+                />
+              ):details?.iScreenId === 72 ? (
+                <HSEInductionDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                  actions={actions}
+                />
+              ):details?.iScreenId === 73 ? (
+                <AccommodationDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                  actions={actions}
+                />
+              ): null}
             </>
           )}
         </Box>

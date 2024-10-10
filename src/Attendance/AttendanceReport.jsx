@@ -7,6 +7,8 @@ import MonthlySummaryProjectWise from './components/MonthlySummary/MonthlySummar
 import MonthlyMasterProjectWise from './components/MonthlyMaster/MonthlyMasterProjectWise';
 import MontlyAttendanceProjectWise from './components/MonthlyProjectWise/MontlyAttendanceProjectWise';
 import Footer from '../components/Footer/Footer';
+import ManagerWiseReport from './components/ManagerWise/ManagerWiseReport';
+import AbsenteeReports from './components/ManagerAbsentees/AbsenteeReports';
 
 
 
@@ -22,6 +24,8 @@ function AttendanceReport() {
     }
   }, [pageTitle, navigate]);
 
+  console.log('m1',pageTitle);
+
   return (
     
    
@@ -33,6 +37,8 @@ function AttendanceReport() {
         pageTitle.iScreenId === 38 ? <MonthlySummaryProjectWise /> : 
         pageTitle.iScreenId === 40 ? <MonthlyMasterProjectWise /> : 
         pageTitle.iScreenId === 23 ? <MontlyAttendanceProjectWise/> : 
+        pageTitle.iScreenId === 74 ? <ManagerWiseReport/> : 
+        pageTitle.iScreenId === 75 ? <AbsenteeReports/> : 
 
               null
       )}

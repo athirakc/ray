@@ -152,7 +152,6 @@ export default function QHSEDetails({ id, action, apiName, actions }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
-
           setBody(myObject?.Body?.filter((item) => item.iType === 1));
           setBody2(myObject?.Body?.filter((item) => item.iType === 2));
           setDocNo(myObject?.Header[0]?.sDocNo || "");
