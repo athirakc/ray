@@ -284,7 +284,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
             };
         });
 
-        console.log('updated child',updatedChildData);
+        
 
         if(mobile.length >= 15){
             handleOpenAlert();

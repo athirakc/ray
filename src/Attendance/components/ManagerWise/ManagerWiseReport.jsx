@@ -97,8 +97,8 @@ function ManagerWiseReport() {
       ToDate: initialToDate.toISOString().split("T")[0],
       sEmp: "",
       sProj: "",
-      iProject: null,
-      iEmployee:null
+      iProject: 0,
+      iEmployee:0
     };
   };
 

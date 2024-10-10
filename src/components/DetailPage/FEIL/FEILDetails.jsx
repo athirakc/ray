@@ -166,7 +166,6 @@ export default function FEILDetails({ id, action, apiName, actions }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
-          console.log('FEIL obj',myObject);
           setBody(myObject?.Body);
           setDocNo(myObject?.Header[0]?.sDocNo || "");
           setTransId(myObject?.Header[0]?.iTransId || "");

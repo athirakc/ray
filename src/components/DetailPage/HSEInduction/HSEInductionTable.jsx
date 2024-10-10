@@ -17,7 +17,7 @@ const checkboxStyle = {
 
 export default function HSEInductionTable({ data, handleChildData, name, setFeedback, feedback }) {
   const [tableData, setTableData] = React.useState([]);
-  console.log('data',data);
+
 
   React.useEffect(() => {
     handleChildData(tableData, 1);
