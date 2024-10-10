@@ -208,3 +208,36 @@ export const ChatSummary = async ( {displayLength,
     console.log('ChatDetails',error);
   }
 };
+
+// Manager-Wise-Project Reports
+
+export const Manager_wise_Project_Web = async ({FromDate,ToDate,iUser,iProject,iEmployee}) => {
+console.log('ids',FromDate,ToDate,iUser,iProject,iEmployee);
+  try {
+    const response = await axios.get(`${baseUrlWEB}Manager_ProjectWiseAttendanceReport?FromDate=${FromDate}&ToDate=${ToDate}&iUser=${iUser}&iProject=${iProject}&iEmployee=${iEmployee}`);
+    return response?.data;
+  } catch (error) {
+    console.log('Manager_wise_Project_Web',error);
+  }
+};
+export const VerifyProjectAccess_Web = async ({iUser,iProject}) => {
+
+  console.log('api details',iUser,iProject);
+  try {
+    const response = await axios.get(`${baseUrlWEB}VerifyProjectAccess?iUser=${iUser}&iProject=${iProject}`);
+    return response?.data;
+  } catch (error) {
+    console.log('VerifyProjectAccess_Web',error);
+  }
+};
+
+
+//Absentees Reports
+export const AbsenteesReport = async ({FromDate,ToDate,iEmployee,iType,searchKey}) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}AbsenteeReport?FromDate=${FromDate}&ToDate=${ToDate}&iEmployee=${iEmployee}&iType=${iType}&Search=${searchKey}`);
+    return response?.data;
+  } catch (error) {
+    console.log('AbsenteesReport',error);
+  }
+};

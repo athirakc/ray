@@ -301,4 +301,71 @@ export const getLogin = async (payload) => {
   };
 
 
-  
+  // PTIC section
+
+  export const postPTIC= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostPTIC`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostPTIC',error);
+    }
+  };
+
+  // FEIL section
+
+  export const GetContents = async () => {
+    try {
+      const response = await axios.get(`${baseUrl}GetContents`);
+      return response?.data;
+    } catch (error) {
+      console.log('GetContents',error);
+    }
+  };
+
+  export const postFEIL= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostFEIl`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostFEIl',error);
+    }
+  };
+
+  // Accomadation and Caption section
+
+  export const postAccommodation= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostAccommodation`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostAccommodation',error);
+    }
+  };
+
+  // HSE Induction section 
+
+  export const postHSEInduction= async (payload) => {
+    try {
+      const response = await axios.post(`${baseUrl}PostHSEInduction`, payload, {
+        headers: {
+          "Content-type": "multipart/form-data",
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('PostHSEInduction',error);
+    }
+  };
