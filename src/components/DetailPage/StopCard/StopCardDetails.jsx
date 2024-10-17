@@ -112,7 +112,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   const details = locations?.state;
 
   const suggestionType = [
-    { iId: 1, sName: "Stop Card" },
+    { iId: 1, sName: "Stop card/ Positive observation" },
     { iId: 2, sName: "Near Miss" },
   ];
 
@@ -582,7 +582,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                           <TextField
                             // readonly={iUser !== testUser}
 
-                            label="Stop card/ Positive observation"
+                            label="Type"
                             {...params}
                             inputProps={{
                               ...params.inputProps,
