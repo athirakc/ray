@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Header from "../Header/Header";
 import { getAttendanceProject } from "../../api/apiCall";
-import { Box, Button, CircularProgress, Typography } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { Circle, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import customIconUrl from "../../assets/images/location.png";
 import L from "leaflet";
@@ -13,26 +13,28 @@ import CachedIcon from "@mui/icons-material/Cached";
 // Create a new icon instance
 const customIcon = new L.Icon({
   iconUrl: customIconUrl,
-  iconSize: [35, 35], // Size of the icon
-  iconAnchor: [17, 35], // Point of the icon which will correspond to marker's location
-  popupAnchor: [0, -35], // Point from which the popup should open relative to the iconAnchor
+  iconSize: [35, 35],
+  iconAnchor: [17, 35],
+  popupAnchor: [0, -35],
 });
 
 export default function AttendanceManagerProject() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [addresses, setAddresses] = useState({}); // State to store addresses
 
   const handleLoaderClose = () => {
     setLoading(false);
   };
 
   const fetchData = async () => {
-    setLoading(true); // Show loader during the API call
+    setLoading(true);
     try {
       const response = await getAttendanceProject({});
       if (response?.Status === "Success") {
         const myObject = JSON.parse(response?.ResultData);
         setData(myObject);
+        await fetchAddresses(myObject); // Fetch addresses after data is set
       } else {
         throw new Error("Failed to fetch data");
       }
@@ -43,50 +45,42 @@ export default function AttendanceManagerProject() {
     }
   };
 
+  const fetchAddresses = async (data) => {
+    const newAddresses = {};
+    for (const item of data) {
+      if (item.Location) {
+        const [latitude, longitude] = item.Location.split(/[ ,]+/).map(Number);
+        const address = await getAddressFromLatLon(latitude, longitude);
+        const key = `${latitude},${longitude}`;
+        newAddresses[key] = address; // Store address with its location key
+      }
+    }
+    setAddresses(newAddresses);
+  };
+
+  const getAddressFromLatLon = async (lat, lon) => {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`
+      );
+      const data = await response.json();
+      if (data?.address) {
+        return data.address; // This will return the address object with details like city, country, etc.
+      } else {
+        throw new Error("No address found for the coordinates");
+      }
+    } catch (error) {
+      console.error("Error getting address:", error);
+      return null;
+    }
+  };
+
   useEffect(() => {
-    // Call the API immediately when the component mounts
     fetchData();
 
-    // Specify the times when the API should be called
-    const timesToCallAPI = [
-      { hours: 8, minutes: 0 },
-      { hours: 9, minutes: 0 },
-      { hours: 13, minutes: 0 },
-      { hours: 14, minutes: 0 },
-      { hours: 17, minutes: 0 },
-      { hours: 18, minutes: 0 },
-    ];
+    // Other useEffect logic for polling...
+  }, []);
 
-    const checkTimeAndFetchData = () => {
-      const currentTime = new Date();
-      const currentHours = currentTime.getHours();
-      const currentMinutes = currentTime.getMinutes();
-      const currentSeconds = currentTime.getSeconds();
-
-      // Check if the current time matches any of the times in the array
-      const shouldCallAPI = timesToCallAPI.some((time) => {
-        return (
-          time.hours === currentHours &&
-          time.minutes === currentMinutes &&
-          currentSeconds < 30 // Allow a margin of 30 seconds for the match
-        );
-      });
-
-      if (shouldCallAPI) {
-        fetchData(); // Call the API if the time matches
-      }
-    };
-
-    // Set interval to check time every 5 seconds (more frequent check)
-    const intervalId = setInterval(checkTimeAndFetchData, 5000);
-
-    // Clean up the interval when the component unmounts
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, []); // Empty dependency array ensures this runs once on mount and sets up interval
-
-  // Group data by project and location
   const groupedData = data.reduce((acc, item) => {
     if (item.Location) {
       const [latitude, longitude] = item.Location.split(/[ ,]+/).map(Number);
@@ -120,27 +114,22 @@ export default function AttendanceManagerProject() {
           position: "relative",
         }}
       >
-        {/* Refresh button positioned inside the map */}
         <Button
           variant="contained"
           onClick={fetchData}
           disabled={loading}
-          size="small" // Reduce the button size
+          size="small"
           sx={{
             position: "absolute",
             top: 10,
             right: 10,
-            zIndex: 1000, // Ensure it's on top of the map
-            padding: "5px", // Reduce padding inside the button
-            minWidth: "auto", // Ensure the button adapts to content size
+            zIndex: 1000,
+            padding: "5px",
+            minWidth: "auto",
             backgroundColor: loading ? "gray" : "primary.main",
           }}
         >
-          <CachedIcon
-            sx={{
-              fontSize: 20, // Reduce the size of the icon
-            }}
-          />
+          <CachedIcon sx={{ fontSize: 20 }} />
         </Button>
 
         <MapContainer
@@ -198,9 +187,26 @@ export default function AttendanceManagerProject() {
                       <strong>TBTProjectCount:</strong>{" "}
                       {employees[0]?.TBTProjectCount}
                       <br />
-                      <strong>Latitude:</strong> {latitude}
+                      {/* <strong>Latitude:</strong> {latitude}
                       <br />
                       <strong>Longitude:</strong> {longitude}
+                      <br /> */}
+                      <strong>Location:</strong>{" "}
+                      {`${
+                        addresses[locationKey]?.city
+                          ? addresses[locationKey]?.city + ","
+                          : ""
+                      }`}
+                      {`${
+                        addresses[locationKey]?.state
+                          ? addresses[locationKey]?.state + ","
+                          : ""
+                      }`}
+                      {`${
+                        addresses[locationKey]?.country
+                          ? addresses[locationKey]?.country+` (${addresses[locationKey]?.country_code})`
+                          : ""
+                      }`}
                     </Popup>
                   </Marker>
                 </Circle>

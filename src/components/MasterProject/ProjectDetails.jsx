@@ -455,6 +455,7 @@ export default function ProjectDetails({ id, action, actions }) {
                             setValue={setPayGroup}
                             apiName={getPayGroup}
                             field="PayGroup"
+                            required={true}
                           />
                         </div>
                       </MDBCol>
@@ -466,6 +467,7 @@ export default function ProjectDetails({ id, action, actions }) {
                             setValue={setSupervisor}
                             apiName={getSupervisor}
                             field="Supervisor"
+                            required={true}
                           />
                         </div>
                       </MDBCol>
@@ -531,6 +533,7 @@ export default function ProjectDetails({ id, action, actions }) {
                             setValue={setManager}
                             apiName={GetAllEmployee}
                             field="Manager"
+                            required={false}
                           />
                         </div>
                       </MDBCol>

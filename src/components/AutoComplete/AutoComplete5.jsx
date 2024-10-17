@@ -2,7 +2,7 @@ import { Autocomplete, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import Loader from "../Loader/Loader";
 
-export default function AutoComplete5({ value, apiName, setValue, field }) {
+export default function AutoComplete5({ value, apiName, setValue, field, required }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = useState("");
@@ -79,7 +79,7 @@ export default function AutoComplete5({ value, apiName, setValue, field }) {
         )}
         renderInput={(params) => (
           <TextField
-            required
+            required={required}
             label={field}
             {...params}
             inputProps={{

@@ -107,12 +107,19 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   const [transId, setTransId] = useState(id);
   const [testUser, setTestUser] = useState(0);
   const [docNo, setDocNo] = useState("");
+  const [nearMiss, setNearMiss] = useState(0);
   const locations = useLocation();
   const details = locations?.state;
 
   const suggestionType = [
     { iId: 1, sName: "Stop Card" },
-    { iId: 2, sName: "Near MIss" },
+    { iId: 2, sName: "Near Miss" },
+  ];
+
+  const suggestionNearMiss = [
+    { iId: 1, sName: "Unsafe Act" },
+    { iId: 2, sName: "Unsafe Condition" },
+    { iId: 3, sName: "Violation" },
   ];
   const handleImageClick = (index, types) => {
     setType(types);
@@ -141,8 +148,12 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
           const result = suggestionType.find(
             (item) => item.iId === myObject?.iType
           );
+
+          const stopCardResult = suggestionNearMiss.find(
+            (item) => item.iId === myObject?.iSafety
+          );
           setDocNo(myObject?.sDocNo);
-          setType(result);
+          setType(result);  
           setProject({ sName: myObject?.Project, iId: myObject?.iProject });
           setProjectCode(myObject?.sProjectCode);
           setLocation(myObject?.sLocation);
@@ -168,7 +179,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
               (image) => `${myObject?.sPath}${image}`
             );
             setSelectedImage(fullImagePathArray);
-          }else{
+          } else {
             setSelectedImage([]);
           }
         }
@@ -189,116 +200,113 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   const handleFileChange = (e) => {
     const files = e.target.files;
     const filesArray = Array.from(files);
-  
+
     setSelectedFiles((prevFiles) => {
       const newFiles = [...prevFiles, ...filesArray];
-      
+
       // Ensure no duplicate files by checking names
-      const uniqueFiles = newFiles.filter((file, index, self) =>
-        index === self.findIndex((f) => f.name === file.name)
+      const uniqueFiles = newFiles.filter(
+        (file, index, self) =>
+          index === self.findIndex((f) => f.name === file.name)
       );
-      
+
       return uniqueFiles;
     });
-  
+
     // Reset the file input value to allow re-selection of the same file
     e.target.value = null;
   };
 
-
   const handleSave = async (e) => {
     e.preventDefault();
 
-      let fileNames = "";
-      let pathUrl = "";
+    let fileNames = "";
+    let pathUrl = "";
 
-      if (selectedImage && selectedImage.length) {
-        fileNames = selectedImage
-          .map((url) => url.substring(url.lastIndexOf("/") + 1))
-          .join(";");
+    if (selectedImage && selectedImage.length) {
+      fileNames = selectedImage
+        .map((url) => url.substring(url.lastIndexOf("/") + 1))
+        .join(";");
 
-        const baseUrl = new URL(selectedImage[0]);
-        baseUrl.pathname = baseUrl.pathname.substring(
-          0,
-          baseUrl.pathname.lastIndexOf("/") + 1
-        );
-        pathUrl = baseUrl.href;
-      }
-      const filenames = selectedFiles?.map((file) => file.name);
-      const filenamesString = filenames?.join(";");
-      const newFileName =
-        fileNames +
-        (fileNames && filenamesString
-          ? ";" + filenamesString
-          : filenamesString);
-      const currentDate = new Date();
-      const year = currentDate.getFullYear();
-      const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Adding 1 because month index starts from 0
-      const day = String(currentDate.getDate()).padStart(2, "0");
+      const baseUrl = new URL(selectedImage[0]);
+      baseUrl.pathname = baseUrl.pathname.substring(
+        0,
+        baseUrl.pathname.lastIndexOf("/") + 1
+      );
+      pathUrl = baseUrl.href;
+    }
+    const filenames = selectedFiles?.map((file) => file.name);
+    const filenamesString = filenames?.join(";");
+    const newFileName =
+      fileNames +
+      (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
+    const currentDate = new Date();
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, "0"); // Adding 1 because month index starts from 0
+    const day = String(currentDate.getDate()).padStart(2, "0");
 
-      const formattedDate = `${year}-${month}-${day}`;
+    const formattedDate = `${year}-${month}-${day}`;
 
-      const updatedData = {
-        iTransId: transId,
-        Project: project?.iId,
-        ProjectCode: projectCode,
-        Location: location,
-        UserId: iUser,
-        Activity: activity,
-        CorrectiveAction: corrective,
-        Observation: observation,
-        iObserver: observer?.iId,
-        Images: newFileName,
-        iType: type?.iId,
-        DocDate: formattedDate,
-      };
-      const formData = new FormData();
+    const updatedData = {
+      iTransId: transId,
+      Project: project?.iId,
+      ProjectCode: projectCode,
+      Location: location,
+      UserId: iUser,
+      Activity: activity,
+      CorrectiveAction: corrective,
+      Observation: observation,
+      iObserver: observer?.iId,
+      Images: newFileName,
+      iType: type?.iId,
+      DocDate: formattedDate,
+    };
+    const formData = new FormData();
 
-      formData.append("data", JSON.stringify(updatedData));
+    formData.append("data", JSON.stringify(updatedData));
 
-      if (selectedFiles && selectedFiles.length) {
-        selectedFiles.forEach((file, index) => {
-          formData.append(`imageFiles[${index}]`, file);
-        });
-      }
+    if (selectedFiles && selectedFiles.length) {
+      selectedFiles.forEach((file, index) => {
+        formData.append(`imageFiles[${index}]`, file);
+      });
+    }
 
-      try {
-        Swal.fire({
-          title: "Are you sure?",
-          text: "You want to Save this!",
-          showCancelButton: true,
-          confirmButtonColor: "#3085d6",
-          cancelButtonColor: "#d33",
-          confirmButtonText: "Yes",
-        }).then(async (result) => {
-          if (result.value) {
-            handleOpen();
-            const response = await postStopCard(formData);
-            handleClose();
-            if (response?.Status === "Success") {
-              Swal.fire({
-                title: "Saved",
-                text: "Your file has been Saved!",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                handleClear();
-              }); 
-            } else {
-              Swal.fire({
-                icon: "error",
-                title: `${response?.Status}`,
-                text: `${response?.MessageDescription}`,
-                confirmButtonColor: "#3085d6",
-              });
-            }
+    try {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You want to Save this!",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes",
+      }).then(async (result) => {
+        if (result.value) {
+          handleOpen();
+          const response = await postStopCard(formData);
+          handleClose();
+          if (response?.Status === "Success") {
+            Swal.fire({
+              title: "Saved",
+              text: "Your file has been Saved!",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(() => {
+              handleClear();
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: `${response?.Status}`,
+              text: `${response?.MessageDescription}`,
+              confirmButtonColor: "#3085d6",
+            });
           }
-        });
-      } catch (error) {
-        console.error("Error posting data:", error);
-      }
-
+        }
+      });
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
   };
 
   const handleRemoveImage1 = (index) => {
@@ -320,7 +328,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
       iTransId: 0,
       iType: 3,
       iForm: 3,
-      iUser
+      iUser,
     });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
@@ -342,50 +350,56 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   };
 
   const handleDelete = async () => {
-      Swal.fire({
-        title: "Are you sure?",
-        text: "You want to delete this!",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes",
-      }).then(async (result) => {
-        if (result.value) {
-          handleOpen();
-          const response = await deleteSummary(
-            {
-              iTransId: transId,
-              UserId: iUser,
-            },
-            details?.sName
-          );
-          handleClose();
-          if (response?.Status === "Success") {
-            Swal.fire({
-              title: "Deleted",
-              text: "Your file has been deleted!",
-              icon: "success",
-              showConfirmButton: false,
-              timer: 1500,
-            }).then(() => {
-              handleClear();
-            });
-          } else {
-            Swal.fire({
-              icon: "error",
-              title: "Oops...",
-              text: response?.MessageDescription? response?.MessageDescription : "Somthing went erong",
-              confirmButtonColor: "#3085d6",
-            });
-          }
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You want to delete this!",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+    }).then(async (result) => {
+      if (result.value) {
+        handleOpen();
+        const response = await deleteSummary(
+          {
+            iTransId: transId,
+            UserId: iUser,
+          },
+          details?.sName
+        );
+        handleClose();
+        if (response?.Status === "Success") {
+          Swal.fire({
+            title: "Deleted",
+            text: "Your file has been deleted!",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          }).then(() => {
+            handleClear();
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: response?.MessageDescription
+              ? response?.MessageDescription
+              : "Somthing went erong",
+            confirmButtonColor: "#3085d6",
+          });
         }
-      });
-
+      }
+    });
   };
 
   const handlePages = async (iType, iTransId) => {
     handleOpen();
-    const response = await getPrev_NextDocNo({ iTransId, iType, iForm: 3, iUser });
+    const response = await getPrev_NextDocNo({
+      iTransId,
+      iType,
+      iForm: 3,
+      iUser,
+    });
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setTransId(myObject[0]?.iTransId);
@@ -404,8 +418,16 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
     },
   });
 
-  const renderButton = (actionId, label, onClick, icon, disabled = false,type, style = buttonStyle) => {
-    return actions.some(action => action.iActionId === actionId) ? (
+  const renderButton = (
+    actionId,
+    label,
+    onClick,
+    icon,
+    disabled = false,
+    type,
+    style = buttonStyle
+  ) => {
+    return actions.some((action) => action.iActionId === actionId) ? (
       <Button
         onClick={onClick}
         type={type}
@@ -418,7 +440,6 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
       </Button>
     ) : null;
   };
-
 
   return (
     <>
@@ -442,12 +463,27 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
             </Typography>
           </Box>
           <Box>
-          
-            { renderButton(2, "New", handleClear, <AddIcon />)}
-      {renderButton(8, "Save",null, <SaveIcon />,null, "submit"  )}
-      {renderButton(4, "Delete", handleDelete, <DeleteIcon />, transId === 0 )}
-      {renderButton(9, "Prev",()=>handlePages(1, transId), <ArrowCircleLeftIcon />,  )}
-      {renderButton(10, "Next", ()=>handlePages(2, transId), <ArrowCircleRightIcon />, )}
+            {renderButton(2, "New", handleClear, <AddIcon />)}
+            {renderButton(8, "Save", null, <SaveIcon />, null, "submit")}
+            {renderButton(
+              4,
+              "Delete",
+              handleDelete,
+              <DeleteIcon />,
+              transId === 0
+            )}
+            {renderButton(
+              9,
+              "Prev",
+              () => handlePages(1, transId),
+              <ArrowCircleLeftIcon />
+            )}
+            {renderButton(
+              10,
+              "Next",
+              () => handlePages(2, transId),
+              <ArrowCircleRightIcon />
+            )}
 
             <Button
               onClick={action}
@@ -561,6 +597,78 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                       />
                     </div>
                   </MDBCol>
+                  {/* {type?.iId === 2 ? (
+                    <MDBCol lg="3" md="4" sm="6" xs="12">
+                      <div className="mb-3">
+                        <Autocomplete
+                          id={`size-small-filled-assetType`}
+                          size="small"
+                          value={nearMiss || ""}
+                          onChange={(event, newValue) => {
+                            setNearMiss(newValue);
+                          }}
+                          options={suggestionNearMiss.map((data) => ({
+                            sName: data?.sName,
+                            iId: data?.iId,
+                          }))}
+                          filterOptions={(options, { inputValue }) => {
+                            return options.filter((option) =>
+                              option.sName
+                                .toLowerCase()
+                                .includes(inputValue.toLowerCase())
+                            );
+                          }}
+                          autoHighlight
+                          getOptionLabel={(option) =>
+                            option && option.sName ? option.sName : ""
+                          }
+                          renderOption={(props, option) => (
+                            <li {...props}>
+                              <div
+                                className=""
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  width: "100%",
+                                }}
+                              >
+                                <Typography
+                                  style={{
+                                    marginRight: "auto",
+                                    fontSize: "12px",
+                                    fontWeight: "normal",
+                                  }}
+                                >
+                                  {option.sName}
+                                </Typography>
+                              </div>
+                            </li>
+                          )}
+                          renderInput={(params) => (
+                            <TextField
+                              readonly={iUser !== testUser}
+                              required
+                              label="Near Miss"
+                              {...params}
+                              inputProps={{
+                                ...params.inputProps,
+                                autoComplete: "off",
+                                style: {
+                                  borderWidth: "1px",
+                                  borderColor: "#ddd",
+                                  borderRadius: "10px",
+                                  fontSize: "15px",
+                                  height: "20px",
+                                  paddingLeft: "6px",
+                                },
+                              }}
+                            />
+                          )}
+                          style={{ width: `auto` }}
+                        />
+                      </div>
+                    </MDBCol>
+                  ) : null} */}
 
                   <MDBCol lg="3" md="4" sm="6" xs="12">
                     <div className="mb-3">
