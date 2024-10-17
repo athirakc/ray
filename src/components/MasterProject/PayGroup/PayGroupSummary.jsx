@@ -333,6 +333,7 @@ export default function PayGroupSummary() {
 
   const handleSubmit = () => {
     fetchData();
+    setSelected([])
   };
 
   React.useEffect(() => {

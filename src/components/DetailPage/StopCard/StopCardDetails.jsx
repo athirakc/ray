@@ -582,7 +582,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                           <TextField
                             // readonly={iUser !== testUser}
 
-                            label="Type"
+                            label="Stop card/ Positive observation"
                             {...params}
                             inputProps={{
                               ...params.inputProps,

@@ -337,6 +337,7 @@ export default function EmployeeSummary() {
 
   const handleSubmit = () => {
     fetchData();
+    setSelected([])
   };
 
   const handleRefresh = async () => {

@@ -382,6 +382,7 @@ export default function PublicHolidaySummary() {
 
   const handleSubmit = () => {
     fetchData();
+    setSelected([])
   };
 
   React.useEffect(() => {

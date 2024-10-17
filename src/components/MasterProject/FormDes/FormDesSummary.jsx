@@ -368,6 +368,7 @@ export default function FormDesSummary() {
 
   const handleSubmit = () => {
     fetchData();
+    setSelected([])
   };
 
   React.useEffect(() => {
