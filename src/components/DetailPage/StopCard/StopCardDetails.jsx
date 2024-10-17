@@ -145,6 +145,8 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
+          console.log(myObject);
+
           const result = suggestionType.find(
             (item) => item.iId === myObject?.iType
           );
@@ -154,6 +156,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
           );
           setDocNo(myObject?.sDocNo);
           setType(result);  
+          setNearMiss(stopCardResult? stopCardResult : null)
           setProject({ sName: myObject?.Project, iId: myObject?.iProject });
           setProjectCode(myObject?.sProjectCode);
           setLocation(myObject?.sLocation);
@@ -219,7 +222,8 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-
+     console.log(nearMiss);
+     
     let fileNames = "";
     let pathUrl = "";
 
@@ -260,6 +264,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
       Images: newFileName,
       iType: type?.iId,
       DocDate: formattedDate,
+      iSafety:type?.iId === 1? 0 : nearMiss?.iId
     };
     const formData = new FormData();
 
@@ -575,8 +580,8 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                         )}
                         renderInput={(params) => (
                           <TextField
-                            readonly={iUser !== testUser}
-                            required
+                            // readonly={iUser !== testUser}
+                          
                             label="Type"
                             {...params}
                             inputProps={{
@@ -597,7 +602,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                       />
                     </div>
                   </MDBCol>
-                  {/* {type?.iId === 2 ? (
+                  {type?.iId === 2 ? (
                     <MDBCol lg="3" md="4" sm="6" xs="12">
                       <div className="mb-3">
                         <Autocomplete
@@ -668,7 +673,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                         />
                       </div>
                     </MDBCol>
-                  ) : null} */}
+                  ) : null}
 
                   <MDBCol lg="3" md="4" sm="6" xs="12">
                     <div className="mb-3">
