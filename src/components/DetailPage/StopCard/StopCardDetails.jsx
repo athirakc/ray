@@ -155,8 +155,8 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
             (item) => item.iId === myObject?.iSafety
           );
           setDocNo(myObject?.sDocNo);
-          setType(result);  
-          setNearMiss(stopCardResult? stopCardResult : null)
+          setType(result);
+          setNearMiss(stopCardResult ? stopCardResult : null);
           setProject({ sName: myObject?.Project, iId: myObject?.iProject });
           setProjectCode(myObject?.sProjectCode);
           setLocation(myObject?.sLocation);
@@ -222,8 +222,8 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-     console.log(nearMiss);
-     
+    console.log(nearMiss);
+
     let fileNames = "";
     let pathUrl = "";
 
@@ -264,7 +264,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
       Images: newFileName,
       iType: type?.iId,
       DocDate: formattedDate,
-      iSafety:type?.iId === 1? 0 : nearMiss?.iId
+      iSafety: type?.iId === 1 ? 0 : nearMiss?.iId,
     };
     const formData = new FormData();
 
@@ -581,7 +581,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
                         renderInput={(params) => (
                           <TextField
                             // readonly={iUser !== testUser}
-                          
+
                             label="Type"
                             {...params}
                             inputProps={{
