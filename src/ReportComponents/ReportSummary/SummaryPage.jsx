@@ -9,6 +9,10 @@ import PPE from './PPE';
 import MCC from './MCC';
 import TBT from './TBT';
 import Footer from '../../components/Footer/Footer';
+import PTIC from './PTIC';
+import FEIL from './FEIL';
+import Accommodation from './Accommodation';
+import HSEInduction from './HSEInduction';
 
 
 function SummaryPage() {
@@ -26,6 +30,10 @@ function SummaryPage() {
               details.iScreenId === 45 ? <PPE /> :
               details.iScreenId === 46 ? <MCC /> :
               details.iScreenId === 53 ? <TBT /> :
+              details.iScreenId === 76 ? <PTIC /> :
+              details.iScreenId === 77 ? <FEIL /> :
+              details.iScreenId === 78 ? <Accommodation /> :
+              details.iScreenId === 79 ? <HSEInduction/> :
                 null
         )}
               <Footer/>

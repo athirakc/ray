@@ -212,7 +212,6 @@ export const ChatSummary = async ( {displayLength,
 // Manager-Wise-Project Reports
 
 export const Manager_wise_Project_Web = async ({FromDate,ToDate,iUser,iProject,iEmployee}) => {
-console.log('ids',FromDate,ToDate,iUser,iProject,iEmployee);
   try {
     const response = await axios.get(`${baseUrlWEB}Manager_ProjectWiseAttendanceReport?FromDate=${FromDate}&ToDate=${ToDate}&iUser=${iUser}&iProject=${iProject}&iEmployee=${iEmployee}`);
     return response?.data;
@@ -222,7 +221,6 @@ console.log('ids',FromDate,ToDate,iUser,iProject,iEmployee);
 };
 export const VerifyProjectAccess_Web = async ({iUser,iProject}) => {
 
-  console.log('api details',iUser,iProject);
   try {
     const response = await axios.get(`${baseUrlWEB}VerifyProjectAccess?iUser=${iUser}&iProject=${iProject}`);
     return response?.data;

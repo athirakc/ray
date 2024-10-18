@@ -171,5 +171,55 @@ import { baseUrlWEB } from "../config";
   };
 
 
+// PTIC Report
 
+export const PTICReactReport = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}PTICReactReport`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('PTICReactReport ERROR',error);
+  }
+};
+
+// FEIL Report
+
+export const FEILReactReport = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}FEILReactReport`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('FEILReactReport ERROR',error);
+  }
+};
   
+
+// Accommodation Report
+
+export const AccommodationReactReport = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}AccommodationReactReport`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('AccommodationReactReport ERROR',error);
+  }
+};
+
+// HSE Induction Report
+
+export const HSEInductionReactReport = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrlWEB}HSEInductionReactReport`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('HSEInductionReactReport ERROR',error);
+  }
+};

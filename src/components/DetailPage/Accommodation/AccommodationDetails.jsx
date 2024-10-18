@@ -281,6 +281,7 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
     setWarning(true);
   };
 
+
   const handleSave = async (e) => {
     e.preventDefault();
 
@@ -300,7 +301,7 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
 
     const updatedChildData = childData.flatMap((tableData) =>
         tableData.map((obj) => ({
-          SlNo: obj.iSLNo,
+          SlNo: obj.iSiNo,
           Items: obj.iItems,
           Compliance: obj.iCompliance,
           Remarks: obj.sRemarks,
