@@ -737,6 +737,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                     <MDBCol lg="3" md="4" sm="6" xs="12">
                                         <div className="mb-3">
                                             <MDBInput
+                                                readOnly
                                                 required
                                                 value={code}
                                                 id="form6Example3"
@@ -746,6 +747,13 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                                 labelStyle={{
                                                     fontSize: "15px",
                                                 }}
+                                                style={{
+                                                    cursor: "text",
+                                                    color: "inherit",
+                                                    backgroundColor: "transparent",
+                                                    border: "none",
+                                                    borderBottom: "1px solid #ced4da",
+                                                  }}
                                             />
                                         </div>
                                     </MDBCol>
@@ -807,6 +815,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                         <div className="mb-3">
                                             <MDBInput
                                                 // required
+                                                readOnly
                                                 value={designation}
                                                 id="form6Example3"
                                                 autoComplete="off"
@@ -815,6 +824,13 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                                 labelStyle={{
                                                     fontSize: "15px",
                                                 }}
+                                                style={{
+                                                    cursor: "text",
+                                                    color: "inherit",
+                                                    backgroundColor: "transparent",
+                                                    border: "none",
+                                                    borderBottom: "1px solid #ced4da",
+                                                  }}
                                             />
                                         </div>
                                     </MDBCol>
@@ -849,6 +865,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                         <div className="mb-3">
                                             <MDBInput
                                                 // required
+                                                readOnly
                                                 id={`form3Example`}
                                                 type="text"
                                                 size="small"
@@ -859,6 +876,13 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                                 labelStyle={{
                                                     fontSize: "15px",
                                                 }}
+                                                style={{
+                                                    cursor: "text",
+                                                    color: "inherit",
+                                                    backgroundColor: "transparent",
+                                                    border: "none",
+                                                    borderBottom: "1px solid #ced4da",
+                                                  }}
                                             />
                                         </div>
                                     </MDBCol>
