@@ -721,7 +721,7 @@ function MCC({ data, name }) {
                   </div>
                   <Paper sx={{ width: "100%", mb: 2 }}>
 
-                    <TableContainer sx={{ maxHeight: "30vh", overflow: "scroll" }}>
+                    <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
                       <Table
                         stickyHeader
                         sx={{ minWidth: 750 }}
@@ -804,7 +804,7 @@ function MCC({ data, name }) {
                                           whiteSpace: "nowrap",
                                           overflow: "hidden",
                                           textOverflow: "ellipsis",
-                                          borderBottom: "0px solid #ddd",
+                                          borderBottom: "1px solid #ddd",
                                           borderLeft: "1px solid #ddd",
                                           borderRight: "1px solid #ddd",
                                           fontSize: "14px",

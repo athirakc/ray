@@ -182,7 +182,7 @@ export default function EnhancedTable(props) {
   const [filteredRows, setFilteredRows] = React.useState([]);
   const [doubleclickedState, setdoubleclickedState] = React.useState([]);
 
-  console.log('rows',rows);
+
   
 
   const transformData = (rows) => {

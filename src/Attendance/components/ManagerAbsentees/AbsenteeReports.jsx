@@ -342,7 +342,6 @@ function AbsenteeReports() {
       });
      
       const resultTable = JSON.parse(response.ResultData).Table;
-      console.log('abs table',resultTable);
       const updatedData = resultTable.map(({ ...rest }) => rest);
       
       // Set the state with the updated data

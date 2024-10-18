@@ -24,7 +24,7 @@ function AttendanceReport() {
     }
   }, [pageTitle, navigate]);
 
-  console.log('m1',pageTitle);
+ 
 
   return (
     

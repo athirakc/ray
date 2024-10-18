@@ -31,6 +31,7 @@ import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
   crystalPrint,
+  crystalPrint_MOB,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -503,7 +504,7 @@ export default function PTICDetails({ id, action, apiName, actions }) {
 
   const handlePrint = async (id) => {
     handleOpen();
-    const response = await crystalPrint({ iTransId: id, iFormtype: 11 });
+    const response = await crystalPrint_MOB({ iTransId: id, iFormtype: 11 });
     handleClose();
     if (response?.Status === "Success") {
       window.open(response?.ResultData, "_blank");

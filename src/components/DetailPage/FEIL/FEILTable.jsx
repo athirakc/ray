@@ -37,7 +37,7 @@ const radioButtonStyle = {
 };
 
 function EnhancedTableHead(props) {
-    const { rows, setDisplay, display } = props;
+    const { rows, setDisplay, display,rowCount } = props;
 
     return (
         <TableHead
@@ -61,7 +61,7 @@ function EnhancedTableHead(props) {
                         header !== "sPath" &&
                         header !== "iSiNo" &&
                         header !== "ImagePath" &&
-                        header !== "iDiscussed"
+                        header !== "iDiscussed" 
                     ) {
                         // Exclude "iId", "iAssetType", and "sAltName" from the header
                         return (
@@ -255,20 +255,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
         });
     };
 
-    // const handleDatachange = (rowIndex, column,value) => {
-    //     console.log('Updating row:', rowIndex, 'column:', column, 'value:', value);
-    //     setRows(prevRows => {
-    //         const updatedRows = [...prevRows];
-    //         updatedRows[rowIndex] = { ...updatedRows[rowIndex], [column]: value };
-    //         return updatedRows;
-    //     });
-    // };
-    // const handleDatachange = (rowIndex, column, value) => {
-    //     console.log('Updating row:', rowIndex, 'column:', column, 'value:', value);
-    //     const updatedRows = [...rows];
-    //     updatedRows[rowIndex].ETagNo = value;
-    //     setRows(updatedRows);
-    // };
+    
 
 
 
@@ -303,14 +290,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
 
     //add row below
     const handleAddRow = (index) => {
-        // if (!formData.languageId) {
-        //   showAlert('info', "Please choose a language before adding rows.");
-        //   return; // Prevent row addition if languageId is not set
-        // }
-        // if(rows.length>=summaryLayoutMaximumFields){
-        //   showAlert('info', "Maximum Limit Reached");
-        //   return; 
-        // }
+        
 
         setRows(prevRows => {
             // Create a new row with default values
@@ -341,19 +321,13 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
             // Update the order of all rows to be sequential
             return updatedRows.map((row, i) => ({
                 ...row,
-                // order: i + 1
             }));
         });
     };
 
     const handleDeleteRow = (index) => {
         setRows((prevRows) => {
-            // Check if there is only one row left
-            //   if (prevRows.length === 1) {
-            //     // If there's only one row, don't delete it and return the current state
-            //     showAlert('info', "Cannot delete the last remaining row.");
-            //     return prevRows;
-            //   }
+            
 
             // Proceed with deletion if more than one row
             const updatedRows = prevRows.filter((_, i) => i !== index);
@@ -361,40 +335,12 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
             // Update the order based on the new index
             return updatedRows.map((row, i) => ({
                 ...row,
-                // order: i + 1,
             }));
         });
     };
 
 
-    const handleActionTaken = async (index) => {
-        Swal.fire({
-            title: "Enter Action to be Taken",
-            input: "text",
-            inputAttributes: {
-                autocapitalize: "off",
-                maxlength: 200,
-            },
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            showCancelButton: true,
-            confirmButtonText: `Add`,
-            showLoaderOnConfirm: true,
-            preConfirm: async (login) => {
-                let update = [...tableData];
-                update[index].sAction_Taken = login;
-                setTableData([...update]);
-
-                Swal.fire({
-                    title: `Added`,
-                    text: `Action to be Taken Added.`,
-                    icon: "success",
-                    showConfirmButton: false,
-                    timer: 1500,
-                });
-            },
-        });
-    };
+    
 
     return (
         <>

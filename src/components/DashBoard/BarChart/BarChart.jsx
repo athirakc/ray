@@ -118,10 +118,10 @@ const BarChart = ({ data, id }) => {
       const countName = key.includes("M_")
         ? foundData.M_countName
         : key.includes("Y_")
-        ? foundData.Y_countName
-        : key.includes("A_")
-        ? foundData.A_countName
-        : null;
+          ? foundData.Y_countName
+          : key.includes("A_")
+            ? foundData.A_countName
+            : null;
 
       const chartValues = chartData.map((item) => {
         if (item && item[countName] !== undefined) {

@@ -113,8 +113,6 @@ function ManagerWiseReport() {
   const [newOpen, setnewOpen] = useState(false); //new modal
   const [open, setOpen] = React.useState(false); //loader
   const [changesTriggered, setchangesTriggered] = useState(false);
-  const [selectedDatas, setselectedDatas] = useState([]);
-  const [selectediIds, setselectediIds] = useState("");
   const [anchorElDelete, setAnchorElDelete] = useState(null);
   const [editOpen, seteditOpen] = useState(false);
   const [mode, setMode] = useState("new");
@@ -177,92 +175,12 @@ function ManagerWiseReport() {
   const handleOpenAlert = () => {
     setWarning(true);
   };
-  const handleDeleteClick = (event) => {
-    const iIds = selectedDatas.map((row) => [
-      row.iAttendance_In,
-      row.iAttendance_Out,
-    ]);
-    setselectediIds(iIds);
-    if (iIds.length === 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "Select Row To Delete",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    } else {
-      setAnchorElDelete(event.currentTarget);
-    }
-  };
-  const handleDeleteClose = () => {
-    setAnchorElDelete(null);
-  };
-  const handleSelectedRowsChange = (selectedRowsData) => {
-    setselectedDatas(selectedRowsData);
-  };
-  const handleEdit = () => {
-    const iIds = selectedDatas.map((row) => [
-      row.iAttendance_In,
-      row.iAttendance_Out,
-    ]);
-    setselectediIds(iIds);
-    if (iIds.length === 0) {
-      Swal.fire({
-        title: "Error!",
-        text: "Select Row To Edit",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    } else {
-      if (pageTitle.iScreenId !== 12) {
-        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-      } else {
-        setMode("edit");
-      }
-      setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
-    }
-  };
-  const handleRowDoubleClick = (row) => {
-    const hasEditAccess = actions.some(action => action.iActionId === 3)
-    if (row === null || !hasEditAccess) {
-      return null
-    } else {
-      setselectedDatas(row);
-      if (pageTitle.iScreenId !== 12) {
-        setMode("editProject"); // Set mode to editProject if pageTitle is not Attendance Manager
-      } else {
-        setMode("edit");
-      }
-      setnewOpen(true);
-    }
-  };
+  
+
   const resetChangesTrigger = () => {
     setchangesTriggered(false);
   };
-  const handleDelete = async () => {
-    const stringWithComma = selectediIds.join(",");
 
-    const formDataDelete = {
-      iId: `${stringWithComma}`,
-      iUser: iUser,
-    };
-
-    try {
-      // Logic to delete selected rows
-      // This might involve calling an API or updating your data source
-
-      const response = await DeleteAttendance(formDataDelete);
-
-      setselectedDatas([]);
-      setselectediIds([]);
-      setchangesTriggered(true);
-      setAnchorElDelete(null);
-    } catch (error) {
-      console.log(error);
-      setchangesTriggered(true);
-      setAnchorElDelete(null);
-    }
-  };
 
   const handleDateChange = (field, value) => {
     setFormData({
@@ -276,15 +194,7 @@ function ManagerWiseReport() {
   const handleOpen = () => {
     setOpen(true);
   };
-  const handleNewClick = () => {
-    setMode("new");
-    setnewOpen(true);
-  };
-  const handleNewClose = () => {
-    setnewOpen(false);
-    seteditOpen(false);
-    setchangesTriggered(true);
-  };
+  
 
   const handleClear = () => {
     const resetFormData = getInitialFormData();
@@ -396,10 +306,6 @@ function ManagerWiseReport() {
         
         const response1 = JSON.parse(response.ResultData)
         const updatedData = response1?.Table.map(({ ...rest }) => rest);
-        console.log('up data',updatedData);
-
-       
-
         // Set the state with the updated data
         setdata(updatedData);
       
@@ -511,7 +417,6 @@ function ManagerWiseReport() {
       const resultTable = JSON.parse(response.ResultData).Table;
       updatedData = resultTable.map(({ ...rest }) => rest);
       }
-      console.log('excel update',updatedData);
       const report_name = `${pageTitle.sName}`
       handleOpen(); // Assuming you use this state to show some loading indicator
       await exportToExcel({ReportName:report_name,filteredRows:updatedData, formData:formData,headers:excelHeaders});
@@ -584,64 +489,7 @@ function ManagerWiseReport() {
       spacing={1}
       padding={1}
       justifyContent="flex-end">
-              {/* {pageTitle.iScreenId === 12 && (
-                <Button
-                  onClick={handleNewClick}
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  style={buttonStyle}
-                  sx={{
-                    ...buttonStyle,
-                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                  }}
-                >
-                  New
-                </Button>
-              )}
-              {pageTitle.iScreenId !== 11 && (
-                <Button
-                  onClick={handleEdit}
-                  variant="contained"
-                  startIcon={<EditIcon />}
-                  style={buttonStyle}
-                  sx={{
-                    ...buttonStyle,
-                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                  }}
-                >
-                  Edit
-                </Button>
-              )}
-              {pageTitle.iScreenId === 12 && (
-                <Button
-                  onClick={handleDeleteClick}
-                  variant="contained"
-                  startIcon={<DeleteIcon />}
-                  style={buttonStyle}
-                  sx={{
-                    ...buttonStyle,
-                    fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                    padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                  }}
-                >
-                  Delete
-                </Button>
-              )}
-              <Button
-                onClick={() => navigate("/home")}
-                variant="contained"
-                startIcon={<CloseIcon />}
-                style={buttonStyle}
-                sx={{
-                  ...buttonStyle,
-                  fontSize: { xs: "0.60rem", sm: "0.75rem", md: "0.875rem" }, // Adjust font size based on screen size
-                  padding: { xs: "1px 2px", sm: "3px 6px", md: "6px 12px" }, // Adjust padding based on screen size
-                }}
-              >
-                Close
-              </Button> */}
+    
               {/* {renderButton(2, "New", handleNewClick, <AddIcon />)}
       {renderButton(3, "Edit", handleEdit, <EditIcon />, selectedDatas.length !== 1)}
       {renderButton(4, "Delete", handleDeleteClick, <DeleteIcon />, selectedDatas.length === 0)} */}

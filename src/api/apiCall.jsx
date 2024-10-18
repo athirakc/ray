@@ -369,3 +369,17 @@ export const getLogin = async (payload) => {
       console.log('PostHSEInduction',error);
     }
   };
+
+  // new Cristal print
+
+
+  export const crystalPrint_MOB = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}CrystalPrint`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('CrystalPrint',error);
+    }
+  };

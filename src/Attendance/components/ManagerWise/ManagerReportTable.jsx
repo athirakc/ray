@@ -273,7 +273,7 @@ export default function EnhancedTableLog(props) {
   //remove event if Nan comes in pagination
   const handleChangePage = (newPage) => {
     setPage(newPage);
-    //props.onDisplayStartChange(newPage * rowsPerPage);
+    // props.onDisplayStartChange(newPage * rowsPerPage);
   };
 
   const handleChangeRowsPerPage = (event) => {
@@ -390,7 +390,7 @@ export default function EnhancedTableLog(props) {
               headCells={headCells}
             />
             <TableBody>
-              {filteredRows.map((row, index) => {
+              {visibleRows.map((row, index) => {
                 // const isItemSelected = isSelected(row.iId);
                 const labelId = `enhanced-table-checkbox-${index}`;
 

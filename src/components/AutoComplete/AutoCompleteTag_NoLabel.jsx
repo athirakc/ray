@@ -27,8 +27,6 @@ const AutoCompleteTag_NoLabel = ({
   width = 150 // Default width, can be overridden by prop
 }) => {
 
-    console.log('formdata',formData);
-    console.log('setform',setFormData);
   const [iTypeF2, setiTypeF2] = useState(1);
   const [searchkey, setsearchkey] = useState("");
   const [Menu, setMenu] = useState([]);
@@ -72,7 +70,6 @@ const AutoCompleteTag_NoLabel = ({
         const response = await apiKey();
         
         const results = JSON.parse(response?.ResultData);
-        console.log('auto res',results);
         setMenu(results || []);
       } catch (error) {
         setMenu([]);

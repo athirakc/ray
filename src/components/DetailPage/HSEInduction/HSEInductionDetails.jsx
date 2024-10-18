@@ -269,6 +269,39 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
         }
     };
 
+     // Mobile number validation
+     const validatePhoneNumber = (number) => {
+        // if (!number) {
+        //     handleOpenAlert();
+        //     setMessage("Mobile number is required");
+        //     return false;
+        // }
+
+        const cleanedNumber = number.replace(/\s+/g, '');
+        const digitsOnly = /^[0-9]+$/;
+        const minLength = /^\d{10,}$/;
+        const maxLength = /^\d{1,20}$/;
+
+        if (!cleanedNumber.match(digitsOnly)) {
+            handleOpenAlert();
+            setMessage("Mobile number should contain digits only");
+            return false;
+        }
+
+        if (!cleanedNumber.match(minLength)) {
+            handleOpenAlert();
+            setMessage("Mobile number should be at least 10 digits");
+            return false;
+        }
+
+        if (!cleanedNumber.match(maxLength)) {
+            handleOpenAlert();
+            setMessage("Mobile number should not exceed 20 digits");
+            return false;
+        }
+
+        return true;
+    };
 
 
     const handleSave = async (e) => {
@@ -285,12 +318,12 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
         });
 
         
+       
 
-        if(mobile.length >= 15){
-            handleOpenAlert();
-            setMessage(`please enter valid mobile number`);
-            return;
-        }
+    // Validate mobile number
+    if (!validatePhoneNumber(mobile)) {
+        return; // Stop further processing if validation fails
+    }
 
         const hasCheckedZero = updatedChildData.some(
             (item) => item.IsChecked === false
@@ -741,7 +774,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                             <MDBInput
                                                 // required
                                                 id={`form3Example`}
-                                                type="number"
+                                                type="text"
                                                 size="small"
                                                 autoComplete="off"
                                                 label="Mobile "
