@@ -317,6 +317,16 @@ export default function ModalTable({
                         {foundData.chartName} TILL DATE {titleText}
                       </h6>
                     )}
+                    {status === 4 && (
+                      <h6
+                        style={{
+                          fontWeight: "bold",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        {foundData.chartName} {titleText}
+                      </h6>
+                    )}
                   </MDBModalTitle>
                   <div className="modal-buttons">
                     <Button

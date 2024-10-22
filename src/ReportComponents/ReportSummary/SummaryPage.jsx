@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom';
 import IncidentReport from './IncidentReport';
 import HSEreport2 from './HSEreport2';
@@ -13,11 +13,29 @@ import PTIC from './PTIC';
 import FEIL from './FEIL';
 import Accommodation from './Accommodation';
 import HSEInduction from './HSEInduction';
+import { getActionBasedOnuser } from '../../api/settingsApi';
+import ReportLabel from '../ReportDashBoard/ReportLabel';
 
 
 function SummaryPage() {
   const location = useLocation();
   const details = location.state;
+
+  const iUser = localStorage.getItem("userId") ? Number(localStorage.getItem("userId")) : "";
+  const [actions, setActions] = useState([]);
+  useEffect(() => {
+    const fetchData2 = async () => {
+      const response = await getActionBasedOnuser({
+        iScreenId: 25,
+        uId: iUser,
+      });
+      if (response?.Status === "Success") {
+        const myObject = JSON.parse(response?.ResultData);
+        setActions(myObject);
+      }
+    };
+    fetchData2();
+  }, [iUser]);
   return (
     <div>
       <>
@@ -34,6 +52,7 @@ function SummaryPage() {
               details.iScreenId === 77 ? <FEIL /> :
               details.iScreenId === 78 ? <Accommodation /> :
               details.iScreenId === 79 ? <HSEInduction/> :
+              details.iScreenId === 80 ? <ReportLabel actions={actions}/> :
                 null
         )}
               <Footer/>

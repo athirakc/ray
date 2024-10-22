@@ -168,8 +168,6 @@ function FEIL({ data, name }) {
         iSiteincharge: intiate,
         Search: searchQuery,
       })
-      console.log('excel res',res);
-
       if (res.length > 0) {
         exportToExcel(res, visibleHeaders, PageName, FromDate, TODate); // Pass your filtered/visibleRows data here
       }
