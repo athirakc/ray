@@ -88,7 +88,7 @@ export default function Label({ actions }) {
                 marginRight: "10px",
                 height: "40px",
                 width: "auto",
-                minWidth: "120px",
+                minWidth: "85px",
                 textTransform: "none",
                 backgroundColor: `${barData?.colorBg}`,
                 color: "white",

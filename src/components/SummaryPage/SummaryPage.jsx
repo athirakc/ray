@@ -451,7 +451,7 @@ export default function SummaryPage() {
     ) : null;
   };
 
-  // console.log('details',details);
+  
 
   return (
     <>

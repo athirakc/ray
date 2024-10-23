@@ -41,3 +41,17 @@ export const getModalApi = async (payload) => {
     return error.response;
   }
 };
+
+
+// Report Graph
+
+export const GetCountReportGraph = async (Type,FromDate,ToDate) => {
+  try {
+    const response = await axios.get(
+      `${baseUrlWEB}Getcount_GraphBy_Date?FromDate=${FromDate}&ToDate=${ToDate}&iType=${Type}`
+    );
+    return response.data;
+  } catch (error) {
+    return error.response;
+  }
+};

@@ -370,16 +370,18 @@ export const getLogin = async (payload) => {
     }
   };
 
-  // new Cristal print
+  // Print mobile
 
-
-  export const crystalPrint_MOB = async (payload) => {
+  export const crystalPrint_Mob = async (payload) => {
     try {
       const response = await axios.get(`${baseUrl}CrystalPrint`,{
         params: payload,
       });
       return response?.data;
     } catch (error) {
-      console.log('CrystalPrint',error);
+      console.log('CrystalPrint_Mob',error);
     }
   };
+
+
+ 

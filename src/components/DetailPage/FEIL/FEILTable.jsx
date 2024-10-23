@@ -37,7 +37,7 @@ const radioButtonStyle = {
 };
 
 function EnhancedTableHead(props) {
-    const { rows, setDisplay, display,rowCount } = props;
+    const { rows, setDisplay, display } = props;
 
     return (
         <TableHead
@@ -61,7 +61,7 @@ function EnhancedTableHead(props) {
                         header !== "sPath" &&
                         header !== "iSiNo" &&
                         header !== "ImagePath" &&
-                        header !== "iDiscussed" 
+                        header !== "iDiscussed"
                     ) {
                         // Exclude "iId", "iAssetType", and "sAltName" from the header
                         return (
@@ -142,7 +142,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
     useEffect(() => {
         if (data && data.length > 0) {
             setRows(data?.map((item, index) => ({
-                SlNo:'',
+                SlNo: '',
                 InspectionDate: formatDate(item.iInspectionDate) || '',
                 DueDate: formatDate(item.iDueDate) || '',
                 ETagNo: item.sETagNo || '',
@@ -155,7 +155,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
                 iContents: item.iContents || '',
                 iTransDtId: item.iTransDtId || '',
                 iTransId: item.iTransId || '',
-                Action:''
+                Action: ''
             })));
         }
         else {
@@ -255,7 +255,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
         });
     };
 
-    
+
 
 
 
@@ -290,7 +290,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
 
     //add row below
     const handleAddRow = (index) => {
-        
+
 
         setRows(prevRows => {
             // Create a new row with default values
@@ -327,7 +327,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
 
     const handleDeleteRow = (index) => {
         setRows((prevRows) => {
-            
+
 
             // Proceed with deletion if more than one row
             const updatedRows = prevRows.filter((_, i) => i !== index);
@@ -340,7 +340,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
     };
 
 
-    
+
 
     return (
         <>
@@ -806,7 +806,6 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
                                                                                             maxLength={50}
                                                                                             required={true}
                                                                                             type={'number'}
-                                                                                        // languageName={formData?.language_Name}
                                                                                         />
 
                                                                                     </TableCell>
@@ -836,15 +835,14 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
 
 
                                                                                         <AutoCompleteTag_NoLabel
-                                                                                            // required={true}
+                                                                                            required={true}
                                                                                             formData={row}
                                                                                             setFormData={(data) => handleDatachange(index1, "Contents", data)}
                                                                                             autoId={`Contents_${index}`}
                                                                                             apiKey={GetContents}
                                                                                             formDataName={"Contents"}
                                                                                             formDataiId={"iContents"}
-                                                                                        // languageId={formData?.languageId ?? ""}
-                                                                                        // tagId={tagId}
+
                                                                                         />
 
                                                                                     </TableCell>

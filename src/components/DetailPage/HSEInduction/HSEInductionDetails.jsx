@@ -791,6 +791,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                                 labelStyle={{
                                                     fontSize: "15px",
                                                 }}
+                                                maxLength={20}
                                             />
                                         </div>
                                     </MDBCol>
