@@ -128,8 +128,8 @@ function EnhancedTableHead(props) {
             header !== "iUser" &&
             header !== "Status" &&
             header !== "sStatus" &&
-            header !== "iCreatedBy"&&
-            header !== 'sName'
+            header !== "iCreatedBy" &&
+            header !== "sName"
           ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
@@ -232,6 +232,7 @@ export default function SummaryPage() {
   const [actions, setActions] = React.useState([]);
   const [warning, setWarning] = React.useState(false);
   const [message, setMessage] = React.useState("");
+  const [editSelect, setEditSelect] = React.useState(false);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -307,6 +308,16 @@ export default function SummaryPage() {
     fetchData2();
   }, [details]);
 
+  React.useEffect(() => {
+    if (selected[0]) {
+      const foundTransaction = data.find(
+        (transaction) => transaction.iTransId === selected[0]
+      );
+
+      setEditSelect(foundTransaction.iCreatedBy === iUser);
+    }
+  }, [selected[0]]);
+
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === "asc";
     setOrder(isAsc ? "desc" : "asc");
@@ -322,7 +333,7 @@ export default function SummaryPage() {
     setSelected([]);
   };
 
-  const handleClick = (event, id) => {
+  const handleClick = (event, id, row) => {
     const selectedIndex = selected.indexOf(id);
     let newSelected = [];
 
@@ -404,8 +415,12 @@ export default function SummaryPage() {
           });
           setSelected([]);
         } else {
-          setMessage(response?.MessageDescription? response?.MessageDescription : "Something went wrong")
-          handleOpenAlert()
+          setMessage(
+            response?.MessageDescription
+              ? response?.MessageDescription
+              : "Something went wrong"
+          );
+          handleOpenAlert();
         }
         fetchData();
       }
@@ -413,7 +428,12 @@ export default function SummaryPage() {
   };
 
   const handleNavigate = () => {
-    setNavigate(true);
+    if(editSelect){
+  setNavigate(true);
+    }else{
+      setMessage("Access Denied.");
+      handleOpenAlert();
+    }
   };
   const handleNewNavigate = () => {
     setSelected([]);
@@ -450,8 +470,6 @@ export default function SummaryPage() {
       </Button>
     ) : null;
   };
-
-  
 
   return (
     <>
@@ -566,19 +584,22 @@ export default function SummaryPage() {
                             const hasEdit = actions.some(
                               (action) => action.iActionId === 3
                             );
-                            if (hasEdit) {
+                            if (hasEdit && row?.iCreatedBy == iUser) {
                               setSelected([iId]);
                               setNavigate(true);
+                            } else {
+                              setMessage("Access Denied.");
+                              handleOpenAlert();
                             }
                           };
 
                           return (
                             <TableRow
-                            key={row.iTransId}
+                              key={row.iTransId}
                               hover
                               className={`table-row `}
                               onClick={(event) =>
-                                handleClick(event, row.iTransId)
+                                handleClick(event, row.iTransId, row)
                               }
                               onDoubleClick={(event) =>
                                 handleRowDoubleClick(event, row.iTransId)
@@ -586,7 +607,6 @@ export default function SummaryPage() {
                               role="checkbox"
                               aria-checked={isItemSelected}
                               tabIndex={-1}
-                    
                               selected={isItemSelected}
                               sx={{ cursor: "pointer" }}
                             >
@@ -610,8 +630,8 @@ export default function SummaryPage() {
                                   column !== "iUser" &&
                                   column !== "Status" &&
                                   column !== "sStatus" &&
-                                  column !== "iCreatedBy"&&
-                                  column !== 'sName'
+                                  column !== "iCreatedBy" &&
+                                  column !== "sName"
                                 ) {
                                   return (
                                     <>
@@ -770,35 +790,35 @@ export default function SummaryPage() {
                   apiName={details?.sName}
                   actions={actions}
                 />
-              ):details?.iScreenId === 70 ? (
+              ) : details?.iScreenId === 70 ? (
                 <PTICDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                   actions={actions}
                 />
-              ):details?.iScreenId === 71 ? (
+              ) : details?.iScreenId === 71 ? (
                 <FEILDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                   actions={actions}
                 />
-              ):details?.iScreenId === 72 ? (
+              ) : details?.iScreenId === 72 ? (
                 <HSEInductionDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                   actions={actions}
                 />
-              ):details?.iScreenId === 73 ? (
+              ) : details?.iScreenId === 73 ? (
                 <AccommodationDetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}
                   actions={actions}
                 />
-              ): null}
+              ) : null}
             </>
           )}
         </Box>
