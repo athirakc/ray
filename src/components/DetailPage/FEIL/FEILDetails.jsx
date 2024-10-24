@@ -337,12 +337,9 @@ export default function FEILDetails({ id, action, apiName, actions }) {
       Time: time,
       Project: project?.iId,
       GeneralComments: comments,
-      // ProjectDes: projectDes,
       Location: location,
       SiteIncharge: incharge?.iId,
-      // Client: client || "",
       UserId: iUser,
-      //   Images: newFileName,
       Signature: fileSign,
       Body: updatedChildData,
     };
@@ -427,6 +424,7 @@ export default function FEILDetails({ id, action, apiName, actions }) {
     const hours = String(currentDate.getHours()).padStart(2, "0");
     const minutes = String(currentDate.getMinutes()).padStart(2, "0");
     const currentTime = `${hours}:${minutes}`;
+    setInfo(true)
     setTransId(0);
     setProject("");
     setLocation("");
@@ -436,7 +434,7 @@ export default function FEILDetails({ id, action, apiName, actions }) {
     setClient("");
     setSign("");
     setComments("")
-
+    setBody("")
     handleClose();
   };
 

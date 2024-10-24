@@ -277,11 +277,13 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
         //     return false;
         // }
 
-        const cleanedNumber = number.replace(/\s+/g, '');
+        if(number){
+            const cleanedNumber = number.replace(/\s+/g, '');
         const digitsOnly = /^[0-9]+$/;
         const minLength = /^\d{10,}$/;
         const maxLength = /^\d{1,20}$/;
-
+        
+        
         if (!cleanedNumber.match(digitsOnly)) {
             handleOpenAlert();
             setMessage("Mobile number should contain digits only");
@@ -299,6 +301,8 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
             setMessage("Mobile number should not exceed 20 digits");
             return false;
         }
+
+    }
 
         return true;
     };
@@ -798,7 +802,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                     <MDBCol lg="3" md="4" sm="6" xs="12">
                                         <div className="mb-3">
                                             <MDBInput
-                                                // required
+                                                required
                                                 id={`form3Example`}
                                                 type="text"
                                                 size="small"

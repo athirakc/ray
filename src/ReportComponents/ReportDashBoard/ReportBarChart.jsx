@@ -238,9 +238,7 @@ const ReportBarChart = ({ data, id }) => {
                     </div>) }
 
                     
-
-
-                    <div className="charts-container1" >
+                    {data?.M_Employee &&(<div className="charts-container1" >
                         <div >
                             <h5
                                 className="p-3 text-normal"
@@ -256,7 +254,9 @@ const ReportBarChart = ({ data, id }) => {
                                 </div>
                             ))}
                         
-                    </div>
+                    </div>)}
+
+                    
                 </div>
             )}
 

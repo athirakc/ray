@@ -10,6 +10,7 @@ import ReportBarChart from "./ReportBarChart";
 import PieChart from "../../components/DashBoard/PieChart/PieChart";
 import CloseIcon from "@mui/icons-material/Close";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 export default function ReportLabel({ actions }) {
 
@@ -58,22 +59,69 @@ export default function ReportLabel({ actions }) {
     setOpen(true);
   };
 
-  const handleButtonClick = async (value, type, formData) => {
-    try {
-      setId(value);
+  const handleButtonClick = async (value, type) => {
+    setId(value);
       setChartType(type);
       handleOpen();
-      const response = await GetCountReportGraph(value, formData.FromDate, formData.ToDate);
-      if (response.Status === "Success") {
-        const parsedData = JSON.parse(response.ResultData);
-        setData(parsedData);
-      }
-      handleClose();
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      handleClose();
-    }
   };
+
+  useEffect(()=>{
+    const fetchData = async () =>{
+      const fromDate = new Date(formData.FromDate);
+    const toDate = new Date(formData.ToDate);
+    const timeDiff = toDate.getTime() - fromDate.getTime();
+    const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+    const today = new Date();
+    today.setHours(23, 59, 59, 999); // Set to the last moment of today
+
+    // Check if dates are in the future
+    if (fromDate > today || toDate > today) {
+      Swal.fire({
+        title: "Error!",
+        text: "Dates cannot be in the future",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date is in the future
+    }
+
+    if (!formData.FromDate || !formData.ToDate) {
+      Swal.fire({
+        title: "Error!",
+        text: "Please Enter From Date & To Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+    // Check if ToDate is before FromDate
+    if (dayDiff < 0) {
+      Swal.fire({
+        title: "Error!",
+        text: "To Date should be greater than or equal to From Date",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+      return; // Stop execution if the date range is invalid
+    }
+      try {
+        const response = await GetCountReportGraph(id,formData.FromDate, formData.ToDate);
+        if (response.Status === "Success") {
+          const parsedData = JSON.parse(response.ResultData);
+          setData(parsedData);
+        }
+        handleClose();
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        handleClose();
+      }
+    }
+    if(id)
+    {
+      fetchData();
+    }
+  },[id,formData])
 
 
 

@@ -93,6 +93,7 @@ const readOnlyStyle = {
 };
 
 export default function PTICDetails({ id, action, apiName, actions }) {
+  
   const [body, setBody] = useState(0);
   const [open, setOpen] = React.useState(false);
   const [childData1, setChildData1] = useState([]);
@@ -249,6 +250,8 @@ export default function PTICDetails({ id, action, apiName, actions }) {
   const handleSave = async (e) => {
     e.preventDefault();
 
+    
+
     // Map and transform childData
     const updatedChildData = [...childData1].map((obj, index) => {
       return {
@@ -302,12 +305,9 @@ export default function PTICDetails({ id, action, apiName, actions }) {
       Time: time,
       Project: project?.iId,
       Tools:tools,
-      // ProjectDes: projectDes,
       Location: location,
       SiteIncharge: incharge?.iId,
-      // Client: client || "",
       UserId: iUser,
-    //   Images: newFileName,
       Signature: fileSign,
       Body: updatedChildData,
     };

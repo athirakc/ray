@@ -107,6 +107,7 @@ const tableNames = [
   ]
 
 export default function AccommodationDetails({ id, action, apiName, actions }) {
+ 
   
   const [bodies, setBodies] = useState(Array(10).fill(0));
   const [open, setOpen] = React.useState(false);
@@ -355,7 +356,6 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
       SiteIncharge: incharge?.iId,
       GeneralComments: general,
       UserId: iUser,
-    //   Images: newFileName,
       Signature: fileSign,
       Body: updatedChildData,
     };
