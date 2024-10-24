@@ -229,7 +229,7 @@ const BarChart = ({ data, id }) => {
     <div>
       {data && (
         <>
-          <div className="charts-group">
+        {data?.A_Project && (<div className="charts-group">
             <div className="group-header">
               <h5
                 className="p-3 text-normal"
@@ -245,9 +245,11 @@ const BarChart = ({ data, id }) => {
                 </div>
               ))}
             </div>
-          </div>
-
-          {charts.length > 3 && (
+          </div>)}
+          
+              {data?.A_Employee && (
+                <>
+                {charts.length > 3 && (
             <div className="charts-group">
               <div className="group-header">
                 <h5
@@ -266,6 +268,7 @@ const BarChart = ({ data, id }) => {
               </div>
             </div>
           )}
+          </>)} 
         </>
       )}
 
