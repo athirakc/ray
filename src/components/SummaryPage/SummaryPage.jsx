@@ -314,7 +314,7 @@ export default function SummaryPage() {
         (transaction) => transaction.iTransId === selected[0]
       );
 
-      setEditSelect(foundTransaction.iCreatedBy === iUser);
+      setEditSelect(foundTransaction.iCreatedBy !== iUser);
     }
   }, [selected[0]]);
 
@@ -427,14 +427,33 @@ export default function SummaryPage() {
     });
   };
 
+  // const handleNavigate = () => {
+  //   if(editSelect){
+  // setNavigate(true);
+  //   }else{
+  //     setMessage("Access Denied.");
+  //     handleOpenAlert();
+  //   }
+  // };
+
+
   const handleNavigate = () => {
-    if(editSelect){
-  setNavigate(true);
-    }else{
-      setMessage("Access Denied.");
-      handleOpenAlert();
+    if (editSelect) {
+      const hasNoAccess = actions.every(action => action.iActionId !== 13);
+      console.log('hasNoAcces',hasNoAccess);
+      
+      if (hasNoAccess) {
+        setMessage("Access Denied.");
+        handleOpenAlert();
+      }
+      else{
+        setNavigate(true);
+      }
+    } else {
+      setNavigate(true);
     }
   };
+
   const handleNewNavigate = () => {
     setSelected([]);
     setNavigate(true);
@@ -584,12 +603,19 @@ export default function SummaryPage() {
                             const hasEdit = actions.some(
                               (action) => action.iActionId === 3
                             );
+                            const hasEdit1 = actions.every(
+                              (action) => action.iActionId !== 13
+                            );
                             if (hasEdit && row?.iCreatedBy == iUser) {
                               setSelected([iId]);
                               setNavigate(true);
-                            } else {
+                            } else if(row?.iCreatedBy !== iUser && hasEdit1) {
                               setMessage("Access Denied.");
                               handleOpenAlert();
+                            }
+                            else{
+                              setSelected([iId]);
+                              setNavigate(true);
                             }
                           };
 

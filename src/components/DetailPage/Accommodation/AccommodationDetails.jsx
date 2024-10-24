@@ -826,6 +826,7 @@ const handleChildData = (data, type) => {
                         labelStyle={{
                           fontSize: "15px",
                         }}
+                        maxLength={1200}
                       />
                     </div>
                   </MDBCol>

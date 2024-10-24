@@ -37,7 +37,8 @@ const radioButtonStyle = {
 };
 
 function EnhancedTableHead(props) {
-    const { rows, setDisplay, display } = props;
+    const { rows, setDisplay, display, rowCount } = props;
+    console.log('row',rowCount);
 
     return (
         <TableHead
@@ -61,7 +62,8 @@ function EnhancedTableHead(props) {
                         header !== "sPath" &&
                         header !== "iSiNo" &&
                         header !== "ImagePath" &&
-                        header !== "iDiscussed"
+                        header !== "iDiscussed"&&
+                        !(header === "Action" && rowCount === 1)
                     ) {
                         // Exclude "iId", "iAssetType", and "sAltName" from the header
                         return (
@@ -438,7 +440,8 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
                                                                     column !== "sPath" &&
                                                                     column !== "iSiNo" &&
                                                                     column !== "ImagePath" &&
-                                                                    column !== "iDiscussed"
+                                                                    column !== "iDiscussed" &&
+                                                                    !(column === "Action" && rows.length === 1)
                                                                 ) {
                                                                     return (
                                                                         <>
