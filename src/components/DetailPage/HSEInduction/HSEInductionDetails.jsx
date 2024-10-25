@@ -738,6 +738,23 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                             />
                                         </div>
                                     </MDBCol>
+                                    {condition ? (
+                                        <MDBCol lg="3" md="4" sm="6" xs="12">
+                                            <div className="mb-3">
+                                                <MDBInput
+                                                    required
+                                                    value={newName}
+                                                    id="form6Example3"
+                                                    autoComplete="off"
+                                                    label="Employee Name *"
+                                                    onChange={(e) => setNewName(e.target.value)}
+                                                    labelStyle={{
+                                                        fontSize: "15px",
+                                                    }}
+                                                />
+                                            </div>
+                                        </MDBCol>
+                                    ) : null}
                                     <MDBCol lg="3" md="4" sm="6" xs="12">
                                         <div className="mb-3">
                                             <MDBInput
@@ -807,7 +824,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                                 type="text"
                                                 size="small"
                                                 autoComplete="off"
-                                                label="Place of Attendance "
+                                                label="Place of Attendance *"
                                                 value={location}
                                                 onChange={(e) => setLocation(e.target.value)}
                                                 labelStyle={{
@@ -891,23 +908,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                             />
                                         </div>
                                     </MDBCol>
-                                    {condition ? (
-                                        <MDBCol lg="3" md="4" sm="6" xs="12">
-                                            <div className="mb-3">
-                                                <MDBInput
-                                                    // required
-                                                    value={newName}
-                                                    id="form6Example3"
-                                                    autoComplete="off"
-                                                    label="Employee Name "
-                                                    onChange={(e) => setNewName(e.target.value)}
-                                                    labelStyle={{
-                                                        fontSize: "15px",
-                                                    }}
-                                                />
-                                            </div>
-                                        </MDBCol>
-                                    ) : null}
+                                    
 
                                     {/* <>
                     {selectedImage.map((file, index) => (

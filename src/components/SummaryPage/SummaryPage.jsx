@@ -233,6 +233,7 @@ export default function SummaryPage() {
   const [warning, setWarning] = React.useState(false);
   const [message, setMessage] = React.useState("");
   const [editSelect, setEditSelect] = React.useState(false);
+  const [deleteSelect, setdeleteSelect] = React.useState([]);
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -313,10 +314,20 @@ export default function SummaryPage() {
       const foundTransaction = data.find(
         (transaction) => transaction.iTransId === selected[0]
       );
-
       setEditSelect(foundTransaction.iCreatedBy !== iUser);
     }
   }, [selected[0]]);
+
+  React.useEffect(() => {
+    if (selected.length > 0) {
+      // Find all transactions where iCreatedBy !== iUser
+      const matchingDocs = data
+        .filter((transaction) => selected.includes(transaction.iTransId) && transaction.iCreatedBy !== iUser)
+        .map((transaction) => transaction.sDocNo);
+      setdeleteSelect(matchingDocs);
+    }
+  }, [selected]);
+  
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === "asc";
@@ -389,6 +400,17 @@ export default function SummaryPage() {
 
   const handleDelete = async () => {
     const ids = selected.join();
+    if (deleteSelect.length > 0) {
+      const hasNoAccess = actions.every(action => action.iActionId !== 13);
+  
+      if (hasNoAccess) {
+        // Join the deleteSelect array elements into a single string for the message
+        const deniedItems = deleteSelect.join(', ');
+        setMessage(`${deniedItems} Delete Denied.`);
+        handleOpenAlert();
+        return;
+      }
+    }
     Swal.fire({
       title: "Are you sure?",
       text: "You want to delete this!",
@@ -437,22 +459,21 @@ export default function SummaryPage() {
   // };
 
 
+  
+
   const handleNavigate = () => {
     if (editSelect) {
-      const hasNoAccess = actions.every(action => action.iActionId !== 13);
-      console.log('hasNoAcces',hasNoAccess);
-      
-      if (hasNoAccess) {
-        setMessage("Access Denied.");
-        handleOpenAlert();
-      }
-      else{
-        setNavigate(true);
-      }
-    } else {
-      setNavigate(true);
+        const hasNoAccess = actions.every(action => action.iActionId !== 13);
+
+        if (hasNoAccess) {
+            setMessage("Access Denied.");
+            handleOpenAlert();
+            return;
+        }
     }
-  };
+    setNavigate(true);
+};
+
 
   const handleNewNavigate = () => {
     setSelected([]);
@@ -518,6 +539,7 @@ export default function SummaryPage() {
                 spacing={1}
                 padding={1}
                 justifyContent="flex-end"
+                flexWrap="wrap"
               >
                 {details?.iScreenId !== 7 &&
                   renderButton(2, "New", handleNewNavigate, <AddIcon />)}

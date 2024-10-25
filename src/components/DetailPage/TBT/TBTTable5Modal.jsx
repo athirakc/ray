@@ -93,7 +93,7 @@ export default function TBTTable5Modal({
     if (!company) emptyFields.push("Company");
     if (!designation) emptyFields.push("Designation");
 
-    if(name?.iId === 2552){
+    if(name?.iId === 10){
       if (!newName) emptyFields.push("Employee Name");
     }
 
@@ -109,7 +109,7 @@ export default function TBTTable5Modal({
 
     const saveData = {
       iTransId: transId,
-      sEmpName: name?.iId === 2552 ? newName : name?.sName,
+      sEmpName: name?.iId === 10 ? newName : name?.sName,
       iEmp: name?.iId,
       sEmpCode: code,
       sCompany: company?.sName,
@@ -144,7 +144,7 @@ export default function TBTTable5Modal({
     const fetchData = async () => {
       if (name?.iId && !designation) {
         setCondition(false);
-        if (name?.iId === 2552) {
+        if (name?.iId === 10) {
           setCondition(true);
           const response = await getEmpDesignation({ iEmployee: name?.iId });
           if (response.Status === "Success") {
