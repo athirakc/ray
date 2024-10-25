@@ -28,8 +28,10 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import Swal from "sweetalert2";
+import PrintIcon from "@mui/icons-material/Print";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
+  crystalPrint,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -44,6 +46,7 @@ import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
 import { styled } from "@mui/system";
 import ImageModal from "../ImageViewer";
+import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -108,6 +111,8 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   const [testUser, setTestUser] = useState(0);
   const [docNo, setDocNo] = useState("");
   const [nearMiss, setNearMiss] = useState(0);
+  const [warning, setWarning] = useState(false);
+  const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
@@ -136,6 +141,17 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
   };
   const handleOpen = () => {
     setOpen(true);
+  };
+
+  const handleCloseAlert = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setWarning(false);
+  };
+
+  const handleOpenAlert = () => {
+    setWarning(true);
   };
 
   useEffect(() => {
@@ -414,6 +430,18 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
     handleClose();
   };
 
+  const handlePrint = async (id) => {
+    handleOpen();
+    const response = await crystalPrint({ iTransId: id, iFormtype: 3 });
+    handleClose();
+    if (response?.Status === "Success") {
+      window.open(response?.ResultData, "_blank");
+    } else {
+      handleOpenAlert();
+      setMessage("Can't Reach");
+    }
+  };
+
   const HtmlTooltip = styled((props) => (
     <Tooltip {...props} classes={{ popper: props.className }} />
   ))({
@@ -489,7 +517,7 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
               () => handlePages(2, transId),
               <ArrowCircleRightIcon />
             )}
-
+            {renderButton(11, "Print", () => handlePrint(transId), <PrintIcon />, transId === 0)}
             <Button
               onClick={action}
               variant="contained"
@@ -929,6 +957,12 @@ export default function StopCardDetails({ id, action, apiName, actions }) {
           handleCloseImagePopup={handleCloseImagePopup}
         />
       </form>
+
+      <ErrorMessage
+        open={warning}
+        handleClose={handleCloseAlert}
+        message={message}
+      />
     </>
   );
 }
