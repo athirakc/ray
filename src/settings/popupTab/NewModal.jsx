@@ -112,12 +112,10 @@ export default function NewModal({
   const [mode1, setMode1] = useState("");
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
-
   const [company, setCompany] = useState([])
   const [selectedCompanies, setSelectedCompanies] = useState([]); // State to hold selected companies
   const [searchTerm, setSearchTerm] = useState('');
   const [showPassword, setShowPassword] = useState(false); // State to manage password visibility
-  
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -177,7 +175,7 @@ export default function NewModal({
   const handleOpen = () => {
     setOpen(true);
   };
- 
+
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -279,6 +277,20 @@ export default function NewModal({
       return;
     }
 
+    if(formData?.Phone){
+      const mobRegex = /^\d{10,20}$/;
+      if (!mobRegex.test(formData.Phone)) {
+        Swal.fire({
+          title: "Error!",
+          text: "Mobile number must be between 10 and 20 digits",
+          icon: "error",
+          confirmButtonText: "Ok",
+          confirmButtonColor: secondaryColorTheme,
+        });
+        return;
+      }
+    }
+      
 
     // Regular expression for email validation
     const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
@@ -547,23 +559,23 @@ export default function NewModal({
                 </Button>
               </Stack> */}
               <Stack
-      direction="row"
-      spacing={1}
-      padding={1}
-      justifyContent="flex-end"
-    >
-      {renderButton(2, "New", newButtonClick, <AddIcon />)}
-      {renderButton(8, "Save", handleSaveAccount, <SaveIcon />)}
-     
-      <Button
-        onClick={handleNewClose}
-        variant="contained"
-        startIcon={<CloseIcon />}
-        style={buttonStyle}
-      >
-        Close
-      </Button>
-    </Stack>
+                direction="row"
+                spacing={1}
+                padding={1}
+                justifyContent="flex-end"
+              >
+                {renderButton(2, "New", newButtonClick, <AddIcon />)}
+                {renderButton(8, "Save", handleSaveAccount, <SaveIcon />)}
+
+                <Button
+                  onClick={handleNewClose}
+                  variant="contained"
+                  startIcon={<CloseIcon />}
+                  style={buttonStyle}
+                >
+                  Close
+                </Button>
+              </Stack>
               <Box
                 sx={{
                   width: "auto",
@@ -591,7 +603,7 @@ export default function NewModal({
                       maxLength={100}
                     /> */}
 
-<MDBInput
+                    <MDBInput
                       required
                       id="form6Example3"
                       label={(
@@ -641,23 +653,23 @@ export default function NewModal({
                         icon={null} // Remove default eye icon
 
                       />
-                        {mode1 !== 'edit' && (
-    <div
-      onClick={() => setShowPassword(!showPassword)}
-      style={{
-        position: 'absolute',
-        top: '50%',
-        right: '10px',
-        transform: 'translateY(-50%)',
-        cursor: 'pointer',
-      }}
-    >
-      {showPassword ? <LockOpenIcon /> : <LockIcon />}
-    </div>
-  )}
+                      {mode1 !== 'edit' && (
+                        <div
+                          onClick={() => setShowPassword(!showPassword)}
+                          style={{
+                            position: 'absolute',
+                            top: '50%',
+                            right: '10px',
+                            transform: 'translateY(-50%)',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {showPassword ? <LockOpenIcon /> : <LockIcon />}
+                        </div>
+                      )}
 
                     </div>
-                    
+
                   </MDBCol>
                   <MDBCol>
                     <MDBInput
@@ -666,9 +678,9 @@ export default function NewModal({
                       label="Mobile"
                       name="Phone"
                       value={formData.Phone}
-                      type="number"
+                      type="text"
                       onChange={handleInputChange}
-                      maxLength={100}
+                      maxLength={20}
                     />
                   </MDBCol>
                   <MDBCol>

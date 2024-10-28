@@ -54,7 +54,7 @@ function timeToMinutes(time) {
 
 function descendingComparator(a, b, orderBy) {
   // Handle date fields in dd-mm-yyyy format
-   if (['Date', 'ActualDate', 'ChangedDate'].includes(orderBy)) {
+  if (['Date', 'ActualDate', 'ChangedDate'].includes(orderBy)) {
     const dateA = preprocessDate(a[orderBy]);
     const dateB = preprocessDate(b[orderBy]);
     return dateA < dateB ? -1 : dateA > dateB ? 1 : 0;
@@ -96,7 +96,7 @@ function descendingComparator(a, b, orderBy) {
 function getComparator(order, orderBy) {
   return order === "desc"
     ? (a, b) => -descendingComparator(a, b, orderBy)
-    : (a, b) =>  descendingComparator(a, b, orderBy);
+    : (a, b) => descendingComparator(a, b, orderBy);
 }
 
 function stableSort(array, comparator) {
@@ -122,69 +122,69 @@ function EnhancedTableHead(props) {
     onRequestSort,
     columnOrder,
     headCells
-   
+
   } = props;
 
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
   };
-  
+
   return (
     <TableHead>
-      {rowCount>0 &&
-      <TableRow>
-        
-       {columnOrder.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={"left"}
-            sortDirection={orderBy === headCell.id ? order : false}
-            sx={{
-              padding: "0px",
-              paddingLeft:"4px",
-              paddingTop:"3px",
-              paddingBottom:"3px",
-              border: " 1px solid #ddd",
-              fontWeight: "600",
-              font: "14px",
-              backgroundColor: secondaryColorTheme,
-              color: "white",
-            }}
-          >
-            {/* <TableSortLabel
+      {rowCount > 0 &&
+        <TableRow>
+
+          {columnOrder.map((headCell) => (
+            <TableCell
+              key={headCell.id}
+              align={"left"}
+              sortDirection={orderBy === headCell.id ? order : false}
+              sx={{
+                padding: "0px",
+                paddingLeft: "4px",
+                paddingTop: "3px",
+                paddingBottom: "3px",
+                border: " 1px solid #ddd",
+                fontWeight: "600",
+                font: "14px",
+                backgroundColor: secondaryColorTheme,
+                color: "white",
+              }}
+            >
+              {/* <TableSortLabel
               active={orderBy === headCell.id}
               direction={orderBy === headCell.id ? order : "asc"}
               onClick={createSortHandler(headCell.id)}
             > */}
-            {headCell.label}
-            {orderBy === headCell.id ? (
+              {headCell.label}
+              {orderBy === headCell.id ? (
                 <Box component="span" sx={visuallyHidden}>
                   {order === "desc" ? "sorted descending" : "sorted ascending"}
                 </Box>
               ) : null}
-            {/* </TableSortLabel> */}
-          </TableCell>
-        ))}
-      </TableRow>
+              {/* </TableSortLabel> */}
+            </TableCell>
+          ))}
+        </TableRow>
       }
       {rowCount === 0 && (
-       <TableRow>
-         <TableCell
-           colSpan={headCells.length}
-           align={"center"} // Center align the text
-           sx={{
-             padding: "4px",
-             border: "1px solid #ddd",
-             fontWeight: "600",
-             fontSize: "14px",
-             backgroundColor: secondaryColorTheme,
-             color: "white",
-           }}
-         >
-           No Record Found
-         </TableCell>
-       </TableRow>
-     )}
+        <TableRow>
+          <TableCell
+            colSpan={headCells.length}
+            align={"center"} // Center align the text
+            sx={{
+              padding: "4px",
+              border: "1px solid #ddd",
+              fontWeight: "600",
+              fontSize: "14px",
+              backgroundColor: secondaryColorTheme,
+              color: "white",
+            }}
+          >
+            No Record Found
+          </TableCell>
+        </TableRow>
+      )}
     </TableHead>
   );
 }
@@ -199,7 +199,7 @@ EnhancedTableHead.propTypes = {
 };
 
 export default function EnhancedTableLog(props) {
-  const { rows,setexcelData,columnOrder } = props;
+  const { rows, setexcelData, columnOrder } = props;
   const [order, setOrder] = React.useState("asc");
   const [orderBy, setOrderBy] = React.useState(columnOrder[0].id);
   const [selected, setSelected] = React.useState([]);
@@ -210,14 +210,14 @@ export default function EnhancedTableLog(props) {
   const [filteredRows, setFilteredRows] = React.useState([]);
   const [openDialog, setOpenDialog] = React.useState(false);
   const [dialogImageSrc, setDialogImageSrc] = React.useState('');
-  
 
- 
+
+
   const handleClickOpen = (imageUrl) => {
     setOpenDialog(true);
     setDialogImageSrc(imageUrl);
   };
-  
+
   const handleClose = () => {
     setOpenDialog(false);
   };
@@ -236,25 +236,25 @@ export default function EnhancedTableLog(props) {
   };
 
   const headCells =
-  rows.length > 0
-    ? Object.keys(rows[0]).map((key) => ({
+    rows.length > 0
+      ? Object.keys(rows[0]).map((key) => ({
         id: key,
         numeric: !isNaN(rows[0][key]), // Set numeric based on the type of the first row's value
         disablePadding: false,
         label: key, // Use key as the label
       }))
-    : [];
+      : [];
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
     setPage(0);
-   
+
   };
 
   const handleRequestSort = (event, property) => {
-        const isAsc = orderBy === property && order === "asc";
-        setOrder(isAsc ? "desc" : "asc");
-        setOrderBy(property);
+    const isAsc = orderBy === property && order === "asc";
+    setOrder(isAsc ? "desc" : "asc");
+    setOrderBy(property);
   };
 
   const handleSelectAllClick = (event) => {
@@ -296,10 +296,10 @@ export default function EnhancedTableLog(props) {
     [order, orderBy, page, rowsPerPage, filteredRows]
   );
 
- 
+
   React.useEffect(() => {
     if (searchTerm) {
-      
+
       const filteredData = rows.filter((row) =>
         Object.values(row).some((val) =>
           typeof val === "string" || typeof val === "number"
@@ -309,11 +309,11 @@ export default function EnhancedTableLog(props) {
       );
       const transformedRows = transformData(filteredData);
       setFilteredRows(transformedRows);
-      
+
     } else {
       const transformedRows = transformData(rows);
       setFilteredRows(transformedRows);
-      
+
     }
     setexcelData(rows)
   }, [searchTerm, rows]);
@@ -322,10 +322,10 @@ export default function EnhancedTableLog(props) {
   React.useEffect(() => {
     setPage(0); // Reset page to 0
     props.setchangesTriggered(false);
-    
+
   }, [props.changesTriggered]);
 
-  
+
 
   return (
     <Box sx={{ width: "95%", margin: "auto", marginTop: "30px" }}>
@@ -370,8 +370,6 @@ export default function EnhancedTableLog(props) {
         />
       </div>
       <Paper sx={{ width: "100%", mb: 2 }}>
-        {/* <EnhancedTableToolbar numSelected={selected.length} /> */}
-        {/* <TableContainer sx={{maxHeight:"60vh",overflow:"scroll" }}> */}
         <TableContainer sx={{ maxHeight: "40vh", overflow: "scroll" }}>
           <Table
             stickyHeader
@@ -399,30 +397,20 @@ export default function EnhancedTableLog(props) {
                 return (
                   <TableRow
                     hover
-                   
+
                     role="checkbox"
                     // aria-checked={isItemSelected}
-                    
+
                     tabIndex={-1}
                     key={row.iId}
                     sx={{ cursor: "default" }}
-                    //className={isEvenRow ? "FXTeven-row" : "FXTodd-row"}
+                  //className={isEvenRow ? "FXTeven-row" : "FXTodd-row"}
                   >
-                    {/* {pageTitle !==11 && (
-                      
-                      <TableCell sx={{ padding: "0px" }}>
-                        <Checkbox
-                          sx={{ padding: "0px" }}
-                          checked={isItemSelected}
-                          inputProps={{ "aria-labelledby": labelId }}
-                        />
-                      </TableCell>
-                    )} */}
-                   {columnOrder.map((column) => (
+                    {columnOrder.map((column) => (
                       <TableCell
                         sx={{
                           padding: "0px",
-                          paddingLeft:"4px",
+                          paddingLeft: "4px",
                           border: " 1px solid #ddd",
                           minWidth: "100px",
                           whiteSpace: "nowrap",
@@ -433,34 +421,34 @@ export default function EnhancedTableLog(props) {
                         align={column.id === "sPhoto" || column.id === "sLocation" ? "center" : "left"}
                       >
                         {column.id === "sPhoto" ? (
-     row[column.id] ? (
-        <img
-      src={row[column.id]}
-      alt="Thumbnail"
-      style={{ cursor: 'pointer', width: '30px', height: '30px' }} // Adjust the style as needed
-      onClick={() => handleClickOpen(row[column.id])}
-    /> // Display icon if there's a value for sPhoto
-      ) : (
-        <><BrokenImageIcon sx={{color:secondaryColorTheme}} /><span>No image</span></>// Display text if sPhoto is null or empty
-      )
-    ) : column.id === "sLocation" ? (
-        row[column.id] ? (
-            <a href={`https://www.google.com/maps/search/?api=1&query=${row[column.id].replace('_', ',')}`} target="_blank" rel="noopener noreferrer">
-      
-    
-          <LocationOnIcon sx={{ color: secondaryColorTheme }} />
-          </a>
-        ) : (
-          "No location" // Display 'No location' if sLocation is empty
-        )
-      ) : (
-      // Otherwise, display the value or an empty string if null
-      row[column.id] || row[column.id] === null ? row[column.id] : ""
-    )}
+                          row[column.id] ? (
+                            <img
+                              src={row[column.id]}
+                              alt="Thumbnail"
+                              style={{ cursor: 'pointer', width: '30px', height: '30px' }} // Adjust the style as needed
+                              onClick={() => handleClickOpen(row[column.id])}
+                            /> // Display icon if there's a value for sPhoto
+                          ) : (
+                            <><BrokenImageIcon sx={{ color: secondaryColorTheme }} /><span>No image</span></>// Display text if sPhoto is null or empty
+                          )
+                        ) : column.id === "sLocation" ? (
+                          row[column.id] ? (
+                            <a href={`https://www.google.com/maps/search/?api=1&query=${row[column.id].replace('_', ',')}`} target="_blank" rel="noopener noreferrer">
+
+
+                              <LocationOnIcon sx={{ color: secondaryColorTheme }} />
+                            </a>
+                          ) : (
+                            "No location" // Display 'No location' if sLocation is empty
+                          )
+                        ) : (
+                          // Otherwise, display the value or an empty string if null
+                          row[column.id] || row[column.id] === null ? row[column.id] : ""
+                        )}
                       </TableCell>
-                      ))}
-                      </TableRow>
-                  
+                    ))}
+                  </TableRow>
+
                 );
               })}
             </TableBody>
@@ -489,14 +477,14 @@ export default function EnhancedTableLog(props) {
             },
             ".MuiTablePagination-selectLabel": {
               margin: 0, // Adjust or remove margin as needed
-              display:"none"
+              display: "none"
             },
             ".MuiTablePagination-select": {
               textAlign: "center", // Center the text inside the select input
-              display:"none"
+              display: "none"
             },
             ".MuiTablePagination-selectIcon": {
-              display:"none" // Adjust the position of the icon as needed
+              display: "none" // Adjust the position of the icon as needed
             },
             ".MuiTablePagination-displayedRows": {
               textAlign: "left", // Align the "1-4 of 4" text to the left
@@ -511,40 +499,40 @@ export default function EnhancedTableLog(props) {
         />
       </Paper>
       <Dialog
-  open={openDialog}
-  onClose={handleClose}
-  aria-labelledby="image-dialog-title"
-  sx={{
-    '& .MuiDialog-container': {
-      '& .MuiPaper-root': {
-        width: '60%', // Set the dialog width to 60% of the screen size
-        maxHeight: '80vh',
-      },
-    },
-  }}
->
-  <IconButton
-    aria-label="close"
-    onClick={handleClose}
-    sx={{
-      position: 'absolute',
-      right: 20,
-      top: 8,
-      color: "#FFF",
-      backgroundColor:secondaryColorTheme,
-      '&:hover': { // Overrides the default hover style
-        backgroundColor: secondaryColorTheme, // Keeps the same background color on hover
-        // Optionally, you can adjust the opacity to 1 if it still fades
-        opacity: 1,
-      },
-    }}
-  >
-    <CloseIcon />
-  </IconButton>
-  <DialogContent dividers>
-    <img src={dialogImageSrc} alt="Full Size" style={{ width: '100%', height: 'auto' }} />
-  </DialogContent>
-</Dialog>
+        open={openDialog}
+        onClose={handleClose}
+        aria-labelledby="image-dialog-title"
+        sx={{
+          '& .MuiDialog-container': {
+            '& .MuiPaper-root': {
+              width: '60%', // Set the dialog width to 60% of the screen size
+              maxHeight: '80vh',
+            },
+          },
+        }}
+      >
+        <IconButton
+          aria-label="close"
+          onClick={handleClose}
+          sx={{
+            position: 'absolute',
+            right: 20,
+            top: 8,
+            color: "#FFF",
+            backgroundColor: secondaryColorTheme,
+            '&:hover': { // Overrides the default hover style
+              backgroundColor: secondaryColorTheme, // Keeps the same background color on hover
+              // Optionally, you can adjust the opacity to 1 if it still fades
+              opacity: 1,
+            },
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+        <DialogContent dividers>
+          <img src={dialogImageSrc} alt="Full Size" style={{ width: '100%', height: 'auto' }} />
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 }
@@ -577,24 +565,24 @@ const TablePaginationActions = (props) => {
       )}
       {pages.map((pageNum) => (
         <IconButton
-        sx={{
-          minWidth:"30px",
-          minHeight:"30px",
-          padding: '2px',
-          margin: '1px',
-          justifyContent: 'center',
-          alignItems: 'center',
-          borderRadius: '50%', // Make the background round
-          color: 'inherit',
-          backgroundColor: pageNum === page ? 'grey' : 'white',
-          '&:hover': {
-            backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
-          },
-          '&.Mui-disabled': {
-            backgroundColor: 'white',
-          },
-          fontSize:"14px"
-        }}
+          sx={{
+            minWidth: "30px",
+            minHeight: "30px",
+            padding: '2px',
+            margin: '1px',
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderRadius: '50%', // Make the background round
+            color: 'inherit',
+            backgroundColor: pageNum === page ? 'grey' : 'white',
+            '&:hover': {
+              backgroundColor: pageNum === page ? 'grey' : 'lightgrey', // Change hover color
+            },
+            '&.Mui-disabled': {
+              backgroundColor: 'white',
+            },
+            fontSize: "14px"
+          }}
           key={pageNum}
           color={pageNum === page ? "primary" : "default"}
           onClick={() => handlePageButtonClick(pageNum)}
@@ -611,4 +599,3 @@ const TablePaginationActions = (props) => {
     </div>
   );
 };
-  

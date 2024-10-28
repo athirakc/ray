@@ -29,19 +29,12 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
-
 import SaveIcon from "@mui/icons-material/Save";
-
-
 import NoteAltIcon from "@mui/icons-material/NoteAlt";
 import { Details } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import Header from "../../../components/Header/Header";
 import {
-  AttendanceSummary,
-  AttendanceSummary_Web,
-  DeleteAttendance,
-  getSupervisor_attendance,
   Manager_wise_Project_Web,
   VerifyProjectAccess_Web,
 } from "../../../api/apiHelper";
@@ -115,8 +108,6 @@ function ManagerWiseReport() {
   const [changesTriggered, setchangesTriggered] = useState(false);
   const [anchorElDelete, setAnchorElDelete] = useState(null);
   const [editOpen, seteditOpen] = useState(false);
-  const [mode, setMode] = useState("new");
-  const [openAlert, setOpenAlert] = React.useState(false);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const [actions, setActions] = useState([]);
@@ -147,6 +138,7 @@ function ManagerWiseReport() {
   
 
   const prevPageTitleRef = useRef(pageTitle?.iScreenId);
+
 
   const navigate = useNavigate();
 
@@ -581,22 +573,6 @@ function ManagerWiseReport() {
                       />
                     </div>
                   </MDBCol>
-             
-                
-                  {/* <MDBCol lg="3" md="4" sm="6" xs="12">
-                    <div className="mb-3">
-                      <AutoComplete2
-                        formData={formData}
-                        setFormData={setFormData}
-                        autoId={`projects`}
-                        label={"Projects"}
-                        apiKey={`GetProject_User?iUser=${iUser}`}
-                        formDataName={"sProj"}
-                        formDataiId={"iProject"}
-                        required={false}
-                      />
-                    </div>
-                  </MDBCol> */}
                 
 
                 <MDBCol lg="12" md="12" sm="12" xs="12">
@@ -652,7 +628,7 @@ function ManagerWiseReport() {
             </MDBCardBody>
           </MDBCard>
 
-          {pageTitle.iScreenId === 74 && (
+          
             <MDBCard
               style={{
                 boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
@@ -676,7 +652,7 @@ function ManagerWiseReport() {
                 setexcelData={setexcelData}
               />
             </MDBCard>
-          )}
+          
         </Box>
         
         <ErrorMessage

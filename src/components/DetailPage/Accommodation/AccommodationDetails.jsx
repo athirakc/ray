@@ -30,6 +30,7 @@ import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
   crystalPrint,
+  crystalPrint_Mob,
   deleteSummary,
   getDetails,
   getEmployee,
@@ -37,7 +38,6 @@ import {
   getPrev_NextDocNo,
   getProject,
   postAccommodation,
-  postQHSE,
   projectDetails,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
@@ -45,11 +45,8 @@ import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import LGICTable from "../LGIC/LGICTable";
-import LGICTable2 from "../LGIC/LGICTable2";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 import AccommodationTable from "./AccommodationTable";
 
@@ -72,18 +69,6 @@ const buttonStyle2 = {
   margin: 3,
   padding: "6px 10px",
 };
-
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: 1,
-  overflow: "hidden",
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  whiteSpace: "nowrap",
-  width: 1,
-});
 
 const readOnlyStyle = {
   cursor: "text",
@@ -112,8 +97,6 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
   const [bodies, setBodies] = useState(Array(10).fill(0));
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
-  const [childData1, setChildData1] = useState([]);
-  const [childData2, setChildData2] = useState([]);
   const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
   const [type, setType] = useState(0);
   const [project, setProject] = useState();
@@ -124,39 +107,17 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
   const [time, setTime] = useState("");
   const [incharge, setInCharge] = useState("");
   const [demo, setDemo] = useState();
-  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [isImageModalOpenSign, setIsImageModalOpenSign] = useState(false);
   const [transId, setTransId] = useState(id);
   const [sign, setSign] = useState("");
   const [docNo, setDocNo] = useState("");
   const [general, setGeneral] = useState("");
-  const [selectedFiles, setSelectedFiles] = useState([]);
-  const [selectedImage, setSelectedImage] = useState([]);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
-  const HtmlTooltip = styled((props) => (
-    <Tooltip {...props} classes={{ popper: props.className }} />
-  ))({
-    tooltip: {
-      backgroundColor: "#f5f5f9",
-      maxWidth: "auto",
-    },
-  });
-
-  const handleImageClick = (index, types) => {
-    setType(types);
-    setSelectedImageIndex(index);
-    setIsImageModalOpen(true);
-  };
-
-  const handleCloseImagePopup = () => {
-    setSelectedImageIndex(null);
-    setIsImageModalOpen(false);
-  };
+  
   const handleClose = () => {
     setOpen(false);
   };
@@ -171,9 +132,6 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
         const response = await getDetails({ iTransId: transId }, apiName);
         if (response?.Status === "Success") {
           const myObject = JSON.parse(response?.ResultData);
-
-        //   setBody(myObject?.Body?.filter((item) => item.iType === 1));
-        //   setBody2(myObject?.Body?.filter((item) => item.iType === 2));
 
         const updatedBodies = Array(10).fill([]);
         for (let i = 1; i <= 10; i++) {
@@ -196,20 +154,6 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
             iId: myObject?.Header[0]?.iSiteIncharge,
           });
           setGeneral(myObject?.Header[0]?.sGeneralComments);
-          if (myObject?.Header[0]?.imageFiles?.length) {
-            setSelectedFiles(myObject?.Header[0]?.imageFiles);
-          } else {
-            setSelectedFiles([]);
-          }
-          if (myObject?.Header[0]?.sImage) {
-            const imageArray = myObject?.Header[0]?.sImage.split(";");
-            const fullImagePathArray = imageArray.map(
-              (image) => `${myObject?.Header[0]?.ImagePath}${image}`
-            );
-            setSelectedImage(fullImagePathArray);
-          }else{
-            setSelectedImage([]);
-          }
           setSign(
             `${myObject?.Header[0]?.SignaturePath}${myObject?.Header[0]?.sSignature}` ||
               ""
@@ -222,15 +166,6 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
     };
     fetchData();
   }, [transId]);
-
-//   useEffect(() => {
-//     const fetchData = async () => {
-//       if (!project?.iId) {
-//         setProjectDes("");
-//       }
-//     };
-//     fetchData();
-//   }, [project]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -286,20 +221,6 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
   const handleSave = async (e) => {
     e.preventDefault();
 
-    // Map and transform childData
-    // const updatedChildData = [...childData1, ...childData2].map(
-    //   (obj, index) => {
-    //     return {
-    //       SlNo: obj.iSLNo,
-    //       Items: obj.iItems,
-    //       Compliance: obj.iCompliance,
-    //       Remarks: obj.sRemarks,
-    //     };
-    //   }
-    // );
-
-   
-
     const updatedChildData = childData.flatMap((tableData) =>
         tableData.map((obj) => ({
           SlNo: obj.iSiNo,
@@ -316,27 +237,7 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
       setMessage(`Ensure complete compliance`);
       return;
     }
-    let fileNames = "";
-    let pathUrl = "";
 
-    if (selectedImage && selectedImage.length) {
-      fileNames = selectedImage
-        .map((url) => url.substring(url.lastIndexOf("/") + 1))
-        .join(";");
-
-      const baseUrl = new URL(selectedImage[0]);
-      baseUrl.pathname = baseUrl.pathname.substring(
-        0,
-        baseUrl.pathname.lastIndexOf("/") + 1
-      );
-      pathUrl = baseUrl.href;
-    }
-
-    const filenames = selectedFiles?.map((file) => file.name);
-    const filenamesString = filenames?.join(";");
-    const newFileName =
-      fileNames +
-      (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
     let fileSign;
     if (sign) {
       const urlObject = new URL(sign);
@@ -367,11 +268,6 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
 
     formData.append("data", JSON.stringify(updatedData));
 
-    // if (selectedFiles && selectedFiles.length) {
-    //   selectedFiles.forEach((file, index) => {
-    //     formData.append(`imageFiles[${index}]`, file);
-    //   });
-    // }
 
     try {
       Swal.fire({
@@ -454,19 +350,9 @@ export default function AccommodationDetails({ id, action, apiName, actions }) {
     setClient("")
     setInCharge("");
     setGeneral("");
-    // setSelectedFiles([]);
-    // setSelectedImage([]);
     setSign("");
     handleClose();
   };
-
-//   const handleChildData = (data, type) => {
-//     if (type === 1) {
-//       setChildData1(data);
-//     } else if (type === 2) {
-//       setChildData2(data);
-//     }
-//   };
 
 const handleChildData = (data, type) => {
     setChildData((prevData) => {
@@ -529,38 +415,7 @@ const handleChildData = (data, type) => {
     handleClose();
   };
 
-  const handleFileChange = (e) => {
-    const files = e.target.files;
-    const filesArray = Array.from(files);
-  
-    setSelectedFiles((prevFiles) => {
-      const newFiles = [...prevFiles, ...filesArray];
-      
-      // Ensure no duplicate files by checking names
-      const uniqueFiles = newFiles.filter((file, index, self) =>
-        index === self.findIndex((f) => f.name === file.name)
-      );
-      
-      return uniqueFiles;
-    });
-  
-    // Reset the file input value to allow re-selection of the same file
-    e.target.value = null;
-  };
 
-
-  const handleRemoveImage1 = (index) => {
-    const updatedFiles = [...selectedFiles];
-    updatedFiles.splice(index, 1);
-    setSelectedFiles(updatedFiles);
-  };
-  const handleRemoveImage2 = (index) => {
-    setSelectedImage((prevFiles) => {
-      const updatedFiles = [...prevFiles];
-      updatedFiles.splice(index, 1);
-      return updatedFiles;
-    });
-  };
 
   const handleImageClickSign = (index) => {
     setIsImageModalOpenSign(true);
@@ -830,116 +685,6 @@ const handleChildData = (data, type) => {
                       />
                     </div>
                   </MDBCol>
-                  {/* <>
-                    {selectedImage.map((file, index) => (
-                      <HtmlTooltip
-                        key={index}
-                        title={
-                          <React.Fragment>
-                            <Tooltip title="Remove">
-                              <IconButton
-                                onClick={() => handleRemoveImage2(index)}
-                                size="small"
-                                style={{
-                                  color: `${buttonColors}`,
-                                  backgroundColor: `${secondaryColorTheme}`,
-                                  marginRight: 2,
-                                }}
-                              >
-                                <DeleteIcon style={{ fontSize: "16px" }} />
-                              </IconButton>
-                            </Tooltip>
-                          </React.Fragment>
-                        }
-                      >
-                        <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                          <img
-                            onClick={() => handleImageClick(index, 2)}
-                            key={index}
-                            src={file}
-                            alt={`uploaded-${index}`}
-                            style={{
-                              height: "50px",
-                              width: "70px",
-                              margin: 2,
-                              cursor: "pointer",
-                            }}
-                          />
-                        </MDBCol>
-                      </HtmlTooltip>
-                    ))}
-                    {selectedFiles.map((file, index) => (
-                      <HtmlTooltip
-                        key={index}
-                        title={
-                          <React.Fragment>
-                            <Tooltip title="Remove">
-                              <IconButton
-                                onClick={() => handleRemoveImage1(index)}
-                                size="small"
-                                style={{
-                                  color: `${buttonColors}`,
-                                  backgroundColor: `${secondaryColorTheme}`,
-                                  marginRight: 2,
-                                }}
-                              >
-                                <DeleteIcon style={{ fontSize: "16px" }} />
-                              </IconButton>
-                            </Tooltip>
-                          </React.Fragment>
-                        }
-                      >
-                        <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                          <img
-                            key={index}
-                            onClick={() => handleImageClick(index, 1)}
-                            src={URL.createObjectURL(file)}
-                            alt={`uploaded-${index}`}
-                            style={{
-                              height: "50px",
-                              width: "70px",
-                              cursor: "pointer",
-                              marginRight: 2,
-                            }}
-                          />
-                        </MDBCol>
-                      </HtmlTooltip>
-                    ))}
-                  </> */}
-                  {/* <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                    <div className="mb-3">
-                      <div
-                        className="file-upload-container"
-                        style={{
-                          textAlign: "center",
-                          border: "3px dashed rgb(210, 227, 244)",
-                          padding: "0.2rem",
-                          position: "relative",
-                          cursor: "pointer",
-                          borderRadius: 10,
-                        }}
-                      >
-                        <Button component="label">
-                          <div>
-                            <AddAPhotoIcon style={{ color: "#adacac" }} />
-                            <h3
-                              style={{
-                                fontSize: "0.6rem",
-                                color: "#adacac",
-                              }}
-                            >
-                              Upload Image
-                            </h3>
-                          </div>
-                          <VisuallyHiddenInput
-                            type="file"
-                            multiple
-                            onChange={(e) => handleFileChange(e)}
-                          />
-                        </Button>
-                      </div>
-                    </div>
-                  </MDBCol> */}
                 </MDBRow>
               </MDBCardBody>
             </AccordionDetails>
@@ -959,15 +704,6 @@ const handleChildData = (data, type) => {
     </>
         <Loader open={open} handleClose={handleClose} />
       </form>
-      <ImageModal
-        isOpen={isImageModalOpen}
-        imageUrl={
-          type === 1 && selectedFiles[selectedImageIndex]
-            ? URL.createObjectURL(selectedFiles[selectedImageIndex])
-            : selectedImage[selectedImageIndex]
-        }
-        handleCloseImagePopup={handleCloseImagePopup}
-      />
       <ImageModal
         isOpen={isImageModalOpenSign}
         imageUrl={sign}
