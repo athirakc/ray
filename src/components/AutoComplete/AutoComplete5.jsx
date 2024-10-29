@@ -2,7 +2,13 @@ import { Autocomplete, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import Loader from "../Loader/Loader";
 
-export default function AutoComplete5({ value, apiName, setValue, field, required }) {
+export default function AutoComplete5({
+  value,
+  apiName,
+  setValue,
+  field,
+  required,
+}) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = useState("");
@@ -12,6 +18,8 @@ export default function AutoComplete5({ value, apiName, setValue, field, require
       const response = await apiName({ sSearch: search });
       if (response?.Status === "Success") {
         const myObject = JSON.parse(response?.ResultData);
+        console.log(myObject);
+
         setSuggestion(myObject);
       } else {
         setSuggestion([]);
@@ -41,10 +49,11 @@ export default function AutoComplete5({ value, apiName, setValue, field, require
             setSearch(event.target.value);
           }
         }}
-        options={suggestion.map((data) => ({
+        options={suggestion.map((data, index) => ({
           sName: data?.sName,
           sCode: data?.sCode,
           iId: data?.iId,
+          key: data?.iId || `${data?.sName}-${index}`, // Ensures a unique key
         }))}
         filterOptions={(options, { inputValue }) => {
           return options.filter((option) =>
@@ -56,9 +65,8 @@ export default function AutoComplete5({ value, apiName, setValue, field, require
           option && option.sName ? option.sName : ""
         }
         renderOption={(props, option) => (
-          <li {...props}>
+          <li {...props} key={option.key}>
             <div
-              className=""
               style={{
                 display: "flex",
                 justifyContent: "space-between",
@@ -98,6 +106,7 @@ export default function AutoComplete5({ value, apiName, setValue, field, require
         )}
         style={{ width: `auto` }}
       />
+
       <Loader open={open} handleClose={handleClose} />
     </>
   );
