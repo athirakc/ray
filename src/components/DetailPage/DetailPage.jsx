@@ -244,7 +244,7 @@ export default function DetailPage({ id, action, apiName, actions }) {
             Swal.fire({
               icon: "error",
               title: "Oops...",
-              text: "Something went wrong!",
+              text: response.MessageDescription,
               confirmButtonColor: "#3085d6",
             });
           }
