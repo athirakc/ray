@@ -458,6 +458,7 @@ function User() {
       spacing={1}
       padding={1}
       justifyContent="flex-end"
+      flexWrap="wrap"
     >
       {renderButton(2, "New", handleNewClick, <AddIcon />)}
       {renderButton(3, "Edit", handleEdit, <EditIcon />, selectedDatas.length !== 1)}

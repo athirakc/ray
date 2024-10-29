@@ -38,7 +38,6 @@ const radioButtonStyle = {
 
 function EnhancedTableHead(props) {
     const { rows, setDisplay, display, rowCount } = props;
-    console.log('row',rowCount);
 
     return (
         <TableHead
@@ -107,9 +106,7 @@ const formattedDate = `${year}-${month}-${day}`;
 
 export default function FEILTable({ data, handleChildData, name, info, setInfo }) {
     const [dense, setDense] = React.useState(true);
-    const [tableData, setTableData] = React.useState([]);
     const [display, setDisplay] = React.useState(false);
-    const [datas, setDatas] = React.useState('');
     const [rows, setRows] = React.useState([{
         SlNo: '',
         InspectionDate: "",
@@ -209,20 +206,6 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
         }
     }, [info]);
 
-
-
-    // const fetchData = async () => {
-    //     if (row) {
-    //         setTableData(row);
-    //     }
-    //     else {
-    //         setTableData([]);
-    //     }
-    // };
-
-    // React.useEffect(() => {
-    //     fetchData();
-    // }, [data]);
 
     const handleChange = (row, type, column) => {
         let update = [...rows];
@@ -357,7 +340,7 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
                         boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
                     }}
                 >
-                    {/* {tableData && tableData.length > 0 ? ( */}
+                    
                     <Accordion defaultExpanded>
                         <AccordionSummary
                             sx={{ paddingBottom: 0, margin: 0 }}
@@ -900,7 +883,6 @@ export default function FEILTable({ data, handleChildData, name, info, setInfo }
                             </Paper>
                         </AccordionDetails>
                     </Accordion>
-                    {/* ) : null} */}
                 </Box>
             </>
         </>

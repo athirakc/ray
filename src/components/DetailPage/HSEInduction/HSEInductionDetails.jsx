@@ -31,25 +31,20 @@ import Swal from "sweetalert2";
 import { buttonColors, secondaryColorTheme } from "../../../config";
 import {
     crystalPrint,
+    crystalPrint_Mob,
     deleteSummary,
     getDetails,
     getEmpDesignation,
     getEmployee,
     getFormData,
     getPrev_NextDocNo,
-    getProject,
     postHSEInduction,
-    postMCC,
-    projectDetails,
 } from "../../../api/apiCall";
-import AutoComplete from "../../AutoComplete/AutoComplete";
 import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
-// import MCCTable from "./MCCTable";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 import HSEInductionTable from "./HSEInductionTable";
 
@@ -72,18 +67,6 @@ const buttonStyle2 = {
     margin: 3,
     padding: "6px 10px",
 };
-
-const VisuallyHiddenInput = styled("input")({
-    clip: "rect(0 0 0 0)",
-    clipPath: "inset(50%)",
-    height: 1,
-    overflow: "hidden",
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    whiteSpace: "nowrap",
-    width: 1,
-});
 
 const readOnlyStyle = {
     cursor: "text",
@@ -127,25 +110,6 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
     const locations = useLocation();
     const details = locations?.state;
 
-    const HtmlTooltip = styled((props) => (
-        <Tooltip {...props} classes={{ popper: props.className }} />
-    ))({
-        tooltip: {
-            backgroundColor: "#f5f5f9",
-            maxWidth: "auto",
-        },
-    });
-
-    // const handleImageClick = (index, types) => {
-    //     setType(types);
-    //     setSelectedImageIndex(index);
-    //     setIsImageModalOpen(true);
-    // };
-
-    // const handleCloseImagePopup = () => {
-    //     setSelectedImageIndex(null);
-    //     setIsImageModalOpen(false);
-    // };
     const handleClose = () => {
         setOpen(false);
     };
@@ -237,23 +201,6 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
         fetchData();
     }, [name]);
 
-    //   useEffect(() => {
-    //     const fetchData = async () => {
-    //       if (project?.iId) {
-    //         handleOpen();
-    //         const response = await projectDetails({ iId: project?.iId });
-    //         if (response?.Status === "Success") {
-    //           const myObject = JSON.parse(response?.ResultData);
-    //           setClient(myObject?.Table[0]?.sClient);
-    //         }
-    //         handleClose();
-    //       } else {
-    //         setClient("");
-    //         setProjectDes("");
-    //       }
-    //     };
-    //     fetchData();
-    //   }, [project]);
 
     const formatDate = (inputDate) => {
         if (!inputDate) return ""; // handle empty date
@@ -534,47 +481,14 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
         handleClose();
     };
 
-
-    const handleFileChange = (e) => {
-        const files = e.target.files;
-        const filesArray = Array.from(files);
-
-        setSelectedFiles((prevFiles) => {
-            const newFiles = [...prevFiles, ...filesArray];
-
-            // Ensure no duplicate files by checking names
-            const uniqueFiles = newFiles.filter((file, index, self) =>
-                index === self.findIndex((f) => f.name === file.name)
-            );
-
-            return uniqueFiles;
-        });
-
-        // Reset the file input value to allow re-selection of the same file
-        e.target.value = null;
-    };
-
-    const handleRemoveImage1 = (index) => {
-        const updatedFiles = [...selectedFiles];
-        updatedFiles.splice(index, 1);
-        setSelectedFiles(updatedFiles);
-    };
-    const handleRemoveImage2 = (index) => {
-        setSelectedImage((prevFiles) => {
-            const updatedFiles = [...prevFiles];
-            updatedFiles.splice(index, 1);
-            return updatedFiles;
-        });
-    };
-
-    const handleImageClickSign = (index) => {
+    const handleImageClickSign = () => {
         setIsImageModalOpenSign(true);
     };
 
     const handleCloseImagePopupSign = () => {
         setIsImageModalOpenSign(false);
     };
-    const handleImageClickSign1 = (index) => {
+    const handleImageClickSign1 = () => {
         setIsImageModalOpenSign1(true);
     };
 
@@ -594,18 +508,6 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
         }
     };
 
-    const getCurrentDate = () => {
-        const today = new Date();
-        const year = today.getFullYear();
-        let month = today.getMonth() + 1;
-        let day = today.getDate();
-
-        // Pad single-digit month and day with a leading zero
-        month = month < 10 ? `0${month}` : month;
-        day = day < 10 ? `0${day}` : day;
-
-        return `${year}-${month}-${day}`;
-    };
 
     const renderButton = (actionId, label, onClick, icon, disabled = false, type, style = buttonStyle) => {
         return actions.some(action => action.iActionId === actionId) ? (
@@ -908,118 +810,6 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                                             />
                                         </div>
                                     </MDBCol>
-                                    
-
-                                    {/* <>
-                    {selectedImage.map((file, index) => (
-                      <HtmlTooltip
-                        key={index}
-                        title={
-                          <React.Fragment>
-                            <Tooltip title="Remove">
-                              <IconButton
-                                onClick={() => handleRemoveImage2(index)}
-                                size="small"
-                                style={{
-                                  color: `${buttonColors}`,
-                                  backgroundColor: `${secondaryColorTheme}`,
-                                  marginRight: 2,
-                                }}
-                              >
-                                <DeleteIcon style={{ fontSize: "16px" }} />
-                              </IconButton>
-                            </Tooltip>
-                          </React.Fragment>
-                        }
-                      >
-                        <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                          <img
-                            onClick={() => handleImageClick(index, 2)}
-                            key={index}
-                            src={file}
-                            alt={`uploaded-${index}`}
-                            style={{
-                              height: "50px",
-                              width: "70px",
-                              margin: 2,
-                              cursor: "pointer",
-                            }}
-                          />
-                        </MDBCol>
-                      </HtmlTooltip>
-                    ))}
-                    {selectedFiles.map((file, index) => (
-                      <HtmlTooltip
-                        key={index}
-                        title={
-                          <React.Fragment>
-                            <Tooltip title="Remove">
-                              <IconButton
-                                onClick={() => handleRemoveImage1(index)}
-                                size="small"
-                                style={{
-                                  color: `${buttonColors}`,
-                                  backgroundColor: `${secondaryColorTheme}`,
-                                  marginRight: 2,
-                                }}
-                              >
-                                <DeleteIcon style={{ fontSize: "16px" }} />
-                              </IconButton>
-                            </Tooltip>
-                          </React.Fragment>
-                        }
-                      >
-                        <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                          <img
-                            key={index}
-                            onClick={() => handleImageClick(index, 1)}
-                            src={URL.createObjectURL(file)}
-                            alt={`uploaded-${index}`}
-                            style={{
-                              height: "50px",
-                              width: "70px",
-                              cursor: "pointer",
-                              marginRight: 2,
-                            }}
-                          />
-                        </MDBCol>
-                      </HtmlTooltip>
-                    ))}
-                  </>
-                  <MDBCol xl="1" lg="2" md="3" sm="4" xs="5">
-                    <div className="mb-3">
-                      <div
-                        className="file-upload-container"
-                        style={{
-                          textAlign: "center",
-                          border: "3px dashed rgb(210, 227, 244)",
-                          padding: "0.2rem",
-                          position: "relative",
-                          cursor: "pointer",
-                          borderRadius: 10,
-                        }}
-                      >
-                        <Button component="label">
-                          <div>
-                            <AddAPhotoIcon style={{ color: "#adacac" }} />
-                            <h3
-                              style={{
-                                fontSize: "0.6rem",
-                                color: "#adacac",
-                              }}
-                            >
-                              Upload Image
-                            </h3>
-                          </div>
-                          <VisuallyHiddenInput
-                            type="file"
-                            multiple
-                            onChange={(e) => handleFileChange(e)}
-                          />
-                        </Button>
-                      </div>
-                    </div>
-                  </MDBCol> */}
                                 </MDBRow>
                             </MDBCardBody>
                         </AccordionDetails>
@@ -1029,15 +819,6 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
 
                 <Loader open={open} handleClose={handleClose} name="" />
             </form>
-            {/* <ImageModal
-                isOpen={isImageModalOpen}
-                imageUrl={
-                    type === 1 && selectedFiles[selectedImageIndex]
-                        ? URL.createObjectURL(selectedFiles[selectedImageIndex])
-                        : selectedImage[selectedImageIndex]
-                }
-                handleCloseImagePopup={handleCloseImagePopup}
-            /> */}
             <ImageModal
                 isOpen={isImageModalOpenSign}
                 imageUrl={sign}

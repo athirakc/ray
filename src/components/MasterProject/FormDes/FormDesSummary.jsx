@@ -126,6 +126,7 @@ function EnhancedTableToolbar(props) {
     <Toolbar
       sx={{
         display: "flex",
+        flexWrap:'wrap',
         justifyContent: "space-between",
         alignItems: "center",
         pl: { sm: 2 },
@@ -137,7 +138,7 @@ function EnhancedTableToolbar(props) {
           {name} {loading && <CircularIndeterminate />}
         </Typography>
       </div>
-      <div style={{ display: "flex", alignItems: "center" }}>
+      <div style={{ display: "flex", flexWrap:'wrap', gap:'10px', alignItems: "center" }}>
         <AutoComplete6
           value={form}
           apiName={getForms}
@@ -145,7 +146,7 @@ function EnhancedTableToolbar(props) {
           field="Form"
         />
 
-        <div style={{ marginLeft: 10 }}>
+        {/* <div style={{ marginLeft: 10 }}> */}
           <AutoComplete6
             value={formType}
             apiName={getFormsType}
@@ -153,7 +154,7 @@ function EnhancedTableToolbar(props) {
             field="Type"
             payload={{ iForm: form?.iId ? form?.iId : 0 }}
           />
-        </div>
+        {/* </div> */}
         <TextField
           id="search"
           label="Search"

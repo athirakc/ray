@@ -38,7 +38,6 @@ import {
   getFormData,
   getPrev_NextDocNo,
   getProject,
-  postMCC,
   postPTIC,
   projectDetails,
 } from "../../../api/apiCall";
@@ -47,7 +46,6 @@ import Loader from "../../Loader/Loader";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import AutoComplete2 from "../../AutoComplete/AutoComplete2";
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import ImageModal from "../ImageViewer";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 import PTICTable from "./PTICTable";
@@ -71,18 +69,6 @@ const buttonStyle2 = {
   margin: 3,
   padding: "6px 10px",
 };
-
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: 1,
-  overflow: "hidden",
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  whiteSpace: "nowrap",
-  width: 1,
-});
 
 const readOnlyStyle = {
   cursor: "text",
@@ -108,38 +94,16 @@ export default function PTICDetails({ id, action, apiName, actions }) {
   const [incharge, setInCharge] = useState("");
   const [tools, setTools] = useState("");
   const [demo, setDemo] = useState();
-  // const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [isImageModalOpenSign, setIsImageModalOpenSign] = useState(false);
   const [transId, setTransId] = useState(id);
   const [sign, setSign] = useState("");
   const [docNo, setDocNo] = useState("");
-  // const [selectedFiles, setSelectedFiles] = useState([]);
-  // const [selectedImage, setSelectedImage] = useState([]);
-  // const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const locations = useLocation();
   const details = locations?.state;
 
-  const HtmlTooltip = styled((props) => (
-    <Tooltip {...props} classes={{ popper: props.className }} />
-  ))({
-    tooltip: {
-      backgroundColor: "#f5f5f9",
-      maxWidth: "auto",
-    },
-  });
-
-  const handleImageClick = (index, types) => {
-    setType(types);
-    setSelectedImageIndex(index);
-    setIsImageModalOpen(true);
-  };
-
-  const handleCloseImagePopup = () => {
-    setSelectedImageIndex(null);
-    setIsImageModalOpen(false);
-  };
+  
   const handleClose = () => {
     setOpen(false);
   };
@@ -181,20 +145,7 @@ export default function PTICDetails({ id, action, apiName, actions }) {
             sName: myObject?.Header[0]?.sSiteIncharge,
             iId: myObject?.Header[0]?.iSiteIncharge,
           });
-          // if (myObject?.Header[0]?.imageFiles?.length) {
-          //   setSelectedFiles(myObject?.Header[0]?.imageFiles);
-          // } else {
-          //   setSelectedFiles([]);
-          // }
-          // if (myObject?.Header[0]?.sImage) {
-          //   const imageArray = myObject?.Header[0]?.sImage.split(";");
-          //   const fullImagePathArray = imageArray.map(
-          //     (image) => `${myObject?.Header[0]?.ImagePath}${image}`
-          //   );
-          //   setSelectedImage(fullImagePathArray);
-          // }else{
-          //   setSelectedImage([])
-          // }
+      
           setSign(
             `${myObject?.Header[0]?.SignaturePath}${myObject?.Header[0]?.sSignature}` ||
               ""
@@ -270,27 +221,7 @@ export default function PTICDetails({ id, action, apiName, actions }) {
       setMessage(`Ensure complete compliance`);
       return;
     }
-    // let fileNames = "";
-    // let pathUrl = "";
-
-    // if (selectedImage && selectedImage.length) {
-    //   fileNames = selectedImage
-    //     .map((url) => url.substring(url.lastIndexOf("/") + 1))
-    //     .join(";");
-
-    //   const baseUrl = new URL(selectedImage[0]);
-    //   baseUrl.pathname = baseUrl.pathname.substring(
-    //     0,
-    //     baseUrl.pathname.lastIndexOf("/") + 1
-    //   );
-    //   pathUrl = baseUrl.href;
-    // }
-
-    // const filenames = selectedFiles?.map((file) => file.name);
-    // const filenamesString = filenames?.join(";");
-    // const newFileName =
-    //   fileNames +
-    //   (fileNames && filenamesString ? ";" + filenamesString : filenamesString);
+   
     let fileSign;
     if (sign) {
       const urlObject = new URL(sign);
@@ -317,13 +248,6 @@ export default function PTICDetails({ id, action, apiName, actions }) {
 
     formData.append("data", JSON.stringify(updatedData));
 
-    // if (selectedFiles && selectedFiles.length) {
-    //   selectedFiles.forEach((file, index) => {
-    //     formData.append(`imageFiles[${index}]`, file);
-    //   });
-    // }
-
-    
 
     try {
       Swal.fire({
@@ -461,38 +385,6 @@ export default function PTICDetails({ id, action, apiName, actions }) {
     handleClose();
   };
 
- 
-  const handleFileChange = (e) => {
-    const files = e.target.files;
-    const filesArray = Array.from(files);
-  
-    setSelectedFiles((prevFiles) => {
-      const newFiles = [...prevFiles, ...filesArray];
-      
-      // Ensure no duplicate files by checking names
-      const uniqueFiles = newFiles.filter((file, index, self) =>
-        index === self.findIndex((f) => f.name === file.name)
-      );
-      
-      return uniqueFiles;
-    });
-  
-    // Reset the file input value to allow re-selection of the same file
-    e.target.value = null;
-  };
-
-  const handleRemoveImage1 = (index) => {
-    const updatedFiles = [...selectedFiles];
-    updatedFiles.splice(index, 1);
-    setSelectedFiles(updatedFiles);
-  };
-  const handleRemoveImage2 = (index) => {
-    setSelectedImage((prevFiles) => {
-      const updatedFiles = [...prevFiles];
-      updatedFiles.splice(index, 1);
-      return updatedFiles;
-    });
-  };
 
   const handleImageClickSign = (index) => {
     setIsImageModalOpenSign(true);
@@ -512,19 +404,6 @@ export default function PTICDetails({ id, action, apiName, actions }) {
       handleOpenAlert();
       setMessage("Can't Reach");
     }
-  };
-
-  const getCurrentDate = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    let month = today.getMonth() + 1;
-    let day = today.getDate();
-
-    // Pad single-digit month and day with a leading zero
-    month = month < 10 ? `0${month}` : month;
-    day = day < 10 ? `0${day}` : day;
-
-    return `${year}-${month}-${day}`;
   };
 
   const renderButton = (actionId, label, onClick, icon, disabled = false,type, style = buttonStyle) => {
