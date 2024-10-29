@@ -9,6 +9,7 @@ export default function AutoComplete5({
   field,
   required,
 }) {
+  const [iTypeF2, setiTypeF2] = useState(1);
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = useState("");
@@ -18,15 +19,13 @@ export default function AutoComplete5({
       const response = await apiName({ sSearch: search });
       if (response?.Status === "Success") {
         const myObject = JSON.parse(response?.ResultData);
-        console.log(myObject);
-
         setSuggestion(myObject);
       } else {
         setSuggestion([]);
       }
     };
     fetchData();
-  }, [search]);
+  }, [search, iTypeF2]);
 
   const handleClose = () => {
     setOpen(false);
@@ -42,7 +41,8 @@ export default function AutoComplete5({
         size="small"
         value={value || null}
         onChange={(event, newValue) => {
-          setValue(newValue);
+          setValue(newValue),
+          setiTypeF2(1)
         }}
         onInputChange={(event) => {
           if (event && event.target) {
@@ -57,7 +57,8 @@ export default function AutoComplete5({
         }))}
         filterOptions={(options, { inputValue }) => {
           return options.filter((option) =>
-            option.sName.toLowerCase().includes(inputValue.toLowerCase())
+            option.sName.toLowerCase().includes(inputValue.toLowerCase()) ||
+          option.sCode.toLowerCase().includes(inputValue.toLowerCase())
           );
         }}
         autoHighlight
@@ -81,6 +82,15 @@ export default function AutoComplete5({
                 }}
               >
                 {option.sName}
+              </Typography>
+              <Typography
+                style={{
+                  marginLeft: "auto",
+                  fontSize: "12px",
+                  fontWeight: "normal",
+                }}
+              >
+                {option.sCode}
               </Typography>
             </div>
           </li>
