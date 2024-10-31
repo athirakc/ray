@@ -533,7 +533,7 @@ function HSEreport({ data }) {
     if (iTransDtId) {
       const crystalRes = await CrystalPrint({
         iTransId: iTransDtId,
-        iFormtype: 3,
+        iFormtype: 4,
       });
 
       window.open(crystalRes.ResultData, "_blank")
