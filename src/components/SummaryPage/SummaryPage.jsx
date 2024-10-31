@@ -462,7 +462,7 @@ export default function SummaryPage() {
   
 
   const handleNavigate = () => {
-    if (editSelect) {
+    if (editSelect && details?.iScreenId !== 7 ) {
         const hasNoAccess = actions.every(action => action.iActionId !== 13);
 
         if (hasNoAccess) {
@@ -628,7 +628,7 @@ export default function SummaryPage() {
                             const hasEdit1 = actions.every(
                               (action) => action.iActionId !== 13
                             );
-                            if (hasEdit && row?.iCreatedBy == iUser) {
+                            if (hasEdit && row?.iCreatedBy == iUser || details?.iScreenId === 7 && hasEdit ) {
                               setSelected([iId]);
                               setNavigate(true);
                             } else if(row?.iCreatedBy !== iUser && hasEdit1) {
