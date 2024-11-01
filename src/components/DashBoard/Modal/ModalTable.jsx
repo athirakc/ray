@@ -115,9 +115,7 @@ function EnhancedTableHead(props) {
                   direction={orderBy === header ? order : "asc"}
                   onClick={createSortHandler(header)}
                 >
-                  {header === "sDocNo" || header === "sLocation"
-                    ? header?.slice(1)
-                    : header}
+                  {header.startsWith("s") ? header.slice(1) : header}
                   {orderBy === header ? (
                     <Box component="span" sx={visuallyHidden}>
                       {order === "desc"
@@ -200,19 +198,30 @@ export default function ModalTable({
     setPage(0);
   }, [data]);
 
+  // const filteredRows =
+  //   tableData &&
+  //   tableData.filter((row) =>
+  //     Object.values(row).some((value) => {
+  //       if (typeof value === "string") {
+  //         return value.includes(searchQuery.toLowerCase());
+  //       }
+  //       if (typeof value === "number") {
+  //         return value.toString().includes(searchQuery.toLowerCase());
+  //       }
+  //       return false; // Ignore other types
+  //     })
+  //   );
   const filteredRows =
     tableData &&
     tableData.filter((row) =>
-      Object.values(row).some((value) => {
-        if (typeof value === "string") {
-          return value.includes(searchQuery.toLowerCase());
-        }
-        if (typeof value === "number") {
-          return value.toString().includes(searchQuery.toLowerCase());
-        }
-        return false; // Ignore other types
-      })
+      Object.values(row).some((val) =>
+        typeof val === "string" || typeof val === "number"
+          ? val.toString().toLowerCase().includes(searchQuery.toLowerCase())
+          : false
+      )
     );
+
+
   const visibleRows = React.useMemo(() => {
     const sortedRows = stableSort(
       filteredRows || [],

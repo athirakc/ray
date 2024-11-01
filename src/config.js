@@ -136,7 +136,7 @@ export const barTable = [
     M_countName: "M_HSEInductionCount",
     Y_countName: "Y_HSEInductionCount",
     A_countName: "A_HSEInductionCount",
-    pathName: "HSEInductionPopup",
+    pathName: "HSEInductionDashboardPopup",
     colorBg: "#000080", iScreenId: 83
   },
   {
@@ -245,7 +245,7 @@ export const reportBarTable = [
     chartName: "HSE Induction",
     chartType: "BAR",
     M_countName: "M_HSEInductionCount",
-    pathName: "HSEInductionPopup",
+    pathName: "HSEInductionDashboardPopup",
     colorBg: "#000080", iScreenId: 83
   },
   {

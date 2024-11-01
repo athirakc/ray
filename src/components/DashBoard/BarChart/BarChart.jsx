@@ -225,6 +225,8 @@ const BarChart = ({ data, id }) => {
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
+  console.log('modal data',modalData);
+
   return (
     <div>
       {data && (
