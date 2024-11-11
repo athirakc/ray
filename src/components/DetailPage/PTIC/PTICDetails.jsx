@@ -536,12 +536,12 @@ export default function PTICDetails({ id, action, apiName, actions }) {
                   <MDBCol lg="3" md="4" sm="6" xs="12">
                     <div className="mb-3">
                       <MDBInput
-                        // required
+                        required
                         id={`form3Example`}
                         type="text"
                         size="small"
                         autoComplete="off"
-                        label="Location "
+                        label="Location *"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         labelStyle={{
