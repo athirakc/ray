@@ -184,15 +184,18 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
                     if (response.Status === "Success") {
                         const myObject = JSON.parse(response.ResultData);
                         setDesignation(myObject[0]?.sDesignation);
+                        setDepartment(myObject[0]?.sDepartment)
                     }
                 } else {
                     setCondition(false);
                     //   const isMatchFound = body.some((item) => item.iEmp === name?.iId);
                     //   if (!isMatchFound || transId !== 0) {
                     const response = await getEmpDesignation({ iEmployee: name?.iId });
+                    
                     if (response.Status === "Success") {
                         const myObject = JSON.parse(response.ResultData);
                         setDesignation(myObject[0]?.sDesignation);
+                        setDepartment(myObject[0]?.sDepartment)
                     }
 
                 }
@@ -418,7 +421,7 @@ export default function HSEInductionDetails({ id, action, apiName, actions }) {
         setSignHSE("")
         setDepartment("");
         setFeedback(false)
-
+        setCondition(false)
         handleClose();
     };
 
