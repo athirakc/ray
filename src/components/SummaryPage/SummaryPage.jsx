@@ -44,6 +44,7 @@ import PTICDetails from "../DetailPage/PTIC/PTICDetails";
 import FEILDetails from "../DetailPage/FEIL/FEILDetails";
 import AccommodationDetails from "../DetailPage/Accommodation/AccommodationDetails";
 import HSEInductionDetails from "../DetailPage/HSEInduction/HSEInductionDetails";
+import LMRADetails from "../DetailPage/LMRA/LMRADetails";
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -510,6 +511,7 @@ export default function SummaryPage() {
       </Button>
     ) : null;
   };
+  
 
   return (
     <>
@@ -861,6 +863,13 @@ export default function SummaryPage() {
                 />
               ) : details?.iScreenId === 73 ? (
                 <AccommodationDetails
+                  id={selected[0] || 0}
+                  action={handleEditClose}
+                  apiName={details?.sName}
+                  actions={actions}
+                />
+              ): details?.iScreenId === 85 ? (
+                <LMRADetails
                   id={selected[0] || 0}
                   action={handleEditClose}
                   apiName={details?.sName}

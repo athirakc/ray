@@ -1,5 +1,5 @@
 import axios from "axios"
-import { baseUrlWEB } from "../config";
+import { baseUrl, baseUrlWEB } from "../config";
 
   export const HSEReactReport = async (payload) => {
     try {
@@ -221,5 +221,16 @@ export const HSEInductionReactReport = async (payload) => {
     return response?.data;
   } catch (error) {
     console.log('HSEInductionReactReport ERROR',error);
+  }
+};
+
+export const GetLMRADetails = async (payload) => {
+  try {
+    const response = await axios.get(`${baseUrl}GetLMRADetails`,{
+      params: payload,
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('GetLMRADetails',error);
   }
 };

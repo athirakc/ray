@@ -202,7 +202,7 @@ function Header() {
           boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
         }}
       >
-        <Container maxWidth="xl">
+        <Container maxWidth="xxl">
           <Toolbar disableGutters>
             <img alt="Logo" src={imageIcon} style={{ width: 45, height: 50 }} />
 
