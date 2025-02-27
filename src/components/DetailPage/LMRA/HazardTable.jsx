@@ -15,10 +15,17 @@ import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
-import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Checkbox,
+  Divider,
+} from "@mui/material";
 import { secondaryColorTheme } from "../../../config";
 import { MDBCardHeader } from "mdb-react-ui-kit";
 import { getFormData } from "../../../api/apiCall";
+import Loader from "../../Loader/Loader";
 
 const radioButtonStyle = {
   "& .MuiSvgIcon-root": {
@@ -43,21 +50,7 @@ function EnhancedTableHead(props) {
     >
       <TableRow>
         {rows.map((header, index) => {
-          if (
-            header !== "iTransId" &&
-            header !== "iTransDtId" &&
-            header !== "sImage" &&
-            header !== "ImagePath" &&
-            header !== "iType" &&
-            header !== "iItems" &&
-            header !== "TypeName" &&
-            header !== "iId" &&
-            header !== "iSiNo" &&
-            header !== "sPath" &&
-            header !== "iCompliance" &&
-            header !== "sRemarks" &&
-            header !== "sAction_Taken"
-          ) {
+          if (header !== "iId") {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
@@ -72,7 +65,7 @@ function EnhancedTableHead(props) {
                 padding="normal"
                 scope="row"
               >
-                  {header === "iDiscussed" ? "Compliance" : header?.slice(1)}
+                {header}
               </TableCell>
             );
           }
@@ -87,35 +80,69 @@ EnhancedTableHead.propTypes = {
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function HazardTable({ data, handleChildData }) {
-  const [dense, setDense] = React.useState(true);
+export default function HazardTable({ hazard, handleChildData, setHazard }) {
   const [tableData, setTableData] = React.useState([]);
+  const [loading, setLoading] = React.useState(false);
 
   React.useEffect(() => {
     handleChildData(tableData, 1);
   }, [tableData]);
 
   const fetchData = async () => {
-    const response = await getFormData({FormId:15,iType:1})
-    console.log(response);
-    
-    if(response?.Status === "Success"){
-        const myObject = JSON.parse(response?.ResultData)
-        console.log(myObject);
-        
+    try {
+      const response = await getFormData({ FormId: 15, iType: 1 });
+
+      if (response?.Status === "Success" && response?.ResultData) {
+        const myObject = JSON.parse(response.ResultData);
+        setTableData(myObject);
+      } else {
+        throw new Error("Failed to fetch data");
+      }
+    } catch (err) {
+      console.error("Error fetching data:", err);
+    } finally {
+      setLoading(false);
     }
-    
   };
 
   React.useEffect(() => {
     fetchData();
   }, []);
 
-  const handleChange = (row, type) => {
-    let update = [...tableData];
-    update[row].iDiscussed = type;
-    setTableData([...update]);
+  const handleChange = (isChecked, item) => {
+    console.log(item);
+    console.log(hazard);
+
+    setHazard((prevHazard) => {
+      if (isChecked) {
+        return [
+          ...prevHazard,
+          {
+            Checked: isChecked,
+            Controls: "",
+            Description: item.Description,
+            Id: 0,
+            Image: item?.Image,
+            ImagePath: item?.ImagePath,
+            ItemId: item?.iId,
+            TypeId: item?.Type,
+            TypeName: item?.TypeName,
+            iTransId: 0,
+          },
+        ];
+      } else {
+        return prevHazard.filter((h) => h.ItemId !== item.iId);
+      }
+    });
   };
+
+  const groupedData = tableData.reduce((acc, item) => {
+    if (!acc[item.TypeName]) {
+      acc[item.TypeName] = [];
+    }
+    acc[item.TypeName].push(item);
+    return acc;
+  }, {});
 
   return (
     <>
@@ -148,7 +175,7 @@ export default function HazardTable({ data, handleChildData }) {
                     component="h6"
                     style={{ fontSize: "16px" }}
                   >
-                    Life Saving Rules
+                    Risk Assessment
                   </Typography>
                 </MDBCardHeader>
               </AccordionSummary>
@@ -158,163 +185,156 @@ export default function HazardTable({ data, handleChildData }) {
                     width: "100%",
                   }}
                 >
-                  <TableContainer
-                    style={{
-                      display: "block",
-                      maxHeight: "calc(100vh - 400px)",
-                      overflowY: "auto",
-                      scrollbarWidth: "thin",
-                      scrollbarColor: "#888 #f5f5f5",
-                      scrollbarTrackColor: "#f5f5f5",
-                    }}
-                  >
-                    <Table
-                      sx={{ minWidth: 750 }}
-                      aria-labelledby="tableTitle"
-                      size={dense ? "small" : "medium"}
-                    >
-                      <EnhancedTableHead
-                        rowCount={tableData.length}
-                        rows={Object.keys(tableData[0])}
-                      />
+                  <TableContainer component={Paper}>
+                    <Table sx={{ minWidth: 650 }} aria-label="hazard table">
+                      {/* Table Head */}
+                      <TableHead
+                        style={{
+                          background: `${secondaryColorTheme}`,
+                          top: 0,
+                          position: "sticky",
+                          zIndex: 1,
+                        }}
+                      >
+                        <TableRow>
+                          <TableCell
+                            sx={{
+                              border: "1px solid #ddd",
+                              whiteSpace: "nowrap",
+                              color: "white",
+                              cursor: "pointer",
+                              m: 0,
+                              p: 0.5,
+                            }}
+                            align="center" // Set the alignment to left
+                            scope="row"
+                          ></TableCell>
+                          <TableCell
+                            sx={{
+                              border: "1px solid #ddd",
+                              whiteSpace: "nowrap",
+                              color: "white",
+                              cursor: "pointer",
+                              m: 0,
+                              p: 0.5,
+                            }}
+                            align="center" // Set the alignment to left
+                            scope="row"
+                          >
+                            Hazard
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              border: "1px solid #ddd",
+                              whiteSpace: "nowrap",
+                              color: "white",
+                              cursor: "pointer",
+                              m: 0,
+                              p: 0.5,
+                            }}
+                            align="center" // Set the alignment to left
+                            scope="row"
+                          >
+                            New Control Measures to address hazards/risks
+                          </TableCell>
+                        </TableRow>
+                      </TableHead>
 
+                      {/* Table Body */}
                       <TableBody>
-                        {tableData.map((row, index1) => {
-                          const labelId = `enhanced-table-checkbox-${row.iTransDtId}`;
-
-                          return (
+                        {Object.entries(groupedData).map(
+                          ([typeName, items], index) => (
                             <TableRow
-                              key={row.iTransDtId}
+                              key={index}
                               hover
-                              className={`table-row `}
-                              role="checkbox"
-                              tabIndex={-1}
-                              sx={{ cursor: "pointer", height: "30px" }} // Adjust the height as needed
+                              sx={{ cursor: "pointer", height: "30px" }}
                             >
-                              {Object.keys(tableData[0]).map(
-                                (column, index) => {
-                                  if (
-                                    column !== "iTransId" &&
-                                    column !== "iTransDtId" &&
-                                    column !== "sImage" &&
-                                    column !== "ImagePath" &&
-                                    column !== "iType" &&
-                                    column !== "iItems" &&
-                                    column !== "TypeName" &&
-                                    column !== "iId" &&
-                                    column !== "iSiNo" &&
-                                    column !== "sPath" &&
-                                    column !== "iCompliance" &&
-                                    column !== "sRemarks" &&
-                                    column !== "sAction_Taken"
-                                  ) {
-                                    return (
-                                      <>
-                                        {column === "iDiscussed" ? (
-                                          <TableCell
-                                            sx={{
-                                              padding: 0,
-                                              border: " 1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                              overflow: "hidden",
-                                              textOverflow: "ellipsis",
-                                              minWidth: "200px",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            align="center"
-                                          >
-                                            <FormControl>
-                                              <RadioGroup
-                                                row
-                                                aria-labelledby="demo-row-radio-buttons-group-label"
-                                                name="row-radio-buttons-group"
-                                              >
-                                                <FormControlLabel
-                                                  value="yes"
-                                                  control={<Radio />}
-                                                  label="Yes"
-                                                  sx={radioButtonStyle}
-                                                  checked={row[column] === 1}
-                                                  onChange={() =>
-                                                    handleChange(index1, 1)
-                                                  }
-                                                />
+                              {/* Type Name & Image in a Single Cell (Merged Row) */}
+                              <TableCell
+                                sx={{
+                                  padding: "5px",
+                                  border: "1px solid #ddd",
+                                  whiteSpace: "nowrap",
+                                  fontWeight: "bold",
+                                  minWidth: "200px",
+                                  textAlign: "center",
+                                  verticalAlign: "center",
+                                }}
+                                rowSpan={1}
+                              >
+                                <img
+                                  src={`${items[0].ImagePath}${items[0].Image}`}
+                                  alt="Type Image"
+                                  style={{
+                                    width: "50px",
+                                    height: "50px",
+                                    objectFit: "contain",
+                                    marginBottom: "5px",
+                                  }}
+                                />
+                              </TableCell>
 
-                                                <FormControlLabel
-                                                  value="N/A"
-                                                  control={<Radio />}
-                                                  label="N/A"
-                                                  sx={radioButtonStyle}
-                                                  checked={row[column] === 2}
-                                                  onChange={() =>
-                                                    handleChange(index1, 2)
-                                                  }
-                                                />
-                                              </RadioGroup>
-                                            </FormControl>
-                                          </TableCell>
-                                        ) : column === "sDescription" ? (
-                                          <TableCell
-                                            sx={{
-                                              padding: 0,
-                                              paddingLeft: 3,
-                                              border: " 1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                              overflow: "hidden",
-                                              textOverflow: "ellipsis",
-                                              minWidth: "200px",
-                                              gap: "2px",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            align="justify"
-                                          >
-                                            <img
-                                              src={`${
-                                                row["ImagePath"] + row["sImage"]
-                                              }`}
-                                              alt="Thumbnail"
-                                              style={{
-                                                cursor: "pointer",
-                                                width: "30px",
-                                                height: "30px",
-                                                marginRight: "20px",
-                                              }} // Adjust the style as needed
-                                            />
-                                            {row[column]}
-                                          </TableCell>
-                                        ) : (
-                                          <TableCell
-                                            sx={{
-                                              padding: 0,
-                                              border: " 1px solid #ddd",
-                                              whiteSpace: "nowrap",
-                                              overflow: "hidden",
-                                              textOverflow: "ellipsis",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="normal"
-                                            align="center"
-                                          >
-                                            {row[column]}
-                                          </TableCell>
-                                        )}
-                                      </>
-                                    );
-                                  }
-                                }
-                              )}
+                              {/* Description Column with Multiple Rows Inside a Single Cell */}
+                              <TableCell
+                                sx={{
+                                  padding: "0px",
+                                  paddingLeft: "5px",
+                                  border: "1px solid #ddd",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  textAlign: "left",
+                                }}
+                              >
+                                <Typography
+                                  variant="body2"
+                                  sx={{ fontWeight: "bold" }}
+                                >
+                                  {typeName}
+                                </Typography>
+
+                                {items.map((item, idx) => {
+                                  const isChecked = hazard.some(
+                                    (h) => h.ItemId === item.iId
+                                  );
+                                  return (
+                                    <React.Fragment key={idx}>
+                                      <Divider
+                                        sx={{ border: "1px solid #ddd" }}
+                                      />
+                                      <Typography
+                                        variant="body2"
+                                        sx={{ display: "block" }}
+                                      >
+                                        <Checkbox
+                                          sx={{ p: 0 }}
+                                          size="small"
+                                          checked={isChecked} // Check based on match
+                                          onChange={(e) =>
+                                            handleChange(e.target.checked, item)
+                                          }
+                                        />{" "}
+                                        {item.Description}
+                                      </Typography>
+                                    </React.Fragment>
+                                  );
+                                })}
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  padding: "5px",
+                                  border: "1px solid #ddd",
+                                  whiteSpace: "nowrap",
+                                  fontWeight: "bold",
+                                  minWidth: "200px",
+                                  textAlign: "center",
+                                  verticalAlign: "center",
+                                }}
+                                rowSpan={1}
+                              ></TableCell>
                             </TableRow>
-                          );
-                        })}
+                          )
+                        )}
                       </TableBody>
                     </Table>
                   </TableContainer>
@@ -323,6 +343,7 @@ export default function HazardTable({ data, handleChildData }) {
             </Accordion>
           ) : null}
         </Box>
+        <Loader open={loading} handleClose={() => setLoading(false)} />
       </>
     </>
   );

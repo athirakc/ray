@@ -43,9 +43,7 @@ import {
   PostHSE,
   crystalPrint,
   deleteSummary,
-  getDetails,
   getPrev_NextDocNo,
-  getProject,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
 import ImageModal from "../ImageViewer";
@@ -75,20 +73,17 @@ const buttonStyle2 = {
 
 export default function LMRADetail({ id, action, apiName, actions }) {
   const [header, setHeader] = useState({});
-  const [body, setBody] = useState(0);
+  const [hazard, setHazard] = useState([]);
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
   const iUser = localStorage.getItem("userId")
     ? Number(localStorage.getItem("userId"))
     : "";
-  const [project, setProject] = useState();
-  const [projectDes, setProjectDes] = useState("");
-  const [date, setDate] = useState("");
-  const [location, setLocation] = useState("");
+
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [transId, setTransId] = useState(id);
   const [sign, setSign] = useState("");
-  const [docNo, setDocNo] = useState("");
+
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
   const locations = useLocation();
@@ -114,19 +109,9 @@ export default function LMRADetail({ id, action, apiName, actions }) {
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
           console.log(myObject);
-          
+
           setHeader(myObject?.Header[0]);
-          //   setBody(myObject.Body);
-          //   setProject(
-          //     {
-          //       sName: myObject?.Header[0]?.Project,
-          //       iId: myObject?.Header[0]?.iProject,
-          //     } || ""
-          //   );
-          //   setProjectDes(myObject?.Header[0]?.sProjectDes || "");
-          //   setLocation(myObject?.Header[0]?.sLocation || "");
-          //   setDate(formatDate(myObject?.Header[0]?.Date) || "");
-          //   setTransId(myObject?.Header[0]?.iTransId || 0);
+          setHazard(myObject?.Hazard);
           setSign(
             myObject?.Header[0]?.SignaturePath +
               myObject?.Header[0]?.SignatureIn || ""
@@ -204,16 +189,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       return updatedObj;
     });
 
-    const updatedData = {
-      DocDate: date,
-      Project: project?.iId,
-      ProjectDes: projectDes,
-      Location: location,
-      UserId: iUser,
-      iTransId: transId,
-      Signature: "",
-      Body: updatedChildData,
-    };
+    const updatedData = {};
     // Create FormData
     const formData = new FormData();
 
@@ -267,7 +243,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
 
   const handleClear = async () => {
     handleOpen();
-    let sDocNo
+    let sDocNo;
     const response = await getPrev_NextDocNo({
       iTransId: 0,
       iType: 3,
@@ -276,7 +252,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     });
     if (response.Status === "Success") {
       const myObject = JSON.parse(response.ResultData);
-      sDocNo = myObject[0].sDocNo
+      sDocNo = myObject[0].sDocNo;
     }
 
     const currentDate = new Date();
@@ -291,22 +267,17 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       SignatureIn: "",
       SignatureOut: null,
       SignaturePath: "",
-      StartDate:formattedDate,
-      StartTime:null,
+      StartDate: formattedDate,
+      StartTime: null,
       iTransId: transId,
+      Task: "",
       sDocNo: sDocNo,
     });
-    setBody((prevBody) => (prevBody === -1 ? 0 : -1));
-    setLocation("");
-    setProject("");
-    setProjectDes("");
-    setDate(formattedDate);
-
-    setSign("");
+    setHazard([]);
     setTransId(0);
     handleClose();
   };
- 
+
   const handleChildData = (data) => {
     setChildData(data);
   };
@@ -580,9 +551,28 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                             labelStyle={{
                               fontSize: "15px",
                             }}
-                            onKeyDown={(e) => e.preventDefault()}
-                            onClick={(e) => e.target.showPicker?.()} // This line is for modern browsers
-                            onFocus={(e) => e.target.showPicker?.()}
+                          />
+                        </div>
+                      </MDBCol>
+                      <MDBCol lg="3" md="4" sm="6" xs="12">
+                        <div className="mb-3">
+                          <MDBInput
+                            required
+                            id={`form3Example`}
+                            type="text"
+                            autoComplete="off"
+                            label="Task *"
+                            maxLength={80}
+                            size="small"
+                            onChange={(e) => {
+                              const update = { ...header };
+                              update["Task"] = e.target.value;
+                              setHeader(update);
+                            }}
+                            value={header["Task"]}
+                            labelStyle={{
+                              fontSize: "15px",
+                            }}
                           />
                         </div>
                       </MDBCol>
@@ -635,8 +625,8 @@ export default function LMRADetail({ id, action, apiName, actions }) {
             </div>
           </>
         </MDBCard>
-   <HazardTable  handleChildData={handleChildData} />
-        <DetailsTable data={body} handleChildData={handleChildData} />
+        <HazardTable hazard={hazard} handleChildData={handleChildData} setHazard={setHazard} />
+        <DetailsTable handleChildData={handleChildData} />
 
         <Loader open={open} handleClose={handleClose} />
         <ImageModal
