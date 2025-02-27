@@ -65,14 +65,7 @@ export default function PPECard({ PPE, setPPE, handleChildData }) {
             </AccordionSummary>
             <AccordionDetails style={{ padding: 0, margin: 0 }}>
               <Paper
-                style={{
-                  display: "block",
-                  maxHeight: "calc(100vh - 400px)",
-                  overflowY: "auto",
-                  scrollbarWidth: "thin",
-                  scrollbarColor: "#888 #f5f5f5",
-                  scrollbarTrackColor: "#f5f5f5",
-                }}
+            
                 sx={{ width: "100%", p: 2 }}
               >
                 <Grid container spacing={0.5} justifyContent="flex-start">

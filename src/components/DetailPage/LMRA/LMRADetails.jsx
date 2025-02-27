@@ -180,11 +180,17 @@ export default function LMRADetail({ id, action, apiName, actions }) {
   const handleSave = async (e) => {
     e.preventDefault();
     const emptyFields = [];
-    if (!childData.length) emptyFields.push("Add General Conditions");
+    if (!header?.StartDate) emptyFields.push("Start Date");
+    if (!header?.EndDate) emptyFields.push("End Date");
+    if (!header?.Location) emptyFields.push("Location");
+    if (!header?.Task) emptyFields.push("Task");
+    if (!header?.StartTime) emptyFields.push("Start Time");
+    if (!header?.EndTime) emptyFields.push("End Time");
+    if (!acknowledgment.length) emptyFields.push("at least one Acknowledgment");
 
     if (emptyFields.length > 0) {
       handleOpenAlert();
-      setMessage(` ${emptyFields.join(", ")}.`);
+      setMessage(`Please Provide ${emptyFields[0]}.`);
       return;
     }
 
@@ -524,7 +530,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                             type="date"
                             size="small"
                             autoComplete="off"
-                            label="Start Date"
+                            label="Start Date *"
                             maxLength={100}
                             value={header["StartDate"]}
                             onChange={(e) => {
@@ -546,7 +552,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                             type="date"
                             size="small"
                             autoComplete="off"
-                            label="End Date"
+                            label="End Date *"
                             maxLength={100}
                             value={header["EndDate"]}
                             onChange={(e) => {
@@ -653,14 +659,13 @@ export default function LMRADetail({ id, action, apiName, actions }) {
             </div>
           </>
         </MDBCard>
-        <HazardTable
-          hazard={hazard}
-       
-          setHazard={setHazard}
-        />
+        <HazardTable hazard={hazard} setHazard={setHazard} />
         <PPECard PPE={PPE} setPPE={setPPE} />
 
-        <Acknowledgment data={acknowledgment} handleChildData={handleChildData} />
+        <Acknowledgment
+          data={acknowledgment}
+          handleChildData={handleChildData}
+        />
         <Loader open={open} handleClose={handleClose} />
         <ImageModal
           isOpen={isImageModalOpen}

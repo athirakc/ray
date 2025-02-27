@@ -176,7 +176,7 @@ export default function HazardTable({ hazard, handleChildData, setHazard }) {
                   <TableContainer
                     style={{
                       display: "block",
-                      maxHeight: "calc(100vh - 400px)",
+                      maxHeight: "calc(100vh - 250px)",
                       overflowY: "auto",
                       scrollbarWidth: "thin",
                       scrollbarColor: "#888 #f5f5f5",

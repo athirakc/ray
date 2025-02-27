@@ -513,7 +513,7 @@ export default function Acknowledgment({ data, handleChildData }) {
                         color: "#4f4f4f",
                       }}
                     >
-                      Add Attendance Sheet
+                      Add Acknowledgment
                     </h3>
                   </div>
                 </Button>

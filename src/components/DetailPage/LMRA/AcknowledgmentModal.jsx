@@ -34,8 +34,6 @@ export default function AcknowledgmentModal({
   const [newName, setNewName] = useState("");
   const [newRowIndex, setNewRowIndex] = useState(0);
 
-  console.log(rowIndex, allData);
-
   const modalStyle = {
     display: isOpen ? "block" : "none",
   };
@@ -84,8 +82,7 @@ export default function AcknowledgmentModal({
     handleCloseModal();
     handleClear();
   };
-  console.log(name);
-  
+
   const handleSave = (e) => {
     e.preventDefault();
     const emptyFields = [];
@@ -99,9 +96,7 @@ export default function AcknowledgmentModal({
     if (emptyFields.length > 0) {
       handleOpenAlert();
       setMessage(
-        `Please fill in the following mandatory fields: ${emptyFields.join(
-          ", "
-        )}.`
+        `Please Provide ${emptyFields[0]}`
       );
       return;
     }
