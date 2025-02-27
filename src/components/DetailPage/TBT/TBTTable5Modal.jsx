@@ -93,7 +93,7 @@ export default function TBTTable5Modal({
     if (!company) emptyFields.push("Company");
     if (!designation) emptyFields.push("Designation");
 
-    if(name?.iId === 10){
+    if(name?.sName === "NA"){
       if (!newName) emptyFields.push("Employee Name");
     }
 
@@ -144,8 +144,7 @@ export default function TBTTable5Modal({
     const fetchData = async () => {
       if (name?.iId && !designation) {
         setCondition(false);
-        if (name?.iId === 10) {
-          setCondition(true);
+        if (name?.sName === "NA") {
           const response = await getEmpDesignation({ iEmployee: name?.iId });
           if (response.Status === "Success") {
             const myObject = JSON.parse(response.ResultData);
@@ -173,6 +172,14 @@ export default function TBTTable5Modal({
     };
     fetchData();
   }, [name]);
+
+  const handleCondition = ()=>{
+    if(name?.sName === "NA"){
+      setCondition(true)
+    }else{
+      setCondition(false)
+    }
+  }
 
   return (
     <div>
@@ -243,6 +250,7 @@ export default function TBTTable5Modal({
                         apiName={getEmployee}
                         setValue2={setCode}
                         field="Employee Name"
+                        onBlurAction={handleCondition}
                       />
                     </MDBCol>
                     <MDBCol>

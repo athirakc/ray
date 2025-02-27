@@ -26,6 +26,7 @@ import { secondaryColorTheme } from "../../../config";
 import { MDBCardHeader } from "mdb-react-ui-kit";
 import { getFormData } from "../../../api/apiCall";
 import Loader from "../../Loader/Loader";
+import Swal from "sweetalert2";
 
 const radioButtonStyle = {
   "& .MuiSvgIcon-root": {
@@ -81,68 +82,55 @@ EnhancedTableHead.propTypes = {
 };
 
 export default function HazardTable({ hazard, handleChildData, setHazard }) {
-  const [tableData, setTableData] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
 
-  React.useEffect(() => {
-    handleChildData(tableData, 1);
-  }, [tableData]);
-
-  const fetchData = async () => {
-    try {
-      const response = await getFormData({ FormId: 15, iType: 1 });
-
-      if (response?.Status === "Success" && response?.ResultData) {
-        const myObject = JSON.parse(response.ResultData);
-        setTableData(myObject);
-      } else {
-        throw new Error("Failed to fetch data");
-      }
-    } catch (err) {
-      console.error("Error fetching data:", err);
-    } finally {
-      setLoading(false);
-    }
+  const handleChange = (isChecked, itemId) => {
+    setHazard((prevHazard) =>
+      prevHazard.map((item) =>
+        item.ItemId === itemId ? { ...item, Checked: isChecked } : item
+      )
+    );
   };
 
-  React.useEffect(() => {
-    fetchData();
-  }, []);
-
-  const handleChange = (isChecked, item) => {
-    console.log(item);
-    console.log(hazard);
-
-    setHazard((prevHazard) => {
-      if (isChecked) {
-        return [
-          ...prevHazard,
-          {
-            Checked: isChecked,
-            Controls: "",
-            Description: item.Description,
-            Id: 0,
-            Image: item?.Image,
-            ImagePath: item?.ImagePath,
-            ItemId: item?.iId,
-            TypeId: item?.Type,
-            TypeName: item?.TypeName,
-            iTransId: 0,
-          },
-        ];
-      } else {
-        return prevHazard.filter((h) => h.ItemId !== item.iId);
-      }
-    });
-  };
-
-  const groupedData = tableData.reduce((acc, item) => {
+  const groupedData = hazard.reduce((acc, item) => {
     if (!acc[item.TypeName]) {
       acc[item.TypeName] = [];
     }
     acc[item.TypeName].push(item);
     return acc;
   }, {});
+
+  const handleRemark = async (type) => {
+    Swal.fire({
+      title: "Enter New Control Measures to address hazards/risks",
+      input: "text",
+      inputAttributes: {
+        autocapitalize: "off",
+        maxlength: 200,
+      },
+      inputValue: type?.Controls,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      showCancelButton: true,
+      confirmButtonText: `Add`,
+      showLoaderOnConfirm: true,
+      preConfirm: async (login) => {
+        setHazard((prevHazard) =>
+          prevHazard.map((item) =>
+            item.TypeId === type?.TypeId ? { ...item, Controls: login } : item
+          )
+        );
+
+        Swal.fire({
+          title: `Added`,
+          text: `New Control Measures to address hazards/risks Added.`,
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+      },
+    });
+  };
 
   return (
     <>
@@ -157,7 +145,7 @@ export default function HazardTable({ hazard, handleChildData, setHazard }) {
             boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
           }}
         >
-          {tableData && tableData.length > 0 ? (
+          {hazard && hazard.length > 0 ? (
             <Accordion defaultExpanded>
               <AccordionSummary
                 sx={{ paddingBottom: 0, marginLeft: 2 }}
@@ -185,7 +173,17 @@ export default function HazardTable({ hazard, handleChildData, setHazard }) {
                     width: "100%",
                   }}
                 >
-                  <TableContainer component={Paper}>
+                  <TableContainer
+                    style={{
+                      display: "block",
+                      maxHeight: "calc(100vh - 400px)",
+                      overflowY: "auto",
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#888 #f5f5f5",
+                      scrollbarTrackColor: "#f5f5f5",
+                    }}
+                    component={Paper}
+                  >
                     <Table sx={{ minWidth: 650 }} aria-label="hazard table">
                       {/* Table Head */}
                       <TableHead
@@ -294,9 +292,6 @@ export default function HazardTable({ hazard, handleChildData, setHazard }) {
                                 </Typography>
 
                                 {items.map((item, idx) => {
-                                  const isChecked = hazard.some(
-                                    (h) => h.ItemId === item.iId
-                                  );
                                   return (
                                     <React.Fragment key={idx}>
                                       <Divider
@@ -309,9 +304,12 @@ export default function HazardTable({ hazard, handleChildData, setHazard }) {
                                         <Checkbox
                                           sx={{ p: 0 }}
                                           size="small"
-                                          checked={isChecked} // Check based on match
+                                          checked={item?.Checked} // Check based on match
                                           onChange={(e) =>
-                                            handleChange(e.target.checked, item)
+                                            handleChange(
+                                              e.target.checked,
+                                              item?.ItemId
+                                            )
                                           }
                                         />{" "}
                                         {item.Description}
@@ -321,17 +319,19 @@ export default function HazardTable({ hazard, handleChildData, setHazard }) {
                                 })}
                               </TableCell>
                               <TableCell
+                                onClick={() => handleRemark(items[0])}
                                 sx={{
                                   padding: "5px",
                                   border: "1px solid #ddd",
                                   whiteSpace: "nowrap",
-                                  fontWeight: "bold",
                                   minWidth: "200px",
                                   textAlign: "center",
                                   verticalAlign: "center",
                                 }}
                                 rowSpan={1}
-                              ></TableCell>
+                              >
+                                {items[0]?.Controls}
+                              </TableCell>
                             </TableRow>
                           )
                         )}

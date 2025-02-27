@@ -43,6 +43,7 @@ import {
   PostHSE,
   crystalPrint,
   deleteSummary,
+  getFormData,
   getPrev_NextDocNo,
 } from "../../../api/apiCall";
 import AutoComplete from "../../AutoComplete/AutoComplete";
@@ -50,6 +51,8 @@ import ImageModal from "../ImageViewer";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
 import { GetLMRADetails } from "../../../api/api";
 import HazardTable from "./HazardTable";
+import PPECard from "./PPECard";
+import Acknowledgment from "./Acknowledgment";
 
 const buttonStyle = {
   textTransform: "none", // Set text transform to none for normal case
@@ -74,6 +77,8 @@ const buttonStyle2 = {
 export default function LMRADetail({ id, action, apiName, actions }) {
   const [header, setHeader] = useState({});
   const [hazard, setHazard] = useState([]);
+  const [acknowledgment, setAcknowledgment] = useState([]);
+  const [PPE, setPPE] = useState([]);
   const [open, setOpen] = React.useState(false);
   const [childData, setChildData] = useState([]);
   const iUser = localStorage.getItem("userId")
@@ -101,6 +106,39 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     setOpen(true);
   };
 
+  const handleHazard = async () => {
+    try {
+      const response = await getFormData({ FormId: 15, iType: 1 });
+      if (response?.Status === "Success" && response?.ResultData) {
+        const myObject = JSON.parse(response.ResultData);
+        setHazard(myObject);
+      } else {
+        throw new Error("Failed to fetch data");
+      }
+    } catch (err) {
+      console.error("Error fetching data:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePPE = async () => {
+    try {
+      const response = await getFormData({ FormId: 15, iType: 2 });
+
+      if (response?.Status === "Success" && response?.ResultData) {
+        const myObject = JSON.parse(response.ResultData);
+        setPPE(myObject);
+      } else {
+        throw new Error("Failed to fetch data");
+      }
+    } catch (err) {
+      console.error("Error fetching data:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
@@ -112,6 +150,8 @@ export default function LMRADetail({ id, action, apiName, actions }) {
 
           setHeader(myObject?.Header[0]);
           setHazard(myObject?.Hazard);
+          setPPE(myObject?.PPE_Required);
+          setAcknowledgment(myObject?.Acknowledgment);
           setSign(
             myObject?.Header[0]?.SignaturePath +
               myObject?.Header[0]?.SignatureIn || ""
@@ -125,20 +165,6 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     };
     fetchData();
   }, [transId]);
-
-  const formatDate = (inputDate) => {
-    if (!inputDate) return ""; // handle empty date
-
-    const parts = inputDate.split("-");
-    if (parts.length === 3) {
-      const [day, month, year] = parts;
-      return `${year}-${month}-${day}`;
-    } else {
-      // handle invalid date format
-      console.error(`Invalid date format: ${inputDate}`);
-      return "";
-    }
-  };
 
   const handleCloseAlert = (event, reason) => {
     if (reason === "clickaway") {
@@ -273,7 +299,9 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       Task: "",
       sDocNo: sDocNo,
     });
-    setHazard([]);
+    handleHazard();
+    handlePPE();
+    setAcknowledgment([]);
     setTransId(0);
     handleClose();
   };
@@ -625,9 +653,14 @@ export default function LMRADetail({ id, action, apiName, actions }) {
             </div>
           </>
         </MDBCard>
-        <HazardTable hazard={hazard} handleChildData={handleChildData} setHazard={setHazard} />
-        <DetailsTable handleChildData={handleChildData} />
+        <HazardTable
+          hazard={hazard}
+       
+          setHazard={setHazard}
+        />
+        <PPECard PPE={PPE} setPPE={setPPE} />
 
+        <Acknowledgment data={acknowledgment} handleChildData={handleChildData} />
         <Loader open={open} handleClose={handleClose} />
         <ImageModal
           isOpen={isImageModalOpen}

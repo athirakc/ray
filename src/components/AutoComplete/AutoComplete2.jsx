@@ -8,6 +8,7 @@ export default function AutoComplete2({
   setValue,
   field,
   setValue2,
+  onBlurAction
 }) {
   const [suggestion, setSuggestion] = useState([]);
   const [open, setOpen] = React.useState(false);
@@ -45,6 +46,7 @@ export default function AutoComplete2({
         id={`size-small-filled-assetType`}
         size="small"
         value={value || null}
+        onBlur={onBlurAction}
         onChange={(event, newValue) => {
           setValue(newValue), setValue2(newValue.sCode);
         }}
