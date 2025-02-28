@@ -49,7 +49,7 @@ import {
 import AutoComplete from "../../AutoComplete/AutoComplete";
 import ImageModal from "../ImageViewer";
 import ErrorMessage from "../../ErrorMessage/ErrorMessage";
-import { GetLMRADetails } from "../../../api/api";
+import { GetLMRADetails, PostLMRA } from "../../../api/api";
 import HazardTable from "./HazardTable";
 import PPECard from "./PPECard";
 import Acknowledgment from "./Acknowledgment";
@@ -91,6 +91,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
 
   const [warning, setWarning] = useState(false);
   const [message, setMessage] = useState("");
+
   const locations = useLocation();
   const details = locations?.state;
   const handleCloseImagePopup = () => {
@@ -118,7 +119,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     } catch (err) {
       console.error("Error fetching data:", err);
     } finally {
-      setLoading(false);
+      handleClose();
     }
   };
 
@@ -135,18 +136,19 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     } catch (err) {
       console.error("Error fetching data:", err);
     } finally {
-      setLoading(false);
+      handleClose();
     }
   };
 
   useEffect(() => {
     const fetchData = async () => {
       handleOpen();
+
       if (transId !== 0 && apiName) {
         const response = await GetLMRADetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-          console.log(myObject);
+   
 
           setHeader(myObject?.Header[0]);
           setHazard(myObject?.Hazard);
@@ -161,6 +163,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       } else {
         handleClear();
       }
+
       handleClose();
     };
     fetchData();
@@ -194,80 +197,94 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       return;
     }
 
-    // Map and transform childData
-    const updatedChildData = childData?.map((obj, index) => {
-      const filenames = obj?.imageFiles?.map((file) => file.name);
-      const filenamesString = filenames?.join(";");
+    const hazardData = hazard.map((obj) => ({
+      Items: obj.ItemId,
+      Checked: obj.Checked,
+      Controls: obj.Controls,
+    }));
 
-      const updatedObj = {
-        ...obj,
-        ActionBy: obj.iActionBy,
-        ActionReq: obj.sActionReq,
-        Observation: obj.sObservation,
-        RiskLevel: obj.iRiskLevel,
-        Images:
-          obj.sImages +
-          (obj.sImages && filenamesString
-            ? ";" + filenamesString
-            : filenamesString), // Add Images property only if filenamesString is not empty
-      };
+    const PPE_RequiredData = PPE.map((obj) => ({
+      Items: obj.ItemId,
+      Required: obj.Required,
+    }));
 
-      if (Array.isArray(obj.imageFiles) && obj.imageFiles.length > 0) {
-        updatedObj.imageFiles = obj.imageFiles; // Add imageFiles property only if it is not an empty array
-      } else {
-        delete updatedObj.imageFiles; // Remove imageFiles property if it is an empty array
-      }
+    const acknowledgmentData = acknowledgment.map((obj) => ({
+      Emp: obj.iEmp,
+      EmpName: obj.sEmpName,
+      SignatureIn: obj.SignatureIn,
+      SignatureOut: obj.SignatureOut,
+    }));
 
-      return updatedObj;
-    });
+    const saveData = {
+      ...header,
+      User: iUser,
+      Hazard: hazardData,
+      PPE_Required: PPE_RequiredData,
+      Acknowledgment: acknowledgmentData,
+    };
 
-    const updatedData = {};
-    // Create FormData
     const formData = new FormData();
+    formData.append("data", JSON.stringify(saveData));
 
-    // Append JSON data to FormData
-    formData.append("data", JSON.stringify(updatedData));
+    // Handle Signature Files
+    if (header.SignatureIn instanceof File) {
+      formData.append("SignatureIn", header.SignatureIn);
+    }
+    if (header.SignatureOut instanceof File) {
+      formData.append("SignatureOut", header.SignatureOut);
+    }
 
-    // Append files to FormData
-    updatedChildData.forEach((obj, index) => {
-      if (Array.isArray(obj?.imageFiles) && obj?.imageFiles.length > 0) {
-        // If imageFiles is an array of File objects and not empty
-        obj.imageFiles.forEach((file, fileIndex) => {
-          formData.append(`imageFiles[${index}][${fileIndex}]`, file);
-        });
+    acknowledgment.forEach((obj, index) => {
+      if (obj.SignatureIn instanceof File) {
+        formData.append(
+          `Acknowledgment[${index}][SignatureIn]`,
+          obj.SignatureIn
+        );
+      }
+      if (obj.SignatureOut instanceof File) {
+        formData.append(
+          `Acknowledgment[${index}][SignatureOut]`,
+          obj.SignatureOut
+        );
       }
     });
+
+
+
     try {
-      Swal.fire({
+      const result = await Swal.fire({
         title: "Are you sure?",
         text: "You want to Save this!",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
         confirmButtonText: "Yes",
-      }).then(async (result) => {
-        if (result.value) {
-          const response = await PostHSE(formData);
-          if (response?.Status === "Success") {
-            Swal.fire({
-              title: "Saved",
-              text: "Your file has been Saved!",
-              icon: "success",
-              showConfirmButton: false,
-              timer: 1500,
-            }).then(() => {
-              handleClear();
-            });
-          } else {
-            Swal.fire({
-              icon: "error",
-              title: "Oops...",
-              text: response.MessageDescription,
-              confirmButtonColor: "#3085d6",
-            });
-          }
-        }
       });
+
+      if (result.isConfirmed) {
+        const response = await PostLMRA(formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        if (response?.Status === "Success") {
+          Swal.fire({
+            title: "Saved",
+            text: "Your file has been Saved!",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          }).then(() => {
+            handleClear();
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: response.MessageDescription,
+            confirmButtonColor: "#3085d6",
+          });
+        }
+      }
     } catch (error) {
       console.error("Error posting data:", error);
     }
@@ -359,7 +376,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     const response = await getPrev_NextDocNo({
       iTransId,
       iType,
-      iForm: 1,
+      iForm: 15,
       iUser,
     });
     if (response.Status === "Success") {
@@ -596,7 +613,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                             type="text"
                             autoComplete="off"
                             label="Task *"
-                            maxLength={80}
+                            maxLength={250}
                             size="small"
                             onChange={(e) => {
                               const update = { ...header };
@@ -664,6 +681,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
 
         <Acknowledgment
           data={acknowledgment}
+          setData={setAcknowledgment}
           handleChildData={handleChildData}
         />
         <Loader open={open} handleClose={handleClose} />

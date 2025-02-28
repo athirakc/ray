@@ -107,29 +107,15 @@ EnhancedTableHead.propTypes = {
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function Acknowledgment({ data, handleChildData }) {
+export default function Acknowledgment({ data,setData, handleChildData }) {
   const [dense, setDense] = React.useState(true);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [popup, setPopup] = React.useState();
   const [isNewPage, setIsNewPage] = React.useState(false);
-  const [tableData, setTableData] = React.useState([]);
   const [rowIndex, setRowIndex] = React.useState(-1);
   const [isImageModalOpenSign, setIsImageModalOpenSign] = React.useState(false);
   const [display, setDisplay] = React.useState(false);
   const [sign, setSign] = React.useState("");
-
-  const fetchData = async () => {
-    if (data <= 0) {
-      setPopup([]);
-      setTableData([]);
-    } else {
-      setTableData(data);
-    }
-  };
-
-  React.useEffect(() => {
-    fetchData();
-  }, [data]);
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
@@ -166,18 +152,18 @@ export default function Acknowledgment({ data, handleChildData }) {
 
   const handleRowData = (receive, index) => {
     if (index >= 0) {
-      const update = [...tableData];
+      const update = [...data];
       update[index] = receive;
-      setTableData(update);
+      setData(update);
     } else {
-      setTableData((prevTableData) => [...prevTableData, receive]);
+      setData((prevTableData) => [...prevTableData, receive]);
     }
     handleCloseModal();
   };
 
   React.useEffect(() => {
-    handleChildData(tableData, 5);
-  }, [tableData]);
+    handleChildData(data, 5);
+  }, [data]);
 
   const handleDeleteRow = (e, index) => {
     Swal.fire({
@@ -189,9 +175,9 @@ export default function Acknowledgment({ data, handleChildData }) {
       confirmButtonText: "Yes",
     }).then(async (result) => {
       if (result.value) {
-        const newDoc = [...tableData];
+        const newDoc = [...data];
         newDoc.splice(index, 1);
-        setTableData([...newDoc]);
+        setData([...newDoc]);
         Swal.fire({
           title: "Deleted",
           text: "Your file has been deleted!",
@@ -225,7 +211,7 @@ export default function Acknowledgment({ data, handleChildData }) {
             boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.3)",
           }}
         >
-          {tableData && tableData.length > 0 ? (
+          {data && data.length > 0 ? (
             <Accordion defaultExpanded sx={{ padding: 0, margin: 0 }}>
               <AccordionSummary
                 sx={{ paddingBottom: 0, marginLeft: 1 }}
@@ -269,14 +255,14 @@ export default function Acknowledgment({ data, handleChildData }) {
                       size={dense ? "small" : "medium"}
                     >
                       <EnhancedTableHead
-                        rowCount={tableData.length}
-                        rows={Object.keys(tableData[0])}
+                        rowCount={data.length}
+                        rows={Object.keys(data[0])}
                         setDisplay={setDisplay}
                         display={display}
                       />
 
                       <TableBody>
-                        {tableData.map((row, index) => {
+                        {data.map((row, index) => {
                           const labelId = `enhanced-table-checkbox-${index}`;
 
                           return (
@@ -382,7 +368,7 @@ export default function Acknowledgment({ data, handleChildData }) {
                                   </Avatar>
                                 </HtmlTooltip>
                               </TableCell>
-                              {Object.keys(tableData[0]).map(
+                              {Object.keys(data[0]).map(
                                 (column, index) => {
                                   if (
                                     column !== "iTransId" &&
@@ -528,7 +514,7 @@ export default function Acknowledgment({ data, handleChildData }) {
         handleCloseModal={handleCloseModal}
         handleRowData={handleRowData}
         rowIndex={rowIndex}
-        allData={tableData}
+        allData={data}
       />
       <ImageModal
         isOpen={isImageModalOpenSign}

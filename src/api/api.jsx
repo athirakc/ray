@@ -234,3 +234,16 @@ export const GetLMRADetails = async (payload) => {
     console.log('GetLMRADetails',error);
   }
 };
+
+export const PostLMRA = async (payload) => {
+  try {
+    const response = await axios.post(`${baseUrl}PostLMRA`, payload, {
+      headers: {
+        "Content-type": "multipart/form-data",
+      },
+    });
+    return response?.data;
+  } catch (error) {
+    console.log('PostLMRA',error);
+  }
+};

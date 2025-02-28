@@ -106,7 +106,7 @@ export default function HazardTable({ hazard, handleChildData, setHazard }) {
       input: "text",
       inputAttributes: {
         autocapitalize: "off",
-        maxlength: 200,
+        maxlength: 300,
       },
       inputValue: type?.Controls,
       confirmButtonColor: "#3085d6",
