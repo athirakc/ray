@@ -222,7 +222,6 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       PPE_Required: PPE_RequiredData,
       Acknowledgment: acknowledgmentData,
     };
-
     const formData = new FormData();
     formData.append("data", JSON.stringify(saveData));
 
@@ -237,9 +236,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       });
 
       if (result.isConfirmed) {
-        const response = await PostLMRA(formData, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
+        const response = await PostLMRA(formData);
 
         if (response?.Status === "Success") {
           Swal.fire({

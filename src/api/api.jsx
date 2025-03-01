@@ -239,7 +239,7 @@ export const PostLMRA = async (payload) => {
   try {
     const response = await axios.post(`${baseUrl}PostLMRA`, payload, {
       headers: {
-        "Content-type": "multipart/form-data",
+        "Content-Type": "multipart/form-data"
       },
     });
     return response?.data;
