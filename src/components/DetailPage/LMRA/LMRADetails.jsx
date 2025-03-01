@@ -217,6 +217,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
 
     const saveData = {
       ...header,
+      DocNo:header?.sDocNo,
       User: iUser,
       Hazard: hazardData,
       PPE_Required: PPE_RequiredData,

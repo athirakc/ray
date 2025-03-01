@@ -525,10 +525,10 @@ function DailyAbsenteesReport() {
                       setFormData={setFormData}
                       autoId={`Employee`}
                       label={"Employee/Supervisor"}
-                      apiKey={"GetAllEmployee?"}
+                      apiKey={"GetAllEmployee?iReport=1"}
                       formDataName={"sEmp"}
                       formDataiId={"iEmployee"}
-                    />
+                    /> 
                   </div>
                 </MDBCol>
                 <MDBCol lg="3" md="4" sm="6" xs="12">

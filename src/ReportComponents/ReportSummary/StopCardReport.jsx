@@ -213,7 +213,7 @@ function StopCardReport({ data }) {
     const getProjects = async () => {
       try {
         const res = await GetProject({
-          iStatus: 1,
+          iStatus: 3,
           sSearch: ""
         })
         const data = JSON.parse(res?.ResultData)

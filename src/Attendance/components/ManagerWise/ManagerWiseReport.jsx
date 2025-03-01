@@ -551,7 +551,7 @@ function ManagerWiseReport() {
                       setFormData={setFormData}
                       autoId={`Employee`}
                       label={"Employee/Supervisor"}
-                      apiKey={"GetAllEmployee?"}
+                      apiKey={"GetAllEmployee?iReport=1"}
                       formDataName={"sEmp"}
                       formDataiId={"iEmployee"}
                       required={false}
@@ -566,7 +566,7 @@ function ManagerWiseReport() {
                         setFormData={setFormData}
                         autoId={`projects`}
                         label={"Projects"}
-                        apiKey={"GetProject?iStatus=1"}
+                        apiKey={"GetProject?iStatus=3"}
                         formDataName={"sProj"}
                         formDataiId={"iProject"}
                         required={false}

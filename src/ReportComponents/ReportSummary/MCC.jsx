@@ -212,7 +212,7 @@ function MCC({ data, name }) {
     const getProjects = async () => {
       try {
         const res = await GetProject({
-          iStatus: 1,
+          iStatus: 3,
           sSearch: ""
         })
         const data = JSON.parse(res?.ResultData)
@@ -226,7 +226,8 @@ function MCC({ data, name }) {
     const GetAllEmployees = async () => {
       try {
         const res = await GetAllEmployee({
-          sSearch: ""
+          sSearch: "",
+          iReport:1
         })
         const data = JSON.parse(res?.ResultData)
         setEmployee(data)

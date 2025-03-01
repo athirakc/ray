@@ -529,7 +529,7 @@ function VarianceReport() {
                       setFormData={setFormData}
                       autoId={`Employee`}
                       label={"Employee/Supervisor"}
-                      apiKey={"GetAllEmployee?"}
+                      apiKey={"GetAllEmployee?iReport=1"}
                       formDataName={"sEmp"}
                       formDataiId={"iEmployee"}
                     />

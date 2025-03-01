@@ -207,7 +207,7 @@ function TBT({ data, name }) {
     const getProjects = async () => {
       try {
         const res = await GetProject({
-          iStatus: 1,
+          iStatus: 3,
           sSearch: ""
         })
 
@@ -223,7 +223,8 @@ function TBT({ data, name }) {
     const GetSupervisors = async () => {
       try {
         const res = await GetSupervisor({
-          sSearch: ""
+          sSearch: "",
+          iReport:1
         })
         const data = JSON.parse(res?.ResultData)
         setEmployee(data)
