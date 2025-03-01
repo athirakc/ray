@@ -17,6 +17,7 @@ export default function AutoComplete3({
     const fetchData = async () => {
       handleOpen();
       const response = await GetAllEmployee({
+        iReport:1,
         sSearch: searchkey,
       });
       if (response?.Status === "Success") {

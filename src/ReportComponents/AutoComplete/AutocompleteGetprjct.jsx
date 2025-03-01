@@ -17,7 +17,7 @@ export default function AutoComplete({
     const fetchData = async () => {
       handleOpen();
       const response = await GetProject({
-        iStatus: 1,
+        iStatus: 3,
         sSearch: searchkey,
       });
       if (response?.Status === "Success") {

@@ -17,6 +17,7 @@ export default function Supervisor({
     const fetchData = async () => {
       handleOpen();
       const response = await GetSupervisor({
+        iReport:1,
         sSearch: searchkey,
       });
       if (response?.Status === "Success") {

@@ -648,7 +648,7 @@ function Attendance() {
                       setFormData={setFormData}
                       autoId={`Employee`}
                       label={"Employee/Supervisor"}
-                      apiKey={"GetAllEmployee?"}
+                      apiKey={"GetAllEmployee?iReport=0"}
                       formDataName={"sEmp"}
                       formDataiId={"iEmployee"}
                       required={false}
