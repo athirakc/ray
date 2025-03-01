@@ -226,31 +226,6 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     const formData = new FormData();
     formData.append("data", JSON.stringify(saveData));
 
-    // Handle Signature Files
-    if (header.SignatureIn instanceof File) {
-      formData.append("SignatureIn", header.SignatureIn);
-    }
-    if (header.SignatureOut instanceof File) {
-      formData.append("SignatureOut", header.SignatureOut);
-    }
-
-    acknowledgment.forEach((obj, index) => {
-      if (obj.SignatureIn instanceof File) {
-        formData.append(
-          `Acknowledgment[${index}][SignatureIn]`,
-          obj.SignatureIn
-        );
-      }
-      if (obj.SignatureOut instanceof File) {
-        formData.append(
-          `Acknowledgment[${index}][SignatureOut]`,
-          obj.SignatureOut
-        );
-      }
-    });
-
-
-
     try {
       const result = await Swal.fire({
         title: "Are you sure?",
