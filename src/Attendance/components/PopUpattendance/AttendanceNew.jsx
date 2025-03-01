@@ -605,7 +605,7 @@ export default function AttendanceNew({
                           setFormData={setFormData}
                           autoId={`Employee`}
                           label={"Employee/Supervisor"}
-                          apiKey={"GetAllEmployee?"}
+                          apiKey={"GetAllEmployee?iReport=0"}
                           formDataName={"sEmployee"}
                           formDataiId={"iEmployee"}
                           required={true}
@@ -645,7 +645,7 @@ export default function AttendanceNew({
                         setFormData={setFormData}
                         autoId={`Supervisor`}
                         label={"Supervisor"}
-                        apiKey={"GetSupervisor?"}
+                        apiKey={"GetSupervisor?iReport=0"}
                         formDataName={"sSupervisor"}
                         formDataiId={"iSupervisor"}
                       />

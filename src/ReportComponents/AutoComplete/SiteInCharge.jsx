@@ -16,6 +16,7 @@ export default function SiteIncharge({
     const fetchData = async () => {
       handleOpen();
       const response = await GetAllEmployee({
+        iReport:1,
         sSearch: ""
       });
       if (response?.Status === "Success") {
