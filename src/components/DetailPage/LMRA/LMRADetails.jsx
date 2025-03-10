@@ -285,7 +285,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     setHeader({
       EndDate: formattedDate,
       EndTime: null,
-      Location: " ",
+      Location: "",
       SignatureIn: "",
       SignatureOut: null,
       SignaturePath: "",
@@ -563,7 +563,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                             id={`form3Example`}
                             type="text"
                             autoComplete="off"
-                            label="Location *"
+                            label="Location"
                             maxLength={80}
                             size="small"
                             onChange={(e) => {
