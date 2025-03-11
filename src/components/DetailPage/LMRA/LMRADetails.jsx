@@ -284,13 +284,13 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     const formattedDate = `${year}-${month}-${day}`;
     setHeader({
       EndDate: formattedDate,
-      EndTime: null,
+      EndTime: "00:00",
       Location: "",
       SignatureIn: "",
       SignatureOut: null,
       SignaturePath: "",
       StartDate: formattedDate,
-      StartTime: null,
+      StartTime:"00:00",
       iTransId: transId,
       Task: "",
       sDocNo: sDocNo,
@@ -563,7 +563,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                             id={`form3Example`}
                             type="text"
                             autoComplete="off"
-                            label="Location"
+                            label="Location *"
                             maxLength={80}
                             size="small"
                             onChange={(e) => {
