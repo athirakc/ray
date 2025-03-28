@@ -42,6 +42,7 @@ import DetailsTable from "../DetailsTable";
 import {
   PostHSE,
   crystalPrint,
+  crystalPrint_Mob,
   deleteSummary,
   getFormData,
   getPrev_NextDocNo,
@@ -361,7 +362,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
   };
 
   const handlePrint = async (id) => {
-    const response = await crystalPrint({ iTransId: id, iFormtype: 1 });
+    const response = await crystalPrint_Mob({ iTransId: id, iFormtype: 15 });
     handleOpen();
     if (response.Status === "Success") {
       window.open(response?.ResultData, "_blank");
