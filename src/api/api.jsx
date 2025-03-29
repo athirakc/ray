@@ -146,6 +146,17 @@ import { baseUrl, baseUrlWEB } from "../config";
     }
   };
 
+  export const LMRAReactReport = async (payload) => {
+    try {
+      const response = await axios.get(`${baseUrl}LMRAReactReport`,{
+        params: payload,
+      });
+      return response?.data;
+    } catch (error) {
+      console.log('LMRAReactReport ERROR',error);
+    }
+  };
+
 
   export const TBTReactReport = async (payload) => {
     try {

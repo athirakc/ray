@@ -101,7 +101,7 @@ function Header() {
       navigate("/summary", { state: menu });
     } else if (screenIdsAttendance.includes(menu.iScreenId.toString())) {
       navigate("/AttendanceReport", { state: { attendanceReport: menu } });
-    } else if (menu.iType == "2") {
+    } else if (menu.iType == "87") {
       navigate("/Reportsummary", { state: menu });
     } else if (menu.iType == "3") {
       if (menu.iScreenId === 69) {

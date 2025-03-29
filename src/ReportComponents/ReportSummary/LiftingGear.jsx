@@ -203,19 +203,6 @@ function LiftingGear({ data, name }) {
 
   //API DATA CALLING USEEFECT----------------------------------------------
   useEffect(() => {
-    const getProjects = async () => {
-      try {
-        const res = await GetProject({
-          iStatus: 3,
-          sSearch: ""
-        })
-        const data = JSON.parse(res?.ResultData)
-        setProject(data.sName)
-      } catch (error) {
-        console.log(error);
-      }
-    }
-    getProjects()
 
     const GetAllEmployees = async () => {
       try {
@@ -272,7 +259,6 @@ function LiftingGear({ data, name }) {
         DisplayStart: displayStart,
         FromDate: FromDate,
         ToDate: TODate,
-        iProject: iProjects,
         iSiteincharge: intiate,
         Search: searchQuery,
     }
@@ -359,7 +345,6 @@ function LiftingGear({ data, name }) {
         DisplayStart: displayStart,
         FromDate: FromDate,
         ToDate: TODate,
-        iProject: iProjects,
         iSiteincharge: intiate,
         Search: searchQuery,
       });
@@ -585,17 +570,7 @@ const handleChangeRowsPerPage = (event) => {
                       </div>
                     </MDBCol>
 
-                    <MDBCol lg="3" md="4" sm="6" xs="12">
-                      <div className="mb-3">
-                        <div className="mb-3">
-                          <AutoComplete
-                            apiName={GetProject}
-                            value={Project}
-                            onChangeName={hndlPrjctChange}
-                          />
-                        </div>
-                      </div>
-                    </MDBCol>
+                
                     <MDBCol lg="3" md="4" sm="6" xs="12">
                       <div className="mb-3">
                         <div className="mb-3">
