@@ -50,8 +50,6 @@ function Header() {
       const response = await getRoleDetails({ iUser });
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
-        console.log(myObject);
-        
         setMenu(myObject);
       }
     };
@@ -93,6 +91,12 @@ function Header() {
   };
   const screenIdsAttendance = ["16", "42", "23", "38", "40", "17","74","75"]; //menu.iType===2
   const handleClickEvent = async (menu) => {
+    if(menu?.Parent){
+      setActiveSubMenuId(menu?.iScreenId)
+      setMenuId(menu?.iScreenId)
+      return
+    }
+    
     if (menu.iType == "1") {
       navigate("/summary", { state: menu });
     } else if (screenIdsAttendance.includes(menu.iScreenId.toString())) {
