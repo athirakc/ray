@@ -50,6 +50,8 @@ function Header() {
       const response = await getRoleDetails({ iUser });
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
+        console.log(myObject);
+        
         setMenu(myObject);
       }
     };
