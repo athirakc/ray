@@ -203,3 +203,13 @@ export const getActionBasedOnuser = async (payload) => {
   }
 };
 
+export const postDisableUser = async (payload) => {
+  try {
+
+    const response = await axios.post(`${baseUrlWEB}DisableUser`,payload);
+    return response?.data;
+  } catch (error) {
+    console.log('DisableUser',error);
+  }
+};
+

@@ -1,25 +1,18 @@
-import React, { useEffect, useState } from 'react'
-import { Box, Paper } from '@mui/material';
+import React, { useEffect, useState } from "react";
+import { Box, Paper } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { Button, ButtonGroup, TextField } from "@mui/material";
 import PrintIcon from "@mui/icons-material/Print";
 import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from "react-router-dom";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TablePagination from "@mui/material/TablePagination";
-import TableRow from "@mui/material/TableRow";
-import TableSortLabel from "@mui/material/TableSortLabel";
+
+import NotInterestedIcon from '@mui/icons-material/NotInterested';
 import {
   Autocomplete,
-
   DialogActions,
   DialogContent,
   DialogContentText,
@@ -32,31 +25,32 @@ import {
   MDBRow,
   MDBCard,
   MDBCardBody,
-
 } from "mdb-react-ui-kit";
 import Swal from "sweetalert2";
 
 import Header from "../components/Header/Header";
 import EnhancedTable from "./table/UserSummaryTable";
 import { buttonColors, secondaryColorTheme } from "../config";
-import { DeleteUsers, GetUserDetail, GetUserSummary, getActionBasedOnuser } from '../api/settingsApi';
+import {
+  DeleteUsers,
+  GetUserDetail,
+  GetUserSummary,
+  getActionBasedOnuser,
+  postDisableUser,
+} from "../api/settingsApi";
 
 import ErrorMessage from "../components/ErrorMessage/ErrorMessage";
-import exportToExcel from '../ReportComponents/ReportSummary/ExportTOexcel';
-import Loader from '../components/Loader/Loader';
-import NewModal from './popupTab/NewModal';
-
-
-
-
-
-
+import exportToExcel from "../ReportComponents/ReportSummary/ExportTOexcel";
+import Loader from "../components/Loader/Loader";
+import NewModal from "./popupTab/NewModal";
 
 function User() {
-  const iUser = localStorage.getItem("userId")? Number(localStorage.getItem("userId")) : ""
-  
+  const iUser = localStorage.getItem("userId")
+    ? Number(localStorage.getItem("userId"))
+    : "";
+
   const location = useLocation();
-  const navigates = useNavigate()
+  const navigates = useNavigate();
 
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
@@ -97,8 +91,7 @@ function User() {
   };
 
   const details = location.state;
-  const PageName = details.sName
-  
+  const PageName = details.sName;
 
   React.useEffect(() => {
     const fetchData2 = async () => {
@@ -114,8 +107,15 @@ function User() {
     fetchData2();
   }, [details]);
 
-  const renderButton = (actionId, label, onClick, icon, disabled = false, style = buttonStyle) => {
-    return actions.some(action => action.iActionId === actionId) ? (
+  const renderButton = (
+    actionId,
+    label,
+    onClick,
+    icon,
+    disabled = false,
+    style = buttonStyle
+  ) => {
+    return actions.some((action) => action.iActionId === actionId) ? (
       <Button
         onClick={onClick}
         variant="contained"
@@ -129,22 +129,19 @@ function User() {
   };
 
   //EXPORT TO EXCEL SHEET-----------------------------------------------------
-  const handleExportToExcel = async() => {
+  const handleExportToExcel = async () => {
     try {
       const res = await GetUserSummary({
         DisplayLength: 0,
         DisplayStart: 0,
         Search: searchKey,
-      })
+      });
       if (res.length > 0) {
         exportToExcel(res, visibleHeaders, PageName); // Pass your filtered/visibleRows data here
       }
     } catch (error) {
       console.log(error, "GetUserSummarys");
     }
-
-
-    
   };
 
   //API DATA CALLING USEEFECT----------------------------------------------
@@ -155,14 +152,14 @@ function User() {
           DisplayLength: displayLength,
           DisplayStart: displayStart,
           Search: searchKey,
-        })
-        setdata(res)
+        });
+        setdata(res);
       } catch (error) {
         console.log(error, "GetUserSummarys");
       }
-    }
-    GetUserSummarys()   
-  }, [changesTriggered,displayLength,displayStart,searchKey])
+    };
+    GetUserSummarys();
+  }, [changesTriggered, displayLength, displayStart, searchKey]);
 
   const handleDisplayLengthChange = (newDisplayLength) => {
     setdisplayLength(newDisplayLength);
@@ -177,7 +174,7 @@ function User() {
   };
   const handleSearchKeyChange = (newSearchKey) => {
     setsearchKey(newSearchKey);
-  }
+  };
   const resetChangesTrigger = () => {
     setchangesTriggered(false);
   };
@@ -187,9 +184,7 @@ function User() {
   };
 
   const handleDeleteClick = (event) => {
-    const iIds = selectedDatas.map((row) => [
-      row.iId,
-    ]);
+    const iIds = selectedDatas.map((row) => [row.iId]);
     setselectediIds(iIds);
     if (iIds.length === 0) {
       Swal.fire({
@@ -206,11 +201,8 @@ function User() {
     setAnchorElDelete(null);
   };
 
-
   const handleEdit = () => {
-    const iIds = selectedDatas.map((row) => [
-      row.iId,
-    ]);
+    const iIds = selectedDatas.map((row) => [row.iId]);
     setselectediIds(iIds);
     if (iIds.length === 0) {
       Swal.fire({
@@ -221,16 +213,15 @@ function User() {
       });
     } else {
       setMode("edit"); // Set mode to editProject if pageTitle is not Attendance Manager
-     
+
       setnewOpen(true); // Assuming this state controls the visibility of the AttendanceNew component
     }
   };
 
-
   const handleRowDoubleClick = (row) => {
-    const hasEditAccess = actions.some(action => action.iActionId === 3)
+    const hasEditAccess = actions.some((action) => action.iActionId === 3);
     if (row === null || !hasEditAccess) {
-      return null
+      return null;
     } else {
       setselectedDatas(row);
       setMode("edit");
@@ -244,13 +235,6 @@ function User() {
     }
     setWarning(false);
   };
-
-
-
-
-
-
-
 
   const handleDelete = async () => {
     const stringWithComma = selectediIds.join(",");
@@ -276,10 +260,8 @@ function User() {
           icon: "success",
           showConfirmButton: false,
           timer: 1500,
-        })
-        setMessage(
-          `Success`
-        );
+        });
+        setMessage(`Success`);
         return;
       }
       if (response.Status == "Error") {
@@ -289,10 +271,8 @@ function User() {
           icon: "error",
           confirmButtonText: "Ok",
           confirmButtonColor: secondaryColorTheme,
-        })
-        setMessage(
-          `Error`
-        );
+        });
+        setMessage(`Error`);
         return;
       }
       if (response.Status == "Warning") {
@@ -302,14 +282,10 @@ function User() {
           icon: "warning",
           confirmButtonText: "Ok",
           confirmButtonColor: secondaryColorTheme,
-        })
-        setMessage(
-          `warning`
-        );
+        });
+        setMessage(`warning`);
         return;
       }
-
-       
     } catch (error) {
       console.log(error, "DeleteUsers error");
       setchangesTriggered(true);
@@ -334,14 +310,65 @@ function User() {
     setchangesTriggered(true);
   };
 
-
-
-
-
-
   const clickClose = () => {
     navigates("/home");
-  }
+  };
+
+  const handleDisableEnable = async () => {
+    if (!selectedDatas || selectedDatas.length === 0) {
+      Swal.fire({
+        title: "No Selection",
+        text: "Please select at least one user.",
+        icon: "warning",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
+    }
+  
+    const resultIds = selectedDatas.map(item => ({ iId: item.iId }));
+  
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "You want to Disable this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes",
+      cancelButtonText: "No",
+    });
+  
+    if (result.isConfirmed) {
+      try {
+        const response = await postDisableUser({ iUser, obj: resultIds });
+  
+        if (response.Status === "Success") {
+          Swal.fire({
+            title: "Success!",
+            text: response.MessageDescription,
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          });
+          setMessage("Success");
+        } else {
+          Swal.fire({
+            title: "Error!",
+            text: response.MessageDescription || "Something went wrong.",
+            icon: "error",
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          title: "Request Failed!",
+          text: "There was an error processing your request.",
+          icon: "error",
+        });
+        console.error("API Error:", error);
+      }
+    }
+  };
+  
 
   return (
     <div>
@@ -368,7 +395,7 @@ function User() {
             padding={1}
             justifyContent="space-between"
           >
-            <Box >
+            <Box>
               <Typography
                 style={{
                   color: `${buttonColors}`,
@@ -454,25 +481,50 @@ function User() {
               </Button>
             </Box> */}
             <Stack
-      direction="row"
-      spacing={1}
-      padding={1}
-      justifyContent="flex-end"
-      flexWrap="wrap"
-    >
-      {renderButton(2, "New", handleNewClick, <AddIcon />)}
-      {renderButton(3, "Edit", handleEdit, <EditIcon />, selectedDatas.length !== 1)}
-      {renderButton(4, "Delete", handleDeleteClick, <DeleteIcon />, selectedDatas.length === 0)} 
-      {renderButton(7, "Excel", handleExportToExcel, <PrintIcon />, data.length === 0)}
-      <Button
-        onClick={() => navigates("/home")}
-        variant="contained"
-        startIcon={<CloseIcon />}
-        style={buttonStyle}
-      >
-        Close
-      </Button>
-    </Stack>
+              direction="row"
+              spacing={1}
+              padding={1}
+              justifyContent="flex-end"
+              flexWrap="wrap"
+            >
+              {renderButton(2, "New", handleNewClick, <AddIcon />)}
+              {renderButton(
+                3,
+                "Edit",
+                handleEdit,
+                <EditIcon />,
+                selectedDatas.length !== 1
+              )}
+              {renderButton(
+                4,
+                "Delete",
+                handleDeleteClick,
+                <DeleteIcon />,
+                selectedDatas.length === 0
+              )}
+              {renderButton(
+                7,
+                "Excel",
+                handleExportToExcel,
+                <PrintIcon />,
+                data.length === 0
+              )}
+                {renderButton(
+                7,
+                "Disable",
+                handleDisableEnable,
+                <NotInterestedIcon />,
+                selectedDatas.length === 0
+              )}
+              <Button
+                onClick={() => navigates("/home")}
+                variant="contained"
+                startIcon={<CloseIcon />}
+                style={buttonStyle}
+              >
+                Close
+              </Button>
+            </Stack>
           </Stack>
           <Paper
             sx={{
@@ -504,8 +556,6 @@ function User() {
                 onRowDoubleClick={handleRowDoubleClick}
               />
             </MDBCard>
-
-
           </Paper>
         </Box>
         {newOpen && (
@@ -513,10 +563,8 @@ function User() {
             isOpen={newOpen}
             handleNewClose={handleNewClose}
             mode={mode}
-            actions= {actions}
-            formDataEdit={
-              mode === "edit"  ? selectedDatas : null
-            }
+            actions={actions}
+            formDataEdit={mode === "edit" ? selectedDatas : null}
           />
         )}
         <Popover
@@ -566,9 +614,8 @@ function User() {
           message={message}
         />
       </Box>
-
     </div>
-  )
+  );
 }
 
-export default User
+export default User;
