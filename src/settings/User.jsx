@@ -368,7 +368,7 @@ function User() {
       }
     }
   };
-  
+
 
   return (
     <div>
@@ -510,7 +510,7 @@ function User() {
                 data.length === 0
               )}
                 {renderButton(
-                7,
+                14,
                 "Disable",
                 handleDisableEnable,
                 <NotInterestedIcon />,
