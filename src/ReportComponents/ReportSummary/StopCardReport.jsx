@@ -80,7 +80,7 @@ function StopCardReport({ data }) {
   const [intiate, setinitiate] = useState(0)
   const [visibleHeaders, setVisibleHeaders] = useState([]);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filteredRows, setFilteredRows] = React.useState([]);
   const [displayLength, setdisplayLength] = useState(10);

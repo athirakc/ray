@@ -149,8 +149,6 @@ export default function LMRADetail({ id, action, apiName, actions }) {
         const response = await GetLMRADetails({ iTransId: transId }, apiName);
         if (response.Status === "Success") {
           const myObject = JSON.parse(response.ResultData);
-   
-
           setHeader(myObject?.Header[0]);
           setHazard(myObject?.Hazard);
           setPPE(myObject?.PPE_Required);

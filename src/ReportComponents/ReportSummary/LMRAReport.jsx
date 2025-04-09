@@ -126,6 +126,7 @@ function LMRAReport({ data, name }) {
       });
       if (response?.Status === "Success") {
         const myObject = JSON.parse(response?.ResultData);
+     
         setActions(myObject);
       }
     };
@@ -276,6 +277,7 @@ function LMRAReport({ data, name }) {
         ToDate: initialData.ToDate,
         Search: "",
       });
+   
       setFilteredRows(res);
       handleClose();
     } catch (error) {

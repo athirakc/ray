@@ -81,7 +81,7 @@ function LiftingGear({ data, name }) {
   const [intiate, setinitiate] = useState(0)
   const [visibleHeaders, setVisibleHeaders] = useState([]);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filteredRows, setFilteredRows] = React.useState([]);
 
@@ -213,6 +213,7 @@ function LiftingGear({ data, name }) {
         const data = JSON.parse(res?.ResultData)
         setEmployee(data)
       } catch (error) {
+        setEmployee([])
         console.log(error);
       }
     }
@@ -276,25 +277,27 @@ function LiftingGear({ data, name }) {
   };
 
   // initialData SETTING FUNCTION-------------------------------------------
-  const fetchData = async (initialData) => {
-    handleOpen()
+  const fetchData = async (params) => {
+    setLoading(true);
     try {
       const res = await LGICReport({
-        DisplayLength: displayLength,
-        DisplayStart: displayStart,
-        FromDate: initialData.FromDate,
-        ToDate: initialData.ToDate,
-        iProject: initialData.iProject,
-        iSiteincharge: initialData.iSiteincharge,
-        Search: ""
+        DisplayLength: params.DisplayLength,
+        DisplayStart: params.DisplayStart,
+        FromDate: params.FromDate,
+        ToDate: params.ToDate,
+        iProject: params.iProject,
+        iSiteincharge: params.iSiteincharge,
+        Search: params.Search || ""
       });
+
       setProjectLists(res);
-      handleClose()
+      setFilteredRows(res); // Set table rows
     } catch (error) {
-      console.log(error);
-      handleClose()
+      console.error("Fetch error:", error);
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
   //FORM SUBMIT HANDLE SAVE FUNCTION-------------------------------
   const handleSave = async (e) => {
@@ -351,6 +354,7 @@ function LiftingGear({ data, name }) {
       setProjectLists(res);
       handleClose()
     } catch (error) {
+      setProjectLists([]);
       console.log(error);
       handleClose()
     }

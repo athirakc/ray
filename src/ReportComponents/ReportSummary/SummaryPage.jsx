@@ -41,7 +41,7 @@ function SummaryPage() {
   return (
     <div>
       <>
-        {details &&
+        {details && actions?.length ?
           (details.iScreenId === 20 ? (
             <IncidentReport />
           ) : details.iScreenId === 21 ? (
@@ -70,7 +70,7 @@ function SummaryPage() {
             <ReportLabel actions={actions} />
           ) : details.iScreenId === 86 ? (
             <LMRAReport />
-          ) : null)}
+          ) : null) : null}
         <Footer />
       </>
     </div>
