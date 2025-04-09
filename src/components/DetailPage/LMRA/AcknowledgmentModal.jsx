@@ -43,12 +43,13 @@ export default function AcknowledgmentModal({
       setNewRowIndex(rowIndex);
       setTransId(data?.iTransId);
       setCode(data?.sEmpCode);
-      setName({
-        sName: data?.sEmpName,
+      setName({ 
+        sName: data?.sEmpName_Na,
         sCode: data?.sEmpCode,
         iId: data?.iEmp,
       });
-
+      setCondition(data?.sEmpName? true : false)
+      setNewName(data?.sEmpName || "");
       setSignatureIn(data?.SignatureIn || "");
       setSignatureOut(data?.SignatureOut || "");
       setSignaturePath(data?.SignaturePath || "");
@@ -70,7 +71,6 @@ export default function AcknowledgmentModal({
     setTransId(0);
     setCode("");
     setName("");
-
     setSignatureIn("");
     setSignaturePath("");
     setSignatureOut("");
@@ -95,9 +95,7 @@ export default function AcknowledgmentModal({
 
     if (emptyFields.length > 0) {
       handleOpenAlert();
-      setMessage(
-        `Please Provide ${emptyFields[0]}`
-      );
+      setMessage(`Please Provide ${emptyFields[0]}`);
       return;
     }
 
@@ -109,8 +107,8 @@ export default function AcknowledgmentModal({
       iEmp: name?.iId,
       iTransId: 0,
       sEmpCode: name?.sCode,
-      sEmpName: name?.sName,
-      sEmpName_Na: name?.sName,
+      sEmpName: newName,
+      sEmpName_Na:name?.sName,
     };
     handleRowData(saveData, newRowIndex);
     handleAllClear();

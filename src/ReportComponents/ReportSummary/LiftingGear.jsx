@@ -294,6 +294,8 @@ function LiftingGear({ data, name }) {
       setFilteredRows(res); // Set table rows
     } catch (error) {
       console.error("Fetch error:", error);
+      setProjectLists([]);
+      setFilteredRows([]);
     } finally {
       setLoading(false);
     }
@@ -513,7 +515,7 @@ const handleChangeRowsPerPage = (event) => {
       {/* {details?.iScreenId !== 7 && renderButton(2, "New", handleNewNavigate, <AddIcon />)}
       {renderButton(3, "Edit", handleNavigate, <EditIcon />, selected.length !== 1)}
       {renderButton(4, "Delete", handleDelete, <DeleteIcon />, selected.length === 0)} */}
-      {renderButton(7, "Excel", handleExportToExcel, <PrintIcon />, filteredRows.length === 0)}
+      {renderButton(7, "Excel", handleExportToExcel, <PrintIcon />, filteredRows?.length === 0)}
       <Button
         onClick={() => navigates("/home")}
         variant="contained"

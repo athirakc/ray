@@ -183,11 +183,11 @@ export default function LMRADetail({ id, action, apiName, actions }) {
     e.preventDefault();
     const emptyFields = [];
     if (!header?.StartDate) emptyFields.push("Start Date");
-    if (!header?.EndDate) emptyFields.push("End Date");
+
     if (!header?.Location) emptyFields.push("Location");
     if (!header?.Task) emptyFields.push("Task");
     if (!header?.StartTime) emptyFields.push("Start Time");
-    if (!header?.EndTime) emptyFields.push("End Time");
+
     if (!acknowledgment.length) emptyFields.push("at least one Acknowledgment");
 
     if (emptyFields.length > 0) {
@@ -209,14 +209,14 @@ export default function LMRADetail({ id, action, apiName, actions }) {
 
     const acknowledgmentData = acknowledgment.map((obj) => ({
       Emp: obj.iEmp,
-      EmpName: obj.sEmpName,
+      EmpName: obj?.sEmpName ? obj.sEmpName : obj.sEmpName_Na,
       SignatureIn: obj.SignatureIn,
       SignatureOut: obj.SignatureOut,
     }));
 
     const saveData = {
       ...header,
-      DocNo:header?.sDocNo,
+      DocNo: header?.sDocNo,
       User: iUser,
       Hazard: hazardData,
       PPE_Required: PPE_RequiredData,
@@ -289,7 +289,7 @@ export default function LMRADetail({ id, action, apiName, actions }) {
       SignatureOut: null,
       SignaturePath: "",
       StartDate: formattedDate,
-      StartTime:"00:00",
+      StartTime: "00:00",
       iTransId: transId,
       Task: "",
       sDocNo: sDocNo,
@@ -533,28 +533,31 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
-                        <div className="mb-3">
-                          <MDBInput
-                            required
-                            id={`form3Example`}
-                            type="date"
-                            size="small"
-                            autoComplete="off"
-                            label="End Date *"
-                            maxLength={100}
-                            value={header["EndDate"]}
-                            onChange={(e) => {
-                              const update = { ...header };
-                              update["EndDate"] = e.target.value;
-                              setHeader(update);
-                            }}
-                            labelStyle={{
-                              fontSize: "15px",
-                            }}
-                          />
-                        </div>
-                      </MDBCol>
+                      {transId !== 0 ? (
+                        <MDBCol lg="3" md="4" sm="6" xs="12">
+                          <div className="mb-3">
+                            <MDBInput
+                              required
+                              id={`form3Example`}
+                              type="date"
+                              size="small"
+                              autoComplete="off"
+                              label="End Date"
+                              maxLength={100}
+                              value={header["EndDate"]}
+                              onChange={(e) => {
+                                const update = { ...header };
+                                update["EndDate"] = e.target.value;
+                                setHeader(update);
+                              }}
+                              labelStyle={{
+                                fontSize: "15px",
+                              }}
+                            />
+                          </div>
+                        </MDBCol>
+                      ) : null}
+
                       <MDBCol lg="3" md="4" sm="6" xs="12">
                         <div className="mb-3">
                           <MDBInput
@@ -620,27 +623,29 @@ export default function LMRADetail({ id, action, apiName, actions }) {
                           />
                         </div>
                       </MDBCol>
-                      <MDBCol lg="3" md="4" sm="6" xs="12">
-                        <div className="mb-3">
-                          <MDBInput
-                            required
-                            id={`form3Example`}
-                            type="time"
-                            size="small"
-                            autoComplete="off"
-                            label="End Time *"
-                            onChange={(e) => {
-                              const update = { ...header };
-                              update["EndTime"] = e.target.value;
-                              setHeader(update);
-                            }}
-                            value={header["EndTime"] || " "}
-                            labelStyle={{
-                              fontSize: "15px",
-                            }}
-                          />
-                        </div>
-                      </MDBCol>
+                      {transId !== 0 ? (
+                        <MDBCol lg="3" md="4" sm="6" xs="12">
+                          <div className="mb-3">
+                            <MDBInput
+                              required
+                              id={`form3Example`}
+                              type="time"
+                              size="small"
+                              autoComplete="off"
+                              label="End Time"
+                              onChange={(e) => {
+                                const update = { ...header };
+                                update["EndTime"] = e.target.value;
+                                setHeader(update);
+                              }}
+                              value={header["EndTime"] || " "}
+                              labelStyle={{
+                                fontSize: "15px",
+                              }}
+                            />
+                          </div>
+                        </MDBCol>
+                      ) : null}
                     </MDBRow>
                   </MDBCardBody>
                 </AccordionDetails>

@@ -73,11 +73,15 @@ function EnhancedTableHead(props) {
           Conditions
         </TableCell>
         {rows.map((header, index) => {
-          if (header !== "iTransId" && header !== "Id" && header !== "iEmp" &&
+          if (
+            header !== "iTransId" &&
+            header !== "Id" &&
+            header !== "iEmp" &&
             header !== "sEmpName_Na" &&
-            header !== "SignatureIn"&&
+            header !== "SignatureIn" &&
             header !== "SignatureOut" &&
-            header !== "SignaturePath") {
+            header !== "SignaturePath"
+          ) {
             // Exclude "iId", "iAssetType", and "sAltName" from the header
             return (
               <TableCell
@@ -107,7 +111,7 @@ EnhancedTableHead.propTypes = {
   rowCount: PropTypes.number.isRequired,
 };
 
-export default function Acknowledgment({ data,setData, handleChildData }) {
+export default function Acknowledgment({ data, setData, handleChildData }) {
   const [dense, setDense] = React.useState(true);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [popup, setPopup] = React.useState();
@@ -368,105 +372,105 @@ export default function Acknowledgment({ data,setData, handleChildData }) {
                                   </Avatar>
                                 </HtmlTooltip>
                               </TableCell>
-                              {Object.keys(data[0]).map(
-                                (column, index) => {
-                                  if (
-                                    column !== "iTransId" &&
-                                    column !== "Id" &&
-                                    column !== "iEmp" &&
-                                    column !== "sEmpName_Na"&&
-                                    column !== "SignatureIn"&&
-                                    column !== "SignatureOut" &&
-                                    column !== "SignaturePath"
+                              {Object.keys(data[0]).map((column, index) => {
+                                if (
+                                  column !== "iTransId" &&
+                                  column !== "Id" &&
+                                  column !== "iEmp" &&
+                                  column !== "sEmpName_Na" &&
+                                  column !== "SignatureIn" &&
+                                  column !== "SignatureOut" &&
+                                  column !== "SignaturePath"
+                                ) {
+                                  return (
+                                    <>
+                                      {column === "sSignature" ? (
+                                        <TableCell
+                                          sx={{
+                                            padding: 0,
 
-                                  ) {
-                                    return (
-                                      <>
-                                        {column === "sSignature" ? (
-                                          <TableCell
-                                            sx={{
-                                              padding: 0,
-
-                                              border: " 1px solid #ddd",
-                                              minWidth: "100px",
-                                              whiteSpace: "nowrap",
-                                              overflow: "hidden",
-                                              textOverflow: "ellipsis",
-                                            }}
-                                            key={row[column]}
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            align="center"
-                                          >
-                                            {row[column] ? (
-                                              <IconButton
-                                                onClick={() =>
-                                                  handleImageClickSign(
-                                                    row["SignaturePath"] +
-                                                      row[column]
-                                                  )
-                                                }
-                                                aria-label="signature"
+                                            border: " 1px solid #ddd",
+                                            minWidth: "100px",
+                                            whiteSpace: "nowrap",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                          }}
+                                          key={row[column]}
+                                          component="th"
+                                          id={labelId}
+                                          scope="row"
+                                          align="center"
+                                        >
+                                          {row[column] ? (
+                                            <IconButton
+                                              onClick={() =>
+                                                handleImageClickSign(
+                                                  row["SignaturePath"] +
+                                                    row[column]
+                                                )
+                                              }
+                                              aria-label="signature"
+                                              style={{
+                                                padding: 0,
+                                                margin: 0,
+                                              }}
+                                            >
+                                              <NoteAltIcon
                                                 style={{
-                                                  padding: 0,
-                                                  margin: 0,
+                                                  textTransform: "none",
+                                                  color: `${secondaryColorTheme}`,
                                                 }}
-                                              >
-                                                <NoteAltIcon
-                                                  style={{
-                                                    textTransform: "none",
-                                                    color: `${secondaryColorTheme}`,
-                                                  }}
-                                                />
-                                              </IconButton>
-                                            ) : null}
-                                          </TableCell>
-                                        ) : (
-                                          <>
-                                            {display ? (
-                                              <TableCell
-                                                sx={{
-                                                  border: "1px solid #ddd",
-                                                  whiteSpace: "nowrap",
-                                                }}
-                                                key={row[column]}
-                                                component="th"
-                                                id={labelId}
-                                                scope="row"
-                                                padding="normal"
-                                                align="left"
-                                              >
-                                                {row[column]}
-                                              </TableCell>
-                                            ) : (
-                                              <TableCell
-                                                sx={{
-                                                  border: "1px solid #ddd",
-                                                  whiteSpace: "nowrap",
-                                                  overflow: "hidden",
-                                                  textOverflow: "ellipsis",
-                                                  width: "calc(100% / 3)",
-                                                  minWidth: "100px",
-                                                  maxWidth: 150,
-                                                }}
-                                                key={row[column]}
-                                                component="th"
-                                                id={labelId}
-                                                scope="row"
-                                                padding="normal"
-                                                align="left"
-                                              >
-                                                {row[column]}
-                                              </TableCell>
-                                            )}
-                                          </>
-                                        )}
-                                      </>
-                                    );
-                                  }
+                                              />
+                                            </IconButton>
+                                          ) : null}
+                                        </TableCell>
+                                      ) : (
+                                        <>
+                                          {display ? (
+                                            <TableCell
+                                              sx={{
+                                                border: "1px solid #ddd",
+                                                whiteSpace: "nowrap",
+                                              }}
+                                              key={row[column]}
+                                              component="th"
+                                              id={labelId}
+                                              scope="row"
+                                              padding="normal"
+                                              align="left"
+                                            >
+                                              {row[column]}
+                                            </TableCell>
+                                          ) : (
+                                            <TableCell
+                                              sx={{
+                                                border: "1px solid #ddd",
+                                                whiteSpace: "nowrap",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                                width: "calc(100% / 3)",
+                                                minWidth: "100px",
+                                                maxWidth: 150,
+                                              }}
+                                              key={row[column]}
+                                              component="th"
+                                              id={labelId}
+                                              scope="row"
+                                              padding="normal"
+                                              align="left"
+                                            >
+                                              {column === "sEmpName"
+                                                ? row["sEmpName"] ||
+                                                  row["sEmpName_Na"]
+                                                : row[column]}
+                                            </TableCell>
+                                          )}
+                                        </>
+                                      )}
+                                    </>
+                                  );
                                 }
-                              )}
+                              })}
                             </TableRow>
                           );
                         })}
