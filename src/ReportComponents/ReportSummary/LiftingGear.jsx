@@ -351,6 +351,7 @@ function LiftingGear({ data, name }) {
         FromDate: FromDate,
         ToDate: TODate,
         iSiteincharge: intiate,
+        iProject:0,
         Search: searchQuery,
       });
       setProjectLists(res);
