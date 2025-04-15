@@ -286,6 +286,8 @@ export default function SummaryPage() {
     if (response?.Status === "Success") {
       const myObject = JSON.parse(response?.ResultData);
       setData(myObject);
+    }else{
+      setData([])
     }
     handleClose();
   };
