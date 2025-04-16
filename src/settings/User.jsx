@@ -144,20 +144,22 @@ function User() {
     }
   };
 
+
+  const GetUserSummarys = async () => {
+    try {
+      const res = await GetUserSummary({
+        DisplayLength: displayLength,
+        DisplayStart: displayStart,
+        Search: searchKey,
+      });
+      setdata(res);
+    } catch (error) {
+      console.log(error, "GetUserSummarys");
+    }
+  };
   //API DATA CALLING USEEFECT----------------------------------------------
   useEffect(() => {
-    const GetUserSummarys = async () => {
-      try {
-        const res = await GetUserSummary({
-          DisplayLength: displayLength,
-          DisplayStart: displayStart,
-          Search: searchKey,
-        });
-        setdata(res);
-      } catch (error) {
-        console.log(error, "GetUserSummarys");
-      }
-    };
+ 
     GetUserSummarys();
   }, [changesTriggered, displayLength, displayStart, searchKey]);
 
@@ -351,6 +353,7 @@ function User() {
             timer: 1500,
           });
           setMessage("Success");
+          GetUserSummarys();
         } else {
           Swal.fire({
             title: "Error!",
