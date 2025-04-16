@@ -28,7 +28,7 @@ function SummaryPage() {
   useEffect(() => {
     const fetchData2 = async () => {
       const response = await getActionBasedOnuser({
-        iScreenId: 25,
+        iScreenId: details?.iScreenId,
         uId: iUser,
       });
       if (response?.Status === "Success") {
