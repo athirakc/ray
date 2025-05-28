@@ -336,6 +336,7 @@ function LMRAReport({ data, name }) {
         ToDate: TODate,
         Search: searchQuery,
       });
+ 
        setFilteredRows(res)
       handleClose();
     } catch (error) {
@@ -847,7 +848,7 @@ function LMRAReport({ data, name }) {
                   <TablePagination
                     rowsPerPageOptions={[5, 10, 25]}
                     component="div"
-                    count={0}
+                  count={filteredRows ? (filteredRows.length > 0 ? filteredRows[0].totalRows : 0) : 0}
                     rowsPerPage={rowsPerPage}
                     page={page}
                     onPageChange={handleChangePage}
