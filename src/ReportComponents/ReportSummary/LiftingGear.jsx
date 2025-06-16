@@ -51,6 +51,7 @@ import Loader from '../../components/Loader/Loader';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SiteIncharge from '../AutoComplete/SiteInCharge';
 import { getActionBasedOnuser } from '../../api/settingsApi';
+import AutoComplete2 from '../../Attendance/components/AutoComplete/AutoComplete2';
 
 
 
@@ -84,11 +85,12 @@ function LiftingGear({ data, name }) {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filteredRows, setFilteredRows] = React.useState([]);
-
+  const [loading, setLoading] = useState(false)
   const [displayLength, setdisplayLength] = useState(10);
   const [displayStart, setdisplayStart] = useState(0);
   const [excelData, setExcelData] = useState('')
   const [actions, setActions] = React.useState([]);
+  const [formData, setFormData] = useState({});
 
   const buttonStyle = {
     textTransform: "none", // Set text transform to none for normal case
@@ -161,7 +163,7 @@ function LiftingGear({ data, name }) {
         DisplayStart: 0,
         FromDate: FromDate,
         ToDate: TODate,
-        iProject: iProjects,
+        iProject: formData?.iProject??0,
         iSiteincharge: intiate,
         Search: "",
       })
@@ -274,6 +276,7 @@ function LiftingGear({ data, name }) {
     setIproject(0)
     setEmployee(0)
     setinitiate(0)
+    setFormData({})
   };
 
   // initialData SETTING FUNCTION-------------------------------------------
@@ -285,7 +288,7 @@ function LiftingGear({ data, name }) {
         DisplayStart: params.DisplayStart,
         FromDate: params.FromDate,
         ToDate: params.ToDate,
-        iProject: params.iProject,
+        iProject: formData?.iProject??0,
         iSiteincharge: params.iSiteincharge,
         Search: params.Search || ""
       });
@@ -351,7 +354,7 @@ function LiftingGear({ data, name }) {
         FromDate: FromDate,
         ToDate: TODate,
         iSiteincharge: intiate,
-        iProject:0,
+        iProject: formData?.iProject??0,
         Search: searchQuery,
       });
       setProjectLists(res);
@@ -402,6 +405,8 @@ const handleChangeRowsPerPage = (event) => {
 
   //SEARCH FUNCTIONSS---------------------------------------------------------------------
   const handleSearch = (event) => {
+    setPage(0)
+    setdisplayStart(0)
     setSearchQuery(event.target.value);
   };
   useEffect(() => {
@@ -589,6 +594,19 @@ const handleChangeRowsPerPage = (event) => {
                         </div>
                       </div>
                     </MDBCol>
+                     <MDBCol lg="3" md="4" sm="6" xs="12">
+                                      <div className="mb-3">
+                                        <AutoComplete2
+                                          formData={formData}
+                                          setFormData={setFormData}
+                                          autoId={`projects`}
+                                          label={"Projects"}
+                                          apiKey={"GetProject?iStatus=3"}
+                                          formDataName={"sProj"}
+                                          formDataiId={"iProject"}
+                                        />
+                                      </div>
+                                    </MDBCol>
                     <MDBCol lg="12" md="12" sm="12" xs="12">
                       <div
                         className="mb-1"
