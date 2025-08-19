@@ -50,6 +50,8 @@ function Header() {
       const response = await getRoleDetails({ iUser });
       if (response.Status === "Success") {
         const myObject = JSON.parse(response.ResultData);
+        console.log('myy',myObject);
+        
         setMenu(myObject);
       }
     };
@@ -61,6 +63,7 @@ function Header() {
     setAnchorElNav(null); // This line will close the menu
     setActiveSubMenuId(null);
   };
+  console.log(menu)
 
   const handleSubMenu = (event, Id) => {
     if (Id?.iScreenId === 25) {
@@ -85,6 +88,9 @@ function Header() {
     setAnchorElNav(null);
     setActiveSubMenuId(null);
   };
+
+
+  
 
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
@@ -127,7 +133,12 @@ function Header() {
       } else {
         navigate("/Home");
       }
-    } else {
+    }else if (menu.iType == "103") {
+      if (menu.iScreenId == "89") {
+        navigate("/ProjectRequestSummary", { state: menu });
+      }
+    }
+     else {
       navigate("/Home");
     }
 

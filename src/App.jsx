@@ -8,6 +8,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path='/*' element={<RoutesPath />} />
+        
       </Routes>
     </BrowserRouter>
   </Fragment>
